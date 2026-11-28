@@ -6055,7 +6055,7 @@ class FX {
     this.add = new Uint8Array(N); this.alive = new Uint8Array(N);
     this.head = 0;
     this.maxDecals = 120; this.decals = [];
-    this.parts = { alpha: new Float32Array((N + 1300) * 8), nAlpha: 0, add: new Float32Array(N * 8), nAdd: 0 };
+    this.parts = { alpha: new Float32Array((N + 9000) * 8), nAlpha: 0, add: new Float32Array(N * 8), nAdd: 0 };
     this.rib = { add: new Float32Array(7 * 6 * 700), nAdd: 0, alpha: new Float32Array(7 * 6 * 8), nAlpha: 0 };
     this.tracers = []; this.arcSegs = []; this.shake = 0; this.density = 1;
     this._v = V3();
@@ -6246,9 +6246,9 @@ const BMAP = { x0: -6.5, z0: -10, size: 13 };          // world rectangle (x, z)
 /* setting levels: flow, droplet count, mist, arterial chance, pool size, droplet pool size */
 const BLOOD_LV = [
   null,
-  { rate: 0.7, drops: 0.7, mist: 0.55, art: 0.7, pool: 1.0, cap: 128 },
-  { rate: 1.35, drops: 1.3, mist: 1.1, art: 1.15, pool: 1.9, cap: 300 },
-  { rate: 2.2, drops: 1.9, mist: 1.5, art: 1.5, pool: 2.8, cap: 440 }
+  { rate: 0.7, drops: 0.7, mist: 0.55, art: 0.7, pool: 1.0, cap: 300 },
+  { rate: 1.35, drops: 1.3, mist: 1.1, art: 1.15, pool: 1.9, cap: 650 },
+  { rate: 2.2, drops: 1.9, mist: 1.5, art: 1.5, pool: 2.8, cap: 900 }
 ];
 /* chance that a hit opens an artery (pulsing spurts) by body part */
 const ART_P = { neck: 0.5, thigh: 0.24, uarm: 0.2, head: 0.1, shank: 0.1, farm: 0.1, chest: 0.1, pelvis: 0.08, abdomen: 0.04, hand: 0.03, foot: 0.03 };
@@ -6261,7 +6261,7 @@ const DRY_STEP = 0.8;          // seconds per drying level of the map (255 level
 class Blood {
   constructor() {
     this.level = 2; this.mapSize = 2048;
-    const N = this.N = 384, F = () => new Float32Array(N);
+    const N = this.N = 900, F = () => new Float32Array(N);
     this.px = F(); this.py = F(); this.pz = F(); this.vx = F(); this.vy = F(); this.vz = F(); this.rad = F(); this.vol = F();
     this.live = new Uint8Array(N); this.head = 0;
     this.wounds = []; this.pools = []; this.dots = []; this.cells = new Map();
@@ -16316,6 +16316,7 @@ window.RLAccount = (() => {
   const DOM = 'ragdoll-lab.app', RESERVED = ['admin', 'administrator', 'entwickler', 'developer', 'owner', 'moderator', 'system', 'support'];
   const slug = n => String(n).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const emailOf = n => slug(n) + '@' + DOM;
+  const hooks = {};
   const FIRST = () => (typeof MAP_ORDER !== 'undefined' ? MAP_ORDER[0] : 'ground');
 
   /* ---------- Gerät / Browser ---------- */
@@ -16382,7 +16383,7 @@ window.RLAccount = (() => {
 #lockov .ld{font-size:30px;letter-spacing:6px;color:#6f7d93;height:34px}#lockov .ld::after{content:'';animation:ldt 1.8s steps(4) infinite}@keyframes ldt{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 #unlk{position:fixed;right:10px;bottom:10px;z-index:9100;padding:9px 14px;border-radius:10px;border:1px solid #3b6b4a;background:#10261a;color:#9dffbc;font-weight:700;font-size:14px;cursor:pointer;display:none}
 #banov{z-index:9500;background:#12060a;flex-direction:column;text-align:center}#banov h2{color:#ff6b6b;font-size:26px;margin:0 0 10px}#banov p{color:#c9a0a6;max-width:480px;line-height:1.5}
-#acchip{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:14;padding:7px 12px;border-radius:999px;background:rgba(14,19,28,.82);border:1px solid #2c3850;color:#dfe7f5;font:600 13px system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);display:none}
+#acchip{position:fixed;right:14px;bottom:calc(46px + env(safe-area-inset-bottom,0px));z-index:14;padding:7px 12px;border-radius:999px;background:rgba(14,19,28,.82);border:1px solid #2c3850;color:#dfe7f5;font:600 13px system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);display:none}
 body.inmenu #acchip{display:block}#acchip.dev{border-color:#b8902c;color:#ffd46b}
 #acchip{display:none;align-items:center;gap:8px;padding:4px 14px 4px 5px}body.inmenu #acchip{display:flex}
 .cav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(145deg,#ff5a5f,#b3161c)}.cav.dev{background:linear-gradient(145deg,#ffd46b,#b8860b);color:#2a1d00}.cav.guest{background:linear-gradient(145deg,#5b6b86,#323c50)}
@@ -16392,7 +16393,7 @@ body.inmenu #acchip{display:block}#acchip.dev{border-color:#b8902c;color:#ffd46b
 .pid{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.07);margin-bottom:8px;font-size:13px}.pid code{flex:1;user-select:all;word-break:break-all;color:#cfd8e8;font-size:12.5px}.pid small{opacity:.65}
 .pact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.pact .rb{width:auto;flex:1 1 170px;margin:0;padding:12px 14px;font-size:14px}
 .pform{grid-column:1/-1;padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);margin:6px 0}.pform .rf{margin:8px 0}.pform .rb{margin:8px 0 0}.pform .rm{min-height:0}.pform .rm.ok{color:#8dffa8}
-#accpop{position:fixed;right:14px;top:calc(50px + env(safe-area-inset-top,0px));z-index:15;background:#0e131c;border:1px solid #2c3850;border-radius:12px;padding:8px;display:none;min-width:190px}#accpop.on{display:block}#accpop .rb{margin:4px 0;padding:9px 11px;font-size:13.5px}
+#accpop{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:15;background:#0e131c;border:1px solid #2c3850;border-radius:12px;padding:8px;display:none;min-width:190px}#accpop.on{display:block}#accpop .rb{margin:4px 0;padding:9px 11px;font-size:13.5px}
 #devb{position:fixed;left:8px;bottom:8px;z-index:60;width:34px;height:34px;border-radius:50%;border:1px solid #b8902c;background:rgba(40,30,8,.7);color:#ffd46b;font-size:16px;cursor:pointer;opacity:.5;display:none}#devb:hover{opacity:1}
 body.inmenu #devb{display:none!important}
 #devp{z-index:8000;background:rgba(2,4,8,.7);backdrop-filter:blur(4px)}
@@ -16412,7 +16413,7 @@ body.inmenu #devb{display:none!important}
   let tT; function toast(msg, ms) { const e = mk('rtoast', ''); e.textContent = msg; e.style.display = 'block'; clearTimeout(tT); tT = setTimeout(() => e.style.display = 'none', ms || 3600); }
 
   /* ---------- Erlaubnis fuer Karten ---------- */
-  function allowed(k) { if (TEST() || A.dev) return true; if (A.disabled && A.disabled[k]) return 'off'; if (A.mode === 'guest' && k !== FIRST()) return 'guest'; return true; }
+  function allowed(k) { if (TEST()) return true; if (A.disabled && A.disabled[k]) return 'off'; if (A.mode === 'guest' && k !== FIRST()) return 'guest'; return true; }
   function denyMsg(r) { toast(r === 'off' ? L('Diese Karte ist gerade gesperrt.', 'This map is currently disabled.') : L('Als Gast kannst du nur die erste Karte spielen. Melde dich an, um alle Karten freizuschalten.', 'Guests can only play the first map. Sign in to unlock all maps.'), 4200); }
   function decorate() { const box = $('mcards'); if (!box) return; for (const c of box.querySelectorAll('.mcard')) c.classList.toggle('lk', allowed(c.dataset.k) !== true); }
   document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.mcard'); if (!c || !c.dataset.k) return; const r = allowed(c.dataset.k); if (r !== true) { e.stopImmediatePropagation(); e.preventDefault(); denyMsg(r); } }, true);
@@ -16423,8 +16424,6 @@ body.inmenu #devb{display:none!important}
   if (typeof Game !== 'undefined') {
     const n0 = Game.prototype.nextScene;
     Game.prototype.nextScene = function () { const o = this.env.spawnOrder, k = o[(o.indexOf(this.spawnKey) + 1) % o.length], r = allowed(k); if (r !== true) { denyMsg(r); return; } return n0.apply(this, arguments); };
-    const u0 = Game.prototype.update;
-    Game.prototype.update = function () { const r = u0.apply(this, arguments); if (A.god && this.brain && this.brain.alive) { this.brain.health = 1; this.brain.pain = 0; this.brain.shock = 0; } return r; };
   }
   { const iv = setInterval(() => { const box = $('mcards'); if (!box) return; clearInterval(iv); new MutationObserver(decorate).observe(box, { childList: true }); decorate(); }, 400); }
 
@@ -16448,18 +16447,12 @@ body.inmenu #devb{display:none!important}
     const u = mk('unlk', ''); u.style.display = on && A.dev ? 'block' : 'none'; u.textContent = '🔓 ' + L('Entsperren', 'Unlock');
     u.onclick = () => setLock(false);
   }
-  async function setLock(on) { const ok = await FB.set('site/state', { locked: !!on, by: A.name, ts: FB.TS }); if (!ok) toast(L('Konnte nicht gespeichert werden (Rechte?).', 'Could not save (permissions?).')); else { A.locked = !!on; renderLock(); devRender(); } }
+  async function setLock(on) { const ok = await FB.set('site/state', { locked: !!on, by: A.name, ts: FB.TS }); if (!ok) toast(L('Konnte nicht gespeichert werden (Rechte?).', 'Could not save (permissions?).')); else { A.locked = !!on; renderLock(); (hooks.refresh && hooks.refresh()); } }
 
   /* ---------- Sperre (Bann) ---------- */
-  function renderBan() {
-    let e = $('banov');
-    if (A.ban && !A.dev && !TEST()) {
-      if (!e) { e = mk('banov', 'ra', '<h2></h2><p></p>'); noKeys(e); }
-      e.style.display = 'flex'; e.querySelector('h2').textContent = L('Dein Zugang wurde gesperrt', 'Your access has been blocked');
-      e.querySelector('p').textContent = (A.ban.reason ? L('Grund: ', 'Reason: ') + A.ban.reason : L('Der Entwickler hat deinen Zugang gesperrt.', 'The developer has blocked your access.'));
-      const g = game(); if (g) g.paused = true;
-    } else if (e) e.style.display = 'none';
-  }
+  const banActive = () => !!(A.ban && (!A.ban.until || A.ban.until > Date.now()));
+  let banT = null;
+  function renderBan() { clearTimeout(banT); if (A.ban && A.ban.until && A.ban.until > Date.now()) banT = setTimeout(renderBan, Math.min(2147483000, A.ban.until - Date.now() + 500)); if (hooks.ban) hooks.ban(); }
 
   /* ---------- Anmeldebildschirm ---------- */
   const ERR = c => /invalid-credential|user-not-found|wrong-password|invalid-login/.test(c) ? L('Name oder Passwort falsch.', 'Wrong name or password.') : /email-already/.test(c) ? L('Dieser Name ist schon vergeben.', 'This name is already taken.') : /weak-password/.test(c) ? L('Passwort zu kurz (mindestens 6 Zeichen).', 'Password too short (min. 6 characters).') : /too-many/.test(c) ? L('Zu viele Versuche. Bitte kurz warten.', 'Too many attempts. Please wait a moment.') : /network|offline/.test(c) ? L('Keine Verbindung zum Server.', 'No connection to the server.') : /operation-not-allowed|admin-restricted/.test(c) ? L('Diese Anmeldeart ist in Firebase noch nicht aktiviert.', 'This sign-in method is not enabled in Firebase yet.') : L('Fehler: ', 'Error: ') + c;
@@ -16536,9 +16529,9 @@ body.inmenu #devb{display:none!important}
     FB.listen('bans/' + A.uid, v => { A.ban = v || null; renderBan(); });
   }
   async function siteSubs() {
-    FB.listen('site/state', v => { A.locked = !!(v && v.locked); renderLock(); devRender(); });
-    FB.listen('site/flags', v => { A.flags = Object.assign({ guests: true, register: true }, v || {}); devRender(); });
-    FB.listen('site/disabled', v => { A.disabled = v || {}; decorate(); devRender(); });
+    FB.listen('site/state', v => { A.locked = !!(v && v.locked); renderLock(); (hooks.refresh && hooks.refresh()); });
+    FB.listen('site/flags', v => { A.flags = Object.assign({ guests: true, register: true }, v || {}); (hooks.refresh && hooks.refresh()); });
+    FB.listen('site/disabled', v => { A.disabled = v || {}; decorate(); (hooks.refresh && hooks.refresh()); });
   }
 
   /* ---------- Chip + kleines Menue ---------- */
@@ -16552,9 +16545,8 @@ body.inmenu #devb{display:none!important}
       if ($('p-id')) $('p-id').onclick = ev => { ev.stopPropagation(); try { navigator.clipboard.writeText(A.uid); toast(L('ID kopiert.', 'ID copied.')); } catch (x) { toast(A.uid, 8000); } };
       if ($('p-in')) $('p-in').onclick = () => { p.classList.remove('on'); p.dataset.o = ''; showGate('login', true); };
       if ($('p-out')) $('p-out').onclick = async () => { await FB.signOut(); lsSet(null); location.reload(); }; };
-    const b = mk('devb', ''); b.textContent = '🛠'; b.title = L('Entwickler-Panel', 'Developer panel'); b.style.display = A.dev ? 'block' : 'none'; b.onclick = devOpen;
     document.addEventListener('click', () => { const p = $('accpop'); if (p) { p.classList.remove('on'); p.dataset.o = ''; } });
-    decorate(); renderLock(); renderProfile();
+    decorate(); renderLock(); renderProfile(); if (hooks.identity) hooks.identity();
   }
 
 
@@ -16623,74 +16615,8 @@ body.inmenu #devb{display:none!important}
     };
   }
 
-  /* ---------- Entwickler-Panel ---------- */
-  let tab = 'site', logs = null, pres = null, bans = null, unL = [], panelOn = false;
-  const TABS = [['site', '🔒', 'Seite', 'Site'], ['logins', '👥', 'Logins', 'Logins'], ['online', '🟢', 'Online', 'Online'], ['bans', '⛔', 'Sperren', 'Bans'], ['maps', '🗺️', 'Karten', 'Maps'], ['tools', '🧰', 'Werkzeuge', 'Tools']];
-  async function devOpen() {
-    if (!A.dev) return; panelOn = true; const e = mk('devp', 'ra', ''); e.style.display = 'flex'; noKeys(e);
-    e.onclick = ev => { if (ev.target === e) devClose(); };
-    for (const u of unL) { try { u(); } catch (x) { } } unL = [];
-    unL.push(await FB.listenLast('logins', 150, v => { logs = v || {}; devRender(); }));
-    unL.push(await FB.listen('presence', v => { pres = v || {}; devRender(); }));
-    unL.push(await FB.listen('bans', v => { bans = v || {}; devRender(); }));
-    devRender();
-  }
-  function devClose() { panelOn = false; const e = $('devp'); if (e) e.style.display = 'none'; for (const u of unL) { try { u(); } catch (x) { } } unL = []; }
-  const tg = (id, on) => '<button class="tg' + (on ? ' on' : '') + '" data-t="' + id + '"></button>';
-  const ago = ts => { if (!ts) return '?'; const s = Math.max(0, (Date.now() - ts) / 1000 | 0); return s < 60 ? s + ' s' : s < 3600 ? (s / 60 | 0) + ' min' : s < 86400 ? (s / 3600 | 0) + ' h' : (s / 86400 | 0) + ' d'; };
-  const when = ts => ts ? new Date(ts).toLocaleString() : '?';
-  function devRender() {
-    const e = $('devp'); if (!e || !panelOn || e.style.display === 'none') return;
-    const R = (de, en) => h(L(de, en));
-    let body = '';
-    if (tab === 'site') {
-      body = '<div class="dr"><span class="gr"><b>' + R('Webseite sperren', 'Lock website') + '</b><br><small>' + R('Alle außer dir sehen den Wartungsbildschirm.', 'Everyone except you sees the maintenance screen.') + '</small></span><button class="rb pri sm" data-a="lock">' + (A.locked ? '🔓 ' + R('Entsperren', 'Unlock') : '🔒 ' + R('Jetzt sperren', 'Lock now')) + '</button></div>'
-        + '<div class="dr"><span class="gr"><b>' + R('Gast-Zugang', 'Guest access') + '</b><br><small>' + R('Aus = niemand kommt als Gast rein.', 'Off = nobody can enter as a guest.') + '</small></span>' + tg('guests', A.flags.guests !== false) + '</div>'
-        + '<div class="dr"><span class="gr"><b>' + R('Neue Konten (Registrierung)', 'New accounts (registration)') + '</b><br><small>' + R('Aus = nur bestehende Konten können sich anmelden.', 'Off = only existing accounts can sign in.') + '</small></span>' + tg('register', A.flags.register !== false) + '</div>';
-    } else if (tab === 'logins') {
-      const ks = Object.keys(logs || {}).reverse();
-      body = '<div class="dr"><span class="gr"><b>' + ks.length + '</b> ' + R('letzte Anmeldungen', 'recent sign-ins') + '</span><button class="rb sm" data-a="csv">⬇ CSV</button></div>' + (ks.length ? '' : '<small>' + R('Noch nichts.', 'Nothing yet.') + '</small>')
-        + ks.map(k => { const x = logs[k]; return '<div class="dr"><span class="gr"><b>' + h(x.name) + '</b> <span class="bd ' + (x.type === 'guest' ? 'g' : x.type === 'register' ? 'r' : 'u') + '">' + h(x.type === 'guest' ? 'Gast' : x.type === 'register' ? 'Neu' : x.dev ? 'Dev' : 'Login') + '</span><br><small>' + h(x.kind) + ' · ' + h(x.model ? x.model + ' · ' : '') + h(x.os) + ' · ' + h(x.browser) + ' · ' + h(x.screen) + '<br>' + h(when(x.ts)) + ' (' + h(ago(x.ts)) + ')</small></span>' + (x.uid && x.uid !== A.uid ? '<button class="rb sm" data-a="ban" data-u="' + h(x.uid) + '" data-n="' + h(x.name) + '">⛔</button>' : '') + '</div>'; }).join('');
-    } else if (tab === 'online') {
-      const now = Date.now(), L2 = Object.entries(pres || {}).filter(([, v]) => v && now - (v.ts || 0) < 150000);
-      body = '<div class="dr"><b>' + L2.length + '</b> ' + R('gerade online', 'online now') + '</div>' + L2.map(([u, v]) => '<div class="dr"><span class="gr"><b>' + h(v.name) + '</b> <span class="bd ' + (v.dev ? 'g' : v.guest ? '' : 'u') + '">' + h(v.dev ? 'Dev' : v.guest ? 'Gast' : 'Konto') + '</span> <small>' + h(ago(v.ts)) + '</small></span>' + (u !== A.uid ? '<button class="rb sm" data-a="ban" data-u="' + h(u) + '" data-n="' + h(v.name) + '">⛔</button>' : '') + '</div>').join('');
-    } else if (tab === 'bans') {
-      const ks = Object.keys(bans || {});
-      body = '<small>' + R('Sperren geht über die Listen „Logins“ oder „Online“ (⛔).', 'Ban players via the “Logins” or “Online” lists (⛔).') + '</small>' + (ks.length ? '' : '<div class="dr">' + R('Niemand gesperrt.', 'Nobody banned.') + '</div>') + ks.map(u => { const b = bans[u]; return '<div class="dr"><span class="gr"><b>' + h(b.name || u) + '</b><br><small>' + h(b.reason || '') + ' · ' + h(when(b.ts)) + '</small></span><button class="rb sm" data-a="unban" data-u="' + h(u) + '">✔ ' + R('Entsperren', 'Unban') + '</button></div>'; }).join('');
-    } else if (tab === 'maps') {
-      const ks = typeof MAP_ORDER !== 'undefined' ? MAP_ORDER : [];
-      body = '<small>' + R('Gesperrte Karten sind für alle außer dir nicht spielbar.', 'Disabled maps cannot be played by anyone except you.') + '</small>' + ks.map((k, i) => '<div class="dr"><span class="gr"><b>' + String(i + 1).padStart(2, '0') + '</b> ' + h(L((MAP_INFO[k] && MAP_INFO[k].name) ? (typeof T === 'function' ? T(MAP_INFO[k].name) : MAP_INFO[k].name) : k, k)) + '</span>' + tg('map:' + k, !(A.disabled && A.disabled[k])) + '</div>').join('');
-    } else if (tab === 'tools') {
-      const g = game(), ts = g ? g.set.timeScale : 1;
-      body = '<div class="dr"><span class="gr"><b>' + R('Gottmodus', 'God mode') + '</b><br><small>' + R('Figur bleibt immer bei voller Gesundheit.', 'Dummy always stays at full health.') + '</small></span>' + tg('god', A.god) + '</div>'
-        + '<div class="dr"><span class="gr"><b>' + R('Zeitlupe', 'Slow motion') + '</b></span>' + [0.1, 0.25, 0.5, 1].map(v => '<button class="rb sm" data-a="ts" data-v="' + v + '"' + (Math.abs(ts - v) < .01 ? ' style="border-color:#ffd46b"' : '') + '>' + v + '×</button>').join('') + '</div>'
-        + '<div class="dr"><span class="gr"><b>' + R('Karte springen', 'Jump to map') + '</b><br><small>' + R('Ignoriert alle Sperren.', 'Ignores all locks.') + '</small></span></div><div>' + (typeof MAP_ORDER !== 'undefined' ? MAP_ORDER.map((k, i) => '<button class="rb sm" data-a="jump" data-k="' + k + '">' + String(i + 1).padStart(2, '0') + '</button>').join('') : '') + '</div>';
-    }
-    e.innerHTML = '<div class="dp"><div class="dh"><b>🛠️ ' + R('Entwicklerrechte', 'Developer rights') + '</b><button class="rb sm" data-a="close">✕</button></div><div class="dt">' + TABS.map(t => '<button data-tab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + '</button>').join('') + '</div><div class="db">' + body + '</div></div>';
-    e.onclick = ev => {
-      const t = ev.target.closest('[data-tab],[data-a],[data-t]'); if (!t) { if (ev.target === e) devClose(); return; }
-      if (t.dataset.tab) { tab = t.dataset.tab; devRender(); return; }
-      if (t.dataset.t) return devToggle(t.dataset.t);
-      const a = t.dataset.a;
-      if (a === 'close') devClose(); else if (a === 'lock') setLock(!A.locked);
-      else if (a === 'csv') csv();
-      else if (a === 'ban') { const r = prompt(L('Grund für die Sperre (optional):', 'Reason for the ban (optional):'), ''); if (r !== null) FB.set('bans/' + t.dataset.u, { name: t.dataset.n, reason: String(r).slice(0, 80), ts: FB.TS, by: A.name }); }
-      else if (a === 'unban') FB.remove('bans/' + t.dataset.u);
-      else if (a === 'ts') { const g = game(); if (g) { g.set.timeScale = parseFloat(t.dataset.v); devRender(); } }
-      else if (a === 'jump') { const g = game(), k = t.dataset.k; devClose(); if (g && g.menu) { g.menu.sel = k; g.menu.play(); } }
-    };
-  }
-  async function devToggle(id) {
-    if (id === 'god') { A.god = !A.god; devRender(); return; }
-    if (id === 'guests' || id === 'register') { const f = Object.assign({}, A.flags); f[id] = !(f[id] !== false); await FB.set('site/flags', { guests: f.guests !== false, register: f.register !== false }); return; }
-    if (id.startsWith('map:')) { const k = id.slice(4), d = Object.assign({}, A.disabled); if (d[k]) delete d[k]; else d[k] = true; await FB.set('site/disabled', Object.keys(d).length ? d : null); }
-  }
-  function csv() {
-    const ks = Object.keys(logs || {}).reverse(), q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
-    const rows = [['Zeit', 'Name', 'Typ', 'Geraet', 'Modell', 'System', 'Browser', 'Bildschirm', 'Sprache', 'Version', 'UID']].concat(ks.map(k => { const x = logs[k]; return [new Date(x.ts || 0).toISOString(), x.name, x.type, x.kind, x.model, x.os, x.browser, x.screen, x.lang, x.ver, x.uid]; }));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(';')).join('\n')], { type: 'text/csv' })); a.download = 'ragdoll-lab-logins.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  }
-  document.addEventListener('keydown', e => { if (A.dev && e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); panelOn ? devClose() : devOpen(); } });
+  /* ---------- Entwickler-Panel (devpanel.js) ---------- */
+  const devOpen = () => { if (hooks.panel) hooks.panel(); };
 
   /* ---------- Start ---------- */
   /* Erst zeigen, wenn der Ladebildschirm weg ist, der 18+-Hinweis vorbei ist und das Menue steht (gleiche Bedingung wie beim Update-Fenster) */
@@ -16720,8 +16646,540 @@ body.inmenu #devb{display:none!important}
     const r = await FB.guest(); if (r.ok) await identify(r.user, 'guest'); else { A.mode = 'guest'; ui(); }
   }
   boot().catch(e => console.warn('[RLAccount]', e));
-  return Object.assign(A, { allowed, renderProfile, openProfile, showGate, setLock, devOpen, slug, emailOf, devInfo });
+  return Object.assign(A, { allowed, renderProfile, openProfile, showGate, setLock, devOpen, slug, emailOf, devInfo, hooks, banActive, FB, devUids: DEV_UIDS, u: { h, L, $, toast, noKeys, game, slug, DEV_UIDS } });
 })();
+
+;
+/* ---- support.js: Support-Anfragen, Benachrichtigungen, Sperr-Bildschirm mit Entsperr-Anfrage ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Daten (Firestore):  tickets/<kind>_<uid>            Gespraech pro Spieler und Art ('support' | 'unban')
+                       tickets/<id>/msgs/<id>          Nachrichten {from:'user'|'dev', type:'request'|'msg', cat, text, ts, status}
+                       users/<uid>/inbox/<id>          Benachrichtigungen an den Spieler {kind, text, tid, ts, read}
+   Der Entwickler kann nur in bestehenden Gespraechen schreiben (ein Gespraech legt immer der Spieler an). */
+(() => {
+  const R = window.RLAccount; if (!R) return;
+  const FB = R.FB, { h, L, $, toast, noKeys, game } = R.u, MAXLEN = 600;
+  const ago = ts => { if (!ts) return ''; const s = Math.max(0, (Date.now() - ts) / 1000 | 0); return s < 60 ? L('gerade eben', 'just now') : s < 3600 ? (s / 60 | 0) + ' min' : s < 86400 ? (s / 3600 | 0) + ' h' : (s / 86400 | 0) + ' d'; };
+  const dt = ts => { try { return new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  const live = () => !!R.uid && R.mode !== 'test' && !R.offline && R.mode !== null;
+
+  const css = document.createElement('style'); css.textContent = `
+.sbub{max-width:86%;margin:7px 0;padding:10px 13px;border-radius:15px;font-size:14px;line-height:1.45;word-break:break-word;white-space:pre-wrap;position:relative}
+.sbub.me{margin-left:auto;background:linear-gradient(135deg,#7a1d22,#4b1216);border:1px solid rgba(255,120,120,.25);border-bottom-right-radius:5px}
+.sbub.dv{margin-right:auto;background:linear-gradient(135deg,#3a2f10,#241c08);border:1px solid rgba(255,212,107,.3);border-bottom-left-radius:5px}
+.sbub small{display:block;opacity:.6;font-size:11px;margin-top:5px}.sbub .who{display:block;font-size:11.5px;font-weight:700;color:#ffd46b;margin-bottom:3px}
+.sbub .cat{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.12);margin-bottom:5px}
+.sst{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.1)}.sst.accepted{background:rgba(60,200,110,.22);color:#8dffa8}.sst.declined{background:rgba(255,90,90,.2);color:#ff9aa0}
+.sth{max-height:340px;overflow:auto;padding:4px 2px;scrollbar-width:thin}
+.scomp textarea{display:block;width:100%;box-sizing:border-box;min-height:88px;resize:vertical;padding:12px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(6,9,15,.75);color:#fff;font:15px/1.45 system-ui,sans-serif;outline:none}
+.scomp textarea:focus{border-color:#ff6a6f;box-shadow:0 0 0 4px rgba(224,56,62,.18)}
+.scats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.scats button{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfd8e8;font-size:13.5px;cursor:pointer;font-family:inherit}.scats button.on{background:rgba(224,56,62,.25);border-color:#ff6a6f;color:#fff}
+.rm.ok{color:#8dffa8}.scnt{font-size:11.5px;opacity:.6;text-align:right;margin-top:3px}
+#rnotes{position:fixed;right:14px;top:calc(92px + env(safe-area-inset-top,0px));z-index:9300;display:flex;flex-direction:column;gap:10px;width:min(340px,92vw);pointer-events:none}
+.rnote{pointer-events:auto;display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,rgba(32,40,60,.97),rgba(14,18,28,.97));border:1px solid rgba(255,212,107,.4);box-shadow:0 14px 40px rgba(0,0,0,.55);color:#eef3fb;font:14px/1.45 system-ui,sans-serif;animation:rnin .55s cubic-bezier(.2,.9,.2,1) both;cursor:pointer}
+.rnote.out{animation:rnout .4s ease forwards}.rnote i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;background:rgba(255,212,107,.18)}.rnote b{display:block;color:#ffd46b;font-size:12.5px;letter-spacing:.3px;margin-bottom:2px}
+.rnote.ok{border-color:rgba(80,210,120,.5)}.rnote.ok i{background:rgba(60,200,110,.2)}.rnote.no{border-color:rgba(255,100,100,.45)}.rnote.no i{background:rgba(255,90,90,.18)}
+@keyframes rnin{from{opacity:0;transform:translateX(40px) scale(.95)}to{opacity:1;transform:none}}@keyframes rnout{to{opacity:0;transform:translateX(40px)}}
+/* ---- Sperr-Bildschirm ---- */
+#banov{z-index:9500;background:radial-gradient(ellipse at 50% 28%,#3a0c12 0,#12060a 55%,#050204 100%);flex-direction:column;overflow:auto;justify-content:flex-start;padding:4vh 16px}
+#banov::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,40,50,.05) 0 22px,transparent 22px 44px);pointer-events:none;animation:bstr 6s linear infinite}@keyframes bstr{to{background-position:62px 0}}
+#banov .bw{position:relative;width:min(560px,94vw);margin:auto;text-align:center}
+.blk{position:relative;width:150px;height:170px;margin:0 auto 6px}.blk::before,.blk::after{content:'';position:absolute;left:50%;top:60%;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid rgba(255,60,70,.5);animation:brg 2.8s ease-out infinite}.blk::after{animation-delay:1.4s}
+@keyframes brg{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.blk svg{position:relative;width:150px;height:170px;filter:drop-shadow(0 0 22px rgba(255,50,60,.55))}.blk .sh{transform-origin:75px 60px;animation:bsh 1.3s cubic-bezier(.3,1.5,.5,1) both}@keyframes bsh{0%{transform:translateY(-26px) rotate(-14deg)}70%{transform:translateY(2px)}100%{transform:none}}
+.blk .lkb{animation:bsh2 .9s .35s ease both}@keyframes bsh2{from{transform:scale(.9);opacity:.2}to{transform:none;opacity:1}}
+#banov h2{margin:6px 0 4px;color:#ff7378;font-size:clamp(22px,4vw,30px);letter-spacing:.3px;text-shadow:0 0 30px rgba(255,60,70,.5)}
+#banov .bm{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px}#banov .bm span{padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:13px;color:#e3b8bc}
+.bcard{text-align:left;padding:18px;border-radius:20px;background:rgba(18,12,16,.82);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px)}.bcard h3{margin:0 0 4px;font-size:16.5px}.bcard p{margin:0 0 12px;color:#b9a5a9;font-size:13.5px;line-height:1.5}
+.bcard .rb{margin-top:10px}.bcard .rm{min-height:0}
+`; document.head.appendChild(css);
+
+  /* ---------- Nachrichten senden / Gespraech ---------- */
+  let lastSend = 0;
+  async function send(kind, text, type, cat) {
+    text = String(text || '').trim().slice(0, MAXLEN);
+    if (!text) return { ok: false, code: 'empty' };
+    if (!live()) return { ok: false, code: 'offline' };
+    if (Date.now() - lastSend < 8000) return { ok: false, code: 'wait' };
+    const tid = kind + '_' + R.uid;
+    const a = await FB.update('tickets/' + tid, { uid: R.uid, name: R.name, kind, ts: FB.TS, status: 'open', unread: true });
+    if (!a) return { ok: false, code: 'denied' };
+    const m = { from: 'user', type: type || 'msg', text, ts: FB.TS }; if (cat) m.cat = cat; if (m.type === 'request') m.status = 'open';
+    const id = await FB.push('tickets/' + tid + '/msgs', m);
+    if (!id) return { ok: false, code: 'denied' };
+    lastSend = Date.now(); return { ok: true };
+  }
+  const SERR = c => c === 'empty' ? L('Bitte schreibe zuerst etwas.', 'Please write something first.') : c === 'offline' ? L('Dafür brauchst du eine Verbindung und musst angemeldet sein.', 'You need a connection and must be signed in for this.') : c === 'wait' ? L('Bitte kurz warten, bevor du noch eine Nachricht sendest.', 'Please wait a moment before sending another message.') : L('Konnte nicht gesendet werden.', 'Could not be sent.');
+  const CAT = { idea: ['💡', 'Update-Wunsch', 'Update wish'], bug: ['🐞', 'Fehler', 'Bug'], other: ['✉️', 'Nachricht', 'Message'] };
+  const bubbles = (msgs, mine) => {
+    const ks = Object.keys(msgs || {}); if (!ks.length) return '<div class="rn">' + h(L('Noch keine Nachrichten.', 'No messages yet.')) + '</div>';
+    return ks.map(k => { const m = msgs[k], me = m.from === 'user';
+      return '<div class="sbub ' + (me ? 'me' : 'dv') + '">' + (me ? '' : '<span class="who">🛠️ ' + h(L('Entwickler', 'Developer')) + '</span>') + (m.cat && CAT[m.cat] ? '<span class="cat">' + CAT[m.cat][0] + ' ' + h(L(CAT[m.cat][1], CAT[m.cat][2])) + '</span><br>' : '') + h(m.text)
+        + (m.type === 'request' && m.status && m.status !== 'open' ? '<br><span class="sst ' + h(m.status) + '">' + (m.status === 'accepted' ? '✓ ' + h(L('Angenommen', 'Accepted')) : '✕ ' + h(L('Abgelehnt', 'Declined'))) + '</span>' : (m.type === 'request' ? '<br><span class="sst">⏳ ' + h(L('Wartet auf Antwort', 'Waiting for reply')) + '</span>' : '')) + '<small>' + h(dt(m.ts)) + '</small></div>'; }).join('');
+  };
+  const subs = {};
+  async function watch(kind, cb) {
+    if (!live()) return; const tid = kind + '_' + R.uid; if (subs[kind] && subs[kind].uid === R.uid) { subs[kind].cb = cb; return; }
+    if (subs[kind] && subs[kind].un) { try { subs[kind].un(); } catch (e) { } }
+    const s = subs[kind] = { uid: R.uid, cb, data: null, un: null }; s.un = await FB.listenLast('tickets/' + tid + '/msgs', 100, v => { s.data = v || {}; if (s.cb) s.cb(s.data); });
+  }
+
+  /* ---------- Einstellungen -> Support ---------- */
+  if (typeof DE !== 'undefined') DE['Support'] = 'Support';
+  if (typeof TAB_ICON !== 'undefined') TAB_ICON['Support'] = '<span class="emo">💬</span>';
+  let cat = 'idea', draft = '', smsg = '', sok = false;
+  const secEl = () => document.querySelector('#sbody section[data-supp]');
+  function renderSupport() {
+    const sec = secEl(); if (!sec) return; const grp = sec.querySelector('.grp'); if (!grp) return;
+    if (!live()) { grp.innerHTML = '<div class="pcard" style="grid-column:1/-1"><div class="pav guest">💬</div><div><div class="pnm">' + h(L('Support', 'Support')) + '</div><div class="rn" style="text-align:left">' + h(L('Melde dich an oder spiele mit Verbindung, um dem Entwickler zu schreiben.', 'Sign in or play online to write to the developer.')) + '</div></div></div>'; return; }
+    const keep = grp.querySelector('#sp-t'); if (keep) draft = keep.value;
+    grp.innerHTML = '<div style="grid-column:1/-1"><p class="rn" style="text-align:left;margin:0 0 8px">' + h(L('Hast du eine Idee, einen Wunsch für ein Update oder einen Fehler gefunden? Schreibe es dem Entwickler. Wenn er deine Anfrage annimmt, bekommst du eine Benachrichtigung.', 'Got an idea, a wish for an update or found a bug? Write to the developer. If he accepts your request you get a notification.')) + '</p>'
+      + '<div class="scomp"><div class="scats">' + Object.keys(CAT).map(k => '<button data-c="' + k + '" class="' + (cat === k ? 'on' : '') + '">' + CAT[k][0] + ' ' + h(L(CAT[k][1], CAT[k][2])) + '</button>').join('') + '</div><textarea id="sp-t" maxlength="' + MAXLEN + '" placeholder="' + h(L('Deine Anfrage …', 'Your request …')) + '"></textarea><div class="scnt" id="sp-n">0 / ' + MAXLEN + '</div><button class="rb pri" data-s="send">📨 ' + h(L('Anfrage senden', 'Send request')) + '</button><div class="rm' + (sok ? ' ok' : '') + '" id="sp-m">' + h(smsg) + '</div></div>'
+      + '<div style="margin:18px 0 6px;font-size:13px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase;color:#8a98ae">' + h(L('Dein Verlauf', 'Your history')) + '</div><div class="sth" id="sp-th"></div></div>';
+    const ta = grp.querySelector('#sp-t'); ta.value = draft; grp.querySelector('#sp-n').textContent = draft.length + ' / ' + MAXLEN;
+    ta.addEventListener('input', () => { draft = ta.value; grp.querySelector('#sp-n').textContent = draft.length + ' / ' + MAXLEN; });
+    fillThread();
+  }
+  function fillThread() { const th = document.getElementById('sp-th'); if (!th) return; const s = subs.support; th.innerHTML = bubbles(s && s.data); th.scrollTop = th.scrollHeight; }
+  if (typeof UI !== 'undefined') {
+    const bs = UI.prototype.buildSettings;
+    UI.prototype.buildSettings = function () {
+      const r = bs.apply(this, arguments);
+      try {
+        const root = this.$('sbody');
+        if (root && !root.querySelector('section[data-supp]')) {
+          const sec = document.createElement('section'); sec.className = 'sec'; sec.dataset.supp = '1';
+          sec.innerHTML = '<h5 data-k="Support">' + T('Support') + '</h5><div class="grp"></div>';
+          const acc = root.querySelector('section[data-acct]'); root.insertBefore(sec, acc ? acc.nextSibling : (root.querySelectorAll('.sec')[1] || null)); noKeys(sec);
+          sec.addEventListener('click', async ev => {
+            const c = ev.target.closest('[data-c]'); if (c) { const t = document.getElementById('sp-t'); if (t) draft = t.value; cat = c.dataset.c; renderSupport(); return; }
+            if (ev.target.closest('[data-s=send]')) {
+              const t = document.getElementById('sp-t'), m = document.getElementById('sp-m'); sok = false; if (m) m.textContent = '…';
+              const r = await send('support', t.value, cat === 'other' ? 'msg' : 'request', cat);
+              if (r.ok) { draft = ''; t.value = ''; smsg = L('Gesendet! Der Entwickler sieht deine Anfrage.', 'Sent! The developer will see your request.'); sok = true; } else { draft = t.value; smsg = SERR(r.code); }
+              renderSupport();
+            }
+          });
+          sec.querySelector('h5').addEventListener('click', () => sec.classList.toggle('closed'));
+          renderSupport(); watch('support', fillThread); this.buildTabs(this._tab | 0);
+        } else { renderSupport(); watch('support', fillThread); }
+      } catch (e) { console.warn('support', e); }
+      return r;
+    };
+  }
+
+  /* ---------- Sperr-Bildschirm ---------- */
+  const LOCK = '<svg viewBox="0 0 150 170" fill="none"><g class="sh"><path d="M40 78V52a35 35 0 0 1 70 0v26" stroke="#c9ced8" stroke-width="13" stroke-linecap="round"/><path d="M40 78V52a35 35 0 0 1 70 0v26" stroke="#8791a3" stroke-width="4" stroke-linecap="round" opacity=".7" transform="translate(2 -1)"/></g><g class="lkb"><rect x="18" y="72" width="114" height="86" rx="16" fill="#d62a35"/><rect x="18" y="72" width="114" height="86" rx="16" fill="url(#lg)"/><circle cx="75" cy="106" r="11" fill="#2a0508"/><rect x="70" y="108" width="10" height="28" rx="4" fill="#2a0508"/></g><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs></svg>';
+  let banKey = '';
+  function renderBan() {
+    let e = document.getElementById('banov'); const on = R.banActive() && !R.dev && !(window.__fastLoad && !window.__acctForce);
+    if (!on) { if (e) { e.style.display = 'none'; banKey = ''; } const g = game(); if (g && g._banPaused) { g.paused = false; g._banPaused = false; } return; }
+    const key = (R.ban.reason || '') + '|' + (R.ban.until || 0); if (!e) { e = document.createElement('div'); e.id = 'banov'; e.className = 'ra'; document.body.appendChild(e); noKeys(e); }
+    e.style.display = 'flex'; const g = game(); if (g && !g.paused) { g.paused = true; g._banPaused = true; }
+    if (key !== banKey) {
+      banKey = key; const u = R.ban.until;
+      e.innerHTML = '<div class="bw"><div class="blk">' + LOCK + '</div><h2>' + h(L('Dein Zugang wurde gesperrt', 'Your access has been blocked')) + '</h2><div class="bm"><span>' + (R.ban.reason ? '📝 ' + h(R.ban.reason) : '🔒 ' + h(L('Vom Entwickler gesperrt', 'Blocked by the developer'))) + '</span><span>⏱ ' + (u ? h(L('bis ', 'until ')) + h(dt(u)) : h(L('dauerhaft', 'permanent'))) + '</span></div>'
+        + '<div class="bcard"><h3>🔓 ' + h(L('Anfrage zur Entsperrung beim Entwickler', 'Request to be unblocked by the developer')) + '</h3><p>' + h(L('Schreibe, warum du wieder entsperrt werden möchtest und was du falsch gemacht hast.', 'Write why you want to be unblocked and what you did wrong.')) + '</p><div class="sth" id="bn-th" style="margin-bottom:10px"></div><div class="scomp"><textarea id="bn-t" maxlength="' + MAXLEN + '" placeholder="' + h(L('Deine Nachricht an den Entwickler …', 'Your message to the developer …')) + '"></textarea><div class="scnt" id="bn-n">0 / ' + MAXLEN + '</div></div><button class="rb pri" id="bn-go">📨 ' + h(L('Anfrage senden', 'Send request')) + '</button><div class="rm" id="bn-m"></div></div></div>';
+      const ta = document.getElementById('bn-t'); ta.addEventListener('input', () => document.getElementById('bn-n').textContent = ta.value.length + ' / ' + MAXLEN);
+      document.getElementById('bn-go').onclick = async () => {
+        const m = document.getElementById('bn-m'); m.className = 'rm'; m.textContent = '…'; const r = await send('unban', ta.value, 'msg');
+        if (r.ok) { ta.value = ''; m.className = 'rm ok'; m.textContent = L('Gesendet. Der Entwickler entscheidet, ob du entsperrt wirst.', 'Sent. The developer will decide whether to unblock you.'); } else m.textContent = SERR(r.code);
+      };
+      watch('unban', v => { const th = document.getElementById('bn-th'); if (th) { th.innerHTML = Object.keys(v || {}).length ? bubbles(v) : ''; th.scrollTop = th.scrollHeight; } });
+    }
+  }
+  R.hooks.ban = renderBan;
+
+  /* ---------- Benachrichtigungen ---------- */
+  const shown = new Set(); let inboxFor = null;
+  function note(kind, text, id) {
+    let box = document.getElementById('rnotes'); if (!box) { box = document.createElement('div'); box.id = 'rnotes'; document.body.appendChild(box); }
+    const ic = kind === 'accepted' ? '✅' : kind === 'declined' ? '✖️' : kind === 'unban' ? '🔓' : '💬', cls = kind === 'accepted' || kind === 'unban' ? 'ok' : kind === 'declined' ? 'no' : '';
+    const el = document.createElement('div'); el.className = 'rnote ' + cls; el.innerHTML = '<i>' + ic + '</i><div><b>' + h(L('Entwickler', 'Developer')) + '</b>' + h(text) + '</div>'; box.appendChild(el);
+    const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 420); }; el.onclick = close; setTimeout(close, kind === 'accepted' ? 14000 : 9000);
+  }
+  const NT = { accepted: () => L('Deine Anfrage für dieses Update wurde angenommen. Eventuell wird das Update heute noch kommen.', 'Your request for this update was accepted. The update may arrive today.'), declined: () => L('Deine Anfrage wurde leider nicht angenommen.', 'Your request was unfortunately not accepted.'), unban: () => L('Du wurdest entsperrt. Willkommen zurück!', 'You have been unblocked. Welcome back!'), reply: () => L('Der Entwickler hat dir geantwortet.', 'The developer replied to you.') };
+  async function inbox() {
+    if (!live() || R.mode === 'guest' && !R.uid) return; if (inboxFor === R.uid) return; inboxFor = R.uid;
+    FB.listenLast('users/' + R.uid + '/inbox', 20, v => {
+      for (const id of Object.keys(v || {})) { const n = v[id]; if (n.read || shown.has(id)) continue; shown.add(id); note(n.kind, (NT[n.kind] || NT.reply)(), id); FB.update('users/' + R.uid + '/inbox/' + id, { read: true }); }
+    });
+  }
+  const iv = setInterval(() => { if (R.uid && R.ready) { inbox(); } }, 1500);
+  R.hooks.identity = () => { try { renderSupport(); watch('support', fillThread); inbox(); } catch (e) { console.warn(e); } };
+  R.sendTicket = send; R.watchTicket = watch;
+})();
+
+;
+/* ---- devpanel.js: Entwickler-Panel (nur im Menue, ohne Spielvorteile) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Bewusst KEINE Spielvorteile: kein Gottmodus, keine Zeitlupe, kein Kartensprung, nicht in der Runde nutzbar.
+   Nur Verwaltung: Seite sperren, Anfragen, Spieler, Sperren, Online, Zugang, Karten. */
+(() => {
+  const R = window.RLAccount; if (!R) return;
+  const FB = R.FB, { h, L, $, toast, noKeys } = R.u;
+  const inMenu = () => document.body.classList.contains('inmenu');
+  const now = () => Date.now();
+  const ago = ts => { if (!ts) return '–'; const s = Math.max(0, (now() - ts) / 1000 | 0); return s < 60 ? L('gerade eben', 'just now') : s < 3600 ? (s / 60 | 0) + ' min' : s < 86400 ? (s / 3600 | 0) + ' h' : (s / 86400 | 0) + ' d'; };
+  const dt = ts => { try { return new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  const hue = s => { let x = 0; for (const c of String(s || '?')) x = (x * 31 + c.charCodeAt(0)) % 360; return x; };
+  const av = (name, o) => { o = o || {}; return '<span class="dav' + (o.dev ? ' dv' : '') + '" style="--h:' + hue(name) + '">' + h(o.guest ? '👤' : String(name || '?').trim().charAt(0).toUpperCase()) + (o.lock ? '<i class="dlk">🔒</i>' : '') + (o.on ? '<i class="don"></i>' : '') + '</span>'; };
+  const banOk = b => !!b && (!b.until || b.until > now());
+
+  const css = document.createElement('style'); css.textContent = `
+#dev2{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;background:radial-gradient(ellipse at 20% 10%,rgba(255,190,60,.10),transparent 55%),radial-gradient(ellipse at 90% 90%,rgba(80,110,230,.14),transparent 55%),rgba(2,4,8,.82);backdrop-filter:blur(10px);font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#e8edf5}
+#dev2 *{box-sizing:border-box}#dev2 .dp{position:relative;width:min(1120px,100%);height:min(92vh,760px);display:flex;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#10151f,#0a0e15);border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 120px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.07);animation:dpin .45s cubic-bezier(.2,.9,.2,1) both}
+@keyframes dpin{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+#dev2 .sd{flex:none;width:224px;padding:18px 12px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,rgba(255,190,60,.07),rgba(0,0,0,.25));border-right:1px solid rgba(255,255,255,.07);overflow:auto}
+#dev2 .br{display:flex;align-items:center;gap:11px;padding:4px 8px 16px}#dev2 .br i{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-size:21px;background:linear-gradient(145deg,#ffd46b,#b8860b);box-shadow:0 8px 22px rgba(255,200,60,.3)}#dev2 .br b{display:block;font-size:15px;letter-spacing:.5px}#dev2 .br small{color:#8392a8;font-size:11.5px}
+#dev2 .nv{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:13px;border:0;background:transparent;color:#aab6c9;font:600 14px system-ui,sans-serif;cursor:pointer;text-align:left;transition:.15s}#dev2 .nv:hover{background:rgba(255,255,255,.06);color:#fff}
+#dev2 .nv.on{background:linear-gradient(135deg,rgba(255,190,60,.2),rgba(255,190,60,.07));color:#ffd46b;box-shadow:inset 0 0 0 1px rgba(255,190,60,.3)}#dev2 .nv span{flex:1}#dev2 .nv .ni{font-size:18px;width:24px;text-align:center}
+#dev2 .bg{min-width:20px;padding:1px 7px;border-radius:999px;background:#e0383e;color:#fff;font-size:11.5px;font-weight:800;text-align:center}#dev2 .bg.g{background:rgba(255,255,255,.12);color:#cfd8e8}
+#dev2 .ft{margin-top:auto;padding:10px 8px 0;font-size:11.5px;color:#66748a;line-height:1.5}
+#dev2 .mn{flex:1;min-width:0;display:flex;flex-direction:column}#dev2 .hd{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid rgba(255,255,255,.07)}#dev2 .hd h2{margin:0;font-size:20px;font-weight:800;flex:1}
+#dev2 .xb{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font-size:16px;cursor:pointer}#dev2 .xb:hover{background:rgba(255,80,80,.25)}
+#dev2 .dvb{flex:1;min-height:0;overflow:auto;padding:20px 22px;scrollbar-width:thin}
+#dev2 .gr{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+#dev2 .cd{position:relative;padding:16px 18px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09)}
+#dev2 .st b{display:block;font-size:34px;font-weight:850;line-height:1.1;letter-spacing:-.5px}#dev2 .st span{display:block;margin-top:4px;color:#93a1b8;font-size:13px}#dev2 .st i{position:absolute;right:14px;top:12px;font-style:normal;font-size:24px;opacity:.9}
+#dev2 .st.red b{color:#ff7378}#dev2 .st.grn b{color:#7dffa3}#dev2 .st.gld b{color:#ffd46b}#dev2 .st.blu b{color:#8fb2ff}
+#dev2 h3{margin:22px 0 10px;font-size:14px;letter-spacing:1.6px;text-transform:uppercase;color:#8392a8;font-weight:750}#dev2 h3:first-child{margin-top:0}
+#dev2 .bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#eef3fb;font:650 14px system-ui,sans-serif;cursor:pointer;transition:.15s}
+#dev2 .bt:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}#dev2 .bt.pri{background:linear-gradient(135deg,#ff4b52,#c4151c);border-color:transparent;box-shadow:0 8px 24px rgba(224,56,62,.35)}#dev2 .bt.grn{background:linear-gradient(135deg,#34c46a,#1b8a45);border-color:transparent}#dev2 .bt.sm{padding:7px 12px;font-size:13px;border-radius:10px}#dev2 .bt[disabled]{opacity:.45;cursor:default;transform:none}
+#dev2 .dav{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(145deg,hsl(var(--h) 68% 52%),hsl(var(--h) 70% 32%))}#dev2 .dav.dv{background:linear-gradient(145deg,#ffd46b,#b8860b);color:#2a1d00}
+#dev2 .dlk{position:absolute;right:-5px;bottom:-4px;font-style:normal;font-size:15px;background:#1a0a0d;border:1.5px solid #ff4b52;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;box-shadow:0 0 12px rgba(255,60,70,.6)}
+#dev2 .don{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#3ddc84;border:2px solid #10151f}
+#dev2 .rw{display:flex;align-items:center;gap:13px;padding:12px 14px;margin:8px 0;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);transition:.15s}#dev2 .rw:hover{background:rgba(255,255,255,.07)}
+#dev2 .rw.bn{background:linear-gradient(135deg,rgba(224,56,62,.14),rgba(255,255,255,.03));border-color:rgba(255,90,100,.3)}
+#dev2 .rw .ib{flex:1;min-width:0}#dev2 .rw .ib b{font-size:15px}#dev2 .rw .ib small{display:block;color:#8d9bb2;margin-top:3px;font-size:12.5px;line-height:1.4}
+#dev2 .pl{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:750;margin-left:6px;background:rgba(255,255,255,.1);color:#cfd8e8;vertical-align:1px}#dev2 .pl.u{background:rgba(60,200,110,.2);color:#8dffa8}#dev2 .pl.g{background:rgba(255,200,60,.18);color:#ffd46b}#dev2 .pl.n{background:rgba(110,140,255,.2);color:#a9c0ff}#dev2 .pl.r{background:rgba(255,80,90,.22);color:#ff9aa0}
+#dev2 .tg{position:relative;flex:none;width:48px;height:27px;border-radius:14px;background:#2a3348;border:0;cursor:pointer;transition:.2s}#dev2 .tg::after{content:'';position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}#dev2 .tg.on{background:#2fb862}#dev2 .tg.on::after{left:24px}
+#dev2 .ip{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(5,8,13,.7);color:#fff;font:15px system-ui,sans-serif;outline:none}#dev2 .ip:focus{border-color:#ffd46b;box-shadow:0 0 0 4px rgba(255,200,60,.15)}
+#dev2 .fl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#dev2 .fl button{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#b4c0d4;font:600 13px system-ui,sans-serif;cursor:pointer}#dev2 .fl button.on{background:rgba(255,190,60,.18);border-color:#ffd46b;color:#ffd46b}
+#dev2 .em{padding:44px 10px;text-align:center;color:#6c7a91}#dev2 .em i{display:block;font-style:normal;font-size:44px;margin-bottom:8px;opacity:.7}
+#dev2 .hero{display:flex;align-items:center;gap:18px;padding:20px 22px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,rgba(60,200,110,.14),rgba(255,255,255,.02))}#dev2 .hero.lk{background:linear-gradient(135deg,rgba(224,56,62,.22),rgba(255,255,255,.02));border-color:rgba(255,90,100,.4)}
+#dev2 .hero .hi{flex:none;width:62px;height:62px;border-radius:19px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.08)}#dev2 .hero .tx{flex:1}#dev2 .hero .tx b{font-size:19px;display:block}#dev2 .hero .tx small{color:#9aa8bd;font-size:13px;line-height:1.5}
+#dev2 .bars{display:flex;align-items:flex-end;gap:4px;height:96px;margin-top:6px}#dev2 .bars i{flex:1;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#ffd46b,#b8860b);opacity:.9;position:relative}#dev2 .bars i:hover{opacity:1}
+#dev2 .ax{display:flex;justify-content:space-between;color:#66748a;font-size:11px;margin-top:5px}
+/* Anfragen */
+#dev2 .ib2{display:flex;flex:1;gap:14px;min-height:0}#dev2 .tl{flex:none;width:300px;display:flex;flex-direction:column;min-height:0}#dev2 .tl .ls{flex:1;overflow:auto;scrollbar-width:thin}
+#dev2 .th{display:flex;gap:11px;align-items:center;padding:11px 12px;margin:5px 0;border-radius:14px;cursor:pointer;border:1px solid transparent;background:rgba(255,255,255,.035)}#dev2 .th:hover{background:rgba(255,255,255,.07)}#dev2 .th.on{background:rgba(255,190,60,.12);border-color:rgba(255,190,60,.4)}
+#dev2 .th .ib{flex:1;min-width:0}#dev2 .th b{font-size:14px}#dev2 .th small{display:block;color:#8d9bb2;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}#dev2 .th .ud{width:10px;height:10px;border-radius:50%;background:#ff4b52;box-shadow:0 0 10px #ff4b52}
+#dev2 .cv{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);min-height:0}#dev2 .cv .ch{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+#dev2 .cv .ms{flex:1;overflow:auto;padding:12px 16px;scrollbar-width:thin}#dev2 .cv .cp{display:flex;gap:10px;padding:12px;border-top:1px solid rgba(255,255,255,.07)}#dev2 .cv .cp textarea{flex:1;min-height:46px;max-height:120px;resize:none;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(5,8,13,.7);color:#fff;font:14.5px system-ui,sans-serif;outline:none}
+#dev2 .mb{max-width:82%;margin:7px 0;padding:10px 13px;border-radius:15px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}#dev2 .mb.us{background:rgba(255,255,255,.08);border-bottom-left-radius:5px}#dev2 .mb.me{margin-left:auto;background:linear-gradient(135deg,#7a5c12,#4a3808);border-bottom-right-radius:5px}
+#dev2 .mb small{display:block;opacity:.55;font-size:11px;margin-top:4px}#dev2 .mb .ac{display:flex;gap:8px;margin-top:9px}#dev2 .mb .cat{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.12);margin-bottom:5px}
+#dev2 .mb .sst{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.1)}#dev2 .mb .sst.accepted{background:rgba(60,200,110,.22);color:#8dffa8}#dev2 .mb .sst.declined{background:rgba(255,90,90,.2);color:#ff9aa0}
+#dev2 .note{margin-top:10px;padding:12px 14px;border-radius:13px;background:rgba(110,140,255,.1);border:1px solid rgba(110,140,255,.25);color:#b8c8ff;font-size:12.5px;line-height:1.5}
+/* Dialog */
+#dev2 .dg{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(2,4,8,.72);backdrop-filter:blur(5px);padding:16px}#dev2 .dg .bx{width:min(440px,100%);padding:22px;border-radius:20px;background:#121823;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px #000;animation:dpin .3s both}#dev2 .dg h4{margin:0 0 4px;font-size:18px}#dev2 .dg p{margin:0 0 12px;color:#93a1b8;font-size:13.5px}
+#dev2 .dg .fl button{flex:1;text-align:center}
+@media(max-width:760px){#dev2 .dp{flex-direction:column;height:96vh;border-radius:18px}#dev2 .sd{width:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:6px}#dev2 .br,#dev2 .ft{display:none}#dev2 .nv{padding:9px 12px;white-space:nowrap}#dev2 .nv .ni{width:auto}#dev2 .dvb{padding:14px}#dev2 .ib2{flex-direction:column}#dev2 .tl{width:auto;max-height:36%}#dev2 .mb{max-width:94%}}
+`; document.head.appendChild(css);
+
+  /* ---------- Zustand ---------- */
+  const S = { sec: 'ov', logs: {}, pres: {}, bans: {}, tks: {}, msgs: {}, tid: null, f: 'all', q: '', tf: 'all', un: [], mun: null, open: false };
+  const NAV = [['ov', '📊', 'Übersicht', 'Overview'], ['req', '📨', 'Anfragen', 'Requests'], ['pl', '👥', 'Spieler', 'Players'], ['bn', '🔒', 'Gesperrt', 'Blocked'], ['on', '🟢', 'Online', 'Online'], ['site', '⚙️', 'Seite & Zugang', 'Site & access']];
+  const root = () => document.getElementById('dev2');
+  const live = ts => ts && now() - ts < 150000;
+  const onlineList = () => Object.entries(S.pres || {}).filter(([, v]) => v && live(v.ts));
+  const banList = () => Object.entries(S.bans || {}).filter(([, b]) => banOk(b));
+  const tkList = () => Object.entries(S.tks || {}).map(([id, t]) => Object.assign({ id }, t)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const unread = () => tkList().filter(t => t.unread && t.status !== 'closed').length;
+
+  /* ---------- Rahmen ---------- */
+  function frame() {
+    let e = root(); if (!e) { e = document.createElement('div'); e.id = 'dev2'; document.body.appendChild(e); noKeys(e); e.addEventListener('click', onClick); e.addEventListener('input', onInput); }
+    e.style.display = 'flex';
+    e.innerHTML = '<div class="dp"><nav class="sd"><div class="br"><i>🛠️</i><div><b>' + h(L('ENTWICKLER', 'DEVELOPER')) + '</b><small>' + h(R.name) + '</small></div></div><div id="dv-nav"></div><div class="ft">' + h(L('Nur im Menü verfügbar – in der Runde gibt es keine Entwickler-Vorteile.', 'Menu only – no developer advantages during a round.')) + '</div></nav><div class="mn"><div class="hd"><h2 id="dv-t"></h2><button class="xb" data-a="close">✕</button></div><div class="dvb" id="dv-b"></div></div></div>';
+    nav(); show(S.sec);
+  }
+  function nav() {
+    const n = document.getElementById('dv-nav'); if (!n) return;
+    const cnt = { req: unread(), bn: banList().length, on: onlineList().length };
+    n.innerHTML = NAV.map(x => '<button class="nv' + (S.sec === x[0] ? ' on' : '') + '" data-s="' + x[0] + '"><b class="ni">' + x[1] + '</b><span>' + h(L(x[2], x[3])) + '</span>' + (cnt[x[0]] ? '<em class="bg' + (x[0] === 'req' ? '' : ' g') + '">' + cnt[x[0]] + '</em>' : '') + '</button>').join('');
+  }
+  function show(sec) {
+    S.sec = sec; nav(); const t = NAV.find(x => x[0] === sec); document.getElementById('dv-t').textContent = t[1] + '  ' + L(t[2], t[3]);
+    const b = document.getElementById('dv-b'); b.style.padding = sec === 'req' ? '14px 16px' : ''; b.style.overflow = sec === 'req' ? 'hidden' : ''; b.style.display = sec === 'req' ? 'flex' : '';
+    ({ ov: skOv, req: skReq, pl: skPl, bn: skBn, on: skOn, site: skSite })[sec](b); refresh();
+  }
+  function refresh() {
+    if (!S.open) return; nav();
+    ({ ov: fillOv, req: fillReq, pl: fillPl, bn: fillBn, on: fillOn, site: fillSite })[S.sec]();
+  }
+  R.hooks.refresh = refresh;
+
+  /* ---------- Übersicht ---------- */
+  const skOv = b => { b.innerHTML = '<div id="ov-h"></div><h3>' + h(L('Heute', 'Today')) + '</h3><div class="gr" id="ov-s"></div><h3>' + h(L('Anmeldungen der letzten 24 Stunden', 'Sign-ins in the last 24 hours')) + '</h3><div class="cd"><div class="bars" id="ov-c"></div><div class="ax"><span>' + h(L('vor 24 Std.', '24 h ago')) + '</span><span>' + h(L('jetzt', 'now')) + '</span></div></div><h3>' + h(L('Zuletzt angemeldet', 'Latest sign-ins')) + '</h3><div id="ov-l"></div>'; };
+  function fillOv() {
+    const L24 = Object.values(S.logs || {}).filter(x => x && x.ts && now() - x.ts < 86400000), on = onlineList(), bans = banList();
+    const reg = L24.filter(x => x.type === 'register').length, gs = L24.filter(x => x.type === 'guest').length, ac = L24.filter(x => x.type === 'login' || x.type === 'register').length;
+    const e = $('ov-h'); if (!e) return;
+    e.innerHTML = '<div class="hero' + (R.locked ? ' lk' : '') + '"><div class="hi">' + (R.locked ? '🔒' : '🟢') + '</div><div class="tx"><b>' + h(R.locked ? L('Webseite ist gesperrt', 'Website is locked') : L('Webseite ist online', 'Website is online')) + '</b><small>' + h(R.locked ? L('Alle sehen den Wartungsbildschirm, nur du kannst entsperren.', 'Everyone sees the maintenance screen, only you can unlock.') : L('Alles läuft. Mit einem Klick sperrst du die Seite für alle.', 'All good. One click locks the site for everyone.')) + '</small></div><button class="bt ' + (R.locked ? 'grn' : 'pri') + '" data-a="lock">' + (R.locked ? '🔓 ' + h(L('Entsperren', 'Unlock')) : '🔒 ' + h(L('Sperren', 'Lock'))) + '</button></div>';
+    $('ov-s').innerHTML = [['grn', '🟢', on.length, L('Online jetzt', 'Online now')], ['gld', '🔑', ac, L('Konto-Logins', 'Account sign-ins')], ['blu', '👤', gs, L('Gäste', 'Guests')], ['grn', '✨', reg, L('Neue Konten', 'New accounts')], ['red', '📨', unread(), L('Offene Anfragen', 'Open requests')], ['red', '🔒', bans.length, L('Gesperrt', 'Blocked')]].map(c => '<div class="cd st ' + c[0] + '"><i>' + c[1] + '</i><b>' + c[2] + '</b><span>' + h(c[3]) + '</span></div>').join('');
+    const bins = new Array(24).fill(0); for (const x of L24) { const k = 23 - Math.min(23, (now() - x.ts) / 3600000 | 0); bins[k]++; } const mx = Math.max(1, ...bins);
+    $('ov-c').innerHTML = bins.map((v, i) => '<i style="height:' + Math.max(3, v / mx * 100) + '%" title="' + v + '"></i>').join('');
+    const last = Object.keys(S.logs || {}).reverse().slice(0, 6);
+    $('ov-l').innerHTML = last.length ? last.map(k => rowLog(S.logs[k], k, true)).join('') : '<div class="em"><i>🕓</i>' + h(L('Noch keine Anmeldungen.', 'No sign-ins yet.')) + '</div>';
+  }
+
+  /* ---------- Spieler ---------- */
+  const devIco = x => x.kind === 'Handy' ? '📱' : x.kind === 'Tablet' ? '📲' : '💻';
+  function rowLog(x, k, slim) {
+    const bn = banOk(S.bans && S.bans[x.uid]), on = !!(S.pres && S.pres[x.uid] && live(S.pres[x.uid].ts));
+    return '<div class="rw' + (bn ? ' bn' : '') + '">' + av(x.name, { lock: bn, on, dev: x.dev, guest: x.type === 'guest' }) + '<div class="ib"><b>' + h(x.name) + '</b><span class="pl ' + (x.type === 'guest' ? 'g' : x.type === 'register' ? 'n' : 'u') + '">' + h(x.dev ? L('Entwickler', 'Developer') : x.type === 'guest' ? L('Gast', 'Guest') : x.type === 'register' ? L('Neu', 'New') : L('Konto', 'Account')) + '</span>' + (bn ? '<span class="pl r">🔒 ' + h(L('Gesperrt', 'Blocked')) + '</span>' : '') + '<small>' + devIco(x) + ' ' + h(x.model ? x.model + ' · ' : '') + h(x.os) + ' · ' + h(x.browser) + ' · ' + h(x.screen) + '<br>' + h(dt(x.ts)) + ' (' + h(ago(x.ts)) + ')</small></div>'
+      + (slim || !x.uid || x.uid === R.uid || R.devUids.includes(x.uid) ? '' : (bn ? '<button class="bt sm grn" data-a="unban" data-u="' + h(x.uid) + '" data-n="' + h(x.name) + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button>' : '<button class="bt sm pri" data-a="ban" data-u="' + h(x.uid) + '" data-n="' + h(x.name) + '">🔒 ' + h(L('Sperren', 'Block')) + '</button>')) + '</div>';
+  }
+  const skPl = b => { b.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><input class="ip" id="pl-q" style="flex:1;min-width:180px" placeholder="🔎 ' + h(L('Name oder Gerät suchen …', 'Search name or device …')) + '" value="' + h(S.q) + '"><button class="bt" data-a="csv">⬇ CSV</button></div><div class="fl" id="pl-f"></div><div id="pl-l"></div>'; };
+  function fillPl() {
+    const f = $('pl-f'); if (!f) return; const F = [['all', L('Alle', 'All')], ['acc', L('Konten', 'Accounts')], ['gst', L('Gäste', 'Guests')], ['new', L('Neu', 'New')], ['blk', L('Gesperrt', 'Blocked')]];
+    f.innerHTML = F.map(x => '<button data-f="' + x[0] + '" class="' + (S.f === x[0] ? 'on' : '') + '">' + h(x[1]) + '</button>').join('');
+    const q = S.q.toLowerCase(), ks = Object.keys(S.logs || {}).reverse().filter(k => { const x = S.logs[k]; if (!x) return false; if (S.f === 'acc' && x.type === 'guest') return false; if (S.f === 'gst' && x.type !== 'guest') return false; if (S.f === 'new' && x.type !== 'register') return false; if (S.f === 'blk' && !banOk(S.bans[x.uid])) return false; return !q || (x.name + ' ' + x.model + ' ' + x.os + ' ' + x.browser + ' ' + x.kind).toLowerCase().includes(q); });
+    $('pl-l').innerHTML = ks.length ? ks.map(k => rowLog(S.logs[k], k)).join('') : '<div class="em"><i>🔍</i>' + h(L('Keine Treffer.', 'No matches.')) + '</div>';
+  }
+
+  /* ---------- Gesperrt ---------- */
+  const skBn = b => { b.innerHTML = '<div id="bn-l"></div>'; };
+  function fillBn() {
+    const l = banList(), e = $('bn-l'); if (!e) return;
+    e.innerHTML = l.length ? l.map(([u, bn]) => { const tk = S.tks['unban_' + u]; return '<div class="rw bn">' + av(bn.name, { lock: true }) + '<div class="ib"><b>' + h(bn.name || u) + '</b><span class="pl r">' + (bn.until ? '⏱ ' + h(L('bis ', 'until ')) + h(dt(bn.until)) : '♾ ' + h(L('dauerhaft', 'permanent'))) + '</span>' + (tk && tk.unread ? '<span class="pl g">📨 ' + h(L('Entsperr-Anfrage', 'Unblock request')) + '</span>' : '') + '<small>' + h(bn.reason || L('Kein Grund angegeben', 'No reason given')) + ' · ' + h(dt(bn.ts)) + '</small></div>' + (tk ? '<button class="bt sm" data-a="open" data-t="unban_' + h(u) + '">💬</button>' : '') + '<button class="bt sm grn" data-a="unban" data-u="' + h(u) + '" data-n="' + h(bn.name || '') + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button></div>'; }).join('') : '<div class="em"><i>🔓</i>' + h(L('Niemand ist gesperrt.', 'Nobody is blocked.')) + '<br><small>' + h(L('Gesperrt wird über die Spielerliste.', 'Blocking is done from the players list.')) + '</small></div>';
+  }
+
+  /* ---------- Online ---------- */
+  const skOn = b => { b.innerHTML = '<div id="on-l"></div>'; };
+  function fillOn() {
+    const l = onlineList().sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)), e = $('on-l'); if (!e) return;
+    e.innerHTML = l.length ? '<div class="gr">' + l.map(([u, v]) => '<div class="cd" style="text-align:center">' + '<div style="display:flex;justify-content:center;margin-bottom:8px">' + av(v.name, { on: true, dev: v.dev, guest: v.guest, lock: banOk(S.bans[u]) }) + '</div><b>' + h(v.name) + '</b><div style="margin-top:4px"><span class="pl ' + (v.dev ? 'g' : v.guest ? '' : 'u') + '">' + h(v.dev ? L('Entwickler', 'Developer') : v.guest ? L('Gast', 'Guest') : L('Konto', 'Account')) + '</span></div><small style="color:#8d9bb2;display:block;margin-top:6px">' + h(ago(v.ts)) + '</small></div>').join('') + '</div><div class="note">' + h(L('Als online gilt, wer sich in den letzten 2,5 Minuten gemeldet hat.', 'Counted as online: seen in the last 2.5 minutes.')) + '</div>' : '<div class="em"><i>😴</i>' + h(L('Gerade ist niemand online.', 'Nobody is online right now.')) + '</div>';
+  }
+
+  /* ---------- Seite & Zugang ---------- */
+  const tg = (id, on) => '<button class="tg' + (on ? ' on' : '') + '" data-t="' + h(id) + '"></button>';
+  const skSite = b => { b.innerHTML = '<div id="si-h"></div><h3>' + h(L('Zugang', 'Access')) + '</h3><div id="si-a"></div><h3>' + h(L('Karten für alle sperren', 'Disable maps for everyone')) + '</h3><div class="gr" id="si-m"></div><div class="note">' + h(L('Gesperrte Karten sind für alle gesperrt – auch für dich. Du hast keine Vorteile.', 'Disabled maps are disabled for everyone – including you. You get no advantages.')) + '</div>'; };
+  function fillSite() {
+    if (!$('si-h')) return;
+    $('si-h').innerHTML = '<div class="hero' + (R.locked ? ' lk' : '') + '"><div class="hi">' + (R.locked ? '🔒' : '🛠️') + '</div><div class="tx"><b>' + h(L('Wartungsmodus', 'Maintenance mode')) + '</b><small>' + h(L('Sperrt die ganze Webseite mit der Meldung „Großes Update“. Du siehst unten rechts den Knopf zum Entsperren.', 'Locks the whole site with the “big update” screen. You get the unlock button bottom right.')) + '</small></div><button class="bt ' + (R.locked ? 'grn' : 'pri') + '" data-a="lock">' + (R.locked ? '🔓 ' + h(L('Entsperren', 'Unlock')) : '🔒 ' + h(L('Seite sperren', 'Lock site'))) + '</button></div>';
+    $('si-a').innerHTML = [['guests', '👤', L('Gast-Zugang', 'Guest access'), L('Aus = niemand kommt als Gast herein.', 'Off = nobody can enter as a guest.'), R.flags.guests !== false], ['register', '✨', L('Neue Konten', 'New accounts'), L('Aus = nur bestehende Konten können sich anmelden.', 'Off = only existing accounts can sign in.'), R.flags.register !== false]].map(x => '<div class="rw"><div class="dav" style="--h:40">' + x[1] + '</div><div class="ib"><b>' + h(x[2]) + '</b><small>' + h(x[3]) + '</small></div>' + tg(x[0], x[4]) + '</div>').join('');
+    const ks = typeof MAP_ORDER !== 'undefined' ? MAP_ORDER : [];
+    $('si-m').innerHTML = ks.map((k, i) => { const off = !!(R.disabled && R.disabled[k]), nm = MAP_INFO[k] && MAP_INFO[k].name ? (typeof T === 'function' ? T(MAP_INFO[k].name) : MAP_INFO[k].name) : k; return '<div class="cd" style="display:flex;align-items:center;gap:10px;padding:11px 14px;' + (off ? 'border-color:rgba(255,90,100,.4)' : '') + '"><span style="flex:1;font-size:14px"><small style="color:#6c7a91">' + String(i + 1).padStart(2, '0') + '</small> ' + h(nm) + (off ? ' 🔒' : '') + '</span>' + tg('map:' + k, !off) + '</div>'; }).join('');
+  }
+
+  /* ---------- Anfragen ---------- */
+  const skReq = b => { b.innerHTML = '<div class="ib2"><div class="tl"><div class="fl" id="rq-f" style="margin-top:0"></div><div class="ls" id="rq-l"></div></div><div class="cv" id="rq-c"></div></div>'; };
+  const tkMatch = t => S.tf === 'all' || (S.tf === 'open' && t.unread && t.status !== 'closed') || (S.tf === 'unban' && t.kind === 'unban');
+  function fillReq() {
+    const f = $('rq-f'); if (!f) return; f.innerHTML = [['all', L('Alle', 'All')], ['open', L('Offen', 'Open')], ['unban', L('Entsperrung', 'Unblock')]].map(x => '<button data-tf="' + x[0] + '" class="' + (S.tf === x[0] ? 'on' : '') + '">' + h(x[1]) + '</button>').join('');
+    const l = tkList().filter(tkMatch);
+    $('rq-l').innerHTML = l.length ? l.map(t => '<div class="th' + (S.tid === t.id ? ' on' : '') + '" data-a="open" data-t="' + h(t.id) + '">' + av(t.name, { lock: t.kind === 'unban' && banOk(S.bans[t.uid]) }) + '<div class="ib"><b>' + h(t.name) + '</b> <span class="pl ' + (t.kind === 'unban' ? 'r' : 'n') + '">' + h(t.kind === 'unban' ? '🔓' : '💬') + '</span><small>' + h(ago(t.ts)) + '</small></div>' + (t.unread && t.status !== 'closed' ? '<i class="ud"></i>' : '') + '</div>').join('') : '<div class="em"><i>📭</i>' + h(L('Keine Anfragen.', 'No requests.')) + '</div>';
+    fillConv();
+  }
+  function fillConv() {
+    const c = $('rq-c'); if (!c) return; const t = S.tks[S.tid];
+    if (!t) { c.innerHTML = '<div class="em" style="margin:auto"><i>💬</i>' + h(L('Wähle links eine Anfrage.', 'Pick a request on the left.')) + '<div class="note" style="max-width:340px;margin:14px auto 0">' + h(L('Du kannst nur antworten, wenn dir ein Spieler zuerst geschrieben hat.', 'You can only reply when a player wrote to you first.')) + '</div></div>'; return; }
+    const keepTa = c.querySelector('textarea'), draft = keepTa ? keepTa.value : '', same = c.dataset.tid === S.tid;
+    if (!same) {
+      const bn = banOk(S.bans[t.uid]);
+      c.innerHTML = '<div class="ch">' + av(t.name, { lock: bn }) + '<div style="flex:1;min-width:0"><b style="font-size:16px">' + h(t.name) + '</b> <span class="pl ' + (t.kind === 'unban' ? 'r' : 'n') + '">' + h(t.kind === 'unban' ? L('Entsperr-Anfrage', 'Unblock request') : L('Support', 'Support')) + '</span><br><small style="color:#8d9bb2">' + h(t.uid) + '</small></div>' + (t.kind === 'unban' ? '<span id="rq-ub"></span>' : '') + '</div><div class="ms" id="rq-m"></div><div class="cp"><textarea id="rq-t" maxlength="600" placeholder="' + h(L('Antwort schreiben …', 'Write a reply …')) + '"></textarea><button class="bt pri" data-a="reply">➤</button></div>';
+      c.dataset.tid = S.tid;
+    }
+    if (t.kind === 'unban') { const bn = banOk(S.bans[t.uid]), u = $('rq-ub'); if (u) u.innerHTML = bn ? '<button class="bt grn sm" data-a="unban" data-u="' + h(t.uid) + '" data-n="' + h(t.name) + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button>' : '<span class="pl u">' + h(L('Nicht gesperrt', 'Not blocked')) + '</span>'; }
+    const m = $('rq-m'), atEnd = m.scrollHeight - m.scrollTop - m.clientHeight < 80 || !same; const ms = S.msgs || {};
+    m.innerHTML = Object.keys(ms).map(id => { const x = ms[id], me = x.from === 'dev'; return '<div class="mb ' + (me ? 'me' : 'us') + '">' + (x.cat ? '<span class="cat">' + h(({ idea: '💡 ', bug: '🐞 ', other: '✉️ ' })[x.cat] || '') + h(({ idea: L('Update-Wunsch', 'Update wish'), bug: L('Fehler', 'Bug'), other: L('Nachricht', 'Message') })[x.cat] || '') + '</span><br>' : '') + h(x.text)
+      + (x.type === 'request' ? (x.status === 'accepted' ? '<br><span class="sst accepted">✓ ' + h(L('Angenommen', 'Accepted')) + '</span>' : x.status === 'declined' ? '<br><span class="sst declined">✕ ' + h(L('Abgelehnt', 'Declined')) + '</span>' : '<div class="ac"><button class="bt grn sm" data-a="acc" data-m="' + h(id) + '">✓ ' + h(L('Akzeptieren', 'Accept')) + '</button><button class="bt sm" data-a="dec" data-m="' + h(id) + '">✕ ' + h(L('Ablehnen', 'Decline')) + '</button></div>') : '') + '<small>' + h(dt(x.ts)) + '</small></div>'; }).join('') || '<div class="rn">…</div>';
+    if (atEnd) m.scrollTop = m.scrollHeight; const ta = $('rq-t'); if (ta && draft) ta.value = draft;
+  }
+  async function openThread(tid) {
+    S.tid = tid; S.msgs = {}; if (S.mun) { try { S.mun(); } catch (e) { } S.mun = null; }
+    const c = $('rq-c'); if (c) delete c.dataset.tid;
+    fillReq(); const t = S.tks[tid]; if (t && t.unread) FB.update('tickets/' + tid, { unread: false });
+    S.mun = await FB.listenLast('tickets/' + tid + '/msgs', 200, v => { S.msgs = v || {}; fillConv(); });
+  }
+  async function notify(t, kind, extra) { return FB.push('users/' + t.uid + '/inbox', Object.assign({ kind, tid: t.id, ts: FB.TS, read: false }, extra || {})); }
+  async function decide(mid, ok) {
+    const t = S.tks[S.tid]; if (!t) return; t.id = S.tid;
+    const r = await FB.update('tickets/' + S.tid + '/msgs/' + mid, { status: ok ? 'accepted' : 'declined' }); if (!r) { toast(L('Konnte nicht gespeichert werden.', 'Could not save.')); return; }
+    await FB.update('tickets/' + S.tid, { status: 'answered', unread: false }); await notify(t, ok ? 'accepted' : 'declined');
+    toast(ok ? L('Angenommen – der Spieler wurde benachrichtigt.', 'Accepted – the player was notified.') : L('Abgelehnt – der Spieler wurde benachrichtigt.', 'Declined – the player was notified.'));
+  }
+  async function reply() {
+    const ta = $('rq-t'), t = S.tks[S.tid]; if (!ta || !t) return; const text = ta.value.trim().slice(0, 600); if (!text) return; t.id = S.tid;
+    const id = await FB.push('tickets/' + S.tid + '/msgs', { from: 'dev', type: 'msg', text, ts: FB.TS }); if (!id) { toast(L('Konnte nicht gesendet werden.', 'Could not send.')); return; }
+    ta.value = ''; await FB.update('tickets/' + S.tid, { ts: FB.TS, status: 'answered', unread: false }); await notify(t, 'reply');
+  }
+
+  /* ---------- Sperren / Entsperren ---------- */
+  function banDlg(uid, name) {
+    const p = root().querySelector('.dp'); let g = p.querySelector('.dg'); if (g) g.remove(); g = document.createElement('div'); g.className = 'dg';
+    let dur = 86400000;
+    g.innerHTML = '<div class="bx"><h4>🔒 ' + h(L('Spieler sperren', 'Block player')) + '</h4><p><b>' + h(name) + '</b></p><input class="ip" id="bd-r" maxlength="80" placeholder="' + h(L('Grund (optional) – sieht der Spieler', 'Reason (optional) – the player sees it')) + '"><div class="fl" id="bd-d">' + [[3600000, L('1 Stunde', '1 hour')], [86400000, L('1 Tag', '1 day')], [604800000, L('7 Tage', '7 days')], [0, L('Dauerhaft', 'Permanent')]].map(x => '<button data-d="' + x[0] + '" class="' + (x[0] === dur ? 'on' : '') + '">' + h(x[1]) + '</button>').join('') + '</div><div style="display:flex;gap:10px;margin-top:12px"><button class="bt" data-x="no" style="flex:1">' + h(L('Abbrechen', 'Cancel')) + '</button><button class="bt pri" data-x="ok" style="flex:1">🔒 ' + h(L('Sperren', 'Block')) + '</button></div></div>';
+    p.appendChild(g); noKeys(g);
+    g.addEventListener('click', async ev => {
+      const d = ev.target.closest('[data-d]'); if (d) { dur = +d.dataset.d; g.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', b === d)); return; }
+      const x = ev.target.closest('[data-x]'); if (!x) { if (ev.target === g) g.remove(); return; } ev.stopPropagation();
+      if (x.dataset.x === 'ok') { const ok = await FB.set('bans/' + uid, { name, reason: $('bd-r').value.trim().slice(0, 80), ts: FB.TS, by: R.name, until: dur ? now() + dur : 0 }); toast(ok ? L('Gesperrt.', 'Blocked.') : L('Konnte nicht gesperrt werden.', 'Could not block.')); }
+      g.remove();
+    });
+    setTimeout(() => { try { $('bd-r').focus(); } catch (e) { } }, 50);
+  }
+  async function unban(uid, name) {
+    const ok = await FB.remove('bans/' + uid); if (!ok) { toast(L('Konnte nicht entsperrt werden.', 'Could not unblock.')); return; }
+    const tid = 'unban_' + uid, t = S.tks[tid]; toast(L('Entsperrt: ', 'Unblocked: ') + name);
+    if (t) { await FB.push('tickets/' + tid + '/msgs', { from: 'dev', type: 'msg', text: L('Du wurdest entsperrt.', 'You have been unblocked.'), ts: FB.TS }); await FB.update('tickets/' + tid, { ts: FB.TS, status: 'closed', unread: false }); await notify({ uid, id: tid }, 'unban'); }
+  }
+
+  /* ---------- CSV ---------- */
+  function csv() {
+    const ks = Object.keys(S.logs || {}).reverse(), q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+    const rows = [['Zeit', 'Name', 'Typ', 'Geraet', 'Modell', 'System', 'Browser', 'Bildschirm', 'Sprache', 'Version', 'UID']].concat(ks.map(k => { const x = S.logs[k]; return [new Date(x.ts || 0).toISOString(), x.name, x.type, x.kind, x.model, x.os, x.browser, x.screen, x.lang, x.ver, x.uid]; }));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(';')).join('\n')], { type: 'text/csv' })); a.download = 'ragdoll-lab-logins.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* ---------- Ereignisse ---------- */
+  async function toggle(id) {
+    if (id === 'guests' || id === 'register') { const f = Object.assign({}, R.flags); f[id] = !(f[id] !== false); await FB.set('site/flags', { guests: f.guests !== false, register: f.register !== false }); return; }
+    if (id.startsWith('map:')) { const k = id.slice(4), d = Object.assign({}, R.disabled); if (d[k]) delete d[k]; else d[k] = true; await FB.set('site/disabled', Object.keys(d).length ? d : null); }
+  }
+  function onClick(ev) {
+    const t = ev.target.closest('[data-a],[data-s],[data-f],[data-tf],[data-t]'); if (!t) { return; }
+    if (ev.target.closest('.dg')) return;
+    if (t.dataset.s) return show(t.dataset.s);
+    if (t.dataset.f) { S.f = t.dataset.f; return fillPl(); }
+    if (t.dataset.tf) { S.tf = t.dataset.tf; return fillReq(); }
+    if (t.dataset.t && !t.dataset.a) return toggle(t.dataset.t);
+    switch (t.dataset.a) {
+      case 'close': return close();
+      case 'lock': return R.setLock(!R.locked);
+      case 'csv': return csv();
+      case 'ban': return banDlg(t.dataset.u, t.dataset.n);
+      case 'unban': return unban(t.dataset.u, t.dataset.n);
+      case 'open': if (S.sec !== 'req') { S.sec = 'req'; show('req'); } return openThread(t.dataset.t);
+      case 'acc': return decide(t.dataset.m, true);
+      case 'dec': return decide(t.dataset.m, false);
+      case 'reply': return reply();
+    }
+  }
+  function onInput(ev) { if (ev.target.id === 'pl-q') { S.q = ev.target.value; fillPl(); } }
+
+  /* ---------- Öffnen / Schließen ---------- */
+  async function open() {
+    if (!R.dev) return;
+    if (!inMenu()) { toast(L('Das Entwickler-Panel gibt es nur im Menü – nicht in der Runde.', 'The developer panel is only available in the menu – not during a round.'), 4200); return; }
+    if (S.open) return; S.open = true;
+    for (const u of S.un) { try { u(); } catch (e) { } } S.un = [];
+    S.un.push(await FB.listenLast('logins', 300, v => { S.logs = v || {}; refresh(); }));
+    S.un.push(await FB.listen('presence', v => { S.pres = v || {}; refresh(); }));
+    S.un.push(await FB.listen('bans', v => { S.bans = v || {}; refresh(); }));
+    S.un.push(await FB.listenLast('tickets', 120, v => { S.tks = v || {}; refresh(); }));
+    S.tick = setInterval(refresh, 30000); frame();
+  }
+  function close() {
+    S.open = false; clearInterval(S.tick); const e = root(); if (e) e.style.display = 'none';
+    for (const u of S.un) { try { u(); } catch (x) { } } S.un = []; if (S.mun) { try { S.mun(); } catch (x) { } S.mun = null; } S.tid = null;
+  }
+  R.hooks.panel = open;
+  new MutationObserver(() => { if (S.open && !inMenu()) close(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('keydown', e => { if (R.dev && e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); S.open ? close() : open(); } if (S.open && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
+})();
+
+;
+/* ---- blood2.js: fliessendes Blut (Straehnen statt Punkte) + Verbluten ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* - Jede Wunde laesst einen steten Strom winziger Tropfen austreten; die Tropfen ziehen beim Fallen eine Spur (Strang),
+     Menge und Dicke folgen der Wunde: kleine Wunde = wenig, grosse/arterielle Wunde = kraeftiger Strahl.
+   - Ein Teil des Blutes laeuft am Koerper entlang und rinnt als Faden vom tiefsten Punkt (haengende Figur, Haende, Fuesse).
+   - Verbluten: Der Blutverlust kostet Leben (ml/s -> Gesundheit), solange "Figur kann k.o. gehen" an ist. */
+{
+  const BLEED_DIV = 3600;          // ml Blutverlust (bei 'Normal'), die ungefaehr einem vollen Leben entsprechen
+  const BP = Blood.prototype;
+
+  BP.bleed = function (dt, lv) {
+    const br = this.brain, hold = (br.mods && br.mods.wound > 0.3) ? 0.55 : 1, P = this._p, N = this._n, press = this.pressure;
+    const rf = clamp((1 - this.lost / (BLOOD_TOTAL * lv.rate)) / 0.45, 0.03, 1);
+    let tot = 0;
+    for (let k = 0; k < this.wounds.length; k++) {
+      const w = this.wounds[k], b = w.b;
+      w.rate *= Math.exp(-dt / w.tau);
+      if (w.rate < 0.02) continue;
+      const flow = w.rate * lv.rate * hold * rf * (w.art ? 0.12 + 0.88 * press : 0.4 + 0.6 * press);          // mittlere ml/s
+      tot += flow; if (flow > 0.3) this.active = this.t;
+      const pf = w.art ? 1 + (0.08 + 0.92 * this.pulseG - 1) * clamp(press * 2, 0, 1) : 1 + 0.25 * (this.pulseG - 1) * press;
+      this.lost += flow * dt;
+      b.l2w(P, w.l); b.d2w(N, w.ln);
+      const rt = 0.045 + 0.085 * clamp(w.rate0 / 45, 0, 1); if (w.rad < rt) w.rad = Math.min(rt, w.rad + dt * 0.012);
+      w.acc += flow * pf * dt;
+      const gy = this.surfaceAt(P[0], P[2], P[1] + 0.2), h = P[1] - gy;
+      const touching = (b.groundContacts > 0 || b.supportContacts > 0) && h < 0.3;
+      const unit = clamp(0.03 + 0.002 * flow, 0.03, 0.12), run = w.art ? 0.12 : 0.4;       // ml je Mikro-Tropfen; Anteil, der am Koerper entlangrinnt
+      let n = 0;
+      while (w.acc >= unit && n < 36) {
+        w.acc -= unit; n++;
+        if (touching) { this.addVolume(P[0] + N[0] * 0.05, P[2] + N[2] * 0.05, gy, unit); continue; }
+        if (Math.random() < run) { this.drip[w.di] = Math.min(8, this.drip[w.di] + unit); continue; }
+        b.pointVel(this._v, P[0] - b.p[0], P[1] - b.p[1], P[2] - b.p[2]);
+        if (w.art && press > 0.1) {            // Strahl im Takt des Herzens
+          const pn = clamp(pf / 6, 0, 1), sp = (1.0 + 4.2 * press * (0.4 + 0.6 * pn)) * (0.7 + 0.6 * Math.random()), c = 0.07;
+          this.drop(P[0] + N[0] * 0.012, P[1] + N[1] * 0.012, P[2] + N[2] * 0.012, this._v[0] + (N[0] + (Math.random() - 0.5) * c * 2) * sp, this._v[1] + (N[1] + 0.12 + (Math.random() - 0.5) * c * 2) * sp, this._v[2] + (N[2] + (Math.random() - 0.5) * c * 2) * sp, unit);
+        } else {                                // quillt aus dem Loch und faellt als Strang
+          const sp = 0.12 + 0.3 * Math.random() * (1 + flow / 25);
+          this.drop(P[0] + N[0] * 0.012, P[1] + N[1] * 0.004 - 0.01, P[2] + N[2] * 0.012, this._v[0] + N[0] * sp, this._v[1] + N[1] * sp - 0.05, this._v[2] + N[2] * sp, unit);
+        }
+      }
+      if (w.acc > unit * 40) w.acc = unit * 40;
+    }
+    this.flowNow = tot;
+    /* Verbluten */
+    if (tot > 0 && br.alive && br.opts && br.opts.mortal !== 0) br.health -= (tot / lv.rate) * dt / BLEED_DIV;
+  };
+
+  /* der am Koerper entlanggelaufene Anteil rinnt als duenner Faden vom tiefsten Punkt */
+  BP.drips = function (dt) {
+    const L = this.dummy.list, P = this._p;
+    for (let i = 0; i < 17; i++) {
+      if (this.drip[i] < 0.02) continue;
+      this.dripT[i] -= dt; let m = 0;
+      while (this.dripT[i] <= 0 && this.drip[i] > 0.02 && m < 4) {
+        m++; const v = this.drip[i], thread = v > 0.25;
+        this.dripT[i] += thread ? 0.016 : clamp(0.4 / (0.25 + v), 0.05, 0.7) * (0.8 + 0.4 * Math.random());
+        const b = L[i], vol = thread ? Math.min(v, 0.08) : Math.min(v, clamp(v * 0.5, 0.06, 0.6)); this.drip[i] -= vol;
+        this.dripPoint(b, P);
+        const gy = this.surfaceAt(P[0], P[2], P[1] + 0.3), h = P[1] - gy;
+        if (h < 0.06 || ((b.groundContacts > 0 || b.supportContacts > 0) && h < 0.25)) this.addVolume(P[0], P[2], gy, vol);
+        else this.drop(P[0] + (Math.random() - 0.5) * 0.006, P[1], P[2] + (Math.random() - 0.5) * 0.006, b.v[0] * 0.8, Math.min(0, b.v[1]), b.v[2] * 0.8, vol);
+      }
+      if (this.dripT[i] < -0.1) this.dripT[i] = 0;
+    }
+  };
+
+  /* Tropfen mit Schleppe: aus Punkten werden Straenge */
+  BP.appendSprites = function (pa, na, night) {
+    const cap = (pa.length >> 3) - 2, dim = 1 - 0.62 * night, N = this.N;
+    for (let i = 0; i < this.dots.length && na < cap; i++) {
+      const d = this.dots[i], f = Math.min(1, d.t / 90), o = na * 8;
+      pa[o] = d.x; pa[o + 1] = d.y; pa[o + 2] = d.z; pa[o + 3] = d.R * 2;
+      pa[o + 4] = (0.40 - 0.24 * f) * dim; pa[o + 5] = (0.025 + 0.005 * f) * dim; pa[o + 6] = (0.025 + 0.002 * f) * dim; pa[o + 7] = 0.9; na++;
+    }
+    const off = this._rot = ((this._rot | 0) + 37) % N;
+    for (let k = 0; k < N && na < cap; k++) {
+      const i = (k + off) % N; if (!this.live[i]) continue;
+      const r = this.rad[i], vx = this.vx[i], vy = this.vy[i], vz = this.vz[i], sp = Math.hypot(vx, vy, vz), rv = Math.max(r * 2.2, 0.0065) + 0.0007 * Math.min(sp, 8);
+      let o = na * 8;
+      pa[o] = this.px[i]; pa[o + 1] = this.py[i]; pa[o + 2] = this.pz[i]; pa[o + 3] = rv * 2;
+      pa[o + 4] = 0.46 * dim; pa[o + 5] = 0.03 * dim; pa[o + 6] = 0.03 * dim; pa[o + 7] = 0.95; na++;
+      if (sp > 0.5) {
+        const Lg = Math.min(0.34, sp * 0.085, 14 * rv * 1.5), m = Math.ceil(Lg / (rv * 1.5)), ix = -vx / sp, iy = -vy / sp, iz = -vz / sp;
+        for (let j = 1; j <= m && na < cap; j++) {
+          const t = j / m; o = na * 8;
+          pa[o] = this.px[i] + ix * Lg * t; pa[o + 1] = this.py[i] + iy * Lg * t; pa[o + 2] = this.pz[i] + iz * Lg * t; pa[o + 3] = rv * 2 * (1 - 0.35 * t);
+          pa[o + 4] = (0.44 - 0.04 * t) * dim; pa[o + 5] = 0.03 * dim; pa[o + 6] = 0.03 * dim; pa[o + 7] = 0.92 * (1 - 0.45 * t); na++;
+        }
+      }
+    }
+    return na;
+  };
+}
 
 ;
 /* ---- maps3.js: vier weitere Maps – Bauernhof, Skatepark, Arena, Lagerhalle ---- */
@@ -17157,9 +17615,16 @@ Renderer.prototype.setFoliage = function (f) {
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '1.9';
+const APP_VERSION = '2.0';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.0', date: '28.11.2026', title: ['Support, Entwickler-Panel, Sperren mit Einspruch und fließendes Blut', 'Support, developer panel, bans with appeal and flowing blood'], items: [
+    ['Blut fließt jetzt in Strahlen und Rinnsalen statt in Punkten; wie viel austritt, hängt von der Wunde ab (kleine Wunde = wenig, Schlagader = Fontäne)', 'Blood now flows in jets and streams instead of dots; the amount depends on the wound (small wound = little, artery = fountain)'],
+    ['Verbluten: Starker Blutverlust senkt das Leben; große oder viele Wunden führen zum Tod, kleine Wunden meist nicht', 'Bleeding out: heavy blood loss lowers health; large or many wounds are fatal, small wounds usually not'],
+    ['Hängt er irgendwo, rinnt das Blut als Faden nach unten und tropft', 'When he hangs somewhere, the blood runs down as a thread and drips'],
+    ['Support: Wünsche und Probleme direkt an den Entwickler senden (Einstellungen → Support); Antworten und „Anfrage angenommen“ kommen als Benachrichtigung', 'Support: send requests and problems straight to the developer (Settings → Support); replies and “request accepted” arrive as a notification'],
+    ['Gesperrte Spieler sehen einen Sperr-Bildschirm mit Schloss und können eine Entsperr-Anfrage schreiben; der Entwickler kann nur antworten, wenn zuerst geschrieben wurde', 'Banned players see a lock screen and can write an unban request; the developer can only reply after being written to first'],
+    ['Neues Entwickler-Panel (nur im Menü, nie in einer Runde): Übersicht, Anfragen, Spieler, Sperren, Online, Website-Schalter', 'New developer panel (menu only, never during a round): overview, requests, players, bans, online, site switch'] ] },
   { v: '1.9', date: '27.11.2026', title: ['Seltener Update-Hinweis, Sanitäter ziehen Klingen', 'Rarer update notice, medics pull blades'], items: [
     ['Das Update-Fenster erscheint nur noch beim allerersten Start, nicht mehr bei jedem Start oder jeder neuen Version (Änderungen stehen weiter unter Einstellungen → Update-Protokoll)', 'The update window now only appears on the very first start, no longer on every start or new version (changes remain under Settings → Update log)'],
     ['Steckt ein Messer, eine Axt, ein Katana oder ein Speer im Körper, versuchen die Sanitäter es zuerst vorsichtig herauszuziehen', 'If a knife, axe, katana or spear is stuck in the body, the paramedics first try to pull it out carefully'],
