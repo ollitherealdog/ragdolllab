@@ -522,6 +522,28 @@ canvas#gl.wjoin{animation:wjoin 1.25s cubic-bezier(.2,.8,.2,1)}
 #xrl li span{white-space:nowrap;font-size:9.5px;letter-spacing:0;flex:none}
 #xr{overflow:hidden}
 
+/* ===== Ladescreen v3 (8 s): Laeufer auf dem Balken, Funken, Scanlinie, Bereit ===== */
+#wload .wbar{position:relative;width:min(64vw,340px);margin:20px auto 0}
+#wload .wbar em{width:100%;margin:0;position:relative}
+#wload .wbar em u{box-shadow:0 0 12px rgba(255,170,40,.7)}
+#wload .wrun{position:absolute;left:0;bottom:3px;width:24px;height:28px;margin-left:-12px;z-index:2;transition:left .3s ease;filter:drop-shadow(0 0 6px rgba(255,200,60,.7))}
+#wload .wrun svg{width:100%;height:100%;fill:#ffd24a;stroke:#ffd24a;stroke-width:1.8;stroke-linecap:round;transform-origin:50% 90%;animation:wrun .5s steps(1) infinite}
+@keyframes wrun{0%{transform:rotate(-14deg) translateY(0)}25%{transform:rotate(0) translateY(-3px)}50%{transform:rotate(14deg) translateY(0)}75%{transform:rotate(0) translateY(-3px)}}
+#wload .wrun.fin svg{animation:wwin .6s ease-out forwards}
+@keyframes wwin{0%{transform:translateY(0)}40%{transform:translateY(-12px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
+#wload.rdy .wpc{color:#7cdc8c;animation:wrdy .5s ease-out}
+@keyframes wrdy{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+#wload.rdy .wbar em{box-shadow:0 0 22px rgba(124,220,140,.55)}
+#wload .wscan{position:absolute;left:0;right:0;height:120px;top:-120px;background:linear-gradient(180deg,transparent,rgba(255,200,74,.10),transparent);animation:wscan 3.2s linear infinite;pointer-events:none;opacity:0}
+#wload.on .wscan{opacity:1}
+@keyframes wscan{to{transform:translateY(calc(100vh + 240px))}}
+#wload .wsp{position:absolute;bottom:-12px;width:3px;height:3px;border-radius:50%;background:#ffc84a;box-shadow:0 0 8px #ff9a2a;opacity:0;pointer-events:none}
+#wload.on .wsp{animation:wsp var(--s,3s) var(--d,0s) linear infinite}
+@keyframes wsp{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}100%{transform:translate(24px,-105vh) scale(.3);opacity:0}}
+#wload .wtip{transition:opacity .26s ease,transform .26s ease;min-height:2.8em;display:flex;align-items:center;justify-content:center}
+#wload .wtip.sw{opacity:0;transform:translateY(5px)}
+@media (max-height:620px){#wload .wtip{display:none}}
+
 </style>
 <style>#einsatz,#hint,#tabhint,#ptab{display:none!important}body.cining #sbx-tab,body.cining #ptab{display:none!important}</style><style>
 body #sbx{background:linear-gradient(180deg,rgba(20,26,40,.94),rgba(9,12,19,.97));backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-left:1px solid rgba(255,201,40,.22);box-shadow:-24px 0 70px rgba(0,0,0,.55),inset 1px 0 0 rgba(255,255,255,.05);width:min(640px,100vw)}
@@ -14856,7 +14878,7 @@ Object.assign(DE, {
   const play0 = Menu.prototype.play;
   Menu.prototype.play = function () {
     const m = this, g = this.g, key = this.sel; g.sfx.unlock();
-    window.__loadWorld(MAP_INFO[key].name, () => { play0.call(m); }, 15000, () => { if (g.intro) g.intro.t0 = performance.now(); tabHint(); });
+    window.__loadWorld(MAP_INFO[key].name, () => { play0.call(m); }, 8000, () => { if (g.intro) g.intro.t0 = performance.now(); tabHint(); });
   };
   const nx0 = Game.prototype.nextScene;
   Game.prototype.nextScene = function () { const o = this.env.spawnOrder, k = o[(o.indexOf(this.spawnKey) + 1) % o.length], g = this; window.__loadWorld(MAP_INFO[k].name, () => g.reset(k), 1000); };
@@ -17092,6 +17114,7 @@ body.inmenu #devb{display:none!important}
    - Ein Teil des Blutes laeuft am Koerper entlang und rinnt als Faden vom tiefsten Punkt (haengende Figur, Haende, Fuesse).
    - Verbluten: Der Blutverlust kostet Leben (ml/s -> Gesundheit), solange "Figur kann k.o. gehen" an ist. */
 {
+  const VIS = 0.5;                 // sichtbare Blutmenge (der Blutverlust fuers Leben bleibt unveraendert)
   const BLEED_DIV = 3600;          // ml Blutverlust (bei 'Normal'), die ungefaehr einem vollen Leben entsprechen
   const BP = Blood.prototype;
 
@@ -17109,7 +17132,7 @@ body.inmenu #devb{display:none!important}
       this.lost += flow * dt;
       b.l2w(P, w.l); b.d2w(N, w.ln);
       const rt = 0.045 + 0.085 * clamp(w.rate0 / 45, 0, 1); if (w.rad < rt) w.rad = Math.min(rt, w.rad + dt * 0.012);
-      w.acc += flow * pf * dt;
+      w.acc += flow * pf * dt * VIS;
       const gy = this.surfaceAt(P[0], P[2], P[1] + 0.2), h = P[1] - gy;
       const touching = (b.groundContacts > 0 || b.supportContacts > 0) && h < 0.3;
       const unit = clamp(0.03 + 0.002 * flow, 0.03, 0.12), run = w.art ? 0.12 : 0.4;       // ml je Mikro-Tropfen; Anteil, der am Koerper entlangrinnt
@@ -17120,9 +17143,10 @@ body.inmenu #devb{display:none!important}
         if (Math.random() < run) { this.drip[w.di] = Math.min(8, this.drip[w.di] + unit); continue; }
         b.pointVel(this._v, P[0] - b.p[0], P[1] - b.p[1], P[2] - b.p[2]);
         if (w.art && press > 0.1) {            // Strahl im Takt des Herzens
-          const pn = clamp(pf / 6, 0, 1), sp = (1.0 + 4.2 * press * (0.4 + 0.6 * pn)) * (0.7 + 0.6 * Math.random()), c = 0.07;
+          const pn = clamp(pf / 6, 0, 1), sp = (1.0 + 4.2 * press * (0.4 + 0.6 * pn)) * (0.7 + 0.6 * Math.random()), c = 0.07 + (Math.random() < 0.2 ? 0.3 : 0);
           this.drop(P[0] + N[0] * 0.012, P[1] + N[1] * 0.012, P[2] + N[2] * 0.012, this._v[0] + (N[0] + (Math.random() - 0.5) * c * 2) * sp, this._v[1] + (N[1] + 0.12 + (Math.random() - 0.5) * c * 2) * sp, this._v[2] + (N[2] + (Math.random() - 0.5) * c * 2) * sp, unit);
         } else {                                // quillt aus dem Loch und faellt als Strang
+          if (Math.random() < 0.16) this.spritz(P, N, flow);
           const sp = 0.12 + 0.3 * Math.random() * (1 + flow / 25);
           this.drop(P[0] + N[0] * 0.012, P[1] + N[1] * 0.004 - 0.01, P[2] + N[2] * 0.012, this._v[0] + N[0] * sp, this._v[1] + N[1] * sp - 0.05, this._v[2] + N[2] * sp, unit);
         }
@@ -17133,6 +17157,27 @@ body.inmenu #devb{display:none!important}
     /* Verbluten */
     if (tot > 0 && br.alive && br.opts && br.opts.mortal !== 0) br.health -= (tot / lv.rate) * dt / BLEED_DIV;
   };
+
+  /* einzelner Spritzer in eine beliebige Richtung (Hemisphaere um die Wundnormale) */
+  BP.spritz = function (P, N, flow, wide) {
+    let dx = N[0] + (Math.random() - 0.5) * 2.2, dy = N[1] + (Math.random() - 0.35) * 2.2, dz = N[2] + (Math.random() - 0.5) * 2.2;
+    const l = Math.hypot(dx, dy, dz) || 1, sp = (0.9 + Math.random() * (2.2 + Math.min(3, flow * 0.02))) * (wide || 1), r = Math.random();
+    this.drop(P[0] + N[0] * 0.012, P[1] + N[1] * 0.012, P[2] + N[2] * 0.012, dx / l * sp, dy / l * sp, dz / l * sp, 0.012 + 0.09 * r * r);
+  };
+  /* Treffer: zusaetzlich ein Faecher aus Spritzern in alle Richtungen (Menge nach Schaden, bei Schrot weniger je Schrot) */
+  { const burst0 = BP.burst;
+    BP.burst = function (P, n, dir, dmg, exit, lv, many) {
+      burst0.apply(this, arguments);
+      const cnt = Math.round((exit ? 9 : 5) * (0.5 + Math.min(1.5, dmg * 4)) * lv.drops * (many ? 0.35 : 1) * 0.8);
+      const bx = exit ? dir : n;
+      for (let i = 0; i < cnt; i++) {
+        const out = i % 3 === 0;              // jeder dritte fliegt breit seitlich/zurueck, der Rest im Kegel um die Austrittsrichtung
+        const dx = (out ? 0 : bx[0]) + (Math.random() - 0.5) * (out ? 2 : 1.3), dy = (out ? 0.2 : bx[1]) + (Math.random() - 0.3) * (out ? 2 : 1.3), dz = (out ? 0 : bx[2]) + (Math.random() - 0.5) * (out ? 2 : 1.3);
+        const l = Math.hypot(dx, dy, dz) || 1, sp = (1.2 + Math.random() * (exit ? 5.2 : 2.6)) * (0.6 + Math.min(1, dmg * 3)), r = Math.random();
+        this.drop(P[0] + n[0] * 0.012, P[1] + n[1] * 0.012, P[2] + n[2] * 0.012, dx / l * sp, dy / l * sp, dz / l * sp, 0.01 + 0.08 * r * r * r);
+      }
+    };
+  }
 
   /* der am Koerper entlanggelaufene Anteil rinnt als duenner Faden vom tiefsten Punkt */
   BP.drips = function (dt) {
@@ -17167,13 +17212,14 @@ body.inmenu #devb{display:none!important}
       const r = this.rad[i], vx = this.vx[i], vy = this.vy[i], vz = this.vz[i], sp = Math.hypot(vx, vy, vz), rv = Math.max(r * 2.2, 0.0065) + 0.0007 * Math.min(sp, 8);
       let o = na * 8;
       pa[o] = this.px[i]; pa[o + 1] = this.py[i]; pa[o + 2] = this.pz[i]; pa[o + 3] = rv * 2;
-      pa[o + 4] = 0.46 * dim; pa[o + 5] = 0.03 * dim; pa[o + 6] = 0.03 * dim; pa[o + 7] = 0.95; na++;
+      const hv = ((i * 2654435761) >>> 0) / 4294967296, cr = (0.33 + 0.2 * hv) * dim; pa[o + 4] = cr; pa[o + 5] = (0.018 + 0.02 * hv) * dim; pa[o + 6] = (0.02 + 0.015 * hv) * dim; pa[o + 7] = 0.95; na++;
+      if (rv > 0.0085 && na < cap) { o = na * 8; pa[o] = this.px[i] + 0.15 * rv; pa[o + 1] = this.py[i] + 0.45 * rv; pa[o + 2] = this.pz[i]; pa[o + 3] = rv * 0.75; pa[o + 4] = 0.95 * dim; pa[o + 5] = 0.45 * dim; pa[o + 6] = 0.4 * dim; pa[o + 7] = 0.38; na++; }      // Glanzpunkt
       if (sp > 0.5) {
-        const Lg = Math.min(0.34, sp * 0.085, 14 * rv * 1.5), m = Math.ceil(Lg / (rv * 1.5)), ix = -vx / sp, iy = -vy / sp, iz = -vz / sp;
+        const Lg = Math.min(0.24, sp * 0.06, 14 * rv * 1.5), m = Math.ceil(Lg / (rv * 1.5)), ix = -vx / sp, iy = -vy / sp, iz = -vz / sp;
         for (let j = 1; j <= m && na < cap; j++) {
           const t = j / m; o = na * 8;
           pa[o] = this.px[i] + ix * Lg * t; pa[o + 1] = this.py[i] + iy * Lg * t; pa[o + 2] = this.pz[i] + iz * Lg * t; pa[o + 3] = rv * 2 * (1 - 0.35 * t);
-          pa[o + 4] = (0.44 - 0.04 * t) * dim; pa[o + 5] = 0.03 * dim; pa[o + 6] = 0.03 * dim; pa[o + 7] = 0.92 * (1 - 0.45 * t); na++;
+          pa[o + 4] = (0.4 * (1 - 0.3 * t) + 0.08 * (cr / dim - 0.33)) * dim; pa[o + 5] = 0.022 * dim; pa[o + 6] = 0.024 * dim; pa[o + 7] = 0.92 * (1 - 0.45 * t); na++;
         }
       }
     }
@@ -17577,18 +17623,18 @@ Renderer.prototype.setFoliage = function (f) {
 
   /* ---------- Karten-Ladescreen: Blendenverschluss mit echten Schritten ---------- */
   const STEPS = [['🏗️', 'Gelände aufbauen', 'Building terrain'], ['🧱', 'Wände und Objekte', 'Walls and props'], ['⚙️', 'Physik starten', 'Starting physics'], ['🧍', 'Figur zusammensetzen', 'Assembling the dummy'], ['🫀', 'Skelett und Organe', 'Skeleton and organs'], ['🚑', 'Fahrzeuge und Einsätze', 'Vehicles and scenes'], ['💡', 'Licht und Schatten', 'Light and shadows'], ['🚀', 'Start', 'Launch']];
-  const TIPS = [['Tipp: Mit Tab wechselst du jederzeit die Welt.', 'Tip: Press Tab to switch worlds at any time.'], ['Tipp: In der Kugel-Kamera siehst du Knochenbrüche in Zeitlupe.', 'Tip: The bullet cam shows bone fractures in slow motion.'], ['Tipp: Verbesserte Organe findest du in den Einstellungen (ab 18).', 'Tip: Improved organs are in the settings (18+).'], ['Tipp: Im Röntgen-Modus siehst du Rippen, Organe und Gebiss.', 'Tip: X-ray mode shows ribs, organs and teeth.'], ['Tipp: Regen und Pfützen stellst du unter „Atmosphäre“ ein.', 'Tip: Rain and puddles are set under "Atmosphere".'], ['Tipp: Fahrzeuge fahren auch auf den neuen Karten.', 'Tip: Vehicles also drive on the new maps.']];
+  const TIPS = [['Tipp: Mit Tab wechselst du jederzeit die Welt.', 'Tip: Press Tab to switch worlds at any time.'], ['Tipp: In der Kugel-Kamera siehst du Knochenbrüche in Zeitlupe.', 'Tip: The bullet cam shows bone fractures in slow motion.'], ['Tipp: Verbesserte Organe findest du in den Einstellungen (ab 18).', 'Tip: Improved organs are in the settings (18+).'], ['Tipp: Im Röntgen-Modus siehst du Rippen, Organe und Gebiss.', 'Tip: X-ray mode shows ribs, organs and teeth.'], ['Tipp: Regen und Pfützen stellst du unter „Atmosphäre“ ein.', 'Tip: Rain and puddles are set under "Atmosphere".'], ['Tipp: Fahrzeuge fahren auch auf den neuen Karten.', 'Tip: Vehicles also drive on the new maps.'], ['Tipp: Schwere Wunden bluten stark – ohne Hilfe kann er verbluten.', 'Tip: Heavy wounds bleed badly – without help he can bleed out.'], ['Tipp: Unter Einstellungen → Support schickst du Wünsche an den Entwickler.', 'Tip: Send wishes to the developer under Settings → Support.'], ['Fakt: Eine Crashtest-Puppe misst Kräfte – deine hier misst vor allem Spaß.', 'Fact: A crash-test dummy measures forces – yours here mostly measures fun.']];
   const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait = ms => new Promise(r => setTimeout(r, ms));
   window.__loadWorld = function (name, fn, ms, after) {
     const el = $('wload'); if (!el) { fn(); if (after) after(); return; }
     const g = window.__game, key = Object.keys(MAP_INFO).find(k => MAP_INFO[k].name === name) || '', I = MAP_INFO[key] || { name, desc: '', icon: '' }, idx = Math.max(0, MAP_ORDER.indexOf(key));
-    const nm = T(I.name || name), total = window.__fastLoad ? 1400 : Math.max(1200, ms || 1000), long = total >= 6000;
+    const nm = T(I.name || name), total = window.__fastLoad ? 1400 : Math.max(1200, ms || 1000), long = total >= 6000, tipI0 = Math.floor(Math.random() * TIPS.length);
     const steps = long ? STEPS : [STEPS[0], STEPS[2], STEPS[6], STEPS[7]];
-    const tip = long ? TIPS[Math.floor(Math.random() * TIPS.length)] : null;
-    el.innerHTML = '<div class="wp t"></div><div class="wp b"></div><div class="wc"><div class="wring"><svg viewBox="0 0 120 64">' + (MAP_SVG[I.icon] || '') + '</svg></div><small>' + D('', 'KARTE', 'MAP') + ' ' + String(idx + 1).padStart(2, '0') + ' / ' + String(MAP_ORDER.length).padStart(2, '0') + '</small><b>' +
-      Array.from(nm).map((ch, i) => ch === ' ' ? '<i class="sp"></i>' : '<i style="--i:' + i + '">' + ch.replace('<', '') + '</i>').join('') + '</b><p>' + (I.desc ? T(I.desc) : '') + '</p><ul class="' + (long ? 'two' : '') + '">' + steps.map((s, i) => '<li data-i="' + i + '"><span>' + s[0] + '</span>' + D('', s[1], s[2]) + '</li>').join('') + '</ul><em><u></u></em><span class="wpc">0 %</span>' + (tip ? '<div class="wtip">' + D('', tip[0], tip[1]) + '</div>' : '') + '</div>';
-    const bar = el.querySelector('em u'), pc = el.querySelector('.wpc'), lis = el.querySelectorAll('li');
-    let shown = 0; const prog = (p, st) => { shown = p; bar.style.width = p + '%'; pc.textContent = Math.round(p) + ' %'; lis.forEach((l, i) => { l.classList.toggle('ok', i < st); l.classList.toggle('act', i === st); }); };
+    const tip = long ? TIPS[tipI0] : null;
+    el.innerHTML = '<div class="wp t"></div><div class="wp b"></div>' + (long ? '<div class="wscan"></div>' + Array.from({ length: 16 }, (_, i) => '<s class="wsp" style="left:' + (4 + i * 6) + '%;--d:' + (i * 0.47 % 3.2).toFixed(2) + 's;--s:' + (2.6 + (i * 7 % 5) * 0.5).toFixed(1) + 's"></s>').join('') : '') + '<div class="wc"><div class="wring"><svg viewBox="0 0 120 64">' + (MAP_SVG[I.icon] || '') + '</svg></div><small>' + D('', 'KARTE', 'MAP') + ' ' + String(idx + 1).padStart(2, '0') + ' / ' + String(MAP_ORDER.length).padStart(2, '0') + '</small><b>' +
+      Array.from(nm).map((ch, i) => ch === ' ' ? '<i class="sp"></i>' : '<i style="--i:' + i + '">' + ch.replace('<', '') + '</i>').join('') + '</b><p>' + (I.desc ? T(I.desc) : '') + '</p><ul class="' + (long ? 'two' : '') + '">' + steps.map((s, i) => '<li data-i="' + i + '"><span>' + s[0] + '</span>' + D('', s[1], s[2]) + '</li>').join('') + '</ul><div class="wbar"><div class="wrun"><svg viewBox="0 0 24 28"><circle cx="12" cy="5" r="3.6"/><path d="M12 9v9M12 11l-6 5M12 11l6 5M12 18l-5 8M12 18l5 8"/></svg></div><em><u></u></em></div><span class="wpc">0 %</span>' + (tip ? '<div class="wtip">' + D('', tip[0], tip[1]) + '</div>' : '') + '</div>';
+    const bar = el.querySelector('em u'), pc = el.querySelector('.wpc'), lis = el.querySelectorAll('li'), run = el.querySelector('.wrun'), tipEl = el.querySelector('.wtip');
+    let shown = 0; const prog = (p, st) => { shown = p; bar.style.width = p + '%'; pc.textContent = p >= 100 ? D('', 'Bereit', 'Ready') : Math.round(p) + ' %'; if (run) { run.style.left = Math.min(100, p) + '%'; run.classList.toggle('fin', p >= 100); } if (p >= 100) el.classList.add('rdy'); lis.forEach((l, i) => { l.classList.toggle('ok', i < st); l.classList.toggle('act', i === st); }); };
     prog(1, 0); void el.offsetWidth; el.classList.add('on');
     (async () => {
       const cv = document.getElementById('gl'), t0 = performance.now(), N = steps.length;
@@ -17596,14 +17642,14 @@ Renderer.prototype.setFoliage = function (f) {
       const at = f => { const d = t0 + total * f - performance.now(); return d > 0 ? wait(d) : raf2(); };
       let worked = false;
       const upd = () => { const f = Math.min(1, (performance.now() - t0) / total), p = 1 + 98 * (f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f)); prog(Math.max(shown, p), Math.min(N - 1, Math.floor(f * N * 0.999))); };
-      const iv = setInterval(upd, 120);
-      await at(long ? 0.92 : 0.3); await raf2();
+      const iv = setInterval(upd, 120); let ti = tipI0; const tiv = tipEl ? setInterval(() => { ti = (ti + 1) % TIPS.length; tipEl.classList.add('sw'); setTimeout(() => { tipEl.textContent = D('', TIPS[ti][0], TIPS[ti][1]); tipEl.classList.remove('sw'); }, 260); }, 2500) : 0;
+      await at(long ? 0.5 : 0.3); await raf2();
       try { fn(); worked = true; } catch (e) { console.error(e); }
       /* Shader und Schatten warmlaufen lassen */
       for (let k = 0; k < 3; k++) { try { if (g && g.render) g.render(); } catch (e) { } await raf2(); }
-      await at(1.0); clearInterval(iv); prog(100, N); await wait(320);
+      await at(1.0); clearInterval(iv); clearInterval(tiv); prog(100, N); try { if (g && g.sfx) g.sfx.play('whoosh', { vol: 0.35 }); } catch (e) { } await wait(520);
       if (cv) { cv.classList.remove('wjoin'); void cv.offsetWidth; cv.classList.add('wjoin'); setTimeout(() => cv.classList.remove('wjoin'), 1500); }
-      el.classList.remove('on'); setTimeout(() => { if (after) after(); }, 380);
+      el.classList.remove('on'); setTimeout(() => { el.classList.remove('rdy'); if (after) after(); }, 380);
     })();
   };
 })();
@@ -17615,9 +17661,14 @@ Renderer.prototype.setFoliage = function (f) {
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.1', date: '28.11.2026', title: ['Schöneres Blut mit mehr Spritzern und kürzere Ladeanimation', 'Nicer blood with more splashes and a shorter loading animation'], items: [
+    ['Blut spritzt bei Treffern und aus Wunden in alle Richtungen; insgesamt ist es weniger Blut, dafür feiner und gezielter', 'Blood now splashes in all directions on hits and from wounds; there is less of it overall, but finer and more targeted'],
+    ['Neuer Look: Tropfen mit Farbvarianten, Glanzpunkten und feineren Schlieren', 'New look: droplets with colour variation, highlights and finer streaks'],
+    ['Karten-Ladeanimation dauert nur noch 8 Sekunden (vorher 15)', 'Map loading animation now takes only 8 seconds (was 15)'],
+    ['Ladeanimation: eine kleine Figur läuft über den Ladebalken, Funken steigen auf, Tipps wechseln und am Ende steht „Bereit“', 'Loading animation: a little dummy runs along the bar, sparks rise, tips rotate and it ends with “Ready”'] ] },
   { v: '2.0', date: '28.11.2026', title: ['Support, Entwickler-Panel, Sperren mit Einspruch und fließendes Blut', 'Support, developer panel, bans with appeal and flowing blood'], items: [
     ['Blut fließt jetzt in Strahlen und Rinnsalen statt in Punkten; wie viel austritt, hängt von der Wunde ab (kleine Wunde = wenig, Schlagader = Fontäne)', 'Blood now flows in jets and streams instead of dots; the amount depends on the wound (small wound = little, artery = fountain)'],
     ['Verbluten: Starker Blutverlust senkt das Leben; große oder viele Wunden führen zum Tod, kleine Wunden meist nicht', 'Bleeding out: heavy blood loss lowers health; large or many wounds are fatal, small wounds usually not'],
