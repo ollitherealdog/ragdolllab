@@ -4319,6 +4319,7 @@ function buildEnv(world, key) {
     // Lichtschacht-Fenster hoch in den Zellenblockseiten und Farbstreifen an der Frontwand
     for (let i = 0; i < 5; i++) { const x = -11.2 + i * 5.6; deco([x - 0.7, 2.6, -8.02], [x + 0.7, 3.2, -7.96], 1); }
     deco([-14.4, 1.0, -8.02], [14.4, 1.18, -7.96], 8, 3);
+    chairDeco(deco, 14.9, -2.5);
     env.prison = { gate: { x: 0, z: 20.25, w: 6.4, h: 4.5 }, cell: { x: 0, z: -13, w: 1.24, h: 3.6 }, cellSpot: { x: 0, z: -15.0 }, chair: { x: 13.5, z: -2.5 } };
     sp.prison = { x: 0, z: -15.0, yaw: 0, y: 0, cam: { yaw: 0.35, pitch: 0.16, dist: 3.4, tx: 0, ty: 1.2, tz: -15.0 } };
   } else if (key === 'hospital') {
@@ -9867,9 +9868,9 @@ class Vehicle {
       T.t = (T.t || 0) + dt;
       if (T.k === 'go') {
         const dx = T.x - this.x, dz = T.z - this.z, dl = Math.hypot(dx, dz);
-        if (dl < 0.4 || (dl < 3 && this.v > 0.05 && dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw) < 0)) { this.tasks.shift(); this.v = 0; } else {
-          const tgt = Math.atan2(dx, dz); if (dl > 1.5) { let d = tgt - this.yaw; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; this.yaw += Math.max(-1.2 * dt, Math.min(1.2 * dt, d)); }
-          vt = Math.min(T.v || 13, Math.sqrt(2 * 3.8 * Math.max(0, dl - 0.3)) + 0.25);
+        if (T.pass ? dl < 2.4 : (dl < 0.4 || (dl < 3 && this.v > 0.05 && dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw) < 0))) { this.tasks.shift(); if (!T.pass) this.v = 0; } else {
+          const tgt = Math.atan2(dx, dz); if (dl > 1.5) { let d = tgt - this.yaw; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; this.yaw += Math.max(-(T.pass ? 1.7 : 1.2) * dt, Math.min((T.pass ? 1.7 : 1.2) * dt, d)); }
+          vt = T.pass ? Math.min(T.v || 9, 3.2 + dl * 0.9) : Math.min(T.v || 13, Math.sqrt(2 * 3.8 * Math.max(0, dl - 0.3)) + 0.25);
         }
       } else if (T.k === 'turn') {
         let d = T.yaw - this.yaw; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832;
@@ -10138,7 +10139,7 @@ Object.assign(Game.prototype, {
           sc.left = true; sc.minT = 0.2;
           if (sc.mode === 'elevator') { A.elev.doorT = 0; sc.minT = 2.6; }
           if (sc.mode === 'ladder') { A.ladder.growT = 0; sc.minT = 3.4; }
-          if (sc.veh) { const v = sc.veh; v.tasks.length = 0; v.push({ k: 'wait', d: 0.4 }).push({ k: 'turn', yaw: v.yaw + Math.PI }).push({ k: 'go', x: sc.stop.x - Math.sin(sc.stop.yaw) * 60, z: sc.stop.z - Math.cos(sc.stop.yaw) * 60, v: 16 }).push({ k: 'hide' }); this.sfx.play('cdoor', { vol: 0.8 }); }
+          if (sc.veh) { const v = sc.veh; v.tasks.length = 0; v.push({ k: 'wait', d: 0.4 }).push({ k: 'turn', yaw: v.yaw + Math.PI }).push({ k: 'go', x: sc.stop.x - Math.sin(sc.stop.yaw) * 60, z: sc.stop.z - Math.cos(sc.stop.yaw) * 60, v: 16 }).push({ k: 'hide' }); vexit(v, sc); this.sfx.play('cdoor', { vol: 0.8 }); }
         }
         if (sc.left && sc.t > sc.minT + 0.2 && (!sc.veh || !sc.veh.vis)) sc.st = 'done';
         if (sc.t > 45) sc.st = 'done';
@@ -11418,7 +11419,7 @@ Object.assign(Game.prototype, {
           sc.left = true; sc.minT = 0.2;
           if (sc.mode === 'elevator') { A.elev.doorT = 0; sc.minT = 2.6; }
           if (sc.mode === 'ladder' && A.ladder) { A.ladder.growT = 0; sc.minT = 3.4; }
-          if (v) { v.tasks.length = 0; v.siren = true; v.push({ k: 'wait', d: 0.5 }).push({ k: 'turn', yaw: v.yaw + Math.PI }).push({ k: 'go', x: sc.stop.x - Math.sin(sc.stop.yaw) * 60, z: sc.stop.z - Math.cos(sc.stop.yaw) * 60, v: 16 }).push({ k: 'hide' }); if (sc.kind !== 'clean') this.sfx.sirenStart(medic ? 0 : 1); }
+          if (v) { v.tasks.length = 0; v.siren = true; v.push({ k: 'wait', d: 0.5 }).push({ k: 'turn', yaw: v.yaw + Math.PI }).push({ k: 'go', x: sc.stop.x - Math.sin(sc.stop.yaw) * 60, z: sc.stop.z - Math.cos(sc.stop.yaw) * 60, v: 16 }).push({ k: 'hide' }); vexit(v, sc); if (sc.kind !== 'clean') this.sfx.sirenStart(medic ? 0 : 1); }
         }
         if (sc.left && sc.t > sc.minT + 0.2 && (!v || !v.vis) && (!sc.side || sc.side.st === 'gone')) sc.st = 'done';
         if (sc.t > 45 && !sc.sidekick) sc.st = 'done';
@@ -16066,7 +16067,7 @@ function buildChambers(key, world, env, sp, add, deco, edge) {
   Object.assign(Game.prototype, {
     chGo(i) {
       const c = CH[i]; if (!c || !this.dummy) return; this.chI = i; const dead = !this.brain.alive;
-      this.placeDummy(c.cx, c.cz, 0); this._chS = null; if (this.world.water) this.world.water.y = -0.7;
+      this.placeDummy(c.t === 'shock' ? c.cx + 3.5 : c.cx, c.t === 'shock' ? c.cz + 3.5 : c.cz, 0); this._chS = null; if (this.world.water) this.world.water.y = -0.7;
       const cm = this.cam; if (cm) { cm.tx = c.cx; cm.tz = c.cz; }
       if (dead && this.healDummy) this.healDummy();
       this.chHud();
@@ -16103,7 +16104,7 @@ function buildChambers(key, world, env, sp, add, deco, edge) {
         case 'fire': if (!S.burn) { S.burn = 1; this.popup('BURNING', P, '#ff8a1e', 1.4); } break;
         case 'cold': S.frost = Math.min(1, S.frost + dt * c.rate); dmg(this, 0.006 * dt * S.frost); if (S.frost >= 1 && !S.fz) { S.fz = 1; this.popup('FROZEN', P, '#9ee0ff', 1.6); } break;
         case 'vac': S.vac += dt; if (S.vac > 5) br.shock = Math.min(1, br.shock + 0.1 * dt); if (S.vac > 12) dmg(this, 0.05 * dt); break;
-        case 'shock': S.shT -= dt; if (S.shT < 0) { S.shT = _rn(1.3, 2.8); S.flash = 1; for (const b of list) { b.v[0] += _rn(-8, 8); b.v[1] += _rn(2, 8); b.v[2] += _rn(-8, 8); } dmg(this, 0.04); br.pain = Math.min(1.2, br.pain + 0.3); this.sfx.play('thud', { vol: 0.5, pitch: 2.2 }); this.popup('ELECTROCUTED', P, '#8ab4ff', 0.9); for (let k = 0; k < 26; k++) { const b = list[(Math.random() * list.length) | 0]; emit(this, b.p[0], b.p[1], b.p[2], _rn(-3, 3), _rn(-1, 3), _rn(-3, 3), _rn(0.12, 0.35), 0.05, 0, 0.7, 0.85, 1, 1, 1.5, 0, true); } } break;
+        case 'shock': if (this._chair) break; S.shT -= dt; if (S.shT < 0) { S.shT = _rn(1.3, 2.8); S.flash = 1; for (const b of list) { b.v[0] += _rn(-8, 8); b.v[1] += _rn(2, 8); b.v[2] += _rn(-8, 8); } dmg(this, 0.04); br.pain = Math.min(1.2, br.pain + 0.3); this.sfx.play('thud', { vol: 0.5, pitch: 2.2 }); this.popup('ELECTROCUTED', P, '#8ab4ff', 0.9); for (let k = 0; k < 26; k++) { const b = list[(Math.random() * list.length) | 0]; emit(this, b.p[0], b.p[1], b.p[2], _rn(-3, 3), _rn(-1, 3), _rn(-3, 3), _rn(0.12, 0.35), 0.05, 0, 0.7, 0.85, 1, 1, 1.5, 0, true); } } break;
         case 'acid': dmg(this, 0.02 * dt); br.pain = Math.min(1.1, br.pain + 0.07 * dt); break;
         case 'rad': dmg(this, 0.008 * dt); br.shock = Math.min(1, br.shock + 0.015 * dt); break;
       }
@@ -17647,6 +17648,530 @@ body.se-halloween #mload .rag{filter:hue-rotate(-12deg) drop-shadow(0 0 18px rgb
 }
 
 ;
+/* ---- access.js: Zufahrt fuer Einsatzfahrzeuge mit Wegfindung (v2.3) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Problem vorher: Das Fahrzeug fuhr auf einer geraden Linie von 40 m Entfernung zur Figur - in der Arena, im Lager usw. mitten durch die
+   Aussenwand. Jetzt: Raster ueber die Karte (Hindernisse mit Fahrzeugbreite aufgeblasen), Suche vom Halteplatz nach aussen, Weg glatt gezogen.
+   Die Besatzung faehrt also durchs Tor und auf demselben Weg wieder hinaus. Geschlossene Karten (Kammern) schicken gar keine Fahrzeuge. */
+const VA_R = 1.3, VA_S = 1.0, VA_KINDS = { medic: 1, cop: 1, fire: 1, clean: 1 };
+const vaClear = (g, x0, z0, x1, z1, r) => {
+  const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 0.8));
+  for (let i = 0; i <= n; i++) { const t = i / n; if (g.boxHit(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, r, 0.4)) return false; }
+  return true;
+};
+Object.assign(Game.prototype, {
+  /* Raster der befahrbaren Zellen (einmal pro Karte) */
+  vaGrid() {
+    const key = this.spawnKey + ':' + this.env.boxes.length, C = this._vaG; if (C && C.key === key) return C;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const b of this.env.boxes) { if (b.deck || b.max[1] < 0.4) continue; x0 = Math.min(x0, b.min[0]); x1 = Math.max(x1, b.max[0]); z0 = Math.min(z0, b.min[2]); z1 = Math.max(z1, b.max[2]); }
+    if (x0 > x1) { x0 = -10; x1 = 10; z0 = -10; z1 = 10; }
+    x0 -= 14; x1 += 14; z0 -= 14; z1 += 14;
+    const nx = Math.ceil((x1 - x0) / VA_S) + 1, nz = Math.ceil((z1 - z0) / VA_S) + 1, free = new Uint8Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) free[i + j * nx] = this.boxHit(x0 + i * VA_S, z0 + j * VA_S, VA_R, 0.4) ? 0 : 1;
+    return (this._vaG = { key, x0, z0, nx, nz, free });
+  },
+  /* Ist die Strecke ohne Wand befahrbar? */
+  vaLine(x0, z0, x1, z1) { return vaClear(this, x0, z0, x1, z1, 1.15); },
+  /* Weg von aussen zum Halteplatz (sx,sz). Liefert Wegpunkte [[x,z],...] vom Rand zum Halteplatz oder null. */
+  vaPlan(sx, sz, fromX, fromZ, via) {
+    const G = this.vaGrid(), { x0, z0, nx, nz, free } = G, ci = (x) => Math.round((x - x0) / VA_S), cj = (z) => Math.round((z - z0) / VA_S);
+    const ok = (i, j) => i >= 0 && j >= 0 && i < nx && j < nz && free[i + j * nx];
+    const snap = (x, z) => { const i0 = ci(x), j0 = cj(z); for (let r = 0; r <= 4; r++) for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) if ((Math.abs(a) === r || Math.abs(c) === r) && ok(i0 + a, j0 + c)) return [i0 + a, j0 + c]; return null; };
+    const goal = snap(via ? via[0] : sx, via ? via[1] : sz); if (!goal) return null;
+    const dist = new Int32Array(nx * nz).fill(-1), Q = [goal[0] + goal[1] * nx]; dist[Q[0]] = 0;
+    for (let h = 0; h < Q.length; h++) {
+      const k = Q[h], i = k % nx, j = (k - i) / nx, d = dist[k];
+      for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) {
+        if (!a && !c) continue; const u = i + a, v = j + c; if (!ok(u, v) || dist[u + v * nx] >= 0) continue;
+        if (a && c && (!ok(i + a, j) || !ok(i, j + c))) continue;          // keine Ecken schneiden
+        dist[u + v * nx] = d + 1; Q.push(u + v * nx);
+      }
+    }
+    // Startzelle: erreichbare Randzelle, die dem alten Startpunkt am naechsten liegt
+    let best = null, bd = 1e18;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      if (!(i < 2 || j < 2 || i > nx - 3 || j > nz - 3) || dist[i + j * nx] < 0) continue;
+      const d = (x0 + i * VA_S - fromX) ** 2 + (z0 + j * VA_S - fromZ) ** 2; if (d < bd) { bd = d; best = [i, j]; }
+    }
+    if (!best) return null;
+    const P = [[best[0], best[1]]]; let [i, j] = best;
+    for (let guard = 0; guard < 4000 && dist[i + j * nx] > 0; guard++) {
+      let nb = null, nd = dist[i + j * nx];
+      for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { if (!a && !c) continue; const u = i + a, v = j + c; if (!ok(u, v)) continue; if (a && c && (!ok(i + a, j) || !ok(i, j + c))) continue; const d = dist[u + v * nx]; if (d >= 0 && d < nd) { nd = d; nb = [u, v]; } }
+      if (!nb) break; [i, j] = nb; P.push(nb);
+    }
+    let pts = P.map(([a, b]) => [x0 + a * VA_S, z0 + b * VA_S]); pts.push([via ? via[0] : sx, via ? via[1] : sz]);
+    // glatt ziehen: so weit wie moeglich geradeaus
+    const out = [pts[0]]; let k = 0;
+    while (k < pts.length - 1) { let m = pts.length - 1; while (m > k + 1 && !this.vaLine(pts[k][0], pts[k][1], pts[m][0], pts[m][1])) m--; out.push(pts[m]); k = m; }
+    return out;
+  },
+  /* Zellen, die von aussen (Kartenrand) befahrbar erreichbar sind */
+  vaReach() {
+    const G = this.vaGrid(); if (G.reach) return G.reach; const { nx, nz, free } = G, R = new Uint8Array(nx * nz), Q = [];
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if ((i < 2 || j < 2 || i > nx - 3 || j > nz - 3) && free[i + j * nx]) { R[i + j * nx] = 1; Q.push(i + j * nx); }
+    for (let h = 0; h < Q.length; h++) { const k = Q[h], i = k % nx, j = (k - i) / nx; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + c; if (u >= 0 && v >= 0 && u < nx && v < nz && free[u + v * nx] && !R[u + v * nx]) { R[u + v * nx] = 1; Q.push(u + v * nx); } } }
+    return (G.reach = R);
+  },
+  /* Sichtlinie / Laufweg der Besatzung: keine hohe Wand dazwischen */
+  vaLos(x0, z0, x1, z1) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 0.6)); for (let i = 0; i <= n; i++) { const t = i / n; if (this.boxHit(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, 0.45, 1.8)) return false; } return true; },
+  /* Nach startScene: Anfahrt und Abfahrt auf den Weg durch das Tor legen, Halteplatz auf der richtigen Seite der Wand */
+  vaRoute(sc) {
+    const v = sc.veh; if (!v || !sc.stop || (sc.mode !== 'ground' && sc.mode !== 'ladder')) return;
+    let sx = sc.stop.x, sz = sc.stop.z; const D = sc.base || { x: sc.info.x, z: sc.info.z };
+    const lineOk = this.vaLine(v.x, v.z, sx, sz), losOk = this.vaLos(sx, sz, D.x, D.z);
+    if (lineOk && losOk) { sc.exitPath = null; return; }
+    let via = null;
+    if (!losOk) {
+      // neuer Halteplatz: erreichbare Zelle in 4,5-13 m Abstand mit freiem Laufweg zur Figur
+      const G = this.vaGrid(), R = this.vaReach(); let best = null, bs = 1e18;
+      for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) {
+        if (!R[i + j * G.nx]) continue; const x = G.x0 + i * VA_S, z = G.z0 + j * VA_S, d = Math.hypot(x - D.x, z - D.z); if (d < 4.5 || d > 13) continue;
+        const sc2 = Math.abs(d - 6.5) + Math.hypot(x - sx, z - sz) * 0.15; if (sc2 < bs && this.vaLos(x, z, D.x, D.z)) { bs = sc2; best = [x, z]; }
+      }
+      if (!best) { sc.vaFail = true; return; }
+      [sx, sz] = best;
+    } else {
+      const dx = -Math.sin(sc.stop.yaw), dz = -Math.cos(sc.stop.yaw);          // letzte Meter entlang der alten Spur
+      for (const k of [9, 7, 5, 3]) { const x = sx + dx * k, z = sz + dz * k; if (!this.boxHit(x, z, VA_R, 0.4) && this.vaLine(x, z, sx, sz)) { via = [x, z]; break; } }
+    }
+    const path = this.vaPlan(sx, sz, v.x, v.z, via); if (!path || path.length < 1) { sc.vaFail = true; return; }
+    if (via) path.push([sx, sz]); else path[path.length - 1] = [sx, sz];
+    if (path.length < 2) { sc.vaFail = true; return; }
+    v.x = path[0][0]; v.z = path[0][1]; v.yaw = Math.atan2(path[1][0] - path[0][0], path[1][1] - path[0][1]);
+    v.tasks.length = 0;
+    for (let i = 1; i < path.length; i++) v.push({ k: 'go', x: path[i][0], z: path[i][1], v: i === path.length - 1 ? 7 : 9, pass: i < path.length - 1 });
+    sc.stop.x = sx; sc.stop.z = sz; sc.stop.yaw = Math.atan2(sx - path[path.length - 2][0], sz - path[path.length - 2][1]);
+    sc.exitPath = path.slice(0, -1).reverse();         // Ausfahrt: dieselben Punkte rueckwaerts
+    sc.exitPath.push([path[0][0], path[0][1]]);
+  }
+});
+/* Abfahrt: das letzte 'go' (60 m geradeaus) durch den Rueckweg ersetzen */
+function vexit(v, sc) {
+  if (!v || !sc || !sc.exitPath || !sc.exitPath.length) return;
+  let k = v.tasks.length - 1; while (k >= 0 && v.tasks[k].k !== 'go') k--; if (k < 0) return;
+  const sp = v.tasks[k].v || 14, W = sc.exitPath.map((p, i) => ({ k: 'go', x: p[0], z: p[1], v: Math.min(sp, 10), pass: i < sc.exitPath.length - 1 }));
+  v.tasks.splice(k, 1, ...W);
+}
+{
+  const ss0 = Game.prototype.startScene;
+  Game.prototype.startScene = function (kind) {
+    if (this.spawnKey === 'chambers' && VA_KINDS[kind]) {
+      if (!this.act) this.clearScenes();
+      this.sfx.unlock(); this.sfx.play('clang', { vol: 0.8, pitch: 0.7 }); this.popup('SEALED – NO ACCESS', this.dummy.b.head.p, '#ff6a5a', 1.8);
+      return;
+    }
+    const r = ss0.apply(this, arguments), sc = this.act && this.act.sc;
+    if (sc && sc.veh && VA_KINDS[sc.kind]) { try { this.vaRoute(sc); } catch (e) { console.error('vaRoute', e); } }
+    return r;
+  };
+  Object.assign(DE, { 'SEALED – NO ACCESS': 'VERSIEGELT – KEIN ZUTRITT' });
+}
+
+;
+/* ---- fun.js: Geld geben, Hacken und weitere Spass-Aktionen (v2.3) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+{
+  const rn = (a, b) => a + Math.random() * (b - a);
+  const emit = (g, x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, drag, grav, add, bnc) => g.fx.emit(x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, drag, grav, !!add, bnc || 0);
+  Object.assign(DE, {
+    'Fun': 'Spaß', 'Make it rain': 'Geldregen', 'Showers him with banknotes.': 'Lässt Geldscheine auf ihn herabregnen.',
+    'Hack': 'Hacken', 'Hacks him: glitching, then robot dance.': 'Hackt ihn: Glitch, danach Roboter-Tanz.',
+    'Tickle': 'Kitzeln', 'He laughs and twitches uncontrollably.': 'Er lacht und zuckt unkontrolliert.',
+    'Party popper': 'Konfetti', 'Confetti burst with a party sound.': 'Konfetti-Explosion mit Partyknall.',
+    'Disco': 'Disco', 'Colourful lights and he dances to the beat.': 'Bunte Lichter, er tanzt im Takt.',
+    'Rocket': 'Raketenantrieb', 'Strapped-on rocket: takes off for a moment.': 'Angeschnallte Rakete: er hebt kurz ab.',
+    'HACKED!': 'GEHACKT!', 'ACCESS GRANTED': 'ZUGRIFF ERLAUBT', 'ROOT': 'ROOT', 'ERROR 418': 'FEHLER 418', 'SYSTEM TAKEOVER': 'SYSTEM ÜBERNOMMEN', 'BEEP BOOP': 'PIEP PIEP',
+    'HAHAHA!': 'HAHAHA!', 'STOP IT!': 'HÖR AUF!', 'HIHIHI': 'HIHIHI', 'PARTY!': 'PARTY!', 'WHEEE!': 'WIIII!', 'LIFTOFF': 'ABHEBEN', 'MONEY!': 'GELD!', 'KA-CHING': 'KA-TSCHING',
+    '-50 €': '-50 €', '-200 €': '-200 €', '-500 €': '-500 €', '+$$$': '+€€€'
+  });
+  /* ---- Katalog ---- */
+  const FUN = {
+    cash: ['Make it rain', 'Showers him with banknotes.'], hack: ['Hack', 'Hacks him: glitching, then robot dance.'], tickle: ['Tickle', 'He laughs and twitches uncontrollably.'],
+    confetti: ['Party popper', 'Confetti burst with a party sound.'], disco: ['Disco', 'Colourful lights and he dances to the beat.'], rocket: ['Rocket', 'Strapped-on rocket: takes off for a moment.']
+  };
+  for (const k in FUN) WEAPONS[k] = { name: FUN[k][0], key: '', rate: 1, act: true, info: FUN[k][1] };
+  Object.assign(ICON_P, {
+    c_fun: '<circle cx="32" cy="32" r="22"/><path d="M23 38c2.5 5 15.5 5 18 0M24 26h.1M40 26h.1"/><path d="M14 10l6 8M50 10l-6 8M32 5v8"/>',
+    cash: '<rect x="8" y="20" width="48" height="26" rx="3" fill="currentColor" fill-opacity=".1"/><circle cx="32" cy="33" r="7"/><path d="M14 26v1M50 39v1M32 6v8M20 9l3 6M44 9l-3 6"/>',
+    hack: '<rect x="8" y="12" width="48" height="34" rx="3"/><path d="M14 22l8 6-8 6M28 36h12M20 54h24M32 46v8"/>',
+    tickle: '<path d="M32 10v18M22 14l4 16M42 14l-4 16"/><path d="M18 30c0 14 8 24 14 24s14-10 14-24"/><path d="M8 40c3-3 5 3 8 0M48 40c3-3 5 3 8 0" />',
+    confetti: '<path d="M10 54L22 22l22 22z" fill="currentColor" fill-opacity=".1"/><path d="M34 12v5M48 18l-4 3M52 32h-5M40 8l2 4M54 8l-3 4"/><circle cx="46" cy="46" r="1.6"/><circle cx="26" cy="12" r="1.6"/>',
+    disco: '<circle cx="32" cy="30" r="16" fill="currentColor" fill-opacity=".1"/><path d="M16 30h32M32 14v32M20 20c8 6 16 6 24 0M20 40c8-6 16-6 24 0M32 4v10"/>',
+    rocket: '<path d="M32 6c8 8 10 20 8 32H24c-2-12 0-24 8-32z" fill="currentColor" fill-opacity=".1"/><circle cx="32" cy="24" r="4"/><path d="M24 38l-8 8 8-2M40 38l8 8-8-2M28 48c1 5 1 8 4 10 3-2 3-5 4-10"/>'
+  });
+  SBX_CATS.splice(SBX_CATS.length - 1, 0, ['fun', 'Fun', 'c_fun']); SBX_ITEMS.fun = Object.keys(FUN);
+
+  /* ---- Effekt-Verwaltung: laufen in tick() mit ---- */
+  const fxList = (g) => g._fun || (g._fun = []);
+  const add = (g, name, dur, fn) => { const L = fxList(g); for (let i = L.length - 1; i >= 0; i--) if (L[i].name === name) L.splice(i, 1); L.push({ name, t: 0, dur, fn }); };
+  const ping = (g, t) => { const d = g.dummy; return d && d.b && d.b.chest ? d.b.chest.p : [0, 1, 0]; };
+  const jolt = (list, a, up) => { for (const b of list) { b.v[0] += rn(-a, a); b.v[1] += rn(0, up == null ? a : up); b.v[2] += rn(-a, a); b.w[0] += rn(-a, a) * 2; b.w[1] += rn(-a, a) * 2; b.w[2] += rn(-a, a) * 2; } };
+  const COL = [[1, 0.3, 0.4], [0.3, 0.8, 1], [1, 0.9, 0.3], [0.5, 1, 0.5], [0.9, 0.5, 1], [1, 0.6, 0.2]];
+  const confetti = (g, n, P) => { for (let i = 0; i < n; i++) { const c = COL[(Math.random() * COL.length) | 0], a = rn(0, 6.283), s = rn(1.5, 6); emit(g, P[0], P[1] + 0.2, P[2], Math.cos(a) * s, rn(3, 9), Math.sin(a) * s, rn(1.6, 3), 0.05, 0.05, c[0], c[1], c[2], 1, 1.6, 3.2, false, 0.25); } };
+  const bill = (g, x, y, z, vx, vy, vz, life) => { const k = rn(0.9, 1.1); emit(g, x, y, z, vx, vy, vz, life, 0.11 * k, 0.1 * k, 0.33 * k, 0.78 * k, 0.38 * k, 1, 1.7, 1.5, false, 0.15); };
+
+  /* ---- Aktionen ---- */
+  const ACT = {
+    cash(g) {
+      const P = ping(g); g.popup('MONEY!', g.dummy.b.head.p, '#7dff9a', 1.2); g.sfx.play('ding', { vol: 0.9, pitch: 1.5 });
+      add(g, 'cash', 4.2, (g, e, dt) => {
+        const P = ping(g); for (let i = 0; i < 5; i++) bill(g, P[0] + rn(-2, 2), P[1] + rn(2.2, 4.2), P[2] + rn(-2, 2), rn(-0.4, 0.4), rn(-0.5, 0), rn(-0.4, 0.4), rn(2.4, 3.4));
+        if (((e.t * 3) | 0) !== (((e.t - dt) * 3) | 0)) { g.sfx.play('ding', { vol: 0.35, pitch: rn(1.6, 2.4) }); if (Math.random() < 0.5) g.popup(Math.random() < 0.5 ? '+$$$' : 'KA-CHING', [P[0] + rn(-0.6, 0.6), P[1] + 0.5, P[2]], '#7dff9a', 0.9); }
+        if (Math.random() < dt * 5) for (const b of g.dummy.list) if (Math.random() < 0.2) { b.v[1] += rn(0.3, 1.4); b.w[0] += rn(-2, 2); b.w[2] += rn(-2, 2); }   // er freut sich
+      });
+    },
+    hack(g) {
+      const el = hackOverlay(); el.classList.add('on'); g.sfx.play('radio', { vol: 0.8 }); g.popup('HACKED!', g.dummy.b.head.p, '#4dff7a', 1.6);
+      const T1 = ['ACCESS GRANTED', 'ROOT', 'SYSTEM TAKEOVER', 'ERROR 418', 'BEEP BOOP'];
+      add(g, 'hack', 6.4, (g, e, dt) => {
+        const d = g.dummy, P = ping(g);
+        if (e.t < 3) {                                   // Glitch: er ruckelt wie ein defektes Video
+          if (Math.random() < dt * 14) jolt(d.list, 2.6, 1.4);
+          if (Math.random() < dt * 30) emit(g, P[0] + rn(-.5, .5), P[1] + rn(-.7, .7), P[2] + rn(-.4, .4), 0, rn(0.2, 1), 0, 0.5, 0.07, 0.03, 0.2, 1, 0.4, 1, 1, 0, true);
+          if (((e.t * 2.5) | 0) !== (((e.t - dt) * 2.5) | 0)) { g.popup(T1[(Math.random() * T1.length) | 0], [P[0] + rn(-.5, .5), P[1] + rn(.2, 1), P[2]], '#4dff7a', 0.9); g.sfx.play('rattle', { vol: 0.4, pitch: rn(1.5, 2.4) }); }
+        } else {                                         // Roboter-Tanz: Arme und Huefte im Takt
+          const beat = ((e.t * 3) | 0) % 2 ? 1 : -1, b = d.b;
+          if (((e.t * 3) | 0) !== (((e.t - dt) * 3) | 0)) { for (const n of ['uarmL', 'farmL', 'handL']) b[n].v[1] += 2.2 * beat; for (const n of ['uarmR', 'farmR', 'handR']) b[n].v[1] -= 2.2 * beat; b.pelvis.v[0] += 0.8 * beat; g.sfx.play('clang', { vol: 0.22, pitch: 2.4 }); }
+        }
+        if (e.t > 5.2) el.classList.remove('on');
+        for (const sc of [g.act && g.act.sc]) if (sc && sc.veh && Math.random() < dt * 4) sc.veh.siren = !sc.veh.siren;   // Einsatzwagen: Sirene spielt verrueckt
+      });
+    },
+    tickle(g) {
+      g.popup('HIHIHI', g.dummy.b.head.p, '#ffd24a', 1);
+      add(g, 'tickle', 3.4, (g, e, dt) => {
+        const d = g.dummy, P = ping(g); if (Math.random() < dt * 22) { for (const b of d.list) if (Math.random() < 0.35) { b.v[0] += rn(-1.6, 1.6); b.v[1] += rn(0, 2.2); b.v[2] += rn(-1.6, 1.6); } }
+        if (((e.t * 2.2) | 0) !== (((e.t - dt) * 2.2) | 0)) { g.popup(['HAHAHA!', 'STOP IT!', 'HIHIHI'][(Math.random() * 3) | 0], [P[0] + rn(-.4, .4), P[1] + 0.7, P[2]], '#ffd24a', 0.9); g.sfx.play(Math.random() < 0.5 ? 'effort' : 'gasp', { vol: 0.6, pitch: rn(1.1, 1.5) }); }
+      });
+    },
+    confetti(g) { const P = ping(g); g.popup('PARTY!', g.dummy.b.head.p, '#ff7ad9', 1.3); g.sfx.play('crack', { vol: 0.8, pitch: 1.6 }); g.sfx.play('ding', { vol: 0.6, pitch: 1.2 }); confetti(g, 220, P); jolt(g.dummy.list, 1.2, 2); g.fx.addShake(0.2); },
+    disco(g) {
+      const el = discoOverlay(); el.classList.add('on'); g.popup('PARTY!', g.dummy.b.head.p, '#c27aff', 1.3);
+      add(g, 'disco', 8, (g, e, dt) => {
+        const d = g.dummy, P = ping(g), step = (e.t * 2.4) | 0, nb = step !== (((e.t - dt) * 2.4) | 0); const c = COL[step % COL.length];
+        if (nb) { const s = step % 2 ? 1 : -1, b = d.b; for (const n of ['uarmL', 'farmL', 'handL']) b[n].v[1] += 2.6; for (const n of ['uarmR', 'farmR', 'handR']) b[n].v[1] += 2.6; b.pelvis.v[0] += 0.9 * s; b.pelvis.v[1] += 1.2; b.head.v[0] -= 0.8 * s; g.fx.flash(V3(P[0] + rn(-2, 2), P[1] + 1.5, P[2] + rn(-2, 2)), 3.2, c, 0.35); g.sfx.play('thud', { vol: 0.35, pitch: 0.7 }); }
+        for (let k = 0; k < 2; k++) emit(g, P[0] + rn(-2.5, 2.5), P[1] + rn(0, 2.2), P[2] + rn(-2.5, 2.5), 0, rn(0, 0.6), 0, 0.5, 0.14, 0.02, c[0], c[1], c[2], 0.9, 1, 0, true);
+        el.style.setProperty('--h', ((e.t * 140) % 360).toFixed(0)); if (e.t > e.dur - 0.5) el.classList.remove('on');
+      });
+    },
+    rocket(g) {
+      g.popup('LIFTOFF', g.dummy.b.head.p, '#ff9a3d', 1.3); g.sfx.play('whoosh', { vol: 1, pitch: 0.6 }); g.sfx.play('boom', { vol: 0.5, pitch: 1.6 });
+      add(g, 'rocket', 2.3, (g, e, dt) => {
+        const d = g.dummy, b = d.b, thr = e.t < 0.4 ? e.t / 0.4 : 1, P = b.pelvis.p;
+        for (const x of d.list) { x.v[1] += (e.t < 1.7 ? 13.5 : 3) * thr * dt; }           // Schub (leicht ueber der Erdanziehung)
+        b.pelvis.v[0] *= 0.99; for (let k = 0; k < 4; k++) { const f = Math.random() < 0.5 ? b.footL.p : b.footR.p; emit(g, f[0] + rn(-.05, .05), f[1] - 0.05, f[2] + rn(-.05, .05), rn(-.5, .5), rn(-6, -3), rn(-.5, .5), rn(0.25, 0.5), 0.16, 0.04, 1, rn(0.45, 0.75), 0.15, 1, 1.5, 0, true); emit(g, f[0], f[1] - 0.1, f[2], rn(-.4, .4), rn(-1.5, -0.2), rn(-.4, .4), rn(0.8, 1.6), 0.12, 0.45, 0.45, 0.45, 0.45, 0.5, 1.2, -0.4, false); }
+        g.fx.addShake(0.05); if (e.t > 2.2 && !e.done) { e.done = true; confetti(g, 140, P); g.popup('WHEEE!', b.head.p, '#ff7ad9', 1.2); g.sfx.play('crack', { vol: 0.7, pitch: 1.4 }); }
+      });
+    }
+  };
+  /* ---- Overlays ---- */
+  const css = () => {
+    if (document.getElementById('funcss')) return; const s = document.createElement('style'); s.id = 'funcss';
+    s.textContent = '#fxhack,#fxdisco{position:fixed;inset:0;z-index:24;pointer-events:none;opacity:0;transition:opacity .25s}#fxhack.on,#fxdisco.on{opacity:1}' +
+      '#fxhack{background:repeating-linear-gradient(0deg,rgba(0,255,90,.0) 0 3px,rgba(0,255,90,.08) 3px 4px);mix-blend-mode:screen}#fxhack canvas{width:100%;height:100%;display:block;opacity:.55}' +
+      '#fxhack b{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:700 clamp(22px,6vw,54px)/1 ui-monospace,Menlo,Consolas,monospace;color:#4dff7a;text-shadow:0 0 14px #0f0,2px 0 #f0f,-2px 0 #0ff;letter-spacing:.12em;animation:fxg .25s steps(2) infinite}' +
+      '@keyframes fxg{0%{transform:translateX(-50%) skewX(0)}50%{transform:translateX(-49%) skewX(6deg)}100%{transform:translateX(-51%) skewX(-4deg)}}' +
+      '#fxdisco{--h:0;background:conic-gradient(from calc(var(--h)*1deg),hsla(calc(var(--h) + 0),95%,60%,.22),hsla(calc(var(--h) + 90),95%,60%,.22),hsla(calc(var(--h) + 180),95%,60%,.22),hsla(calc(var(--h) + 270),95%,60%,.22),hsla(calc(var(--h) + 360),95%,60%,.22));mix-blend-mode:screen}';
+    document.head.appendChild(s);
+  };
+  const hackOverlay = () => {
+    css(); let el = document.getElementById('fxhack'); if (el) return el;
+    el = document.createElement('div'); el.id = 'fxhack'; el.innerHTML = '<canvas></canvas><b>HACKED</b>'; document.body.appendChild(el);
+    const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'); let cols = null;
+    const draw = () => { if (el.classList.contains('on')) { const W = cv.width = Math.max(300, innerWidth >> 1), H = cv.height = Math.max(200, innerHeight >> 1), n = (W / 14) | 0; if (!cols) cols = new Array(n).fill(0).map(() => Math.random() * H); ctx.fillStyle = '#000'; ctx.clearRect(0, 0, W, H); ctx.font = '14px monospace'; ctx.fillStyle = '#3dff6a'; for (let i = 0; i < n; i++) { for (let k = 0; k < 14; k++) ctx.fillText(String.fromCharCode(0x30A0 + ((Math.random() * 90) | 0)), i * 14, (cols[i] + k * 14) % H); cols[i] += 11; } } requestAnimationFrame(draw); }; draw();
+    return el;
+  };
+  const discoOverlay = () => { css(); let el = document.getElementById('fxdisco'); if (!el) { el = document.createElement('div'); el.id = 'fxdisco'; document.body.appendChild(el); } return el; };
+
+  /* ---- einhaengen ---- */
+  const ta0 = Game.prototype.triggerAction;
+  Game.prototype.triggerAction = function (id) {
+    if (ACT[id]) { this.sfx.unlock(); try { ACT[id](this); } catch (e) { console.error('fun', id, e); } if (this.ui && this.ui.flashAction) this.ui.flashAction(id); return; }
+    return ta0.apply(this, arguments);
+  };
+  const tk0 = Game.prototype.tick;
+  Game.prototype.tick = function () {
+    const r = tk0.apply(this, arguments), L = this._fun;
+    if (L && L.length && this.dummy) for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; e.t += DT; try { e.fn(this, e, DT); } catch (er) { console.error('fun', er); e.t = e.dur; } if (e.t >= e.dur) L.splice(i, 1); }
+    return r;
+  };
+
+  /* ---- Geld im Dialog (Sanitaeter, Polizei, Feuerwehr) ---- */
+  const CASH = { A: ['Hier, 50 € – für die Kaffeekasse!', 'Here, 50 € – for the coffee fund!'] };
+  const injectCash = (tree, kind) => {
+    const Oc = { t: ['(Geld anbieten)', '(Offer money)'] };
+    if (kind === 'medic') {
+      tree.m_cash = { who: 0, say: ['Oh... 50 Euro? Wir dürfen eigentlich kein Trinkgeld annehmen. ...Aber die Kaffeekasse sagt danke!', 'Oh... 50 euros? We\'re not supposed to accept tips. ...But the coffee fund says thanks!'], fx: 50, to: 'q2' };
+      tree.m_cash2 = { who: 1, say: ['Schon wieder?! Das reicht – wir behandeln Sie jetzt. Und bitte keine Bestechungsversuche mehr!', 'Again?! That\'s enough – we\'re treating you now. And no more bribes!'], fx: 200, end: 'treat' };
+      for (const k of ['q1', 'q3']) if (tree[k] && tree[k].opts) tree[k].opts.push({ ...Oc, say: CASH.A, to: 'm_cash' });
+    } else if (kind === 'fire') {
+      tree.f_cash = { who: 0, say: ['Danke, aber die Stadt schickt Ihnen trotzdem die Rechnung! Wir holen Sie jetzt runter.', 'Thanks, but the city will still send you the bill! We\'re getting you down now.'], fx: 100, to: tree.stuck ? 'stuck' : 'q1' };
+      for (const k of ['q1']) if (tree[k] && tree[k].opts) tree[k].opts.push({ ...Oc, say: ['Ich zahle 100 €, wenn Sie mich da rausholen!', 'I\'ll pay 100 € if you get me out!'], to: 'f_cash' });
+    } else {
+      tree.c_cash = { who: 0, say: ['Wollen Sie mich etwa bestechen?!', 'Are you trying to bribe me?!'], fx: 200, opts: [
+        { t: ['Nur ein kleines Trinkgeld!', 'Just a small tip!'], rnd: [[0.35, 'c_take'], [0.65, 'c_arrest']] },
+        { t: ['(Noch 300 € drauflegen)', '(Add 300 € more)'], say: ['Na gut, 500 insgesamt – und wir vergessen das alles?', 'Fine, 500 in total – and we forget all this?'], rnd: [[0.7, 'c_take2'], [0.3, 'c_arrest']] },
+        { t: ['(Geld zurückziehen)', '(Pull the money back)'], say: ['Äh... das war ein Missverständnis.', 'Uh... that was a misunderstanding.'], to: 'c_back' }] };
+      tree.c_take = { who: 0, say: ['Hm... ich habe hier nichts gesehen. Schönen Tag noch!', 'Hm... I haven\'t seen anything here. Have a nice day!'], end: 'leave' };
+      tree.c_take2 = { who: 0, say: ['*steckt das Geld ein* Ich war nie hier. Weitergehen!', '*pockets the money* I was never here. Move along!'], fx: 300, end: 'leave' };
+      tree.c_arrest = { who: 0, say: ['Bestechung eines Beamten! Sie sind festgenommen!', 'Bribing an officer! You are under arrest!'], end: 'arrest' };
+      tree.c_back = { who: 0, say: ['Das habe ich nicht gesehen. Verschwinden Sie – aber schnell!', 'I didn\'t see that. Get out of here – quickly!'], end: 'leave' };
+      if (tree.start && tree.start.opts) tree.start.opts.splice(Math.max(0, tree.start.opts.length - 1), 0, { ...Oc, say: ['Wie wäre es mit 200 € – und Sie vergessen mich?', 'How about 200 € – and you forget me?'], to: 'c_cash' });
+    }
+  };
+  const ds0 = Game.prototype.dlgStart;
+  Game.prototype.dlgStart = function (sc) { const r = ds0.apply(this, arguments); if (this.dlg && this.dlg.sc === sc && this.dlg.tree) { try { injectCash(this.dlg.tree, sc.kind); } catch (e) { console.error(e); } } return r; };
+  const dg0 = Game.prototype.dlgGo;
+  Game.prototype.dlgGo = function (key) {
+    const d = this.dlg; if (d && key === 'm_cash') { d.cashN = (d.cashN || 0) + 1; if (d.cashN > 1) key = 'm_cash2'; }
+    const r = dg0.call(this, key);
+    if (d && d.node && d.node.fx && d.key === key) this.throwCash(d.node.fx);
+    return r;
+  };
+  Object.assign(Game.prototype, {
+    /* Scheine fliegen vom Spieler zum Gespraechspartner */
+    throwCash(amount) {
+      const D = this.dummy.b.chest.p, sc = this.dlg && this.dlg.sc, n0 = sc && sc.npcs && sc.npcs.find(n => n.vis);
+      const tx = n0 ? n0.x : D[0] + 1.5, ty = n0 ? n0.y + 1.2 : D[1], tz = n0 ? n0.z : D[2];
+      const dx = tx - D[0], dz = tz - D[2], dl = Math.hypot(dx, dz) || 1, cnt = Math.min(60, 8 + amount / 8);
+      for (let i = 0; i < cnt; i++) bill(this, D[0], D[1] + 0.3 + rn(0, 0.5), D[2], dx / dl * rn(2, 5) + rn(-0.8, 0.8), rn(1.5, 4), dz / dl * rn(2, 5) + rn(-0.8, 0.8), rn(1.4, 2.4));
+      this.popup('-' + amount + ' €', [D[0], D[1] + 0.9, D[2]], '#7dff9a', 1.4); this.sfx.play('ding', { vol: 0.7, pitch: 1.6 });
+      for (let i = 0; i < Math.min(24, cnt); i++) bill(this, tx + rn(-0.4, 0.4), ty + 0.6, tz + rn(-0.4, 0.4), rn(-1, 1), rn(1, 3), rn(-1, 1), rn(1.4, 2.2));   // beim Empfaenger flattern sie auf
+    }
+  });
+}
+
+;
+/* ---- chair.js: Elektrischer Stuhl mit AN/AUS und Watt-Regler (v2.3) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Ablauf: Figur sitzt festgeschnallt im Stuhl (weiche Federn halten Becken, Brust, Kopf, Arme und Beine an der Sitzhaltung).
+   Bedienfeld unten: Leistung in Watt, Auto-Aus-Zeit, grosser AN/AUS-Schalter. Wirkung nach Leistung:
+   wenig Watt = Zucken und Schmerz, mittel = Krampf, Funken, Rauch, hoch = schnelle Verbrennung und Tod. */
+
+/* Stuhl-Optik (Stuhlmitte x,z; Rueckenlehne zeigt nach +x). Die festen Teile (Sitz, Lehne, Armlehnen) liegen schon in der Karte. */
+function chairSolid(add, x, z) {
+  add([x - 0.6, 0, z - 0.6], [x + 0.6, 0.5, z + 0.6], 7, 0.8, 0); add([x + 0.3, 0.5, z - 0.65], [x + 0.65, 1.75, z + 0.65], 7, 0.8, 0);
+  add([x - 0.6, 0.5, z - 0.7], [x + 0.3, 0.82, z - 0.55], 7, 0.8, 0); add([x - 0.6, 0.5, z + 0.55], [x + 0.3, 0.82, z + 0.7], 7, 0.8, 0);
+}
+function chairDeco(deco, x, z) {
+  deco([x - 1.5, 0, z - 1.5], [x + 0.9, 0.06, z + 1.5], 10, 3);                              // Gummimatte (gruen)
+  deco([x - 1.5, 0, z - 1.5], [x - 1.44, 0.07, z + 1.5], 10, 5); deco([x + 0.84, 0, z - 1.5], [x + 0.9, 0.07, z + 1.5], 10, 5);
+  deco([x - 1.05, 0.06, z - 0.55], [x - 0.62, 0.17, z + 0.55], 7);                          // Fussraste
+  deco([x - 1.0, 0.17, z - 0.32], [x - 0.8, 0.21, z - 0.04], 10, 2); deco([x - 1.0, 0.17, z + 0.04], [x - 0.8, 0.21, z + 0.32], 10, 2);   // Knoechel-Klemmen
+  deco([x + 0.3, 0.5, z - 0.7], [x + 0.65, 0.54, z + 0.7], 10, 2);                           // Stahlkante
+  deco([x - 0.4, 0.82, z - 0.72], [x - 0.22, 0.86, z - 0.53], 8, 3); deco([x - 0.4, 0.82, z + 0.53], [x - 0.22, 0.86, z + 0.72], 8, 3);   // Handgelenk-Riemen
+  deco([x - 0.0, 0.82, z - 0.72], [x + 0.12, 0.86, z - 0.53], 8, 3); deco([x - 0.0, 0.82, z + 0.53], [x + 0.12, 0.86, z + 0.72], 8, 3);
+  deco([x + 0.25, 0.98, z - 0.5], [x + 0.3, 1.04, z + 0.5], 8, 3); deco([x + 0.25, 1.22, z - 0.5], [x + 0.3, 1.28, z + 0.5], 8, 3);        // Brustgurte
+  deco([x + 0.3, 1.75, z - 0.06], [x + 0.46, 2.55, z + 0.06], 10, 2);                          // Stuetze fuer die Kopfkappe
+  deco([x - 0.28, 2.42, z - 0.05], [x + 0.46, 2.55, z + 0.05], 10, 2);
+  deco([x - 0.22, 1.82, z - 0.18], [x + 0.12, 1.96, z + 0.18], 10, 2); deco([x - 0.04, 1.96, z - 0.02], [x + 0.04, 2.42, z + 0.02], 7);       // Elektrode / Kabel zur Kappe
+  deco([x + 0.46, 0.06, z - 0.04], [x + 1.5, 0.12, z + 0.04], 7); deco([x + 0.4, 0.5, z + 0.6], [x + 0.46, 1.9, z + 0.66], 7);                 // Kabel
+  // Schaltschrank mit Hebel und Lampen
+  deco([x + 1.4, 0, z - 1.1], [x + 2.1, 1.7, z + 0.3], 10, 2); deco([x + 1.38, 1.05, z - 1.0], [x + 1.4, 1.6, z + 0.2], 7);
+  deco([x + 1.36, 1.4, z - 0.9], [x + 1.4, 1.48, z - 0.78], 10, 5); deco([x + 1.36, 1.4, z - 0.7], [x + 1.4, 1.48, z - 0.58], 10, 3); deco([x + 1.36, 1.4, z - 0.5], [x + 1.4, 1.48, z - 0.38], 10, 4);
+  deco([x + 1.33, 1.1, z - 0.2], [x + 1.4, 1.3, z - 0.14], 7); deco([x + 1.2, 1.28, z - 0.22], [x + 1.34, 1.36, z - 0.12], 10, 5);              // Hebel
+  deco([x + 1.4, 1.7, z - 0.9], [x + 2.1, 1.8, z + 0.1], 8, 4);                                  // Warnstreifen
+}
+
+{
+  const rn = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const tx = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
+  const emit = (g, x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, drag, grav, add) => g.fx.emit(x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, drag, grav, !!add, 0);
+  Object.assign(DE, {
+    'ELECTRIC CHAIR': 'ELEKTRISCHER STUHL', 'READY': 'BEREIT', 'LIVE': 'UNTER STROM', 'DEAD': 'TOT', 'DONE': 'FERTIG', 'FRIED': 'GEGRILLT', 'CRACKLE': 'KNISTER', 'SURVIVED': 'ÜBERLEBT', 'TOO WEAK': 'ZU SCHWACH'
+  });
+  /* Sitzpunkte relativ zur Stuhlmitte (x,z); s = +1/-1 je Seite */
+  const SEAT = (c, s) => ({
+    pelvis: [c.x + 0.0, 0.62, c.z], abdomen: [c.x + 0.06, 0.9, c.z], chest: [c.x + 0.1, 1.17, c.z], neck: [c.x + 0.1, 1.41, c.z], head: [c.x + 0.07, 1.57, c.z],
+    uarmL: [c.x + 0.02, 1.04, c.z + s * 0.34], farmL: [c.x - 0.18, 0.93, c.z + s * 0.5], handL: [c.x - 0.36, 0.9, c.z + s * 0.58],
+    uarmR: [c.x + 0.02, 1.04, c.z - s * 0.34], farmR: [c.x - 0.18, 0.93, c.z - s * 0.5], handR: [c.x - 0.36, 0.9, c.z - s * 0.58],
+    thighL: [c.x - 0.3, 0.64, c.z + s * 0.14], shankL: [c.x - 0.6, 0.32, c.z + s * 0.14], footL: [c.x - 0.72, 0.1, c.z + s * 0.14],
+    thighR: [c.x - 0.3, 0.64, c.z - s * 0.14], shankR: [c.x - 0.6, 0.32, c.z - s * 0.14], footR: [c.x - 0.72, 0.1, c.z - s * 0.14]
+  });
+  const STIFF = { pelvis: 1.0, abdomen: 0.8, chest: 0.8, neck: 0.6, head: 0.5, uarmL: 0.35, uarmR: 0.35, farmL: 0.5, farmR: 0.5, handL: 0.6, handR: 0.6, thighL: 0.7, thighR: 0.7, shankL: 0.7, shankR: 0.7, footL: 0.9, footR: 0.9 };
+  const LIMBS = ['uarmL', 'farmL', 'handL', 'uarmR', 'farmR', 'handR', 'thighL', 'shankL', 'footL', 'thighR', 'shankR', 'footR'];
+
+  /* ---------- Bedienfeld ---------- */
+  const css = () => {
+    if (document.getElementById('elcss')) return; const s = document.createElement('style'); s.id = 'elcss';
+    s.textContent = '#elp{position:fixed;right:14px;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:27;width:min(92vw,330px);box-sizing:border-box;padding:12px 14px 14px;border-radius:16px;background:rgba(14,18,28,.92);border:1px solid rgba(140,190,255,.35);box-shadow:0 10px 40px rgba(0,0,0,.55);color:#e8f0ff;font:600 13px/1.3 system-ui,sans-serif;display:none}' +
+      '#elp.on{display:block}#elp .h{display:flex;align-items:center;gap:10px;margin-bottom:8px}#elp .h b{letter-spacing:.14em;font-size:12px;color:#9fd0ff;flex:1}' +
+      '#elp .st{padding:3px 9px;border-radius:999px;font-size:11px;background:#2b3a55;color:#bcd}#elp.live .st{background:#ffcf33;color:#2a2000;animation:elp .3s steps(2) infinite}#elp.dead .st{background:#7a1f1f;color:#fff}@keyframes elp{50%{opacity:.55}}' +
+      '#elp .r{display:flex;align-items:center;gap:10px;margin:7px 0}#elp .r label{width:64px;color:#9bb;font-size:12px}#elp .r input[type=range]{flex:1;accent-color:#ffcf33}#elp .r output{width:54px;text-align:right;font-variant-numeric:tabular-nums}' +
+      '#elp .ch{display:flex;gap:6px;margin:2px 0 4px 74px;flex-wrap:wrap}#elp .ch button{border:1px solid #3b4d70;background:#1a2438;color:#cde;border-radius:999px;padding:3px 9px;font:600 11px system-ui;cursor:pointer}' +
+      '#elp .g{height:8px;border-radius:5px;background:#1b2436;overflow:hidden;margin:8px 0 3px}#elp .g i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd24a,#ff6a3a,#ff2a2a);transition:width .12s}' +
+      '#elp .m{display:flex;justify-content:space-between;font-size:11px;color:#8aa;margin-bottom:9px}' +
+      '#elp .b{display:flex;gap:8px}#elp .b button{flex:1;border:0;border-radius:12px;padding:11px 8px;font:800 15px system-ui;letter-spacing:.08em;cursor:pointer}' +
+      '#elon{background:#23a455;color:#fff}#elp.live #elon{background:#d83a3a}#elp.dead #elon{opacity:.35;pointer-events:none}#eldn{background:#2b3a55;color:#cde;flex:.5!important}' +
+      '@media(max-width:700px){#elp{right:auto;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px))}}#elfx{position:fixed;inset:0;z-index:23;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(190,220,255,.9),rgba(120,160,255,.3) 60%,transparent);mix-blend-mode:screen;opacity:0}';
+    document.head.appendChild(s);
+  };
+  const panel = (g) => {
+    css(); let el = document.getElementById('elp'); if (el) return el;
+    el = document.createElement('div'); el.id = 'elp';
+    el.innerHTML = '<div class="h"><b>⚡ ' + tx('ELEKTRISCHER STUHL', 'ELECTRIC CHAIR') + '</b><span class="st" id="elst"></span></div>' +
+      '<div class="r"><label>' + tx('Leistung', 'Power') + '</label><input id="elw" type="range" min="100" max="6000" step="50" value="1500"><output id="elwo"></output></div>' +
+      '<div class="ch"><button data-w="300">300 W</button><button data-w="1500">1,5 kW</button><button data-w="3000">3 kW</button><button data-w="6000">6 kW</button></div>' +
+      '<div class="r"><label>' + tx('Auto-Aus', 'Auto-off') + '</label><input id="eld" type="range" min="1" max="31" step="1" value="8"><output id="eldo"></output></div>' +
+      '<div class="g"><i id="elg"></i></div><div class="m"><span id="elm1"></span><span id="elm2"></span></div>' +
+      '<div class="b"><button id="elon">' + tx('AN', 'ON') + '</button><button id="eldn">' + tx('Fertig', 'Done') + '</button></div>';
+    document.body.appendChild(el); const fx = document.createElement('div'); fx.id = 'elfx'; document.body.appendChild(fx);
+    const $ = (i) => el.querySelector('#' + i), C = () => g._chair;
+    $('elw').oninput = () => { const c = C(); if (c) c.W = +$('elw').value; ui(g); };
+    $('eld').oninput = () => { const c = C(); if (c) c.dur = +$('eld').value; ui(g); };
+    el.querySelectorAll('.ch button').forEach(b => b.onclick = () => { const c = C(); if (!c) return; c.W = +b.dataset.w; $('elw').value = c.W; ui(g); });
+    $('elon').onclick = () => { const c = C(); if (!c || !g.brain.alive) return; c.on = !c.on; c.t = 0; g.sfx.play('clang', { vol: 0.7, pitch: c.on ? 0.6 : 0.9 }); ui(g); };
+    $('eldn').onclick = () => g.chairDone();
+    el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('mousedown', e => e.stopPropagation());
+    return el;
+  };
+  const ui = (g) => {
+    const c = g._chair, el = document.getElementById('elp'); if (!el) return; if (!c) { el.classList.remove('on', 'live', 'dead'); return; }
+    el.classList.add('on'); el.classList.toggle('live', c.on && g.brain.alive); el.classList.toggle('dead', !g.brain.alive);
+    const $ = (i) => el.querySelector('#' + i), I = c.W / 2000, st = !g.brain.alive ? tx('TOT', 'DEAD') : c.on ? tx('UNTER STROM', 'LIVE') : tx('BEREIT', 'READY');
+    $('elst').textContent = st; $('elwo').textContent = c.W + ' W'; $('eldo').textContent = c.dur > 30 ? '∞' : c.dur + ' s';
+    $('elon').textContent = c.on && g.brain.alive ? tx('AUS', 'OFF') : tx('AN', 'ON');
+    $('elm1').textContent = '≈ 2000 V · ' + (c.W / 2000).toFixed(2).replace('.', tx(',', '.')) + ' A';
+    $('elm2').textContent = tx('Körper ', 'Body ') + (36.6 + c.heat * 2.2).toFixed(1).replace('.', tx(',', '.')) + ' °C';
+    $('elg').style.width = Math.min(100, c.dose / 14 * 100) + '%';
+  };
+
+  /* ---------- Steuerung ---------- */
+  Object.assign(Game.prototype, {
+    chairStart(o) {
+      const d = this.dummy; if (!d) return; panel(this);
+      const ps = o.prison ? { x: o.x, z: o.z } : { x: o.x, z: o.z };
+      this._chair = { x: ps.x, z: ps.z, mode: o.mode || 'prison', on: false, W: 1500, dur: 8, t: 0, heat: 0, dose: 0, T: 0, ramp: 0, snd: 0, sig: 1, mortal: o.mode === 'prison' ? false : true };
+      d.spawn(ps.x, ps.z, -Math.PI / 2, null, 0.5); this.snapshot(true);
+      const b = d.b, s = Math.sign(b.uarmL.p[2] - b.pelvis.p[2]) || 1; this._chair.sig = s;
+      const e = document.getElementById('elw'); if (e) { e.value = 1500; document.getElementById('eld').value = 8; }
+      if (o.mode === 'ch') { const cm = this.cam; cm.free = false; cm.yaw = -0.8; cm.dist = 4.3; cm.pitch = 0.13; cm.tx = ps.x - 0.3; cm.ty = 1.1; cm.tz = ps.z; }
+      ui(this);
+    },
+    chairDone() { const c = this._chair; this._chair = null; const el = document.getElementById('elp'); if (el) el.classList.remove('on', 'live', 'dead'); if (this.exec) this.exec = null; this.popup('DONE', this.dummy.b.head.p, '#9fd0ff', 1.0); },
+    /* Wirkung je Tick */
+    chairTick(dt) {
+      const c = this._chair, d = this.dummy, br = this.brain, B = d.b; if (!c || !d) return;
+      c.ramp = Math.min(1, c.ramp + dt / 1.1); const T = SEAT(c, c.sig), alive = br.alive, slump = alive ? 1 : 0.3;
+      const I = c.on && alive ? c.W / 2000 : 0; c.T += dt;
+      if (c.on && alive) { c.t += dt; if (c.dur <= 30 && c.t >= c.dur) { c.on = false; this.sfx.play('clang', { vol: 0.6, pitch: 0.8 }); } }
+      const amp = cl(I, 0, 3) * 0.045, tet = c.t < 0.45 ? 1 : 0;            // erst Starrkrampf, dann Zittern
+      // Federn halten die Sitzhaltung
+      for (const n in T) {
+        const b = B[n]; if (!b) continue; const kk = 260 * c.ramp * c.ramp * (STIFF[n] || 0.6) * slump + 10, cc = 2 * Math.sqrt(kk) * 0.85; let [px, py, pz] = T[n];
+        if (I > 0) {
+          const ph = (n.charCodeAt(0) * 7 + n.length * 13) % 9, w = 22 + ph * 2.5, k = LIMBS.includes(n) ? 1.6 : (n === 'head' || n === 'neck' ? 1.0 : 0.6);
+          const sn = tet ? 1 : Math.sin(c.T * w + ph) * 1;
+          px += (n === 'chest' || n === 'head' || n === 'neck' ? 0.14 * Math.min(I, 1.5) * (tet || 0.35) : 0) + sn * amp * 0.6 * k; py += (LIMBS.includes(n) ? 0.07 * Math.min(I, 1.5) * (tet || 0.5) : 0) + Math.cos(c.T * w * 0.9 + ph) * amp * k; pz += Math.sin(c.T * w * 1.2 + ph * 2) * amp * k * 0.7;
+        }
+        b.v[0] += (kk * (px - b.p[0]) - cc * b.v[0]) * dt; b.v[1] += (kk * (py - b.p[1]) - cc * b.v[1]) * dt; b.v[2] += (kk * (pz - b.p[2]) - cc * b.v[2]) * dt;
+      }
+      if (I > 0) {
+        const cap = [c.x - 0.05, 1.9, c.z], dps = I > 0.9 ? 0.05 * Math.pow(I, 1.7) : 0.012 * I * I;
+        c.dose += I * I * dt * 1.5; c.heat += I * dt * (c.heat < 8 ? 1 : 0.2);
+        if (Math.random() < dt * 40 * Math.min(2, I)) { const tgt = B[LIMBS[(Math.random() * LIMBS.length) | 0]].p; this.fx.arc(V3(cap[0], cap[1], cap[2]), V3(tgt[0], tgt[1], tgt[2]), 0.012, [0.65, 0.85, 1], 0.12); }
+        if (Math.random() < dt * 22 * Math.min(2, I)) emit(this, B.head.p[0] + rn(-.12, .12), B.head.p[1] + rn(0.05, 0.2), B.head.p[2] + rn(-.12, .12), rn(-2, 2), rn(0, 3), rn(-2, 2), rn(0.12, 0.3), 0.05, 0, 0.7, 0.85, 1, 1, 1.5, 1.5, true);
+        if (c.on && ((c.t * 6) | 0) !== (((c.t - dt) * 6) | 0)) { this.fx.flash(V3(cap[0], cap[1] + 0.2, cap[2]), 2.2 + I, [0.6, 0.8, 1], 0.12); this.sfx.play('taser', { vol: 0.35 + 0.2 * Math.min(2, I), pitch: 0.7 + 0.25 * I }); }
+        const f = document.getElementById('elfx'); if (f) f.style.opacity = (Math.random() < 0.5 ? rn(0.05, 0.35) * Math.min(1.5, I) : 0).toFixed(2);
+        this.fx.addShake(0.025 * Math.min(2, I));
+        if (c.heat > 2.2) { for (let k = 0; k < 2; k++) emit(this, B.head.p[0] + rn(-.1, .1), B.head.p[1] + 0.12, B.head.p[2] + rn(-.1, .1), rn(-.2, .2), rn(0.5, 1.2), rn(-.2, .2), rn(1.2, 2.2), 0.1, 0.5, 0.4, 0.4, 0.42, 0.5, 1, -0.3, false); }   // Rauch
+        if (c.heat > 5 && I > 1.4) { for (const n of ['chest', 'head']) emit(this, B[n].p[0] + rn(-.1, .1), B[n].p[1] + 0.1, B[n].p[2] + rn(-.1, .1), rn(-.3, .3), rn(1, 2.4), rn(-.3, .3), rn(0.3, 0.7), 0.14, 0.05, 1, rn(0.4, 0.7), 0.1, 1, 1, 0, true); }   // Flammen
+        if (c.dose > 1 && !c.fried && c.heat > 5.5) { c.fried = 1; this.popup('FRIED', B.head.p, '#ff9a3d', 1.4); }
+        if (alive) {
+          if (((c.T * 5) | 0) !== (((c.T - dt) * 5) | 0)) br.hit({ body: 'chest', point: B.chest.p, dir: V3(0, 1, 0), dmg: 0, kind: 'taser', electro: Math.min(1, 0.35 + I * 0.4), from: B.chest.p });
+          br.pain = Math.min(1.2, (br.pain || 0) + (0.4 + I * 0.5) * dt);
+          if (c.W < 250 && c.t > 2 && !c.weak) { c.weak = 1; this.popup('TOO WEAK', B.head.p, '#9fd0ff', 1.0); }
+          if (c.mortal && !(this.set && this.set.mortal)) { br.health = Math.max(0.12, br.health - dps * dt); }
+          else { br.health -= dps * dt; if (br.health <= 0) { br.health = 0; try { br.die({ kind: 'taser', body: 'chest', point: B.chest.p, dir: V3(0, 1, 0), dmg: 1 }); } catch (e) { } c.on = false; this.popup('DEAD', B.head.p, '#ff6a5a', 1.4); } }
+        }
+      } else { c.heat = Math.max(0, c.heat - dt * 0.15); const f = document.getElementById('elfx'); if (f) f.style.opacity = 0; if (c.heat > 2.2 && Math.random() < dt * 6) emit(this, B.head.p[0], B.head.p[1] + 0.12, B.head.p[2], rn(-.1, .1), rn(.4, .9), rn(-.1, .1), 1.6, 0.08, 0.45, 0.4, 0.4, 0.42, 0.4, 1, -0.3, false); }
+      if (((c.T * 4) | 0) !== (((c.T - dt) * 4) | 0)) ui(this);
+    }
+  });
+  /* ---------- Einhaengen ---------- */
+  const tk0 = Game.prototype.tick;
+  Game.prototype.tick = function () {
+    const r = tk0.apply(this, arguments); if (this.menuOn || !this.dummy) return r;
+    if (this.spawnKey === 'chambers' && typeof CH !== 'undefined') {                // Elektro-Kammer: Stuhl in der Mitte
+      const c = CH[this.chI], sh = c && c.t === 'shock', C = this._chair;
+      if (sh && (!C || C.mode !== 'ch' || C.ci !== this.chI)) { this.chairStart({ x: c.cx, z: c.cz, mode: 'ch' }); this._chair.ci = this.chI; }
+      else if (!sh && C && C.mode === 'ch') this.chairDone();
+    } else if (this._chair && this._chair.mode === 'ch') this.chairDone();
+    if (this._chair) try { this.chairTick(DT); } catch (e) { console.error('chair', e); this._chair = null; }
+    return r;
+  };
+  const bw0 = Game.prototype.buildWorld;
+  Game.prototype.buildWorld = function () { if (this.exec && this.exec.ph >= 1) this.exec = null; if (this._chair) { this._chair = null; ui(this); const f = document.getElementById('elfx'); if (f) f.style.opacity = 0; } return bw0.apply(this, arguments); };
+  /* Todesstrafe im Gefaengnis: nach dem Einblenden sitzt die Figur im Stuhl und das Bedienfeld erscheint */
+  Game.prototype.stepExec = function (dt) {
+    const E = this.exec; if (!E) return; E.t += dt;
+    if (E.ph === 0 && E.t > 1.5) {
+      E.ph = 1; E.t = 0; this.cineFade(false); const cx = E.ch.x + 1.4;
+      this.chairStart({ x: cx, z: E.ch.z, mode: 'prison', prison: true });
+      this.cam.yaw = -0.78; this.cam.dist = 3.5; this.cam.pitch = 0.1; this.cam.free = false; this.cam.tx = cx - 0.3; this.cam.ty = 1.1; this.cam.tz = E.ch.z; this.sfx.play('clang', { vol: 0.8 });
+    }
+  };
+}
+
+;
+/* ---- chambers2.js: Kammern geschlossen und realistischer (v2.3) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Jede Kammer bekommt: feste Decke (nichts fliegt mehr hinaus), Fliesenboden, gefliesten Wandbelag mit Sockel, Tresortuer mit Handrad,
+   Deckenleuchten, Rohre, Lueftung, Kameras, Warnleuchte, Bedienpult, Bodenablauf und Beschriftung. Die Elektro-Kammer bekommt den Stuhl. */
+{
+  const bc0 = buildChambers;
+  buildChambers = function (key, world, env, sp, add, deco, edge) {
+    bc0.apply(this, arguments);
+    const NO_TILE = { ice: 1, flood: 1, slime: 1, foam: 1, tramp: 1, belt: 1, bumper: 1 };
+    CH.forEach((c, n) => {
+      const x = c.cx, z = c.cz, H = CH_H, R = 6;
+      add([x - R, H, z - R], [x + R, H + 0.4, z + R], 3, 0.9, 0);                           // feste Decke: wirklich geschlossen
+      deco([x - R, H - 0.04, z - R], [x + R, H, z + R], 10, 1);                              // Deckenverkleidung
+      if (!NO_TILE[c.t]) deco([x - 5.1, 0.071, z - 5.1], [x + 5.1, 0.076, z + 5.1], 10, 0);  // Fliesenboden
+      // Wandverkleidung (weiss, gruener Sockel)
+      deco([x - R, 0, z - R], [x - R + 0.03, H, z + R], 10, 0); deco([x + R - 0.03, 0, z - R], [x + R, H, z + R], 10, 0);
+      deco([x - R, 0, z - R], [x + R, H, z - R + 0.03], 10, 0); deco([x - R, 0, z + R - 0.03], [x + R, H, z + R], 10, 0);
+      // Deckenleuchten (3 x 2) in Stahlrahmen
+      for (const lx of [-3.4, 0, 3.4]) for (const lz of [-2.6, 2.6]) {
+        deco([x + lx - 1.05, H - 0.13, z + lz - 0.42], [x + lx + 1.05, H - 0.04, z + lz + 0.42], 10, 2);
+        deco([x + lx - 0.95, H - 0.15, z + lz - 0.34], [x + lx + 0.95, H - 0.13, z + lz + 0.34], 10, 1);
+      }
+      // Rohre und Kabeltrasse unter der Decke
+      deco([x - R, H - 0.32, z - 5.4], [x + R, H - 0.16, z - 5.18], 10, 2); deco([x - R, H - 0.3, z + 5.18], [x + R, H - 0.18, z + 5.34], 10, 2);
+      deco([x - R, H - 0.2, z - 4.9], [x + R, H - 0.1, z - 4.55], 7); for (let k = -5; k <= 5; k += 2.5) deco([x + k - 0.06, H - 0.34, z - 5.45], [x + k + 0.06, H - 0.1, z - 5.12], 7);
+      // Lueftungsgitter mit Lamellen
+      deco([x + 3.6, H - 0.08, z - 0.9], [x + 5.2, H - 0.03, z + 0.9], 10, 2); for (let k = 0; k < 6; k++) deco([x + 3.7 + k * 0.25, H - 0.1, z - 0.8], [x + 3.78 + k * 0.25, H - 0.08, z + 0.8], 7);
+      // Tresortuer (Westwand): Rahmen, Blatt, Handrad, Scharniere, Riegel, Kontrollleuchten
+      deco([x - R, 0, z - 1.4], [x - R + 0.5, 2.85, z + 1.4], 10, 2);
+      deco([x - R + 0.08, 0.03, z - 1.15], [x - R + 0.55, 2.65, z + 1.15], 10, 2);
+      deco([x - R + 0.5, 1.15, z - 0.4], [x - R + 0.62, 1.25, z + 0.4], 7); deco([x - R + 0.5, 0.75, z - 0.05], [x - R + 0.62, 1.65, z + 0.05], 7); deco([x - R + 0.5, 1.12, z - 0.12], [x - R + 0.68, 1.28, z + 0.12], 7);
+      for (const hy of [0.4, 1.4, 2.3]) deco([x - R + 0.5, hy, z - 1.2], [x - R + 0.6, hy + 0.22, z - 1.02], 7);
+      for (let k = 0; k < 3; k++) deco([x - R + 0.5, 0.6 + k * 0.7, z + 0.95], [x - R + 0.7, 0.7 + k * 0.7, z + 1.15], 7);
+      deco([x - R + 0.1, 2.9, z - 0.25], [x - R + 0.3, 3.15, z + 0.25], 10, 5); deco([x - R, 2.86, z - 1.4], [x - R + 0.4, 2.92, z + 1.4], 8, 4);   // Warnleuchte + Streifen
+      // Bedienpult an der Nordwand mit Anzeigen
+      deco([x - 4.6, 0, z - R], [x - 2.4, 1.15, z - R + 0.7], 10, 2); deco([x - 4.6, 1.15, z - R + 0.1], [x - 2.4, 1.8, z - R + 0.5], 10, 2);
+      for (let k = 0; k < 5; k++) deco([x - 4.45 + k * 0.4, 1.25, z - R + 0.5], [x - 4.2 + k * 0.4, 1.7, z - R + 0.56], 10, k % 3 === 0 ? 5 : k % 3 === 1 ? 3 : 4);
+      deco([x - 4.5, 1.17, z - R + 0.45], [x - 2.5, 1.2, z - R + 0.68], 7);
+      // Kameras in den Ecken
+      for (const [cx, cz] of [[-1, -1], [1, 1]]) { deco([x + cx * 5.55 - 0.18, H - 0.42, z + cz * 5.55 - 0.18], [x + cx * 5.55 + 0.18, H - 0.2, z + cz * 5.55 + 0.18], 10, 2); deco([x + cx * 5.55 - 0.05, H - 0.48, z + cz * 5.55 - 0.05], [x + cx * 5.55 + 0.05, H - 0.42, z + cz * 5.55 + 0.05], 10, 5); }
+      // Bodenablauf und Sockelleiste
+      deco([x - 0.55, 0.076, z - 0.55], [x + 0.55, 0.095, z + 0.55], 10, 2); for (let k = -2; k <= 2; k++) deco([x - 0.5, 0.095, z + k * 0.2 - 0.03], [x + 0.5, 0.1, z + k * 0.2 + 0.03], 7);
+      // Wandnummer
+      deco([x + R - 0.3, 2.3, z - 0.6], [x + R - 0.03, 2.9, z + 0.6], 10, 2); deco([x + R - 0.31, 2.4, z - 0.45], [x + R - 0.28, 2.8, z + 0.45], 10, (n % 3 === 0) ? 4 : 5);
+      // Sondereinbauten je Typ
+      if (c.t === 'magnet') deco([x - 1.2, H - 1.0, z - 1.2], [x + 1.2, H - 0.14, z + 1.2], 7);
+      if (c.t === 'shock') { chairSolid(add, x, z); chairDeco(deco, x, z); }
+    });
+  };
+}
+
+;
 /* ---- maps3.js: vier weitere Maps – Bauernhof, Skatepark, Arena, Lagerhalle ---- */
 'use strict';
 Object.assign(DE, {
@@ -18080,9 +18605,15 @@ Renderer.prototype.setFoliage = function (f) {
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.3', date: '29.11.2026', title: ['Geld geben, Hacken, Stromstuhl und echte Kammern', 'Giving money, hacking, electric chair and real chambers'], items: [
+    ['Geld geben: im Gespräch mit Sanitätern, Polizei und Feuerwehr – die Scheine fliegen. Bei der Polizei ist das Bestechung und kann schiefgehen', 'Give money: in talks with paramedics, police and firefighters – the notes fly. With the police it is bribery and can go wrong'],
+    ['Neue Kategorie „Spaß“ im Loadout: Geldregen, Hacken (Glitch und Roboter-Tanz), Kitzeln, Konfetti, Disco und Raketenantrieb', 'New “Fun” category in the loadout: make it rain, hack (glitch and robot dance), tickle, party popper, disco and rocket'],
+    ['Stromstuhl: Die Figur sitzt festgeschnallt im Stuhl. AN/AUS-Schalter, Watt-Regler und Auto-Aus – je nach Leistung Zucken, Funken, Rauch oder Tod. Auch in der Elektrokammer', 'Electric chair: he sits strapped in. ON/OFF switch, watt slider and auto-off – twitching, sparks, smoke or death depending on power. Also in the electric chamber'],
+    ['Kammern realistischer und geschlossen: feste Decke, Fliesen, Tresortür, Leuchten, Rohre, Kameras, Bedienpult. Es kann kein Rettungsdienst hinein', 'Chambers more realistic and sealed: solid ceiling, tiles, vault door, lights, pipes, cameras, control desk. No emergency services can enter'],
+    ['Einsatzfahrzeuge fahren nicht mehr durch Wände: Sie suchen sich den Weg durch Tore und fahren auf demselben Weg wieder hinaus', 'Emergency vehicles no longer drive through walls: they find their way through gates and leave the same way'] ] },
   { v: '2.2', date: '29.11.2026', title: ['Seasons, Werbetafel, Moderatoren und besserer Chat', 'Seasons, billboard, moderators and a better chat'], items: [
     ['Seasons: Weihnachten, Halloween, Ostern, Silvester und Valentinstag – mit Schnee, Mützen und Hüten für Sanitäter, neuem Intro und Effekten. Der Entwickler bestimmt, wie lange sie laufen; du kannst sie unten links ausschalten', 'Seasons: Christmas, Halloween, Easter, New Year and Valentine’s Day – with snow, hats for medics, a new intro and effects. The developer decides how long they run; you can turn them off at the bottom left'],
     ['Werbetafel: Ankündigungen erscheinen als LED-Wand in den Karten und als Karte im Menü', 'Billboard: announcements appear as an LED wall in the maps and as a card in the menu'],
