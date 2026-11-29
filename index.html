@@ -5207,7 +5207,7 @@ void main(){
   o = vec4(shade(base, N, ro, me, ao), 1.0); }`;
 
 const GLSL_ENV_FS = `#version 300 es` + GLSL_COMMON + `
-uniform vec4 uBoxA[16]; uniform float uBoxH[16]; uniform int uNBox; uniform sampler2D uBlood; uniform vec4 uBR, uBL; uniform vec2 uRainU;   /* blood map: x0, z0, 1/size, on */
+uniform vec4 uBoxA[16]; uniform float uBoxH[16]; uniform int uNBox; uniform sampler2D uBlood; uniform vec4 uBR, uBL; uniform vec2 uRainU; uniform float uSnow;   /* blood map: x0, z0, 1/size, on */
 float gridLine(vec2 p, float w){ vec2 g = abs(fract(p-0.5)-0.5)/fwidth(p); return 1.0-min(min(g.x,g.y)/w,1.0); }
 void main(){
   int em = int(vMat.x + 0.5); vec3 N = normalize(vN), a = abs(N); vec2 uv = a.y>0.5 ? vW.xz : (a.x>0.5 ? vW.zy : vW.xy);
@@ -5325,6 +5325,10 @@ void main(){
   }
   if (a.y<0.5) ao *= mix(0.5,1.0,smoothstep(0.0,0.7,vW.y));
   ao *= capAO(vW, N, uCapMask);
+  if (uSnow > 0.01 && em != 12 && em != 13 && N.y > 0.55) {          // Season: Schnee liegt stellenweise auf Boeden, Daechern, Kisten
+    float sup = smoothstep(0.55, 0.92, N.y), sn = fbm(vW.xz*0.16 + 31.0)*0.6 + fbm(vW.xz*0.7 + 11.0)*0.4, cov = smoothstep(0.66 - 0.3*uSnow, 0.76 - 0.3*uSnow, sn) * sup;
+    base = mix(base, vec3(0.9, 0.93, 0.98), cov*0.92); rough = mix(rough, 0.78, cov); metal = mix(metal, 0.0, cov);
+  }
   if (uRainU.x > 0.01 && em != 12 && N.y > 0.6) {          // Regen: nasse Flaechen, Pfuetzen mit Spiegelung und Wellen
     float R = uRainU.x, up = smoothstep(0.6, 0.95, N.y);
     float pn = fbm(vW.xz*0.23 + 7.0)*0.62 + fbm(vW.xz*0.95 + 3.0)*0.38, thr = 0.66 - 0.2*R;
@@ -5656,7 +5660,7 @@ class Renderer {
     gl.uniform4fv(this.U(p, 'uGrade'), this.grade); gl.uniform3fv(this.U(p, 'uGradeTint'), this.gradeTint); gl.uniform4fv(this.U(p, 'uQ'), this.q1); gl.uniform4fv(this.U(p, 'uQ2'), this.q2);
     gl.uniform2fv(this.U(p, 'uTap'), this.taps());
     gl.uniform4fv(this.U(p, 'uWd'), this.wd); gl.uniform4fv(this.U(p, 'uBL'), this.bLv || [-99, -99, -99, -99]); gl.uniform4f(this.U(p, 'uBQ'), this.nWd, this.bWet, this.bloodOn, 0);
-    gl.uniform4f(this.U(p, 'uBR'), BMAP.x0, BMAP.z0, 1 / BMAP.size, this.bloodReady && this.bloodOn ? 1 : 0); gl.uniform1i(this.U(p, 'uBlood'), 1); gl.uniform2f(this.U(p, 'uRainU'), this.rain || 0, this.rainPud === undefined ? 1 : this.rainPud);
+    gl.uniform4f(this.U(p, 'uBR'), BMAP.x0, BMAP.z0, 1 / BMAP.size, this.bloodReady && this.bloodOn ? 1 : 0); gl.uniform1i(this.U(p, 'uBlood'), 1); gl.uniform2f(this.U(p, 'uRainU'), this.rain || 0, this.rainPud === undefined ? 1 : this.rainPud); gl.uniform1f(this.U(p, 'uSnow'), this.snow || 0);
   }
   /* Vogel-disk shadow-filter offsets for the current tap count / softness (rebuilt only when those change) */
   taps() {
@@ -16406,7 +16410,7 @@ window.RLAccount = (() => {
 #unlk{position:fixed;right:10px;bottom:10px;z-index:9100;padding:9px 14px;border-radius:10px;border:1px solid #3b6b4a;background:#10261a;color:#9dffbc;font-weight:700;font-size:14px;cursor:pointer;display:none}
 #banov{z-index:9500;background:#12060a;flex-direction:column;text-align:center}#banov h2{color:#ff6b6b;font-size:26px;margin:0 0 10px}#banov p{color:#c9a0a6;max-width:480px;line-height:1.5}
 #acchip{position:fixed;right:14px;bottom:calc(46px + env(safe-area-inset-bottom,0px));z-index:14;padding:7px 12px;border-radius:999px;background:rgba(14,19,28,.82);border:1px solid #2c3850;color:#dfe7f5;font:600 13px system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);display:none}
-body.inmenu #acchip{display:block}#acchip.dev{border-color:#b8902c;color:#ffd46b}
+body.inmenu #acchip{display:block}#acchip.dev{border-color:#b8902c;color:#ffd46b}#acchip.mod{border-color:#4f8cff;color:#a9c8ff}.cav.mod{background:linear-gradient(145deg,#6aa4ff,#2656c7)}.pav.mod{background:linear-gradient(145deg,#6aa4ff,#2656c7);box-shadow:0 8px 24px rgba(70,120,255,.35)}.pbd.mod{background:rgba(90,140,255,.2);color:#a9c8ff}
 #acchip{display:none;align-items:center;gap:8px;padding:4px 14px 4px 5px}body.inmenu #acchip{display:flex}
 .cav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(145deg,#ff5a5f,#b3161c)}.cav.dev{background:linear-gradient(145deg,#ffd46b,#b8860b);color:#2a1d00}.cav.guest{background:linear-gradient(145deg,#5b6b86,#323c50)}
 .pcard{grid-column:1/-1;display:flex;gap:16px;align-items:center;padding:18px;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);margin-bottom:12px}
@@ -16530,8 +16534,9 @@ body.inmenu #devb{display:none!important}
   async function identify(u, type) {
     A.uid = u.uid; A.mode = u.anon ? 'guest' : 'user'; A.name = u.anon ? L('Gast', 'Guest') : (u.name || (lsGet() || {}).name || '?');
     lsSet({ mode: A.mode, name: A.name });
-    A.dev = false;
-    if (!u.anon) { const v = await FB.get('admins/' + u.uid); A.dev = v === true || !!(v && v.admin === true) || DEV_UIDS.includes(u.uid); }
+    A.dev = false; A.mod = false;
+    if (!u.anon) { const v = await FB.get('admins/' + u.uid); A.dev = v === true || !!(v && v.admin === true) || DEV_UIDS.includes(u.uid); if (!A.dev) A.mod = !!(await FB.get('mods/' + u.uid)); }
+    A.staff = !!(A.dev || A.mod);
     A.email = u.email || ''; A.loginName = (A.email.split('@')[0]) || slug(A.name);
     if (!u.anon) FB.update('users/' + u.uid, Object.assign({ name: A.name, last: FB.TS }, type === 'register' ? { created: FB.TS } : {}));
     if (type) logLogin(type);
@@ -16539,11 +16544,11 @@ body.inmenu #devb{display:none!important}
   }
   async function logLogin(type) {
     const d = await devInfo(), v = typeof APP_VERSION !== 'undefined' ? APP_VERSION : '';
-    FB.push('logins', { uid: A.uid, name: A.name, type, dev: !!A.dev, ts: FB.TS, kind: d.kind, os: d.os, browser: d.browser, model: d.model || '', screen: d.screen, lang: d.lang, ver: String(v).slice(0, 12) });
+    FB.push('logins', { uid: A.uid, name: A.name, type, dev: !!A.dev, mod: !!A.mod, ts: FB.TS, kind: d.kind, os: d.os, browser: d.browser, model: d.model || '', screen: d.screen, lang: d.lang, ver: String(v).slice(0, 12) });
   }
   async function presence() {
     if (!A.uid) return; const path = 'presence/' + A.uid;
-    const put = () => FB.set(path, { name: A.name, guest: A.mode === 'guest', dev: !!A.dev, ts: FB.TS });
+    const put = () => FB.set(path, { name: A.name, guest: A.mode === 'guest', dev: !!A.dev, mod: !!A.mod, ts: FB.TS });
     await put(); FB.onDisc(path); clearInterval(pTimer); pTimer = setInterval(() => FB.update(path, { ts: FB.TS }), 60000);
   }
   async function sub() {
@@ -16558,10 +16563,10 @@ body.inmenu #devb{display:none!important}
 
   /* ---------- Chip + kleines Menue ---------- */
   function ui() {
-    const c = mk('acchip', A.dev ? 'dev' : '');
+    const c = mk('acchip', A.dev ? 'dev' : A.mod ? 'mod' : '');
     const ini = (A.mode === 'guest' ? '👤' : (A.name || '?').trim().charAt(0).toUpperCase());
-    c.innerHTML = '<span class="cav ' + (A.dev ? 'dev' : A.mode === 'guest' ? 'guest' : '') + '">' + h(ini) + '</span><span>' + h(A.dev ? A.name + ' · ' + L('Entwickler', 'Developer') : A.mode === 'guest' ? L('Gast – anmelden', 'Guest – sign in') : A.name) + '</span>';
-    c.onclick = e => { e.stopPropagation(); const p = mk('accpop', 'on', ''); p.classList.toggle('on', !p.dataset.o); p.dataset.o = p.dataset.o ? '' : '1'; p.innerHTML = '<button class="rb" id="p-prof">👤 ' + h(L('Profil & Einstellungen', 'Profile & settings')) + '</button>' + (A.dev ? '<button class="rb" id="p-dev">🛠️ ' + h(L('Entwickler-Panel', 'Developer panel')) + '</button>' : '') + (A.uid && A.mode !== 'guest' ? '<div class="rn">' + h(L('Deine ID:', 'Your ID:')) + '<br><code style="user-select:all;word-break:break-all">' + h(A.uid) + '</code></div><button class="rb" id="p-id">📋 ' + h(L('ID kopieren', 'Copy ID')) + '</button>' : '') + (A.mode === 'guest' ? '<button class="rb pri" id="p-in">🔑 ' + h(L('Anmelden', 'Sign in')) + '</button>' : '<button class="rb" id="p-out">↩ ' + h(L('Abmelden', 'Sign out')) + '</button>'); if (!p.dataset.o) p.classList.remove('on');
+    c.innerHTML = '<span class="cav ' + (A.dev ? 'dev' : A.mod ? 'mod' : A.mode === 'guest' ? 'guest' : '') + '">' + h(ini) + '</span><span>' + h(A.dev ? A.name + ' · ' + L('Entwickler', 'Developer') : A.mod ? A.name + ' · ' + L('Moderator', 'Moderator') : A.mode === 'guest' ? L('Gast – anmelden', 'Guest – sign in') : A.name) + '</span>';
+    c.onclick = e => { e.stopPropagation(); const p = mk('accpop', 'on', ''); p.classList.toggle('on', !p.dataset.o); p.dataset.o = p.dataset.o ? '' : '1'; p.innerHTML = '<button class="rb" id="p-prof">👤 ' + h(L('Profil & Einstellungen', 'Profile & settings')) + '</button>' + (A.staff ? '<button class="rb" id="p-dev">' + (A.dev ? '🛠️ ' + h(L('Entwickler-Panel', 'Developer panel')) : '🛡️ ' + h(L('Moderator-Panel', 'Moderator panel'))) + '</button>' : '') + (A.uid && A.mode !== 'guest' ? '<div class="rn">' + h(L('Deine ID:', 'Your ID:')) + '<br><code style="user-select:all;word-break:break-all">' + h(A.uid) + '</code></div><button class="rb" id="p-id">📋 ' + h(L('ID kopieren', 'Copy ID')) + '</button>' : '') + (A.mode === 'guest' ? '<button class="rb pri" id="p-in">🔑 ' + h(L('Anmelden', 'Sign in')) + '</button>' : '<button class="rb" id="p-out">↩ ' + h(L('Abmelden', 'Sign out')) + '</button>'); if (!p.dataset.o) p.classList.remove('on');
       if ($('p-prof')) $('p-prof').onclick = () => { p.classList.remove('on'); p.dataset.o = ''; openProfile(); };
       if ($('p-dev')) $('p-dev').onclick = () => { p.classList.remove('on'); p.dataset.o = ''; devOpen(); };
       if ($('p-id')) $('p-id').onclick = ev => { ev.stopPropagation(); try { navigator.clipboard.writeText(A.uid); toast(L('ID kopiert.', 'ID copied.')); } catch (x) { toast(A.uid, 8000); } };
@@ -16579,7 +16584,7 @@ body.inmenu #devb{display:none!important}
   function secEl() { return document.querySelector('#sbody section[data-acct]'); }
   function renderProfile() {
     const sec = secEl(); if (!sec) return; const grp = sec.querySelector('.grp'); if (!grp) return;
-    const role = A.dev ? 'dev' : A.mode === 'guest' ? 'guest' : 'user', RT = { dev: L('🛠️ Entwickler', '🛠️ Developer'), guest: L('Gast', 'Guest'), user: L('Konto', 'Account') };
+    const role = A.dev ? 'dev' : A.mod ? 'mod' : A.mode === 'guest' ? 'guest' : 'user', RT = { dev: L('🛠️ Entwickler', '🛠️ Developer'), mod: L('🛡️ Moderator', '🛡️ Moderator'), guest: L('Gast', 'Guest'), user: L('Konto', 'Account') };
     const ini = role === 'guest' ? '👤' : (A.name || '?').trim().charAt(0).toUpperCase(), real = A.mode !== 'guest' && !!A.uid;
     let x = '<div class="pcard"><div class="pav ' + role + '">' + h(ini) + '</div><div><div class="pnm">' + h(A.name || L('Nicht angemeldet', 'Not signed in')) + '</div><span class="pbd ' + role + '">' + h(RT[role]) + '</span>' + (A.offline ? '<div class="rn" style="text-align:left;margin-top:6px">' + h(L('Offline', 'Offline')) + '</div>' : '') + '</div></div>';
     if (A.uid) x += '<div class="pid"><span>🆔</span><code>' + h(A.uid) + '</code><button class="rb sm" data-p="copy">📋 ' + h(L('Kopieren', 'Copy')) + '</button></div>';
@@ -16693,6 +16698,8 @@ body.inmenu #devb{display:none!important}
 .sbub small{display:block;opacity:.6;font-size:11px;margin-top:5px}.sbub .who{display:block;font-size:11.5px;font-weight:700;color:#ffd46b;margin-bottom:3px}
 .sbub .cat{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.12);margin-bottom:5px}
 .sst{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.1)}.sst.accepted{background:rgba(60,200,110,.22);color:#8dffa8}.sst.declined{background:rgba(255,90,90,.2);color:#ff9aa0}
+.dsp{display:flex;justify-content:center;margin:8px 0 2px}.dsp span{padding:1px 11px;border-radius:999px;background:rgba(255,255,255,.07);color:#98a5ba;font-size:11px}
+.sbub .who{display:block;font-size:11.5px;font-weight:750;color:#ffd46b;margin-bottom:3px}
 .sth{max-height:340px;overflow:auto;padding:4px 2px;scrollbar-width:thin}
 .scomp textarea{display:block;width:100%;box-sizing:border-box;min-height:88px;resize:vertical;padding:12px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(6,9,15,.75);color:#fff;font:15px/1.45 system-ui,sans-serif;outline:none}
 .scomp textarea:focus{border-color:#ff6a6f;box-shadow:0 0 0 4px rgba(224,56,62,.18)}
@@ -16736,8 +16743,9 @@ body.inmenu #devb{display:none!important}
   const CAT = { idea: ['💡', 'Update-Wunsch', 'Update wish'], bug: ['🐞', 'Fehler', 'Bug'], other: ['✉️', 'Nachricht', 'Message'] };
   const bubbles = (msgs, mine) => {
     const ks = Object.keys(msgs || {}); if (!ks.length) return '<div class="rn">' + h(L('Noch keine Nachrichten.', 'No messages yet.')) + '</div>';
-    return ks.map(k => { const m = msgs[k], me = m.from === 'user';
-      return '<div class="sbub ' + (me ? 'me' : 'dv') + '">' + (me ? '' : '<span class="who">🛠️ ' + h(L('Entwickler', 'Developer')) + '</span>') + (m.cat && CAT[m.cat] ? '<span class="cat">' + CAT[m.cat][0] + ' ' + h(L(CAT[m.cat][1], CAT[m.cat][2])) + '</span><br>' : '') + h(m.text)
+    let lastD = '';
+    return ks.map(k => { const m = msgs[k], me = m.from === 'user'; let sep = ''; try { const dk = new Date(m.ts).toDateString(); if (m.ts && dk !== lastD) { lastD = dk; const d = new Date(m.ts), t0 = new Date(); sep = '<div class="dsp"><span>' + h(d.toDateString() === t0.toDateString() ? L('Heute', 'Today') : d.toLocaleDateString([], { day: '2-digit', month: '2-digit' })) + '</span></div>'; } } catch (e) { }
+      return sep + '<div class="sbub ' + (me ? 'me' : 'dv') + '">' + (me ? '' : '<span class="who">' + (m.role === 'mod' ? '🛡️ ' : '🛠️ ') + h(m.by || (m.role === 'mod' ? 'Moderator' : L('Entwickler', 'Developer'))) + '</span>') + (m.cat && CAT[m.cat] ? '<span class="cat">' + CAT[m.cat][0] + ' ' + h(L(CAT[m.cat][1], CAT[m.cat][2])) + '</span><br>' : '') + h(m.text)
         + (m.type === 'request' && m.status && m.status !== 'open' ? '<br><span class="sst ' + h(m.status) + '">' + (m.status === 'accepted' ? '✓ ' + h(L('Angenommen', 'Accepted')) : '✕ ' + h(L('Abgelehnt', 'Declined'))) + '</span>' : (m.type === 'request' ? '<br><span class="sst">⏳ ' + h(L('Wartet auf Antwort', 'Waiting for reply')) + '</span>' : '')) + '<small>' + h(dt(m.ts)) + '</small></div>'; }).join('');
   };
   const subs = {};
@@ -16803,7 +16811,7 @@ body.inmenu #devb{display:none!important}
       banKey = key; const u = R.ban.until;
       e.innerHTML = '<div class="bw"><div class="blk">' + LOCK + '</div><h2>' + h(L('Dein Zugang wurde gesperrt', 'Your access has been blocked')) + '</h2><div class="bm"><span>' + (R.ban.reason ? '📝 ' + h(R.ban.reason) : '🔒 ' + h(L('Vom Entwickler gesperrt', 'Blocked by the developer'))) + '</span><span>⏱ ' + (u ? h(L('bis ', 'until ')) + h(dt(u)) : h(L('dauerhaft', 'permanent'))) + '</span></div>'
         + '<div class="bcard"><h3>🔓 ' + h(L('Anfrage zur Entsperrung beim Entwickler', 'Request to be unblocked by the developer')) + '</h3><p>' + h(L('Schreibe, warum du wieder entsperrt werden möchtest und was du falsch gemacht hast.', 'Write why you want to be unblocked and what you did wrong.')) + '</p><div class="sth" id="bn-th" style="margin-bottom:10px"></div><div class="scomp"><textarea id="bn-t" maxlength="' + MAXLEN + '" placeholder="' + h(L('Deine Nachricht an den Entwickler …', 'Your message to the developer …')) + '"></textarea><div class="scnt" id="bn-n">0 / ' + MAXLEN + '</div></div><button class="rb pri" id="bn-go">📨 ' + h(L('Anfrage senden', 'Send request')) + '</button><div class="rm" id="bn-m"></div></div></div>';
-      const ta = document.getElementById('bn-t'); ta.addEventListener('input', () => document.getElementById('bn-n').textContent = ta.value.length + ' / ' + MAXLEN);
+      const ta = document.getElementById('bn-t'); ta.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); document.getElementById('bn-go').click(); } }); ta.addEventListener('input', () => document.getElementById('bn-n').textContent = ta.value.length + ' / ' + MAXLEN);
       document.getElementById('bn-go').onclick = async () => {
         const m = document.getElementById('bn-m'); m.className = 'rm'; m.textContent = '…'; const r = await send('unban', ta.value, 'msg');
         if (r.ok) { ta.value = ''; m.className = 'rm ok'; m.textContent = L('Gesendet. Der Entwickler entscheidet, ob du entsperrt wirst.', 'Sent. The developer will decide whether to unblock you.'); } else m.textContent = SERR(r.code);
@@ -16815,17 +16823,17 @@ body.inmenu #devb{display:none!important}
 
   /* ---------- Benachrichtigungen ---------- */
   const shown = new Set(); let inboxFor = null;
-  function note(kind, text, id) {
+  function note(kind, text, id, role) {
     let box = document.getElementById('rnotes'); if (!box) { box = document.createElement('div'); box.id = 'rnotes'; document.body.appendChild(box); }
     const ic = kind === 'accepted' ? '✅' : kind === 'declined' ? '✖️' : kind === 'unban' ? '🔓' : '💬', cls = kind === 'accepted' || kind === 'unban' ? 'ok' : kind === 'declined' ? 'no' : '';
-    const el = document.createElement('div'); el.className = 'rnote ' + cls; el.innerHTML = '<i>' + ic + '</i><div><b>' + h(L('Entwickler', 'Developer')) + '</b>' + h(text) + '</div>'; box.appendChild(el);
+    const el = document.createElement('div'); el.className = 'rnote ' + cls; el.innerHTML = '<i>' + ic + '</i><div><b>' + h(role === 'mod' ? L('Moderator', 'Moderator') : L('Entwickler', 'Developer')) + '</b>' + h(text) + '</div>'; box.appendChild(el);
     const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 420); }; el.onclick = close; setTimeout(close, kind === 'accepted' ? 14000 : 9000);
   }
   const NT = { accepted: () => L('Deine Anfrage für dieses Update wurde angenommen. Eventuell wird das Update heute noch kommen.', 'Your request for this update was accepted. The update may arrive today.'), declined: () => L('Deine Anfrage wurde leider nicht angenommen.', 'Your request was unfortunately not accepted.'), unban: () => L('Du wurdest entsperrt. Willkommen zurück!', 'You have been unblocked. Welcome back!'), reply: () => L('Der Entwickler hat dir geantwortet.', 'The developer replied to you.') };
   async function inbox() {
     if (!live() || R.mode === 'guest' && !R.uid) return; if (inboxFor === R.uid) return; inboxFor = R.uid;
     FB.listenLast('users/' + R.uid + '/inbox', 20, v => {
-      for (const id of Object.keys(v || {})) { const n = v[id]; if (n.read || shown.has(id)) continue; shown.add(id); note(n.kind, (NT[n.kind] || NT.reply)(), id); FB.update('users/' + R.uid + '/inbox/' + id, { read: true }); }
+      for (const id of Object.keys(v || {})) { const n = v[id]; if (n.read || shown.has(id)) continue; shown.add(id); note(n.kind, (NT[n.kind] || NT.reply)(), id, n.role); FB.update('users/' + R.uid + '/inbox/' + id, { read: true }); }
     });
   }
   const iv = setInterval(() => { if (R.uid && R.ready) { inbox(); } }, 1500);
@@ -16849,6 +16857,7 @@ body.inmenu #devb{display:none!important}
   const hue = s => { let x = 0; for (const c of String(s || '?')) x = (x * 31 + c.charCodeAt(0)) % 360; return x; };
   const av = (name, o) => { o = o || {}; return '<span class="dav' + (o.dev ? ' dv' : '') + '" style="--h:' + hue(name) + '">' + h(o.guest ? '👤' : String(name || '?').trim().charAt(0).toUpperCase()) + (o.lock ? '<i class="dlk">🔒</i>' : '') + (o.on ? '<i class="don"></i>' : '') + '</span>'; };
   const banOk = b => !!b && (!b.until || b.until > now());
+  const canUnban = b => !!b && (R.dev || !!b.until);          // Moderatoren duerfen nur befristete Sperren aufheben
 
   const css = document.createElement('style'); css.textContent = `
 #dev2{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;background:radial-gradient(ellipse at 20% 10%,rgba(255,190,60,.10),transparent 55%),radial-gradient(ellipse at 90% 90%,rgba(80,110,230,.14),transparent 55%),rgba(2,4,8,.82);backdrop-filter:blur(10px);font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#e8edf5}
@@ -16895,6 +16904,8 @@ body.inmenu #devb{display:none!important}
 #dev2 .mb small{display:block;opacity:.55;font-size:11px;margin-top:4px}#dev2 .mb .ac{display:flex;gap:8px;margin-top:9px}#dev2 .mb .cat{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.12);margin-bottom:5px}
 #dev2 .mb .sst{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.1)}#dev2 .mb .sst.accepted{background:rgba(60,200,110,.22);color:#8dffa8}#dev2 .mb .sst.declined{background:rgba(255,90,90,.2);color:#ff9aa0}
 #dev2 .note{margin-top:10px;padding:12px 14px;border-radius:13px;background:rgba(110,140,255,.1);border:1px solid rgba(110,140,255,.25);color:#b8c8ff;font-size:12.5px;line-height:1.5}
+#dev2 .qr{display:flex;gap:7px;flex-wrap:wrap;padding:8px 12px 0}#dev2 .qr button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#c4cfe0;font:600 12.5px system-ui,sans-serif;cursor:pointer}#dev2 .qr button:hover{background:rgba(255,190,60,.16);color:#ffd46b}
+#dev2 .dsep{display:flex;justify-content:center;margin:12px 0 4px}#dev2 .dsep span{padding:2px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#8d9bb2;font-size:11.5px}#dev2 .mb .who{display:block;font-size:11.5px;font-weight:750;color:#ffd46b;margin-bottom:3px}
 /* Dialog */
 #dev2 .dg{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(2,4,8,.72);backdrop-filter:blur(5px);padding:16px}#dev2 .dg .bx{width:min(440px,100%);padding:22px;border-radius:20px;background:#121823;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px #000;animation:dpin .3s both}#dev2 .dg h4{margin:0 0 4px;font-size:18px}#dev2 .dg p{margin:0 0 12px;color:#93a1b8;font-size:13.5px}
 #dev2 .dg .fl button{flex:1;text-align:center}
@@ -16902,35 +16913,38 @@ body.inmenu #devb{display:none!important}
 `; document.head.appendChild(css);
 
   /* ---------- Zustand ---------- */
-  const S = { sec: 'ov', logs: {}, pres: {}, bans: {}, tks: {}, msgs: {}, tid: null, f: 'all', q: '', tf: 'all', un: [], mun: null, open: false };
-  const NAV = [['ov', '📊', 'Übersicht', 'Overview'], ['req', '📨', 'Anfragen', 'Requests'], ['pl', '👥', 'Spieler', 'Players'], ['bn', '🔒', 'Gesperrt', 'Blocked'], ['on', '🟢', 'Online', 'Online'], ['site', '⚙️', 'Seite & Zugang', 'Site & access']];
+  const S = { sec: 'ov', logs: {}, pres: {}, bans: {}, tks: {}, msgs: {}, mods: {}, tid: null, f: 'all', q: '', tf: 'all', un: [], mun: null, open: false, bansReady: false, tksReady: false, wiped: {}, mres: null };
+  R.sections = R.sections || [];
+  const BASE = [['ov', '📊', 'Übersicht', 'Overview'], ['req', '📨', 'Anfragen', 'Requests'], ['pl', '👥', 'Spieler', 'Players'], ['bn', '🔒', 'Gesperrt', 'Blocked'], ['on', '🟢', 'Online', 'Online']];
+  const navList = () => { const a = BASE.slice(); if (R.dev) { a.push(['mods', '🛡️', 'Moderatoren', 'Moderators']); for (const x of R.sections) a.push([x.id, x.icon, x.de, x.en]); a.push(['site', '⚙️', 'Seite & Zugang', 'Site & access']); } return a; };
+  const secs = () => { const m = { ov: [skOv, fillOv], req: [skReq, fillReq], pl: [skPl, fillPl], bn: [skBn, fillBn], on: [skOn, fillOn], site: [skSite, fillSite], mods: [skMods, fillMods] }; for (const x of R.sections) m[x.id] = [x.sk, x.fill]; return m; };
   const root = () => document.getElementById('dev2');
   const live = ts => ts && now() - ts < 150000;
   const onlineList = () => Object.entries(S.pres || {}).filter(([, v]) => v && live(v.ts));
   const banList = () => Object.entries(S.bans || {}).filter(([, b]) => banOk(b));
-  const tkList = () => Object.entries(S.tks || {}).map(([id, t]) => Object.assign({ id }, t)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const tkList = () => Object.entries(S.tks || {}).map(([id, t]) => Object.assign({ id }, t)).filter(t => !(t.kind === 'unban' && S.bansReady && !banOk(S.bans[t.uid])) && !S.wiped[t.id]).sort((a, b) => (b.ts || 0) - (a.ts || 0));
   const unread = () => tkList().filter(t => t.unread && t.status !== 'closed').length;
 
   /* ---------- Rahmen ---------- */
   function frame() {
-    let e = root(); if (!e) { e = document.createElement('div'); e.id = 'dev2'; document.body.appendChild(e); noKeys(e); e.addEventListener('click', onClick); e.addEventListener('input', onInput); }
+    let e = root(); if (!e) { e = document.createElement('div'); e.id = 'dev2'; document.body.appendChild(e); noKeys(e); e.addEventListener('click', onClick); e.addEventListener('input', onInput); e.addEventListener('change', ev => { if (R.panelChange) R.panelChange(ev); }); e.addEventListener('keydown', ev => { if (ev.target.id === 'rq-t' && ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); reply(); } }); }
     e.style.display = 'flex';
-    e.innerHTML = '<div class="dp"><nav class="sd"><div class="br"><i>🛠️</i><div><b>' + h(L('ENTWICKLER', 'DEVELOPER')) + '</b><small>' + h(R.name) + '</small></div></div><div id="dv-nav"></div><div class="ft">' + h(L('Nur im Menü verfügbar – in der Runde gibt es keine Entwickler-Vorteile.', 'Menu only – no developer advantages during a round.')) + '</div></nav><div class="mn"><div class="hd"><h2 id="dv-t"></h2><button class="xb" data-a="close">✕</button></div><div class="dvb" id="dv-b"></div></div></div>';
+    e.innerHTML = '<div class="dp"><nav class="sd"><div class="br"><i>' + (R.dev ? '🛠️' : '🛡️') + '</i><div><b>' + h(R.dev ? L('ENTWICKLER', 'DEVELOPER') : L('MODERATOR', 'MODERATOR')) + '</b><small>' + h(R.name) + '</small></div></div><div id="dv-nav"></div><div class="ft">' + h(R.dev ? L('Nur im Menü verfügbar – in der Runde gibt es keine Entwickler-Vorteile.', 'Menu only – no developer advantages during a round.') : L('Moderatoren: Anfragen beantworten und befristet sperren (max. 7 Tage).', 'Moderators: answer requests and block temporarily (max. 7 days).')) + '</div></nav><div class="mn"><div class="hd"><h2 id="dv-t"></h2><button class="xb" data-a="close">✕</button></div><div class="dvb" id="dv-b"></div></div></div>';
     nav(); show(S.sec);
   }
   function nav() {
-    const n = document.getElementById('dv-nav'); if (!n) return;
+    const n = document.getElementById('dv-nav'); if (!n) return; const NAV = navList();
     const cnt = { req: unread(), bn: banList().length, on: onlineList().length };
     n.innerHTML = NAV.map(x => '<button class="nv' + (S.sec === x[0] ? ' on' : '') + '" data-s="' + x[0] + '"><b class="ni">' + x[1] + '</b><span>' + h(L(x[2], x[3])) + '</span>' + (cnt[x[0]] ? '<em class="bg' + (x[0] === 'req' ? '' : ' g') + '">' + cnt[x[0]] + '</em>' : '') + '</button>').join('');
   }
   function show(sec) {
-    S.sec = sec; nav(); const t = NAV.find(x => x[0] === sec); document.getElementById('dv-t').textContent = t[1] + '  ' + L(t[2], t[3]);
+    if (!navList().some(x => x[0] === sec)) sec = 'ov'; S.sec = sec; nav(); const t = navList().find(x => x[0] === sec); document.getElementById('dv-t').textContent = t[1] + '  ' + L(t[2], t[3]);
     const b = document.getElementById('dv-b'); b.style.padding = sec === 'req' ? '14px 16px' : ''; b.style.overflow = sec === 'req' ? 'hidden' : ''; b.style.display = sec === 'req' ? 'flex' : '';
-    ({ ov: skOv, req: skReq, pl: skPl, bn: skBn, on: skOn, site: skSite })[sec](b); refresh();
+    secs()[sec][0](b); refresh();
   }
   function refresh() {
     if (!S.open) return; nav();
-    ({ ov: fillOv, req: fillReq, pl: fillPl, bn: fillBn, on: fillOn, site: fillSite })[S.sec]();
+    const f = secs()[S.sec]; if (f) f[1](); autoClean();
   }
   R.hooks.refresh = refresh;
 
@@ -16940,7 +16954,7 @@ body.inmenu #devb{display:none!important}
     const L24 = Object.values(S.logs || {}).filter(x => x && x.ts && now() - x.ts < 86400000), on = onlineList(), bans = banList();
     const reg = L24.filter(x => x.type === 'register').length, gs = L24.filter(x => x.type === 'guest').length, ac = L24.filter(x => x.type === 'login' || x.type === 'register').length;
     const e = $('ov-h'); if (!e) return;
-    e.innerHTML = '<div class="hero' + (R.locked ? ' lk' : '') + '"><div class="hi">' + (R.locked ? '🔒' : '🟢') + '</div><div class="tx"><b>' + h(R.locked ? L('Webseite ist gesperrt', 'Website is locked') : L('Webseite ist online', 'Website is online')) + '</b><small>' + h(R.locked ? L('Alle sehen den Wartungsbildschirm, nur du kannst entsperren.', 'Everyone sees the maintenance screen, only you can unlock.') : L('Alles läuft. Mit einem Klick sperrst du die Seite für alle.', 'All good. One click locks the site for everyone.')) + '</small></div><button class="bt ' + (R.locked ? 'grn' : 'pri') + '" data-a="lock">' + (R.locked ? '🔓 ' + h(L('Entsperren', 'Unlock')) : '🔒 ' + h(L('Sperren', 'Lock'))) + '</button></div>';
+    e.innerHTML = '<div class="hero' + (R.locked ? ' lk' : '') + '"><div class="hi">' + (R.locked ? '🔒' : '🟢') + '</div><div class="tx"><b>' + h(R.locked ? L('Webseite ist gesperrt', 'Website is locked') : L('Webseite ist online', 'Website is online')) + '</b><small>' + h(R.locked ? L('Alle sehen den Wartungsbildschirm, nur der Entwickler kann entsperren.', 'Everyone sees the maintenance screen, only the developer can unlock.') : L('Alles läuft.', 'All good.') + (R.dev ? ' ' + L('Mit einem Klick sperrst du die Seite für alle.', 'One click locks the site for everyone.') : '')) + '</small></div>' + (R.dev ? '<button class="bt ' + (R.locked ? 'grn' : 'pri') + '" data-a="lock">' + (R.locked ? '🔓 ' + h(L('Entsperren', 'Unlock')) : '🔒 ' + h(L('Sperren', 'Lock'))) + '</button>' : '') + '</div>';
     $('ov-s').innerHTML = [['grn', '🟢', on.length, L('Online jetzt', 'Online now')], ['gld', '🔑', ac, L('Konto-Logins', 'Account sign-ins')], ['blu', '👤', gs, L('Gäste', 'Guests')], ['grn', '✨', reg, L('Neue Konten', 'New accounts')], ['red', '📨', unread(), L('Offene Anfragen', 'Open requests')], ['red', '🔒', bans.length, L('Gesperrt', 'Blocked')]].map(c => '<div class="cd st ' + c[0] + '"><i>' + c[1] + '</i><b>' + c[2] + '</b><span>' + h(c[3]) + '</span></div>').join('');
     const bins = new Array(24).fill(0); for (const x of L24) { const k = 23 - Math.min(23, (now() - x.ts) / 3600000 | 0); bins[k]++; } const mx = Math.max(1, ...bins);
     $('ov-c').innerHTML = bins.map((v, i) => '<i style="height:' + Math.max(3, v / mx * 100) + '%" title="' + v + '"></i>').join('');
@@ -16952,10 +16966,10 @@ body.inmenu #devb{display:none!important}
   const devIco = x => x.kind === 'Handy' ? '📱' : x.kind === 'Tablet' ? '📲' : '💻';
   function rowLog(x, k, slim) {
     const bn = banOk(S.bans && S.bans[x.uid]), on = !!(S.pres && S.pres[x.uid] && live(S.pres[x.uid].ts));
-    return '<div class="rw' + (bn ? ' bn' : '') + '">' + av(x.name, { lock: bn, on, dev: x.dev, guest: x.type === 'guest' }) + '<div class="ib"><b>' + h(x.name) + '</b><span class="pl ' + (x.type === 'guest' ? 'g' : x.type === 'register' ? 'n' : 'u') + '">' + h(x.dev ? L('Entwickler', 'Developer') : x.type === 'guest' ? L('Gast', 'Guest') : x.type === 'register' ? L('Neu', 'New') : L('Konto', 'Account')) + '</span>' + (bn ? '<span class="pl r">🔒 ' + h(L('Gesperrt', 'Blocked')) + '</span>' : '') + '<small>' + devIco(x) + ' ' + h(x.model ? x.model + ' · ' : '') + h(x.os) + ' · ' + h(x.browser) + ' · ' + h(x.screen) + '<br>' + h(dt(x.ts)) + ' (' + h(ago(x.ts)) + ')</small></div>'
-      + (slim || !x.uid || x.uid === R.uid || R.devUids.includes(x.uid) ? '' : (bn ? '<button class="bt sm grn" data-a="unban" data-u="' + h(x.uid) + '" data-n="' + h(x.name) + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button>' : '<button class="bt sm pri" data-a="ban" data-u="' + h(x.uid) + '" data-n="' + h(x.name) + '">🔒 ' + h(L('Sperren', 'Block')) + '</button>')) + '</div>';
+    return '<div class="rw' + (bn ? ' bn' : '') + '">' + av(x.name, { lock: bn, on, dev: x.dev, guest: x.type === 'guest' }) + '<div class="ib"><b>' + h(x.name) + '</b><span class="pl ' + (x.type === 'guest' ? 'g' : x.type === 'register' ? 'n' : 'u') + '">' + h(x.dev ? L('Entwickler', 'Developer') : x.type === 'guest' ? L('Gast', 'Guest') : x.type === 'register' ? L('Neu', 'New') : L('Konto', 'Account')) + '</span>' + (bn ? '<span class="pl r">🔒 ' + h(L('Gesperrt', 'Blocked')) + '</span>' : '') + '<small>' + (R.dev ? devIco(x) + ' ' + h(x.model ? x.model + ' · ' : '') + h(x.os) + ' · ' + h(x.browser) + ' · ' + h(x.screen) + '<br>' : '') + h(dt(x.ts)) + ' (' + h(ago(x.ts)) + ')</small></div>'
+      + (slim || !x.uid || x.uid === R.uid || R.devUids.includes(x.uid) || x.dev || (!R.dev && x.mod) ? '' : (bn ? (canUnban(S.bans[x.uid]) ? '<button class="bt sm grn" data-a="unban" data-u="' + h(x.uid) + '" data-n="' + h(x.name) + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button>' : '') : '<button class="bt sm pri" data-a="ban" data-u="' + h(x.uid) + '" data-n="' + h(x.name) + '">🔒 ' + h(L('Sperren', 'Block')) + '</button>')) + '</div>';
   }
-  const skPl = b => { b.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><input class="ip" id="pl-q" style="flex:1;min-width:180px" placeholder="🔎 ' + h(L('Name oder Gerät suchen …', 'Search name or device …')) + '" value="' + h(S.q) + '"><button class="bt" data-a="csv">⬇ CSV</button></div><div class="fl" id="pl-f"></div><div id="pl-l"></div>'; };
+  const skPl = b => { b.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><input class="ip" id="pl-q" style="flex:1;min-width:180px" placeholder="🔎 ' + h(L('Name oder Gerät suchen …', 'Search name or device …')) + '" value="' + h(S.q) + '">' + (R.dev ? '<button class="bt" data-a="csv">⬇ CSV</button>' : '') + '</div><div class="fl" id="pl-f"></div><div id="pl-l"></div>'; };
   function fillPl() {
     const f = $('pl-f'); if (!f) return; const F = [['all', L('Alle', 'All')], ['acc', L('Konten', 'Accounts')], ['gst', L('Gäste', 'Guests')], ['new', L('Neu', 'New')], ['blk', L('Gesperrt', 'Blocked')]];
     f.innerHTML = F.map(x => '<button data-f="' + x[0] + '" class="' + (S.f === x[0] ? 'on' : '') + '">' + h(x[1]) + '</button>').join('');
@@ -16967,7 +16981,7 @@ body.inmenu #devb{display:none!important}
   const skBn = b => { b.innerHTML = '<div id="bn-l"></div>'; };
   function fillBn() {
     const l = banList(), e = $('bn-l'); if (!e) return;
-    e.innerHTML = l.length ? l.map(([u, bn]) => { const tk = S.tks['unban_' + u]; return '<div class="rw bn">' + av(bn.name, { lock: true }) + '<div class="ib"><b>' + h(bn.name || u) + '</b><span class="pl r">' + (bn.until ? '⏱ ' + h(L('bis ', 'until ')) + h(dt(bn.until)) : '♾ ' + h(L('dauerhaft', 'permanent'))) + '</span>' + (tk && tk.unread ? '<span class="pl g">📨 ' + h(L('Entsperr-Anfrage', 'Unblock request')) + '</span>' : '') + '<small>' + h(bn.reason || L('Kein Grund angegeben', 'No reason given')) + ' · ' + h(dt(bn.ts)) + '</small></div>' + (tk ? '<button class="bt sm" data-a="open" data-t="unban_' + h(u) + '">💬</button>' : '') + '<button class="bt sm grn" data-a="unban" data-u="' + h(u) + '" data-n="' + h(bn.name || '') + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button></div>'; }).join('') : '<div class="em"><i>🔓</i>' + h(L('Niemand ist gesperrt.', 'Nobody is blocked.')) + '<br><small>' + h(L('Gesperrt wird über die Spielerliste.', 'Blocking is done from the players list.')) + '</small></div>';
+    e.innerHTML = l.length ? l.map(([u, bn]) => { const tk = S.tks['unban_' + u]; return '<div class="rw bn">' + av(bn.name, { lock: true }) + '<div class="ib"><b>' + h(bn.name || u) + '</b><span class="pl r">' + (bn.until ? '⏱ ' + h(L('bis ', 'until ')) + h(dt(bn.until)) : '♾ ' + h(L('dauerhaft', 'permanent'))) + '</span>' + (tk && tk.unread ? '<span class="pl g">📨 ' + h(L('Entsperr-Anfrage', 'Unblock request')) + '</span>' : '') + '<small>' + h(bn.reason || L('Kein Grund angegeben', 'No reason given')) + ' · ' + h(dt(bn.ts)) + '</small></div>' + (tk ? '<button class="bt sm" data-a="open" data-t="unban_' + h(u) + '">💬</button>' : '') + (canUnban(bn) ? '<button class="bt sm grn" data-a="unban" data-u="' + h(u) + '" data-n="' + h(bn.name || '') + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button>' : '<span class="pl g" title="' + h(L('Nur der Entwickler kann das aufheben', 'Only the developer can lift this')) + '">🔐</span>') + '</div>'; }).join('') : '<div class="em"><i>🔓</i>' + h(L('Niemand ist gesperrt.', 'Nobody is blocked.')) + '<br><small>' + h(L('Gesperrt wird über die Spielerliste.', 'Blocking is done from the players list.')) + '</small></div>';
   }
 
   /* ---------- Online ---------- */
@@ -16997,19 +17011,29 @@ body.inmenu #devb{display:none!important}
     $('rq-l').innerHTML = l.length ? l.map(t => '<div class="th' + (S.tid === t.id ? ' on' : '') + '" data-a="open" data-t="' + h(t.id) + '">' + av(t.name, { lock: t.kind === 'unban' && banOk(S.bans[t.uid]) }) + '<div class="ib"><b>' + h(t.name) + '</b> <span class="pl ' + (t.kind === 'unban' ? 'r' : 'n') + '">' + h(t.kind === 'unban' ? '🔓' : '💬') + '</span><small>' + h(ago(t.ts)) + '</small></div>' + (t.unread && t.status !== 'closed' ? '<i class="ud"></i>' : '') + '</div>').join('') : '<div class="em"><i>📭</i>' + h(L('Keine Anfragen.', 'No requests.')) + '</div>';
     fillConv();
   }
+  const QR = {
+    support: [['👍 ' + 'Danke', 'Danke für deine Nachricht! Wir schauen uns das an.', 'Thanks for your message! We will take a look.'], ['❓ Mehr Infos', 'Kannst du das bitte genauer beschreiben?', 'Could you describe that in more detail, please?'], ['✅ Erledigt', 'Das ist erledigt – lade das Spiel bitte einmal neu.', 'This is done – please reload the game once.']],
+    unban: [['🔓 Entsperrt', 'Danke für deine Erklärung. Du wirst entsperrt – bitte halte dich in Zukunft an die Regeln.', 'Thanks for explaining. You will be unblocked – please follow the rules from now on.'], ['❓ Nachfragen', 'Bitte erkläre genauer, was passiert ist und warum es nicht wieder vorkommt.', 'Please explain in more detail what happened and why it will not happen again.'], ['🔒 Bleibt', 'Die Sperre bleibt bestehen. Du kannst es später noch einmal versuchen.', 'The block stays in place. You can try again later.']]
+  };
+  const dayKey = ts => { try { return new Date(ts).toDateString(); } catch (e) { return ''; } };
+  const dayLbl = ts => { const d = new Date(ts), t = new Date(); if (d.toDateString() === t.toDateString()) return L('Heute', 'Today'); if (new Date(t - 86400000).toDateString() === d.toDateString()) return L('Gestern', 'Yesterday'); return d.toLocaleDateString([], { day: '2-digit', month: '2-digit', year: 'numeric' }); };
   function fillConv() {
     const c = $('rq-c'); if (!c) return; const t = S.tks[S.tid];
-    if (!t) { c.innerHTML = '<div class="em" style="margin:auto"><i>💬</i>' + h(L('Wähle links eine Anfrage.', 'Pick a request on the left.')) + '<div class="note" style="max-width:340px;margin:14px auto 0">' + h(L('Du kannst nur antworten, wenn dir ein Spieler zuerst geschrieben hat.', 'You can only reply when a player wrote to you first.')) + '</div></div>'; return; }
+    if (!t || S.wiped[S.tid]) { delete c.dataset.tid; c.innerHTML = '<div class="em" style="margin:auto"><i>💬</i>' + h(L('Wähle links eine Anfrage.', 'Pick a request on the left.')) + '<div class="note" style="max-width:340px;margin:14px auto 0">' + h(L('Du kannst nur antworten, wenn dir ein Spieler zuerst geschrieben hat. Ist die Person entsperrt, verschwindet der Chat automatisch.', 'You can only reply when a player wrote to you first. Once the person is unblocked, the chat disappears automatically.')) + '</div></div>'; return; }
     const keepTa = c.querySelector('textarea'), draft = keepTa ? keepTa.value : '', same = c.dataset.tid === S.tid;
     if (!same) {
-      const bn = banOk(S.bans[t.uid]);
-      c.innerHTML = '<div class="ch">' + av(t.name, { lock: bn }) + '<div style="flex:1;min-width:0"><b style="font-size:16px">' + h(t.name) + '</b> <span class="pl ' + (t.kind === 'unban' ? 'r' : 'n') + '">' + h(t.kind === 'unban' ? L('Entsperr-Anfrage', 'Unblock request') : L('Support', 'Support')) + '</span><br><small style="color:#8d9bb2">' + h(t.uid) + '</small></div>' + (t.kind === 'unban' ? '<span id="rq-ub"></span>' : '') + '</div><div class="ms" id="rq-m"></div><div class="cp"><textarea id="rq-t" maxlength="600" placeholder="' + h(L('Antwort schreiben …', 'Write a reply …')) + '"></textarea><button class="bt pri" data-a="reply">➤</button></div>';
+      const qr = QR[t.kind === 'unban' ? 'unban' : 'support'];
+      c.innerHTML = '<div class="ch">' + av(t.name, { lock: t.kind === 'unban' && banOk(S.bans[t.uid]) }) + '<div style="flex:1;min-width:0"><b style="font-size:16px">' + h(t.name) + '</b> <span class="pl ' + (t.kind === 'unban' ? 'r' : 'n') + '">' + h(t.kind === 'unban' ? L('Entsperr-Anfrage', 'Unblock request') : L('Support', 'Support')) + '</span><br><small style="color:#8d9bb2">' + h(t.uid) + '</small></div>' + (t.kind === 'unban' ? '<span id="rq-ub"></span>' : '') + '<button class="bt sm" data-a="wipe" id="rq-wp">🗑 ' + h(L('Chat löschen', 'Delete chat')) + '</button></div><div class="ms" id="rq-m"></div><div class="qr">' + qr.map((q, k) => '<button data-a="qr" data-i="' + k + '">' + h(q[0]) + '</button>').join('') + '</div><div class="cp"><textarea id="rq-t" maxlength="600" placeholder="' + h(L('Antwort schreiben … (Enter = senden)', 'Write a reply … (Enter = send)')) + '"></textarea><button class="bt pri" data-a="reply">➤</button></div>';
       c.dataset.tid = S.tid;
     }
-    if (t.kind === 'unban') { const bn = banOk(S.bans[t.uid]), u = $('rq-ub'); if (u) u.innerHTML = bn ? '<button class="bt grn sm" data-a="unban" data-u="' + h(t.uid) + '" data-n="' + h(t.name) + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button>' : '<span class="pl u">' + h(L('Nicht gesperrt', 'Not blocked')) + '</span>'; }
-    const m = $('rq-m'), atEnd = m.scrollHeight - m.scrollTop - m.clientHeight < 80 || !same; const ms = S.msgs || {};
-    m.innerHTML = Object.keys(ms).map(id => { const x = ms[id], me = x.from === 'dev'; return '<div class="mb ' + (me ? 'me' : 'us') + '">' + (x.cat ? '<span class="cat">' + h(({ idea: '💡 ', bug: '🐞 ', other: '✉️ ' })[x.cat] || '') + h(({ idea: L('Update-Wunsch', 'Update wish'), bug: L('Fehler', 'Bug'), other: L('Nachricht', 'Message') })[x.cat] || '') + '</span><br>' : '') + h(x.text)
-      + (x.type === 'request' ? (x.status === 'accepted' ? '<br><span class="sst accepted">✓ ' + h(L('Angenommen', 'Accepted')) + '</span>' : x.status === 'declined' ? '<br><span class="sst declined">✕ ' + h(L('Abgelehnt', 'Declined')) + '</span>' : '<div class="ac"><button class="bt grn sm" data-a="acc" data-m="' + h(id) + '">✓ ' + h(L('Akzeptieren', 'Accept')) + '</button><button class="bt sm" data-a="dec" data-m="' + h(id) + '">✕ ' + h(L('Ablehnen', 'Decline')) + '</button></div>') : '') + '<small>' + h(dt(x.ts)) + '</small></div>'; }).join('') || '<div class="rn">…</div>';
+    if (t.kind === 'unban') { const bn = S.bans[t.uid], u = $('rq-ub'); if (u) u.innerHTML = banOk(bn) ? (canUnban(bn) ? '<button class="bt grn sm" data-a="unban" data-u="' + h(t.uid) + '" data-n="' + h(t.name) + '">🔓 ' + h(L('Entsperren', 'Unblock')) + '</button>' : '<span class="pl g">🔐 ' + h(L('Nur Entwickler', 'Developer only')) + '</span>') : '<span class="pl u">' + h(L('Nicht gesperrt', 'Not blocked')) + '</span>'; }
+    const m = $('rq-m'), atEnd = m.scrollHeight - m.scrollTop - m.clientHeight < 80 || !same; const ms = S.msgs || {}; let last = '';
+    m.innerHTML = Object.keys(ms).map(id => {
+      const x = ms[id], me = x.from === 'dev'; let out = ''; const dk = dayKey(x.ts); if (x.ts && dk !== last) { last = dk; out += '<div class="dsep"><span>' + h(dayLbl(x.ts)) + '</span></div>'; }
+      const who = me ? '<span class="who">' + (x.role === 'mod' ? '🛡️ ' : '🛠️ ') + h(x.by || (x.role === 'mod' ? 'Moderator' : L('Entwickler', 'Developer'))) + '</span>' : '';
+      out += '<div class="mb ' + (me ? 'me' : 'us') + '">' + who + (x.cat ? '<span class="cat">' + h(({ idea: '💡 ', bug: '🐞 ', other: '✉️ ' })[x.cat] || '') + h(({ idea: L('Update-Wunsch', 'Update wish'), bug: L('Fehler', 'Bug'), other: L('Nachricht', 'Message') })[x.cat] || '') + '</span><br>' : '') + h(x.text)
+        + (x.type === 'request' ? (x.status === 'accepted' ? '<br><span class="sst accepted">✓ ' + h(L('Angenommen', 'Accepted')) + '</span>' : x.status === 'declined' ? '<br><span class="sst declined">✕ ' + h(L('Abgelehnt', 'Declined')) + '</span>' : (R.dev ? '<div class="ac"><button class="bt grn sm" data-a="acc" data-m="' + h(id) + '">✓ ' + h(L('Akzeptieren', 'Accept')) + '</button><button class="bt sm" data-a="dec" data-m="' + h(id) + '">✕ ' + h(L('Ablehnen', 'Decline')) + '</button></div>' : '<br><span class="sst">⏳ ' + h(L('Wartet auf den Entwickler', 'Waiting for the developer')) + '</span>')) : '') + '<small>' + h(dt(x.ts)) + '</small></div>';
+      return out; }).join('') || '<div class="rn">…</div>';
     if (atEnd) m.scrollTop = m.scrollHeight; const ta = $('rq-t'); if (ta && draft) ta.value = draft;
   }
   async function openThread(tid) {
@@ -17018,7 +17042,7 @@ body.inmenu #devb{display:none!important}
     fillReq(); const t = S.tks[tid]; if (t && t.unread) FB.update('tickets/' + tid, { unread: false });
     S.mun = await FB.listenLast('tickets/' + tid + '/msgs', 200, v => { S.msgs = v || {}; fillConv(); });
   }
-  async function notify(t, kind, extra) { return FB.push('users/' + t.uid + '/inbox', Object.assign({ kind, tid: t.id, ts: FB.TS, read: false }, extra || {})); }
+  async function notify(t, kind, extra) { return FB.push('users/' + t.uid + '/inbox', Object.assign({ kind, tid: t.id, ts: FB.TS, read: false, role: R.dev ? 'dev' : 'mod' }, extra || {})); }
   async function decide(mid, ok) {
     const t = S.tks[S.tid]; if (!t) return; t.id = S.tid;
     const r = await FB.update('tickets/' + S.tid + '/msgs/' + mid, { status: ok ? 'accepted' : 'declined' }); if (!r) { toast(L('Konnte nicht gespeichert werden.', 'Could not save.')); return; }
@@ -17027,7 +17051,7 @@ body.inmenu #devb{display:none!important}
   }
   async function reply() {
     const ta = $('rq-t'), t = S.tks[S.tid]; if (!ta || !t) return; const text = ta.value.trim().slice(0, 600); if (!text) return; t.id = S.tid;
-    const id = await FB.push('tickets/' + S.tid + '/msgs', { from: 'dev', type: 'msg', text, ts: FB.TS }); if (!id) { toast(L('Konnte nicht gesendet werden.', 'Could not send.')); return; }
+    const id = await FB.push('tickets/' + S.tid + '/msgs', { from: 'dev', type: 'msg', text, ts: FB.TS, role: R.dev ? 'dev' : 'mod', by: R.name }); if (!id) { toast(L('Konnte nicht gesendet werden.', 'Could not send.')); return; }
     ta.value = ''; await FB.update('tickets/' + S.tid, { ts: FB.TS, status: 'answered', unread: false }); await notify(t, 'reply');
   }
 
@@ -17035,20 +17059,64 @@ body.inmenu #devb{display:none!important}
   function banDlg(uid, name) {
     const p = root().querySelector('.dp'); let g = p.querySelector('.dg'); if (g) g.remove(); g = document.createElement('div'); g.className = 'dg';
     let dur = 86400000;
-    g.innerHTML = '<div class="bx"><h4>🔒 ' + h(L('Spieler sperren', 'Block player')) + '</h4><p><b>' + h(name) + '</b></p><input class="ip" id="bd-r" maxlength="80" placeholder="' + h(L('Grund (optional) – sieht der Spieler', 'Reason (optional) – the player sees it')) + '"><div class="fl" id="bd-d">' + [[3600000, L('1 Stunde', '1 hour')], [86400000, L('1 Tag', '1 day')], [604800000, L('7 Tage', '7 days')], [0, L('Dauerhaft', 'Permanent')]].map(x => '<button data-d="' + x[0] + '" class="' + (x[0] === dur ? 'on' : '') + '">' + h(x[1]) + '</button>').join('') + '</div><div style="display:flex;gap:10px;margin-top:12px"><button class="bt" data-x="no" style="flex:1">' + h(L('Abbrechen', 'Cancel')) + '</button><button class="bt pri" data-x="ok" style="flex:1">🔒 ' + h(L('Sperren', 'Block')) + '</button></div></div>';
+    g.innerHTML = '<div class="bx"><h4>🔒 ' + h(L('Spieler sperren', 'Block player')) + '</h4><p><b>' + h(name) + '</b>' + (R.dev ? '' : ' · ' + h(L('Moderatoren: höchstens 7 Tage', 'Moderators: 7 days at most'))) + '</p><input class="ip" id="bd-r" maxlength="80" placeholder="' + h(L('Grund (optional) – sieht der Spieler', 'Reason (optional) – the player sees it')) + '"><div class="fl" id="bd-d">' + (R.dev ? [[3600000, L('1 Stunde', '1 hour')], [86400000, L('1 Tag', '1 day')], [604800000, L('7 Tage', '7 days')], [2592000000, L('30 Tage', '30 days')], [0, L('Dauerhaft', 'Permanent')]] : [[3600000, L('1 Stunde', '1 hour')], [86400000, L('1 Tag', '1 day')], [259200000, L('3 Tage', '3 days')], [604800000, L('7 Tage', '7 days')]]).map(x => '<button data-d="' + x[0] + '" class="' + (x[0] === dur ? 'on' : '') + '">' + h(x[1]) + '</button>').join('') + '</div><div style="display:flex;gap:10px;margin-top:12px"><button class="bt" data-x="no" style="flex:1">' + h(L('Abbrechen', 'Cancel')) + '</button><button class="bt pri" data-x="ok" style="flex:1">🔒 ' + h(L('Sperren', 'Block')) + '</button></div></div>';
     p.appendChild(g); noKeys(g);
     g.addEventListener('click', async ev => {
       const d = ev.target.closest('[data-d]'); if (d) { dur = +d.dataset.d; g.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', b === d)); return; }
       const x = ev.target.closest('[data-x]'); if (!x) { if (ev.target === g) g.remove(); return; } ev.stopPropagation();
-      if (x.dataset.x === 'ok') { const ok = await FB.set('bans/' + uid, { name, reason: $('bd-r').value.trim().slice(0, 80), ts: FB.TS, by: R.name, until: dur ? now() + dur : 0 }); toast(ok ? L('Gesperrt.', 'Blocked.') : L('Konnte nicht gesperrt werden.', 'Could not block.')); }
+      if (x.dataset.x === 'ok') { if (!R.dev && !dur) dur = 604800000; const ok = await FB.set('bans/' + uid, { name, reason: $('bd-r').value.trim().slice(0, 80), ts: FB.TS, by: R.name + (R.dev ? '' : ' (Mod)'), until: dur ? now() + dur : 0 }); toast(ok ? L('Gesperrt.', 'Blocked.') : L('Konnte nicht gesperrt werden.', 'Could not block.')); }
       g.remove();
     });
     setTimeout(() => { try { $('bd-r').focus(); } catch (e) { } }, 50);
   }
+  async function wipe(tid) {
+    S.wiped[tid] = 1;
+    try { const m = await FB.get('tickets/' + tid + '/msgs'); if (m) await Promise.all(Object.keys(m).map(id => FB.remove('tickets/' + tid + '/msgs/' + id))); await FB.remove('tickets/' + tid); } catch (e) { console.warn(e); }
+    if (S.tid === tid) { S.tid = null; if (S.mun) { try { S.mun(); } catch (e) { } S.mun = null; } }
+    if (S.open) refresh();
+  }
+  /* Ist jemand nicht mehr gesperrt, verschwindet sein Entsperr-Chat automatisch */
+  function autoClean() {
+    if (!S.bansReady || !S.tksReady) return;
+    for (const id of Object.keys(S.tks || {})) { const t = S.tks[id]; if (t && t.kind === 'unban' && !banOk(S.bans[t.uid]) && !S.wiped[id]) wipe(id); }
+  }
   async function unban(uid, name) {
     const ok = await FB.remove('bans/' + uid); if (!ok) { toast(L('Konnte nicht entsperrt werden.', 'Could not unblock.')); return; }
     const tid = 'unban_' + uid, t = S.tks[tid]; toast(L('Entsperrt: ', 'Unblocked: ') + name);
-    if (t) { await FB.push('tickets/' + tid + '/msgs', { from: 'dev', type: 'msg', text: L('Du wurdest entsperrt.', 'You have been unblocked.'), ts: FB.TS }); await FB.update('tickets/' + tid, { ts: FB.TS, status: 'closed', unread: false }); await notify({ uid, id: tid }, 'unban'); }
+    if (t) { await notify({ uid, id: tid }, 'unban'); await wipe(tid); }
+  }
+  let wipeArm = 0;
+  function askWipe(btn) {
+    if (!S.tid) return; if (now() - wipeArm > 3000) { wipeArm = now(); btn.textContent = '⚠ ' + L('Wirklich löschen?', 'Really delete?'); setTimeout(() => { if (btn.isConnected) btn.textContent = '🗑 ' + L('Chat löschen', 'Delete chat'); }, 3000); return; }
+    wipeArm = 0; const t = S.tid; wipe(t); toast(L('Chat gelöscht.', 'Chat deleted.'));
+  }
+
+  /* ---------- Moderatoren (nur Entwickler) ---------- */
+  const skMods = b => { b.innerHTML = '<div class="hero"><div class="hi">🛡️</div><div class="tx"><b>' + h(L('Moderatoren', 'Moderators')) + '</b><small>' + h(L('Moderatoren beantworten Anfragen und sperren Spieler höchstens 7 Tage. Sie können nicht dauerhaft sperren, die Seite nicht sperren, keine Werbetafel oder Season ändern und keine Moderatoren hinzufügen.', 'Moderators answer requests and block players for 7 days at most. They cannot block permanently, lock the site, change the billboard or season, or add moderators.')) + '</small></div></div><h3>' + h(L('Moderator hinzufügen', 'Add a moderator')) + '</h3><div style="display:flex;gap:10px"><input class="ip" id="md-q" maxlength="30" placeholder="' + h(L('Benutzername des Kontos …', 'Account username …')) + '"><button class="bt pri" data-a="modadd">➕ ' + h(L('Hinzufügen', 'Add')) + '</button></div><div id="md-r"></div><h3>' + h(L('Aktive Moderatoren', 'Active moderators')) + '</h3><div id="md-l"></div><div class="note">' + h(L('Die Rechte gelten ab dem nächsten Anmelden der Person. Gäste können keine Moderatoren sein.', 'The rights apply from the person’s next sign-in. Guests cannot be moderators.')) + '</div>'; };
+  function fillMods() {
+    const l = $('md-l'); if (!l) return; const e = Object.entries(S.mods || {});
+    l.innerHTML = e.length ? e.map(([u, m]) => '<div class="rw">' + av(m.name) + '<div class="ib"><b>' + h(m.name || u) + '</b><span class="pl n">🛡️ Mod</span><small>' + h(L('seit ', 'since ')) + h(dt(m.ts)) + ' · ' + h(u) + '</small></div><button class="bt sm" data-a="modrm" data-u="' + h(u) + '">✕ ' + h(L('Entfernen', 'Remove')) + '</button></div>').join('') : '<div class="em"><i>🛡️</i>' + h(L('Noch keine Moderatoren.', 'No moderators yet.')) + '</div>';
+    const r = $('md-r'); if (r) r.innerHTML = S.mres ? (S.mres.pick ? '<div class="note">' + h(L('Mehrere Treffer – wähle:', 'Several matches – pick one:')) + '<div class="fl">' + S.mres.pick.map(p => '<button data-a="modpick" data-u="' + h(p[0]) + '" data-n="' + h(p[1]) + '">' + h(p[1]) + ' · ' + h(p[0].slice(0, 6)) + '…</button>').join('') + '</div></div>' : '<div class="note">' + h(S.mres.msg) + '</div>') : '';
+  }
+  async function findUsers(q) {
+    const key = R.slug(q), low = q.toLowerCase(), res = [], seen = {};
+    const all = await FB.get('users') || {};
+    for (const [uid, u] of Object.entries(all)) { const nm = String((u && u.name) || ''); if (uid === q || nm.toLowerCase() === low || R.slug(nm) === key) { res.push([uid, nm || uid]); seen[uid] = 1; } }
+    for (const x of Object.values(S.logs || {})) if (x && x.uid && x.type !== 'guest' && !seen[x.uid] && (String(x.name || '').toLowerCase() === low || R.slug(x.name || '') === key)) { res.push([x.uid, x.name]); seen[x.uid] = 1; }
+    return res;
+  }
+  async function addMod(uid, name) {
+    if (R.devUids.includes(uid)) { S.mres = { msg: L('Das ist ein Entwickler.', 'That is a developer.') }; return fillMods(); }
+    const ok = await FB.set('mods/' + uid, { name, ts: FB.TS, by: R.name }); S.mres = { msg: ok ? '✓ ' + name + L(' ist jetzt Moderator.', ' is now a moderator.') : L('Konnte nicht gespeichert werden.', 'Could not save.') }; fillMods();
+    if (ok) { const i = $('md-q'); if (i) i.value = ''; }
+  }
+  async function modAdd() {
+    const i = $('md-q'); const q = (i && i.value || '').trim(); if (!q) return;
+    S.mres = { msg: L('Suche …', 'Searching …') }; fillMods();
+    const r = await findUsers(q);
+    if (!r.length) { S.mres = { msg: L('Kein Konto mit diesem Namen gefunden. Die Person muss sich einmal angemeldet haben (kein Gast).', 'No account with that name. The person must have signed in once (not as a guest).') }; return fillMods(); }
+    if (r.length > 1) { S.mres = { pick: r }; return fillMods(); }
+    S.mres = null; addMod(r[0][0], r[0][1]);
   }
 
   /* ---------- CSV ---------- */
@@ -17070,6 +17138,7 @@ body.inmenu #devb{display:none!important}
     if (t.dataset.f) { S.f = t.dataset.f; return fillPl(); }
     if (t.dataset.tf) { S.tf = t.dataset.tf; return fillReq(); }
     if (t.dataset.t && !t.dataset.a) return toggle(t.dataset.t);
+    if (t.dataset.a && R.panelActions && R.panelActions[t.dataset.a]) return R.panelActions[t.dataset.a](t, ev);
     switch (t.dataset.a) {
       case 'close': return close();
       case 'lock': return R.setLock(!R.locked);
@@ -17080,29 +17149,379 @@ body.inmenu #devb{display:none!important}
       case 'acc': return decide(t.dataset.m, true);
       case 'dec': return decide(t.dataset.m, false);
       case 'reply': return reply();
+      case 'wipe': return askWipe(t);
+      case 'qr': { const ta = $('rq-t'), tk = S.tks[S.tid]; if (ta && tk) { const q = QR[tk.kind === 'unban' ? 'unban' : 'support'][+t.dataset.i]; ta.value = L(q[1], q[2]); ta.focus(); } return; }
+      case 'modadd': return modAdd();
+      case 'modpick': S.mres = null; return addMod(t.dataset.u, t.dataset.n);
+      case 'modrm': return FB.remove('mods/' + t.dataset.u).then(() => toast(L('Moderator entfernt.', 'Moderator removed.')));
     }
   }
-  function onInput(ev) { if (ev.target.id === 'pl-q') { S.q = ev.target.value; fillPl(); } }
+  function onInput(ev) { if (ev.target.id === 'pl-q') { S.q = ev.target.value; fillPl(); } if (R.panelInput) R.panelInput(ev); }
 
   /* ---------- Öffnen / Schließen ---------- */
   async function open() {
-    if (!R.dev) return;
+    if (!R.staff) return;
     if (!inMenu()) { toast(L('Das Entwickler-Panel gibt es nur im Menü – nicht in der Runde.', 'The developer panel is only available in the menu – not during a round.'), 4200); return; }
     if (S.open) return; S.open = true;
     for (const u of S.un) { try { u(); } catch (e) { } } S.un = [];
     S.un.push(await FB.listenLast('logins', 300, v => { S.logs = v || {}; refresh(); }));
     S.un.push(await FB.listen('presence', v => { S.pres = v || {}; refresh(); }));
-    S.un.push(await FB.listen('bans', v => { S.bans = v || {}; refresh(); }));
-    S.un.push(await FB.listenLast('tickets', 120, v => { S.tks = v || {}; refresh(); }));
+    S.un.push(await FB.listen('bans', v => { S.bans = v || {}; S.bansReady = true; refresh(); }));
+    if (R.dev) S.un.push(await FB.listen('mods', v => { S.mods = v || {}; refresh(); }));
+    S.un.push(await FB.listenLast('tickets', 120, v => { S.tks = v || {}; S.tksReady = true; refresh(); }));
     S.tick = setInterval(refresh, 30000); frame();
   }
   function close() {
-    S.open = false; clearInterval(S.tick); const e = root(); if (e) e.style.display = 'none';
+    S.open = false; S.bansReady = S.tksReady = false; clearInterval(S.tick); const e = root(); if (e) e.style.display = 'none';
     for (const u of S.un) { try { u(); } catch (x) { } } S.un = []; if (S.mun) { try { S.mun(); } catch (x) { } S.mun = null; } S.tid = null;
   }
   R.hooks.panel = open;
   new MutationObserver(() => { if (S.open && !inMenu()) close(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  document.addEventListener('keydown', e => { if (R.dev && e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); S.open ? close() : open(); } if (S.open && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
+  document.addEventListener('keydown', e => { if (R.staff && e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); S.open ? close() : open(); } if (S.open && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
+})();
+
+;
+/* ---- season.js: Seasons (Weihnachten, Halloween, Ostern, Silvester, Valentinstag) - vom Entwickler mit Dauer steuerbar ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Rein kosmetisch (keine Spielvorteile): Partikel ueber dem Bild, Schnee-Kappen auf der Oberflaeche, Muetzen/Hueten fuer Sanitaeter, Aerzte und Feuerwehr,
+   Schnee auf Boeden und Daechern (Shader), Intro-Ladebildschirm im Thema. Der Entwickler startet eine Season mit Dauer (Firestore site/season),
+   zuletzt gesehene Season wird lokal gemerkt, damit das Intro schon beim Start passt. Spieler koennen die Effekte ausschalten. */
+(() => {
+  const R = window.RLAccount, FB = (R && R.FB) || window.RLFirebase;
+  const L = R ? R.u.L : ((a, b) => a), h = R ? R.u.h : (s => String(s)), gameOf = () => (R && R.u.game ? R.u.game() : window.game);
+  const now = () => Date.now();
+  const SEASONS = {
+    xmas: { emoji: '🎄', de: 'Weihnachten', en: 'Christmas', hat: 'santa', fx: 'snow', snow: 0.6, wish: ['Frohe Weihnachten!', 'Merry Christmas!'], dec: ['❄️', '🎄', '⛄', '🎁'] },
+    halloween: { emoji: '🎃', de: 'Halloween', en: 'Halloween', hat: 'witch', fx: 'bats', snow: 0, wish: ['Happy Halloween!', 'Happy Halloween!'], dec: ['🎃', '🦇', '👻', '🕸️'] },
+    easter: { emoji: '🐰', de: 'Ostern', en: 'Easter', hat: 'bunny', fx: 'eggs', snow: 0, wish: ['Frohe Ostern!', 'Happy Easter!'], dec: ['🥚', '🐰', '🌷', '🐣'] },
+    newyear: { emoji: '🎆', de: 'Silvester', en: 'New Year', hat: 'party', fx: 'fire', snow: 0, wish: ['Ein frohes neues Jahr!', 'Happy New Year!'], dec: ['🎆', '🥂', '🎉', '✨'] },
+    valentine: { emoji: '💘', de: 'Valentinstag', en: 'Valentine’s Day', hat: 'heart', fx: 'hearts', snow: 0, wish: ['Alles Liebe zum Valentinstag!', 'Happy Valentine’s Day!'], dec: ['💘', '🌹', '💌', '💖'] }
+  };
+  const LS = 'rl_season', LSO = 'rl_se_off';
+  const SE = { cur: null, preview: null, off: false, sn: 0 };
+  try { SE.off = localStorage.getItem(LSO) === '1'; } catch (e) { }
+  const valid = v => v && SEASONS[v.id] && (!v.until || v.until > now());
+  const active = () => { if (SE.off) return null; const p = SE.preview ? { id: SE.preview } : SE.cur; return valid(p) ? SEASONS[p.id] && Object.assign({ id: p.id, until: p.until || 0 }, SEASONS[p.id]) : null; };
+  SE.active = active;
+  window.RLSeason = SE;
+
+  /* ---------- CSS ---------- */
+  const css = document.createElement('style'); css.textContent = `
+#sefx{position:fixed;inset:0;z-index:55;pointer-events:none}
+#sbl{position:fixed;left:14px;bottom:14px;z-index:60;display:none;flex-direction:column;gap:10px;align-items:flex-start;max-width:min(300px,80vw);pointer-events:none}
+body.inmenu #sbl{display:flex}#sbl>*{pointer-events:auto}
+#sebadge{display:none;align-items:center;gap:9px;padding:8px 12px;border-radius:999px;background:rgba(14,18,28,.82);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);color:#eef3fb;font:600 13px system-ui,sans-serif;cursor:pointer}
+#sebadge.on{display:inline-flex}#sebadge i{font-style:normal;font-size:18px}#sebadge small{opacity:.65;font-weight:500}#sebadge:hover{background:rgba(30,36,52,.9)}
+/* Schnee-Kappen (Weihnachten) */
+body.se-xmas .panel,body.se-xmas #menu .pv,body.se-xmas #m-set{position:relative}
+body.se-xmas .panel::before,body.se-xmas #menu .pv::before{content:'';position:absolute;left:6px;right:6px;top:-6px;height:11px;border-radius:11px 11px 7px 7px;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 18% 100%,#fff 0 35%,transparent 36%),radial-gradient(ellipse at 52% 100%,#f1f6ff 0 40%,transparent 41%),radial-gradient(ellipse at 84% 100%,#fff 0 33%,transparent 34%),linear-gradient(#fff,#e6eefb);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+body.se-xmas .panel{box-shadow:0 0 0 1px rgba(224,56,62,.35),0 0 22px rgba(60,200,110,.14)}
+body.se-halloween .panel{box-shadow:0 0 0 1px rgba(255,140,30,.45),0 0 26px rgba(150,60,220,.18)}
+body.se-easter .panel{box-shadow:0 0 0 1px rgba(190,160,255,.5),0 0 22px rgba(120,230,160,.14)}
+body.se-newyear .panel{box-shadow:0 0 0 1px rgba(255,210,90,.5),0 0 24px rgba(255,210,90,.16)}
+body.se-valentine .panel{box-shadow:0 0 0 1px rgba(255,100,150,.5),0 0 24px rgba(255,80,140,.16)}
+/* Intro / Ladebildschirm im Thema */
+#mload .seld{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#mload .seld .fl{position:absolute;font-size:var(--s,26px);left:var(--x,10%);top:-10%;opacity:.85;animation:sefall var(--d,9s) var(--w,0s) linear infinite;filter:drop-shadow(0 0 8px rgba(255,255,255,.25))}
+@keyframes sefall{from{transform:translateY(0) rotate(0)}to{transform:translateY(125vh) rotate(var(--r,200deg))}}
+#mload .seld .rs .fl{top:auto;bottom:-10%;animation-name:serise}@keyframes serise{from{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.9}to{transform:translateY(-120vh) rotate(var(--r,60deg));opacity:0}}
+#mload .seld .sett{position:absolute;left:0;right:0;bottom:11%;text-align:center;font:800 clamp(20px,4.4vw,34px)/1.2 system-ui,sans-serif;letter-spacing:.5px;color:var(--c,#ffd46b);text-shadow:0 0 22px var(--g,rgba(255,200,60,.6)),0 2px 0 rgba(0,0,0,.4);animation:sepop 1.1s cubic-bezier(.2,1.4,.4,1) both,sepulse 2.6s 1.1s ease-in-out infinite}
+@keyframes sepop{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}@keyframes sepulse{50%{transform:scale(1.04);filter:brightness(1.25)}}
+#mload .seld .mo{position:absolute;right:9%;top:7%;font-size:clamp(60px,12vw,120px);filter:drop-shadow(0 0 40px rgba(255,220,140,.7));animation:semoon 6s ease-in-out infinite alternate}@keyframes semoon{to{transform:translateY(10px) scale(1.04)}}
+#mload .seld .bat{position:absolute;left:-12%;font-size:34px;animation:sebat var(--d,7s) var(--w,0s) linear infinite}
+@keyframes sebat{0%{transform:translate(0,0) scaleX(1)}25%{transform:translate(32vw,-40px) scaleX(-1)}50%{transform:translate(65vw,20px) scaleX(1)}75%{transform:translate(95vw,-30px) scaleX(-1)}100%{transform:translate(125vw,10px)}}
+#mload .seld .fq{position:absolute;inset:0;background:#fff;opacity:0;animation:seflash 7s 2s infinite}@keyframes seflash{0%,94%,100%{opacity:0}95%{opacity:.5}96%{opacity:.05}97.5%{opacity:.4}99%{opacity:0}}
+body.se-halloween #mload{background:radial-gradient(ellipse at 50% 38%,#3a1050 0,#14061f 55%,#050208 100%)}
+body.se-xmas #mload{background:radial-gradient(ellipse at 50% 40%,#0f3a2a 0,#0a1c18 55%,#040a08 100%)}
+body.se-easter #mload{background:radial-gradient(ellipse at 50% 40%,#3a3f7a 0,#1b2146 60%,#080a18 100%)}
+body.se-newyear #mload{background:radial-gradient(ellipse at 50% 40%,#2a2150 0,#110e26 58%,#04030a 100%)}
+body.se-valentine #mload{background:radial-gradient(ellipse at 50% 40%,#5a1636 0,#260a1a 58%,#08030a 100%)}
+body.se-halloween #mload .rag{filter:hue-rotate(-12deg) drop-shadow(0 0 18px rgba(255,130,20,.6))}
+`; document.head.appendChild(css);
+
+  /* ---------- Partikel ueber dem Bild ---------- */
+  const FXs = { cv: null, ctx: null, ps: [], raf: 0, kind: '', t: 0, last: 0, W: 0, H: 0, fw: 0 };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function fxStop() { cancelAnimationFrame(FXs.raf); FXs.raf = 0; if (FXs.cv) { FXs.cv.remove(); FXs.cv = null; } FXs.ps = []; FXs.kind = ''; }
+  function fxSize() { const c = FXs.cv; if (!c) return; const d = Math.min(window.devicePixelRatio || 1, 1.5); FXs.W = innerWidth; FXs.H = innerHeight; c.width = FXs.W * d; c.height = FXs.H * d; FXs.ctx.setTransform(d, 0, 0, d, 0, 0); }
+  function spawn(kind, init) {
+    const W = FXs.W, H = FXs.H, y = init ? rnd(-H * 0.1, H) : rnd(-30, -6);
+    if (kind === 'snow') return { x: rnd(0, W), y, r: rnd(1, 3.4), vy: rnd(24, 62), sw: rnd(8, 26), ph: rnd(0, 6.3), a: rnd(0.45, 0.95) };
+    if (kind === 'bats') return Math.random() < 0.75 ? { e: 1, x: rnd(0, W), y: init ? rnd(0, H) : H + 8, r: rnd(1, 2.6), vy: -rnd(14, 40), sw: rnd(6, 16), ph: rnd(0, 6.3), a: rnd(0.4, 0.9) } : (() => { const d = Math.random() < 0.5 ? 1 : -1; return { bat: 1, dir: d, x: d > 0 ? -40 : W + 40, y: rnd(40, H * 0.5), vx: rnd(70, 150), ph: rnd(0, 6.3), s: rnd(0.8, 1.5) }; })();
+    if (kind === 'eggs') return { x: rnd(0, W), y, r: rnd(7, 13), vy: rnd(22, 50), sw: rnd(10, 26), ph: rnd(0, 6.3), rot: rnd(0, 6.3), vr: rnd(-1.2, 1.2), c: ['#ff8fb8', '#7fd4ff', '#ffe66d', '#a6f0a0', '#c9a6ff'][(Math.random() * 5) | 0], flower: Math.random() < 0.4 };
+    if (kind === 'fire') return { x: rnd(0, W), y, w: rnd(5, 9), hh: rnd(3, 6), vy: rnd(40, 100), sw: rnd(10, 30), ph: rnd(0, 6.3), rot: rnd(0, 6.3), vr: rnd(-4, 4), c: ['#ffd46b', '#ff6b8a', '#6bd5ff', '#9dff8a', '#c79bff'][(Math.random() * 5) | 0] };
+    if (kind === 'hearts') return { x: rnd(0, W), y: init ? rnd(0, H) : H + 20, r: rnd(7, 15), vy: -rnd(24, 60), sw: rnd(10, 26), ph: rnd(0, 6.3), a: rnd(0.4, 0.85), c: ['#ff5c8a', '#ff2e63', '#ff9ab8'][(Math.random() * 3) | 0] };
+  }
+  function heart(c, x, y, r) { c.beginPath(); c.moveTo(x, y + r * 0.9); c.bezierCurveTo(x - r * 1.4, y - r * 0.1, x - r * 0.7, y - r * 1.1, x, y - r * 0.35); c.bezierCurveTo(x + r * 0.7, y - r * 1.1, x + r * 1.4, y - r * 0.1, x, y + r * 0.9); c.fill(); }
+  function bat(c, x, y, s, ph) { const f = Math.sin(ph * 9) * 0.6; c.fillStyle = '#0b0710'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 14 * s, y - 12 * s - f * 10 * s, x - 26 * s, y + 2 * s); c.quadraticCurveTo(x - 17 * s, y + 2 * s, x - 13 * s, y + 9 * s); c.quadraticCurveTo(x - 6 * s, y + 3 * s, x, y + 10 * s); c.quadraticCurveTo(x + 6 * s, y + 3 * s, x + 13 * s, y + 9 * s); c.quadraticCurveTo(x + 17 * s, y + 2 * s, x + 26 * s, y + 2 * s); c.quadraticCurveTo(x + 14 * s, y - 12 * s - f * 10 * s, x, y); c.fill(); c.fillStyle = '#ff8a1e'; c.fillRect(x - 3 * s, y + 2 * s, 2 * s, 2 * s); c.fillRect(x + 1 * s, y + 2 * s, 2 * s, 2 * s); }
+  function fxLoop(ts) {
+    FXs.raf = requestAnimationFrame(fxLoop); const c = FXs.ctx, dt = Math.min(0.05, (ts - (FXs.last || ts)) / 1000); FXs.last = ts; FXs.t += dt; const W = FXs.W, H = FXs.H, k = FXs.kind;
+    c.clearRect(0, 0, W, H);
+    for (let i = FXs.ps.length - 1; i >= 0; i--) {
+      const p = FXs.ps[i]; p.ph += dt;
+      if (p.bat) { p.x += p.dir * p.vx * dt; p.y += Math.sin(p.ph * 2.2) * 30 * dt; bat(c, p.x, p.y, p.s, p.ph); if (p.x < -80 || p.x > W + 80) { FXs.ps[i] = spawn(k, false); } continue; }
+      p.y += (k === 'bats' || k === 'hearts' ? p.vy : p.vy) * dt; p.x += Math.sin(p.ph * 0.9) * p.sw * dt;
+      if (k === 'snow') { c.globalAlpha = p.a; c.fillStyle = '#fff'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.3); c.fill(); }
+      else if (k === 'bats') { c.globalAlpha = p.a; c.fillStyle = Math.sin(p.ph * 5) > 0 ? '#ff9a2e' : '#ff6a00'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.3); c.fill(); }
+      else if (k === 'eggs') { p.rot += p.vr * dt; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = 0.92; if (p.flower) { for (let q = 0; q < 5; q++) { c.rotate(1.2566); c.fillStyle = p.c; c.beginPath(); c.ellipse(p.r * 0.5, 0, p.r * 0.5, p.r * 0.32, 0, 0, 6.3); c.fill(); } c.fillStyle = '#ffe66d'; c.beginPath(); c.arc(0, 0, p.r * 0.28, 0, 6.3); c.fill(); } else { c.fillStyle = p.c; c.beginPath(); c.ellipse(0, 0, p.r * 0.72, p.r, 0, 0, 6.3); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = p.r * 0.22; c.beginPath(); c.moveTo(-p.r * 0.7, -p.r * 0.1); c.quadraticCurveTo(0, p.r * 0.35, p.r * 0.7, -p.r * 0.1); c.stroke(); } c.restore(); }
+      else if (k === 'fire') { p.rot += p.vr * dt; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = 0.9; c.fillStyle = p.c; c.fillRect(-p.w / 2, -p.hh / 2, p.w, p.hh); c.restore(); }
+      else if (k === 'hearts') { c.globalAlpha = p.a; c.fillStyle = p.c; heart(c, p.x, p.y, p.r); }
+      if (p.y > H + 30 || p.y < -40) FXs.ps[i] = spawn(k, false);
+    }
+    if (k === 'fire') {            // Feuerwerk
+      FXs.fw -= dt; if (FXs.fw <= 0) { FXs.fw = rnd(0.7, 1.7); const cx = rnd(W * 0.12, W * 0.88), cy = rnd(H * 0.12, H * 0.5), col = ['#ffd46b', '#ff6b8a', '#6bd5ff', '#9dff8a', '#c79bff', '#fff'][(Math.random() * 6) | 0], n = 38; for (let q = 0; q < n; q++) { const a = q / n * 6.283 + rnd(-0.06, 0.06), sp = rnd(70, 190); (FXs.sp || (FXs.sp = [])).push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, c: col }); } }
+      const S = FXs.sp || []; c.globalCompositeOperation = 'lighter';
+      for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; s.l -= dt * 0.8; if (s.l <= 0) { S.splice(i, 1); continue; } s.vy += 130 * dt; s.vx *= 0.985; s.x += s.vx * dt; s.y += s.vy * dt; c.globalAlpha = Math.max(0, s.l); c.fillStyle = s.c; c.beginPath(); c.arc(s.x, s.y, 2.2 * s.l + 0.6, 0, 6.3); c.fill(); }
+      c.globalCompositeOperation = 'source-over';
+    }
+    c.globalAlpha = 1;
+  }
+  function fxStart(kind) {
+    if (FXs.kind === kind && FXs.cv) return; fxStop(); if (!kind) return;
+    const cv = document.createElement('canvas'); cv.id = 'sefx'; document.body.appendChild(cv); FXs.cv = cv; FXs.ctx = cv.getContext('2d'); FXs.kind = kind; fxSize();
+    const n = Math.round({ snow: 120, bats: 46, eggs: 26, fire: 80, hearts: 26 }[kind] * (innerWidth < 700 ? 0.55 : 1)); FXs.ps = []; for (let i = 0; i < n; i++) FXs.ps.push(spawn(kind, true)); FXs.fw = 0.6; FXs.sp = []; FXs.last = 0; FXs.raf = requestAnimationFrame(fxLoop);
+  }
+  window.addEventListener('resize', fxSize);
+
+  /* ---------- Intro / Ladebildschirm im Thema ---------- */
+  function dressLoader(S) {
+    const ml = document.getElementById('mload'); if (!ml) return; let d = ml.querySelector('.seld'); if (d) d.remove(); if (!S) return;
+    d = document.createElement('div'); d.className = 'seld';
+    const fl = S.dec.map((e, k) => Array.from({ length: 4 }, (_, i) => '<span class="fl" style="--x:' + ((i * 26 + k * 7 + (k * 13 % 9)) % 96) + '%;--s:' + (18 + (i * 7 + k * 5) % 22) + 'px;--d:' + (7 + (i * 3 + k * 2) % 6) + 's;--w:' + (-((i * 5 + k * 3) % 9)) + 's;--r:' + (((i + k) % 2 ? 1 : -1) * (120 + k * 40)) + 'deg">' + e + '</span>').join('')).join('');
+    const rise = S.id === 'halloween' || S.id === 'valentine' || S.id === 'newyear';
+    d.innerHTML = (S.id === 'halloween' ? '<span class="mo">🌕</span><span class="bat" style="top:18%;--d:7s">🦇</span><span class="bat" style="top:34%;--d:9s;--w:-3s;font-size:26px">🦇</span><span class="bat" style="top:9%;--d:11s;--w:-6s;font-size:42px">🦇</span><div class="fq"></div>' : '') + '<div class="' + (rise ? 'rs' : '') + '">' + fl + '</div>' + '<div class="sett">' + h(L(S.wish[0], S.wish[1])) + '</div>';
+    const colors = { xmas: ['#ffffff', 'rgba(120,255,170,.6)'], halloween: ['#ffa21f', 'rgba(255,120,0,.7)'], easter: ['#ffe66d', 'rgba(255,180,230,.6)'], newyear: ['#ffd46b', 'rgba(255,210,90,.7)'], valentine: ['#ff9ab8', 'rgba(255,60,120,.7)'] }[S.id];
+    d.style.setProperty('--c', colors[0]); d.style.setProperty('--g', colors[1]); ml.appendChild(d);
+  }
+
+  /* ---------- Kopfbedeckungen fuer Sanitaeter, Aerzte, Feuerwehr, Reinigung ---------- */
+  const HATS = {
+    santa() { const mb = new MB(), red = NC(0.72, 0.03, 0.05, 0.75), wht = NC(0.96, 0.96, 0.97, 0.95);
+      mbLathe(mb, [[0, 0.118, 0.124, 0, 0], [0.07, 0.1, 0.105, 0, -0.012], [0.15, 0.07, 0.075, 0, -0.05], [0.21, 0.045, 0.047, 0, -0.115], [0.245, 0.028, 0.03, 0, -0.18]], 18, red);
+      mbLathe(mb, [[-0.012, 0.126, 0.132, 0, 0], [0.034, 0.126, 0.132, 0, 0]], 18, wht); sphereMesh(mb, 0, 0.222, -0.2, 0.036, 0.036, 0.036, wht, 10); return mb.finish(); },
+    party() { const mb = new MB(), c1 = NC(1.0, 0.82, 0.2, 0.5), c2 = NC(0.9, 0.2, 0.45, 0.5), c3 = NC(0.2, 0.65, 1.0, 0.5);
+      mbLathe(mb, [[0, 0.088, 0.09, 0, 0], [0.09, 0.062, 0.064, 0, -0.01]], 16, c1); mbLathe(mb, [[0.09, 0.062, 0.064, 0, -0.01], [0.18, 0.036, 0.038, 0, -0.025]], 16, c2); mbLathe(mb, [[0.18, 0.036, 0.038, 0, -0.025], [0.27, 0.006, 0.006, 0, -0.04]], 16, c3);
+      sphereMesh(mb, 0, 0.275, -0.04, 0.02, 0.02, 0.02, NC(1, 0.9, 0.3, 0.3, 0.6), 8); return mb.finish(); },
+    bunny() { const mb = new MB(), wht = NC(0.96, 0.95, 0.95, 0.9), pnk = NC(1.0, 0.62, 0.74, 0.8), band = NC(0.95, 0.5, 0.7, 0.6);
+      mbLathe(mb, [[0, 0.112, 0.118, 0, 0], [0.018, 0.112, 0.118, 0, 0]], 16, band);
+      for (const sx of [-1, 1]) { sphereMesh(mb, sx * 0.055, 0.17, -0.012, 0.03, 0.15, 0.018, wht, 10); sphereMesh(mb, sx * 0.055, 0.17, 0.0, 0.017, 0.11, 0.01, pnk, 8); } return mb.finish(); },
+    witch() { const mb = new MB(), pur = NC(0.16, 0.05, 0.22, 0.6), org = NC(1.0, 0.45, 0.04, 0.5);
+      mbLathe(mb, [[-0.005, 0.2, 0.21, 0, 0], [0.012, 0.2, 0.21, 0, 0]], 20, pur);
+      mbLathe(mb, [[0.01, 0.112, 0.118, 0, 0], [0.14, 0.074, 0.078, 0, -0.012], [0.27, 0.036, 0.038, 0, -0.07], [0.34, 0.012, 0.013, 0, -0.14]], 16, pur);
+      mbLathe(mb, [[0.03, 0.112, 0.118, 0, 0], [0.07, 0.098, 0.103, 0, -0.004]], 16, org); mbBox(mb, -0.03, 0.03, 0.108, 0.03, 0.065, 0.122, NC(0.85, 0.7, 0.2, 0.3, 0.8)); return mb.finish(); },
+    heart() { const mb = new MB(), red = NC(0.9, 0.08, 0.2, 0.4), band = NC(0.95, 0.4, 0.55, 0.6);
+      mbLathe(mb, [[0, 0.112, 0.118, 0, 0], [0.016, 0.112, 0.118, 0, 0]], 16, band);
+      for (const sx of [-1, 1]) { mbBox(mb, sx * 0.06 - 0.004, 0.0, -0.004, sx * 0.06 + 0.004, 0.13, 0.004, band); sphereMesh(mb, sx * 0.06, 0.15, 0, 0.032, 0.032, 0.026, red, 10); } return mb.finish(); }
+  };
+  const HAT_POS = [0, 1.74, 0.012];
+  if (typeof Game !== 'undefined') {
+    const sm0 = Game.prototype.sceneMeshes;
+    Game.prototype.sceneMeshes = function () { const S = sm0.apply(this, arguments), g = this; S.shat = id => { const M = g._sm; return M['shat_' + id] || (M['shat_' + id] = g.gfx.upload(HATS[id]())); }; return S; };
+  }
+  if (typeof gearDress === 'function') {
+    const gd0 = gearDress;
+    gearDress = function (S, att, n, swat) {
+      const a = active();
+      if (a && a.hat && S.shat && (n.kind === 'medic' || n.kind === 'doctor' || n.kind === 'fire' || n.kind === 'clean')) {
+        att(S.shat(a.hat), 'head', HAT_POS, null, [1, 1, 1]);
+        return n.kind === 'clean' ? gd0.apply(this, arguments) : true;        // Sanitaeter/Aerzte/Feuerwehr: Muetze statt Helm
+      }
+      return gd0.apply(this, arguments);
+    };
+  }
+
+  /* ---------- Schnee im Shader (Boeden, Daecher, Kisten) ---------- */
+  function applySnow() { const g = gameOf(); const a = active(); const v = a ? a.snow || 0 : 0; if (g && g.gfx) g.gfx.snow = v; SE.sn = v; }
+  if (typeof Game !== 'undefined') { const bw0 = Game.prototype.buildWorld; Game.prototype.buildWorld = function () { const r = bw0.apply(this, arguments); if (this.gfx) this.gfx.snow = SE.sn; return r; }; }
+
+  /* ---------- Anwenden ---------- */
+  let tmr = 0;
+  function badge() {
+    let box = document.getElementById('sbl'); if (!box) { box = document.createElement('div'); box.id = 'sbl'; document.body.appendChild(box); }
+    let b = document.getElementById('sebadge'); if (!b) { b = document.createElement('div'); b.id = 'sebadge'; box.insertBefore(b, box.firstChild); b.onclick = ev => { ev.stopPropagation(); SE.off = !SE.off; try { localStorage.setItem(LSO, SE.off ? '1' : '0'); } catch (e) { } apply(); }; }
+    const c = SE.preview ? { id: SE.preview, until: 0 } : SE.cur, S = valid(c) ? SEASONS[c.id] : null;
+    if (!S) { b.classList.remove('on'); return; }
+    const left = c.until ? c.until - now() : 0, lt = !c.until ? '' : left > 86400000 ? L('noch ', 'for ') + Math.ceil(left / 86400000) + L(' Tage', ' more days') : left > 3600000 ? L('noch ', 'for ') + Math.ceil(left / 3600000) + L(' Std.', ' more h') : L('endet bald', 'ending soon');
+    b.classList.add('on'); b.innerHTML = '<i>' + S.emoji + '</i><span>' + h(L(S.de, S.en)) + (SE.preview ? ' · ' + h(L('Vorschau', 'preview')) : '') + (lt ? ' <small>' + h(lt) + '</small>' : '') + '</span><small>' + (SE.off ? h(L('(aus – anschalten)', '(off – turn on)')) : '✕') + '</small>';
+    b.title = L('Season-Effekte an/aus', 'Season effects on/off');
+  }
+  function apply() {
+    clearTimeout(tmr); const a = active();
+    for (const k of Object.keys(SEASONS)) document.body.classList.toggle('se-' + k, !!a && a.id === k);
+    fxStart(a ? a.fx : ''); applySnow(); badge();
+    const c = SE.preview ? null : SE.cur; if (c && c.until) tmr = setTimeout(() => { if (!valid(SE.cur)) { SE.cur = null; try { localStorage.removeItem(LS); } catch (e) { } } apply(); }, Math.min(2147483000, Math.max(1000, c.until - now() + 600)));
+    if (R && R.hooks && R.hooks.refresh) R.hooks.refresh();
+  }
+  SE.setPreview = id => { SE.preview = id || null; apply(); };
+  function setCur(v) {
+    SE.cur = valid(v) ? { id: v.id, until: v.until || 0 } : null;
+    try { if (SE.cur) localStorage.setItem(LS, JSON.stringify(SE.cur)); else localStorage.removeItem(LS); } catch (e) { }
+    apply();
+  }
+  /* beim Start: zuletzt bekannte Season sofort anwenden (Intro), dann live abonnieren */
+  try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (valid(c)) SE.cur = { id: c.id, until: c.until || 0 }; } catch (e) { }
+  { const a = active(); for (const k of Object.keys(SEASONS)) document.body.classList.toggle('se-' + k, !!a && a.id === k); dressLoader(a); if (document.readyState !== 'loading') apply(); else document.addEventListener('DOMContentLoaded', apply); }
+  if (!window.__fastLoad || window.__fbMock) { setTimeout(() => { try { FB.listen('site/season', v => { setCur(v); }); } catch (e) { console.warn(e); } }, window.__fbMock ? 300 : 0); }
+
+  /* ---------- Entwickler-Bereich ---------- */
+  if (R && R.sections) {
+    const ES = { sel: 'xmas', dur: 86400000, custom: '' };
+    const DUR = [[3600000, '1 Std.', '1 h'], [21600000, '6 Std.', '6 h'], [86400000, '1 Tag', '1 day'], [259200000, '3 Tage', '3 days'], [604800000, '7 Tage', '7 days'], [1209600000, '14 Tage', '14 days'], [2592000000, '30 Tage', '30 days']];
+    const dtf = ts => { try { return new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    const sk = b => { b.innerHTML = '<div id="se-h"></div><h3>' + h(L('Season auswählen', 'Pick a season')) + '</h3><div class="gr" id="se-c"></div><h3>' + h(L('Dauer', 'Duration')) + '</h3><div class="fl" id="se-d"></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#8d9bb2;font-size:13px">' + h(L('oder bis:', 'or until:')) + '</span><input class="ip" id="se-u" type="datetime-local" style="width:auto"></div><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="bt pri" data-a="se-go">▶ ' + h(L('Season starten', 'Start season')) + '</button><button class="bt" data-a="se-prev">👁 ' + h(L('Nur bei mir ansehen', 'Preview for me only')) + '</button></div><div class="note">' + h(L('Effekte: Partikel über dem Bild, Schnee-Kappen auf der Oberfläche, Mützen/Hüte für Sanitäter, Ärzte und Feuerwehr, Schnee auf dem Boden (Weihnachten) und ein neues Intro beim Start. Spieler können die Effekte ausschalten. Alles ist nur Optik.', 'Effects: particles over the picture, snow caps on the interface, hats for medics, doctors and firefighters, snow on the ground (Christmas) and a new intro on start. Players can turn the effects off. Purely cosmetic.')) + '</div>'; };
+    const fill = () => {
+      const hd = document.getElementById('se-h'); if (!hd) return; const c = SE.cur, S = valid(c) ? SEASONS[c.id] : null;
+      hd.innerHTML = '<div class="hero' + (S ? '' : ' lk') + '" style="' + (S ? '' : 'background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-color:rgba(255,255,255,.1)') + '"><div class="hi">' + (S ? S.emoji : '🗓️') + '</div><div class="tx"><b>' + h(S ? L(S.de, S.en) + L(' läuft', ' is running') : L('Keine Season aktiv', 'No season active')) + '</b><small>' + h(S ? (c.until ? L('Endet am ', 'Ends ') + dtf(c.until) : L('Ohne Ende', 'No end')) : L('Wähle unten eine Season und eine Dauer.', 'Pick a season and a duration below.')) + '</small></div>' + (S ? '<button class="bt pri" data-a="se-stop">⏹ ' + h(L('Beenden', 'Stop')) + '</button>' : '') + '</div>';
+      document.getElementById('se-c').innerHTML = Object.keys(SEASONS).map(k => '<button class="cd st" data-a="se-sel" data-k="' + k + '" style="cursor:pointer;text-align:left;font:inherit;color:inherit;' + (ES.sel === k ? 'border-color:#ffd46b;box-shadow:0 0 0 3px rgba(255,200,60,.18)' : '') + '"><i style="font-size:30px">' + SEASONS[k].emoji + '</i><span style="margin-top:34px;font-size:15px;font-weight:700;color:#eef3fb">' + h(L(SEASONS[k].de, SEASONS[k].en)) + '</span></button>').join('');
+      document.getElementById('se-d').innerHTML = DUR.map(d => '<button data-a="se-dur" data-v="' + d[0] + '" class="' + (!ES.custom && ES.dur === d[0] ? 'on' : '') + '">' + h(L(d[1], d[2])) + '</button>').join('') + '<button data-a="se-dur" data-v="0" class="' + (!ES.custom && ES.dur === 0 ? 'on' : '') + '">♾ ' + h(L('Ohne Ende', 'No end')) + '</button>';
+      const u = document.getElementById('se-u'); if (u && document.activeElement !== u) u.value = ES.custom;
+    };
+    const A = R.panelActions = R.panelActions || {};
+    A['se-sel'] = t => { ES.sel = t.dataset.k; fill(); };
+    A['se-dur'] = t => { ES.dur = +t.dataset.v; ES.custom = ''; fill(); };
+    A['se-prev'] = () => { SE.setPreview(SE.preview === ES.sel ? null : ES.sel); R.u.toast(SE.preview ? L('Vorschau an – nur bei dir.', 'Preview on – only for you.') : L('Vorschau aus.', 'Preview off.')); };
+    A['se-stop'] = async () => { const ok = await FB.set('site/season', { id: 'none', ts: FB.TS, by: R.name }); R.u.toast(ok ? L('Season beendet.', 'Season stopped.') : L('Konnte nicht gespeichert werden.', 'Could not save.')); };
+    A['se-go'] = async () => {
+      const until = ES.custom ? new Date(ES.custom).getTime() : ES.dur ? now() + ES.dur : 0; if (ES.custom && !(until > now())) { R.u.toast(L('Das Enddatum liegt in der Vergangenheit.', 'The end date is in the past.')); return; }
+      SE.setPreview(null); const ok = await FB.set('site/season', { id: ES.sel, until, ts: FB.TS, by: R.name }); R.u.toast(ok ? L('Season gestartet: ', 'Season started: ') + L(SEASONS[ES.sel].de, SEASONS[ES.sel].en) : L('Konnte nicht gespeichert werden.', 'Could not save.'));
+    };
+    const pi0 = R.panelInput; R.panelInput = ev => { if (ev.target && ev.target.id === 'se-u') { ES.custom = ev.target.value; fill(); } if (pi0) pi0(ev); };
+    R.sections.push({ id: 'ev', icon: '🎉', de: 'Seasons', en: 'Seasons', sk, fill });
+  }
+})();
+
+;
+/* ---- billboard.js: Werbetafel (LED-Wand in der Karte + Karte im Menue), Bild nur vom Entwickler hochladbar ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Der Entwickler laedt im Panel (Bereich "Werbung") ein Bild hoch, z.B. fuer die Ankuendigung eines Updates. Es wird verkleinert (JPEG, unter ca. 250 KB)
+   und in Firestore (site/billboard, nur der Entwickler darf schreiben) gespeichert. Alle sehen es als
+   - LED-Wand (96x54 Bildpunkte) frei stehend in der Karte, an einer freien Stelle vor der Kamera (nicht in engen Raeumen), und
+   - kleine Karte unten links im Menue (zum Vergroessern anklicken, wegklickbar bis zum naechsten neuen Bild). */
+(() => {
+  const R = window.RLAccount, FB = (R && R.FB) || window.RLFirebase;
+  const L = R ? R.u.L : ((a, b) => a), h = R ? R.u.h : (s => String(s)), gameOf = () => (R && R.u.game ? R.u.game() : window.game);
+  const now = () => Date.now();
+  const BB = { cur: null, pix: null, key: '', mesh: null, meshKey: '' };
+  const valid = v => !!(v && v.on && v.img && (!v.until || v.until > now()));
+  window.RLBillboard = BB;
+  const NX = 96, NY = 54, W = 4.8, H = 2.7, Y0 = 1.7;
+
+  const css = document.createElement('style'); css.textContent = `
+#bbcard{display:none;position:relative;width:min(250px,78vw);border-radius:16px;overflow:hidden;background:rgba(14,18,28,.88);border:1px solid rgba(255,212,107,.45);box-shadow:0 12px 36px rgba(0,0,0,.5);backdrop-filter:blur(8px);cursor:pointer;color:#eef3fb;font:600 13px system-ui,sans-serif;animation:bbin .6s cubic-bezier(.2,.9,.2,1) both}
+@keyframes bbin{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+#bbcard.on{display:block}#bbcard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}#bbcard .t{padding:8px 12px 10px}#bbcard .tag{position:absolute;left:8px;top:8px;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.6);font-size:11px;color:#ffd46b}
+#bbcard .x{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:12px}#bbcard .x:hover{background:rgba(224,56,62,.85)}
+#bblb{position:fixed;inset:0;z-index:9400;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(2,4,8,.88);backdrop-filter:blur(6px);padding:20px;cursor:pointer}
+#bblb.on{display:flex}#bblb img{max-width:min(960px,94vw);max-height:76vh;border-radius:14px;box-shadow:0 30px 90px #000}#bblb b{color:#ffd46b;font:700 20px system-ui,sans-serif;text-align:center}
+`; document.head.appendChild(css);
+
+  /* ---------- Bild -> Bildpunkte ---------- */
+  function decode(v) {
+    BB.pix = null; BB.key = ''; if (!valid(v)) return; const im = new Image(), key = String(v.ts || 0) + ':' + v.img.length;
+    im.onload = () => { try { const c = document.createElement('canvas'); c.width = NX; c.height = NY; const x = c.getContext('2d'); x.drawImage(im, 0, 0, NX, NY); BB.pix = x.getImageData(0, 0, NX, NY).data; BB.key = key; BB.mesh = null; refreshScene(); } catch (e) { console.warn(e); } };
+    im.src = v.img;
+  }
+  /* ---------- LED-Wand ---------- */
+  function buildMesh() {
+    const mb = new MB(), dark = NC(0.05, 0.055, 0.07, 0.6), steel = NC(0.5, 0.52, 0.56, 0.4, 0.7), lamp = NC(1, 0.95, 0.75, 0.2), P = BB.pix, px = W / NX, py = H / NY, lin = v => Math.pow(v / 255, 2.2);
+    mbBox(mb, -W / 2 - 0.14, Y0 - 0.14, -0.2, W / 2 + 0.14, Y0 + H + 0.14, 0.0, dark);
+    for (const sx of [-1, 1]) { mbBox(mb, sx * 1.9 - 0.07, 0, -0.14, sx * 1.9 + 0.07, Y0, -0.04, steel); mbBox(mb, sx * 1.9 - 0.2, 0, -0.22, sx * 1.9 + 0.2, 0.06, 0.1, steel); }
+    mbBox(mb, -W / 2, Y0 + H + 0.14, -0.14, W / 2, Y0 + H + 0.2, 0.3, steel); mbBox(mb, -W / 2 + 0.3, Y0 + H + 0.14, 0.3, W / 2 - 0.3, Y0 + H + 0.18, 0.34, lamp);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const o = (j * NX + i) * 4, c = [lin(P[o]), lin(P[o + 1]), lin(P[o + 2])], x0 = -W / 2 + i * px, x1 = x0 + px, y1 = Y0 + H - j * py, y0 = y1 - py;
+      const a = mb.v(x0, y0, 0.01, c), b = mb.v(x1, y0, 0.01, c), d = mb.v(x1, y1, 0.01, c), e = mb.v(x0, y1, 0.01, c); mb.tri(a, b, d); mb.tri(a, d, e);
+    }
+    return mb.finish();
+  }
+  function place(g) {
+    g._bb = null; if (!g || !g.env || !g.gfx || !BB.pix || !valid(BB.cur) || BB.cur.scene === false) return;
+    const sp = g.env.spawns && g.env.spawns[g.spawnKey]; if (!sp) return;
+    const over = (x, z) => g.env.boxes.some(b => b.min[1] > 1.0 && x > b.min[0] - 2.8 && x < b.max[0] + 2.8 && z > b.min[2] - 2.8 && z < b.max[2] + 2.8);
+    let fx = 0, fz = 0; if (g.camPos && g.camTarget) { fx = g.camTarget[0] - g.camPos[0]; fz = g.camTarget[2] - g.camPos[2]; } const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
+    const C = []; for (const r of [11, 13, 15, 9.5, 17.5]) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a); C.push({ x: sp.x + dx * r, z: sp.z + dz * r, s: (dx * fx + dz * fz) * 3 - r * 0.04 }); }
+    C.sort((a, b) => b.s - a.s);
+    for (const c of C) {
+      if (Math.abs(c.x) > 56 || Math.abs(c.z) > 56) continue; if (g.boxHit(c.x, c.z, 3.4, 0.2) || over(c.x, c.z)) continue;
+      let gy = 0; try { gy = g.blood.surfaceAt(c.x, c.z, 40); } catch (e) { } if (!(gy > -0.5 && gy < 1.2)) continue;
+      if (!BB.mesh || BB.meshKey !== BB.key) { BB.mesh = g.gfx.upload(buildMesh()); BB.meshKey = BB.key; }
+      const yaw = Math.atan2(sp.x - c.x, sp.z - c.z), m = M4.id(); M4.trs(m, [c.x, gy, c.z], [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)], 1, 1, 1);
+      g._bb = { mesh: BB.mesh, model: m }; return;
+    }
+  }
+  function refreshScene() { const g = gameOf(); if (g && g.env && g.gfx) { try { place(g); } catch (e) { console.warn('billboard', e); } } }
+  if (typeof Game !== 'undefined') {
+    const bw0 = Game.prototype.buildWorld; Game.prototype.buildWorld = function () { const r = bw0.apply(this, arguments); try { place(this); } catch (e) { console.warn('billboard', e); } return r; };
+    const ac1 = Game.prototype.appendCostume; Game.prototype.appendCostume = function (bd) { if (this._bb) bd.push({ mesh: this._bb.mesh, model: this._bb.model, tint: [1.15, 1.15, 1.15] }); return ac1.apply(this, arguments); };
+  }
+
+  /* ---------- Karte im Menue ---------- */
+  const dis = () => { try { return sessionStorage.getItem('rl_bb_x'); } catch (e) { return null; } };
+  function card() {
+    let box = document.getElementById('sbl'); if (!box) { box = document.createElement('div'); box.id = 'sbl'; document.body.appendChild(box); }
+    let c = document.getElementById('bbcard'), lb = document.getElementById('bblb');
+    if (!c) { c = document.createElement('div'); c.id = 'bbcard'; box.appendChild(c); R && R.u.noKeys && R.u.noKeys(c); }
+    if (!lb) { lb = document.createElement('div'); lb.id = 'bblb'; document.body.appendChild(lb); lb.onclick = () => lb.classList.remove('on'); }
+    const v = BB.cur, k = v ? String(v.ts || 0) : '';
+    if (!valid(v) || v.menu === false || dis() === k) { c.classList.remove('on'); return; }
+    c.innerHTML = '<span class="tag">📣 ' + h(L('Neuigkeit', 'News')) + '</span><button class="x" title="' + h(L('Ausblenden', 'Hide')) + '">✕</button><img alt="" src="' + v.img + '">' + (v.title ? '<div class="t">' + h(v.title) + '</div>' : '');
+    c.classList.add('on');
+    c.querySelector('.x').onclick = ev => { ev.stopPropagation(); try { sessionStorage.setItem('rl_bb_x', k); } catch (e) { } c.classList.remove('on'); };
+    c.onclick = () => { lb.innerHTML = '<img alt="" src="' + v.img + '">' + (v.title ? '<b>' + h(v.title) + '</b>' : ''); lb.classList.add('on'); };
+  }
+  let tmr = 0;
+  function set(v) {
+    BB.cur = valid(v) ? v : null; decode(BB.cur); card(); clearTimeout(tmr);
+    if (BB.cur && BB.cur.until) tmr = setTimeout(() => set(BB.cur), Math.min(2147483000, Math.max(1000, BB.cur.until - now() + 600)));
+    if (!BB.cur) { const g = gameOf(); if (g) g._bb = null; }
+    if (R && R.hooks && R.hooks.refresh) R.hooks.refresh();
+  }
+  if (!window.__fastLoad || window.__fbMock) setTimeout(() => { try { FB.listen('site/billboard', set); } catch (e) { console.warn(e); } }, window.__fbMock ? 300 : 0);
+
+  /* ---------- Entwickler-Bereich ---------- */
+  if (R && R.sections) {
+    const AD = { img: '', title: '', scene: true, menu: true, dur: 604800000, busy: '' };
+    const DUR = [[86400000, '1 Tag', '1 day'], [259200000, '3 Tage', '3 days'], [604800000, '7 Tage', '7 days'], [2592000000, '30 Tage', '30 days'], [0, '♾ Ohne Ende', '♾ No end']];
+    const dtf = ts => { try { return new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    const tg = (k, on) => '<button class="tg' + (on ? ' on' : '') + '" data-a="ad-tg" data-k="' + k + '"></button>';
+    const sk = b => { b.innerHTML = '<div id="ad-h"></div><h3>' + h(L('Bild', 'Image')) + '</h3><div id="ad-p"></div><input type="file" id="ad-f" accept="image/*" class="ip" style="margin-top:10px"><div class="note">' + h(L('Am besten 16:9 (z. B. 1280×720). Das Bild wird verkleinert und gespeichert; in der Karte erscheint es als LED-Wand mit 96×54 Bildpunkten – große Schrift und klare Farben wirken am besten.', 'Best at 16:9 (e.g. 1280×720). The image is shrunk and stored; in the map it appears as an LED wall with 96×54 pixels – big text and clear colours work best.')) + '</div><h3>' + h(L('Titel (optional)', 'Title (optional)')) + '</h3><input class="ip" id="ad-t" maxlength="60" placeholder="' + h(L('z. B. Großes Update kommt!', 'e.g. Big update coming!')) + '"><h3>' + h(L('Wo anzeigen?', 'Where to show?')) + '</h3><div id="ad-w"></div><h3>' + h(L('Dauer', 'Duration')) + '</h3><div class="fl" id="ad-d"></div><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="bt pri" data-a="ad-go" id="ad-go">📣 ' + h(L('Veröffentlichen', 'Publish')) + '</button><button class="bt" data-a="ad-off">⏹ ' + h(L('Werbung beenden', 'Stop advert')) + '</button></div><div id="ad-m" class="note" style="display:none"></div>'; };
+    const msg = t => { const m = document.getElementById('ad-m'); if (m) { m.style.display = t ? 'block' : 'none'; m.textContent = t || ''; } };
+    const fill = () => {
+      const hd = document.getElementById('ad-h'); if (!hd) return; const v = valid(BB.cur) ? BB.cur : null;
+      hd.innerHTML = '<div class="hero' + (v ? '' : ' lk') + '" style="' + (v ? '' : 'background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-color:rgba(255,255,255,.1)') + '"><div class="hi">' + (v ? '📣' : '🖼️') + '</div><div class="tx"><b>' + h(v ? L('Werbung läuft', 'Advert is live') : L('Keine Werbung aktiv', 'No advert live')) + '</b><small>' + h(v ? (v.until ? L('Endet am ', 'Ends ') + dtf(v.until) : L('Ohne Ende', 'No end')) + (v.title ? ' · ' + v.title : '') : L('Lade unten ein Bild hoch und veröffentliche es.', 'Upload an image below and publish it.')) + '</small></div>' + (v ? '<img alt="" src="' + v.img + '" style="width:110px;border-radius:10px;border:1px solid rgba(255,255,255,.15)">' : '') + '</div>';
+      const p = document.getElementById('ad-p'); if (p) p.innerHTML = AD.img ? '<img alt="" src="' + AD.img + '" style="width:min(420px,100%);border-radius:14px;border:1px solid rgba(255,255,255,.15)"><div style="color:#8d9bb2;font-size:12px;margin-top:4px">' + Math.round(AD.img.length / 1024) + ' KB</div>' : '<div class="em" style="padding:22px"><i>🖼️</i>' + h(L('Noch kein Bild gewählt.', 'No image chosen yet.')) + '</div>';
+      const w = document.getElementById('ad-w'); if (w) w.innerHTML = [['scene', '🏗️', L('LED-Wand in den Karten', 'LED wall in the maps'), L('Frei stehend in jeder Karte, wo Platz ist.', 'Freestanding in every map where there is room.')], ['menu', '📋', L('Karte im Menü', 'Card in the menu'), L('Unten links, zum Vergrößern anklicken.', 'Bottom left, click to enlarge.')]].map(x => '<div class="rw"><div class="dav" style="--h:40">' + x[1] + '</div><div class="ib"><b>' + h(x[2]) + '</b><small>' + h(x[3]) + '</small></div>' + tg(x[0], AD[x[0]]) + '</div>').join('');
+      const d = document.getElementById('ad-d'); if (d) d.innerHTML = DUR.map(x => '<button data-a="ad-dur" data-v="' + x[0] + '" class="' + (AD.dur === x[0] ? 'on' : '') + '">' + h(L(x[1], x[2])) + '</button>').join('');
+      const t = document.getElementById('ad-t'); if (t && document.activeElement !== t && t.value !== AD.title) t.value = AD.title;
+    };
+    /* Bild verkleinern: 16:9, JPEG unter ~250 KB */
+    function fit(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader(); r.onerror = () => rej(new Error('read')); r.onload = () => { const im = new Image(); im.onerror = () => rej(new Error('img')); im.onload = () => {
+          const c = document.createElement('canvas'), x = c.getContext('2d'); let w = 960, hh = 540; c.width = w; c.height = hh; const sr = im.width / im.height, tr = 16 / 9; let sw = im.width, sh = im.height, sx = 0, sy = 0; if (sr > tr) { sw = im.height * tr; sx = (im.width - sw) / 2; } else { sh = im.width / tr; sy = (im.height - sh) / 2; }
+          x.fillStyle = '#000'; x.fillRect(0, 0, w, hh); x.drawImage(im, sx, sy, sw, sh, 0, 0, w, hh);
+          let q = 0.85, out = c.toDataURL('image/jpeg', q); while (out.length > 250000 && q > 0.35) { q -= 0.08; out = c.toDataURL('image/jpeg', q); }
+          if (out.length > 250000) { w = 640; hh = 360; c.width = w; c.height = hh; x.drawImage(im, sx, sy, sw, sh, 0, 0, w, hh); out = c.toDataURL('image/jpeg', 0.6); }
+          res(out); }; im.src = r.result; }; r.readAsDataURL(file);
+      });
+    }
+    const A = R.panelActions = R.panelActions || {};
+    A['ad-tg'] = t => { AD[t.dataset.k] = !AD[t.dataset.k]; fill(); };
+    A['ad-dur'] = t => { AD.dur = +t.dataset.v; fill(); };
+    A['ad-go'] = async () => {
+      if (!AD.img) { msg(L('Bitte zuerst ein Bild wählen.', 'Please choose an image first.')); return; } if (!AD.scene && !AD.menu) { msg(L('Wähle mindestens einen Ort.', 'Pick at least one place.')); return; }
+      msg(L('Wird gespeichert …', 'Saving …')); const ok = await FB.set('site/billboard', { on: true, img: AD.img, title: AD.title.trim().slice(0, 60), scene: !!AD.scene, menu: !!AD.menu, until: AD.dur ? now() + AD.dur : 0, ts: FB.TS, by: R.name });
+      msg(ok ? L('Veröffentlicht. Alle sehen es sofort.', 'Published. Everyone sees it right away.') : L('Konnte nicht gespeichert werden (Rechte oder Bild zu groß).', 'Could not save (permissions or image too large).'));
+    };
+    A['ad-off'] = async () => { const ok = await FB.set('site/billboard', { on: false, ts: FB.TS, by: R.name }); msg(ok ? L('Werbung beendet.', 'Advert stopped.') : L('Konnte nicht gespeichert werden.', 'Could not save.')); };
+    const pc0 = R.panelChange; R.panelChange = async ev => {
+      if (ev.target && ev.target.id === 'ad-f' && ev.target.files && ev.target.files[0]) { msg(L('Bild wird verkleinert …', 'Shrinking image …')); try { AD.img = await fit(ev.target.files[0]); msg(''); } catch (e) { msg(L('Das Bild konnte nicht gelesen werden.', 'The image could not be read.')); } fill(); }
+      if (pc0) pc0(ev);
+    };
+    const pi0 = R.panelInput; R.panelInput = ev => { if (ev.target && ev.target.id === 'ad-t') AD.title = ev.target.value; if (pi0) pi0(ev); };
+    R.sections.push({ id: 'ad', icon: '📣', de: 'Werbung', en: 'Advert', sk, fill });
+  }
 })();
 
 ;
@@ -17661,9 +18080,14 @@ Renderer.prototype.setFoliage = function (f) {
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const APP_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAQAElEQVR4AYRZC5hcRZU+p+7t7nlkMs9MksmTIA95hIQ8CY8YEcHVT4UAifggAdkPcEFlESLuip+oq37rJ+KTdUEBEVB5C4IgQSAkPEMSCElmhlkC5DGTZDIzPd19+/ats/+puj0zUffbmu7//vXXqVN/1a263TNj6ho76pum1jdNG9c8A6+G1sMaWmeNb3sfXo0TjsSrqf3oxvajmyYe0zTx2OZJxzVNOq558my8WjrmtHSc0DplbkvH3NapJ7ZOObFt6rzWqfPaps332DZ1/oRpC4BQPKqOGBfZMmWu64skc5onn9Ay+YTmycfj5UY5tkmHe3/jhKMa248a33ZE44QjGloPH986q6HlsIaWmeOap+NV3wjbUwyzIWIGAoCEiyrkuEd2nJmJUbSVU0W5McY1OO50w04xhjQ85YiB7hWMqNxVEMLsIoHEbIyQaojhQxTViRk6qQ6q3BB5RowfYh5tI1TQSKow8oLjAoRjIMMY8ajOKVdnaIN7UslFBg4NBMMBBtJe2hhAYQSDs9EYh4bVK3TyuuiFCDWNwYUI4GKIDbOqzExEzIqUKmN1zx16Z8Ywwk1VYcaoqcIo0DFNIKwqot2lN6SNxnMmQi/PidCS6u4OgHuFkFob2St8KKcxqt479EGER8ZFo9UlqFYZRSm7Cvoya16HCqkCypggMSbhMzAK8gAZMZCB6GoICnQEAZUzKK4OscZoN45DP4SjAp0wgl6IXB2APszpHUQf5dqmo4J7pYoqGGZiBjIQkbAGBs6ExfVjGxcCNJCImI3qiFTOyr2iHcnBKKJVK9XIEc5OAZKBRi4LgTuZCBo7MESOMwp4FeEAlI2CImIM3gzdXRwY7QoFQUCVGOB86zVtBWWNTOcGzkijCjETAfyaplwF1RmFCK1smJiIqnXtWeVM+OG/U1I3Xh9FOHDhhtDf9YKCxM4xKwewUQWIGKNDwyyjmzHVXrgaIiA7gHvlOBWEXkSoEAprq+NOZUYd1RFk1l1EjB8iVBwYZaPxzDCABj82kBBoIDAa8IbikWDSEEM12qq60fkQMzQnsSKqEBCDiiHUfH42qKNGKIxAIigCoi9mVJhJGAUtxFABHjF7JgSowES4+FwemVXwXPG4oydfePZRP7jqhDWrj/3QkpkN9TVsAu2UZjAu3DhFu/KITswpZ9eqxiF5TkRVnrYSeUVRiDQjqAgD0URYe8iaEQITeWQ2iCRmKKxcQTnWEpvk65fN/s2ahu+sKHxq9s4rTtn961VDt/zrzNmzxiMSgUBiFGRArHEcVVadOEUd0Yk6olFg5Ceu6mMUr6domFNGRMy4G0D098goROA+BjrXZOmEacmKhXFNBrrB+8Zr5156+lB79iCV8hRXKCpycXBJw/Y7r2g5ZmYjs2HCWyO9V8zZpTREaKgigpghaAwTMytn16pca4QyyhlBRGMimJkI4qHIKNhLqk9vsWcel6xYUKnJ8OOvZ0sV7BBa/uGZn5g7RBGsx1RJMIEHnh86eLB897p88+Cb3zivJYdo3D34SseCJ0aNiFgVzU9EnHLG7SdyMcxExKwKaysq0IlTrmvtJY0g1mjUCcVzh8yqM5t5M+30VtnRa+5Yn3uxJxwswT1DXza/LRMPwPe/3dr7q8f7b3r4IKZx7Jp9r7xVBpnTsHfGlGYijQTo2jMx5oMKfLCWtNVdHBhCDDMRMacoUuVkRjkyEBmitA1XQnF9iJiImN0smT90TIJanHDvQEBM7Hoyc8O4mo7GCsXqdd9AfONDA9OacIbs9m+OXzDdYFa18dD7OzLGBOx7MQpGZMOGmBUJChPhYhTYc49QnC6McmgrM2HdtcEwq0vUiRDNRFWklJ87v1Io83FTbZSYYszMPi9awVkSS7HunCvPHLfpOxNmtfLHjwvGhfb849npCesaIRIzB+pw1Qwuj2GCPJpTa6TAhILVIK0QCqtPVARc3YNiDu6OgEJlv9tIe7LLSMwLZtmKNQ01cs+LmU3vBGw0CyIJbcxDw9GegyG2Cl7HTOTh4Xj/wfipN6LhfHoeIqrdtidhNsSs642euAJ1FyGHwRs1IlLEm6EQ44e0QqQXIofOIpHj7sGvlNgwM5GqGuBmhhqRKoZlWrNsfNs8sTUT6drDPaMQaSsR0Dzw7P5CZRyVK5t7ootvGdi8M978TnzRb6PX39E5PNvf8e7uQcQxwxnrHAgJMCIQilY0DasCQkSsd4yYofwjJHgg8q2kZSQLMX6ImJlQXNiKhfLk1mDnAf8UMqRT1LvGrL3IRa59ec9D29vJ5KaPt3evrv3SqcGXTjb3rOBp9XZ/07HffyKOYgvfSMq66pyi6wtdh1LOKODECAQwTiqR435NR3SYAIcTAtMQgzAX7evOuIs463i7vtsMlQwRQlwu6OCjyCgQrrul554d0xsaJ5CpoYqQBJRp6GuZ+8/3Bm/tKjBmizh1T849MTN6gcMGo1UrUIhZERenO+7cM3lXBJ/MDOfMQKiq67q6KjGjLrhgKgtnSd8gv73fr71GExqrI4ETEbPTiayVNb9675L7m3627Yj7BhbcuW/+Y3J8zZzx9/648bW7W3/+5dysSVgF5tSr55oOEhEBhVA0G7gyHuH6nCFyKIgEJXazIo+MpDi7gioyCmlPGVcjPfv51Z1+bkwo0IWYNYYZSBopNLElHFeHALzo6U0H//OBvmt+szfTXjzrLJraboloXI7OmMu3Xl5pqGV0YQxHxMxEYxDDkirEunO0UdBMCqi4Zcdt1VYijy4alDAhuPTzEy8Qcb7E+wZTl4L+BO5j0OjHgEIfObl2w51LNv/ulNvWjP/M6ZmWBkaZNSU4/4waGilJggfU1EZ77ollJoaMGHEXB5qNONWxRdjNgSCIAyFiHYtpBIXh2stoJSwJo03IIdqIHCXSCwkzNEW3BoQCQYg+cWrtL9YcHbR9IGhfuvTEKTesoJe/x3/4cnLpWdghiKq+8OUisZjDGUdGkNj5AxJSgJMfBBcI6SjaSoQGF4LRwX0rqXPfC/tHEAKF9A4oFQICSKOI8aNrn9ZAVUENrULnnFrz48vqeLiXkhIlEQ31URRTqTx3cvmcY4ZdVBWshXtKkjmTSrkQS6wuazJ09tLcHV9vfv6/Dv/4khyGgkHk96O4e67DsIJ3hBB3r3AlwgyFkAfZCDGGMCfXldJgYswPFWbSAnTRULRKnzuj9qZLahiOhw7QlpvptZ/SYC/cU1RWHCyQrSZC2uodyFIyd2LxlNnh9y/NvvTzuh9cnD3lw5/pmH3+Tdcuuuuq7NQ2+NNR4JkZO4IIrhTIF82osl4xQ4ZDQQgLuTvAjEYh9sGYmSjF8Min6LKjWeiSs2r+44IswX0pAj63cfDIK4snfYNvuJ83bLNJMaZiREOFNFHVPblddPPq6Ndf4nPm2zrcNHTXzIRPwCUz4rXXypVncKjPPB0dQ+ECDz4ESwfu0DsBFWdZMJDeAUQTOlXDtY0IAhEph471ELnqk7XfWJ6Bb13pKH7spfKFN6Mmuwf41ufDC24bd+IPmq9+qKGrs7qLnG91j6Oc2Lr8gE6vUFIcLtCmX9G2+6nnGSqUcnH0laWlv15ZXjTdYkQYJF1SdYk1VA4JCkHRVcd8nCk0ilH3EAizQYiithHa8HaNaBW57tyaq3FAq2v/4Avx5XeYGB9bCEQHh0MR37e19vr7s9oT70PvAA0O01CRClH+QPSH55JVN/Zf9r0tPTvdfNysptcU7105dNM/DbfUCeywWzWkURO4iDgjDlHVEYkYTyFl8E24kk5B2KHWq30uWpa9YpnBahNufRTfsy6+4m4T44Aykh8SjySvvlkux0Jo9XcABDMBxpWXX81fequZd0PNV/4QPr0jePSN4Iyf1f/wCVPJlwlzKETA5Yfln1vZe84RRex15wGArIpQ1BsJZgJJUQT7DnUY0QgS0ggRVISgExD8klN4xP1v11Wuvi/Apy90zYhM1sULPrlErI1iu3F7rDunUnGYjOC6jaU/vxlGFUTqzNG1XLE/XFf3wVvHP9dJcO92V6nJln560t7TpxQxBFx6Dwjm6j2RqkNiMowTDZ+YglcdajTe0AkXueMZPGEizOEXa5OvPBhaF5NmUQ7qPFVnsmGz/opT9Z24J6kFLm4dRKhLiXjQdOY9A+HKh9v+5YmmA/2xzgH3Oa4sbtOHgagH7HtEpifYCZoDbywDfkNDG4gw5kDCkNWTKo4KZvnTp5OLbrcrbuVv/jnEsF5HpPhVT+O9J0tC6zeXqu4tfI/wOU35jLG4Sz6Drg36YlwgyX1v1Z/84IzbOxsqwkOxuaenweXXqOpYyE3wA3OEor1wBlyjA3UvUNOMCKsqRI9s5Wd6/GwRUvWqycUBfI/qr74ZlUuJ8+13ETDBTHKBzG0a0ngcCU0vCnrf0FfHGijTtS+1z3tg+vwHp3UOhM4k8mvUCEfFccJM0N9oHY7d3JBGVcxBB9GMqniOGF1vhKcZESWqiABFC9qstWBR2R0DnF1/jkeQ6KQJQyKwLCgusV8LnxMcPmRvMTgY+SX1HlQnEt0jGItAxTcDDaoYGOgyahu4KurY5wWiEQhZc6GicciFFahWHEUr6oqvbi/rHXCfAFh75brqtLhtiDTU3TFMRBNpvCDbKPdjeZdoHR0XjjUS3iht9btCu7r5aU+E4z7oc1Bl6/romII1d4qCpP0hijoToAvCeDJxfPKJ42N8BVLfI/dBF4YWtBUnNiIQg2gkukEWzES0eD6rna9fntv47Yb1X6+f0abPSdUF3nyMnmbvgYiNezShDRmlyl0cZjm6Ktrq+mBU0vEIMeApWo0UwUyEjppo/3ildGSKVLHp2vs5kJaA7IbrzY8vrzvxfQE6VHMKCr5KfPQE8/svZNevyVx+kp2SKR1eF31hifZCmF4wBywnYVwdXleZbHoHRB04VQHzERT0qSL6iGCdkEkjwVERFBWggAGJFs1KHrgsac9G7utGdRdhYpgD0rlXsK//k7PtQ1eFj1yTXT7fZIx0NNGaj/Ar1/F/r7CndUQ0XNLP7HyR8oVaWxZ0d460N+aAi4hORKCSOwNuTuQckFPhB2GOg8I9KKLHcpJ0CkL4QV+RD7/f3n1hpd469/hWhxd8+xPs0mpOvIfVGeVLc1pKN50dv35Dw0tXJV9cVGrnEhwTfOProIv58+b4q4/rQos6xOjeA5BQQSagewo5xdeBWFTMT+BJw1yb44Ghn1/Zuuv2iZt+1Pr7q8d994Kai5cGpx3JkxstAlctTm5dEYVl776MT72HX0ncGagourweLBu4J7iE1/Y5DR/9Kp9+LZWE8gVd+3zh4P7Szevs4l/mPnV/djDS9UFH0SUAjPjBmMr1Dghi4FpEt73zKpKe3VRBhMjHFtYsnxcG5XhSTXzqYbJqkXzr43zPRfLKNbLz+vjbZze4D9Gy+75U/u7a8NIHax/dyuoe9wEW3Ov1/txpv6z/yZOVgf0lwgRmGf+QKQAACSVJREFUnUxY4nGtNOlYVF/tjq94NHvsLQ1fe7a2sx/eBIXUKryCAlHTHUECVFs4A2Akri4iyKaIsBFFUEGMGFvRnY3P+VI59YpNgt9jilE4byWd+TVafCHc47eCLzxcc9NLdTjZVz2SW/9OqHMgOlgObnyjefnaKV39/O21meN/UvfFhzNd995O3S/HLz5y22/Xn3ZX45kPNN21vSZKxvjB4OJX1iOcEDT4RBAIZglUtepb/Yq6R8Ah/C9bot8/k6dSTEUsM14ROfeKk49BVpo6u5SPL7iv/r7OGs0gMlCScx5smXznYZPvOvzoe2d+b3PLQAnD4fjYqEJ3b8ud/KMDp372tvdd8uTVzze+2e+/p6ArxsXocCUEJ4KCHQHEHEigAMTHCO6AMij/cN8L4nQbWQT0DyWX3V6Ycc3QGTeWLr8rvvEvyR9fq2x/rxIPl2ndXdSzMf/4rz92b+Nf38tZa9FR4JPwTkSLZrB4nhAqygU+RNC8fSBTKMOoiFeALsb5gTf/UkmnDj+4pM8PzJCM2qv20VXUCKTTNs2IjiOjgovNR/Lqu/Z3r8m3nuLV92VOuaVm+k0Ni6/bfPbnb1n0729s2Y9VRF8RWMMLfQUlnY8OXVWUIwA5rbeT9oIuI35EC0IkVXQy4hzConOLz4HqCfZ17Y+E7uLWwOet9kRv9FesriJJbG33gHlud9hXMtbCq77SUX2kViCKwD2JhRsRcRwIK6jogNBJUBzXESlVMBZVdeeHsJcggJOeAVDXR+vgf3NPJM2iGWHeGNw0GwaSCy3+htdQY5vrpKU+aW+QiQ1JR5PtaEqmNdupLcmMVjujTQ5ro+ktyUzw1mRGm53enOBfVR3NyZRmmTQ+wdeKtnrbUi+NtbahhupynA3IsOi3BQymtrwroKCMrnK11WANNKxa15kqFxlzH5hsNpS6rG1tyjXVxhPGSzvsNkpbfTJxvH7zwUfppMako9lOabLTWmRqczKjVdR3O8H0YW0yoy2Z2QalMqNNprXgv1XU0ZRMbaYO7YWZ2EmNyGnbG+zklmx7A7WOs831+Mukrc1wwHCvvpxPx9Ub7pxyc9Gy3OoPZPBatTR0GKxaGlx4WrBakVcvNRcvpUuW8UVLafWy8NOLSp89WT69xH56iaxcbD+1RFYsSs5fJOcuqJy3wC6fn5y7cAQr5y20582LVyxKViyqrFxkz19YOX+RLJ9f0Zh5DhcgXs5dmKxYLOcvtCtPIoStXBR95hTzuVPN506mVUvN6qX0+Q8GlywzFy8LVqmrzKql4UUfAGZWq/Os+dOm+LFNyZ82VR7bXFHcZFF9PEX500b72GZ57DX8o8A89Tr/5Q1Z+wb99U3z9FZ5dhvhta7TPL+DNnSa9V304ltmQyeQX+yml3r4hW56sSfY0MUbunlDF73QzS90QTdARAKhIH5DJ6/bIc938nPb7LM76OmtyTM7zNqt9NRWeXKLfWILPb4pgYdHNyaPb4a3ymMjbl+LYdjsG8r2DWX25YHZPmA+0zec61XM9ubDvuHs7oHMuwPZt/vrduyhrr1B9/5Md1/41v5sV1/YvS/b2Rt09WV27A129Ga37Q637c1s3RW+sTu75d3w9fey+K/UFsVw87uZze8GW3ZltrwXbt2tMdv2aPyO3sz2PWFnb3ZHb9jVl+3qDd/al9mx2/7PwXHgyN/dF+7sz+4aCHqH4SfTl0+xbyi7L5+Dc1OO8nF5OI7yFYdVXoij4Uq5CLESF60k5eJgOSoUS8XBfOHAYLG3v7DnQOmd3sLO3lLPnmJPb9S9q9i9p9S1u9S9N+pSDiy9tbfStTvq2hN17gLGnbtK3agiZg9ai117EV/s2YsMhbf3Fnf2FnbtL+7ZXzgwUDxwcKBUsaXicCUuwBKcxKXhShk+PebjaLgcDUExoydDz67W9J0+eXBKBL8zQLFJDJQRXVC01aKIxJUkTqRUtsVI8gU7VJKBYTtQlP7hpL9A/UP2YEHwOTgwLAeHk8GCDBWTQlmKJYu/IJUrNrFiq09VHcVaSWIRYTP6OwPjGLuzCx3PIlEnKhkR0brrT6pCUGfiuLVJmMlVyvgLh4hTxEUqFxQXCQXUt3qEglxWv9PgCk8WnBDk4kV1EauexDoZOq5AQVE/YpNyMcjkRHRyaANBHkVBQV9oGo9/tAVYYzaGmNmAH4LZ3LhKXIJExEyGhJkDh4aIOVX+juMLM1rZsCvk+N8i/sNLTOz6ekQ2YvbcYRKXstk6/jtX7Nwa1QMThNkwzAZhLgxrAgNeEwbAXGAyGdfZBAjKBGHWhJkgAwyCMINu/xhNiGZtDVLC6B+EXjHamlHUDEEQZAIoyhGcMWGY5syA61hsAjZhJlMbhLlAXdUAM/AZ5EIocJ7JmTjKl0s4E8ChuOww0mpcHrbWRoX+6unxp3y4EvlTVYij4eoJG8PjYXTElovLhTguVMpFrCJ4BdVyIY1Pz2VBIz33iBjkBJaGK2Wc1zwQBoRsDEvwFjmHKeYhlktDOAPYT7qr0h2GreX2ZZipRX8BV0XS/eq4A91/1VYcLlC3m9N41+pOAhqqme0ox852kdafh7+NFPGKQxjFXoBUzSPk+voYM8YZRiUfhxtnpWKrT540RsT3wSXNJfL/K0g5Op7VeEHBWA4BvhU4lqOXcy9iJakkNjYmIyMxmAI4YsQa4oANzm5gTEjsz3QYZmuTSpkNWnGo8JcZd9pYOY0gu1YgJDJEuAC1mYTQQQXowilHJDiQmD0SWhxnJcTMGJFYkb0TlYjZJmXsCGY4hFugYVbPUEyYqQnCXCaTC3Am9GTkcnWNmHQIjnMT+NMzBoNsgMMXZA3Qn+wqchAGesozKYZZDgITZvAKfEwma9DLo1c8BlnNGWYD454fGNePnqKeXbGVXG2j+kSrus3h+Y6XHmJsMpyGOBoqlwYx13JxoBwNlktDqkdVHD1DOD3pCYtL+Yp+IuppQ3CCk+cUcJwfJEziYgVnFzo+NaPRXji+1RjN4DieBPnYjxK5Z4nnHqN8VBqIo8FKJYoj9QmMIzjJ46aTL4JPNGZjMhhVbHWPun32f54B1+rgkPhUQUbNM2bfQ6nuXT1FaBVIyRg+Jk/a6p8NghisBe4kmDfs8X8BAAD//8bKDzsAAAAGSURBVAMAiGSaWUhIHYYAAAAASUVORK5CYII=';
 const APP_LOG = [
+  { v: '2.2', date: '29.11.2026', title: ['Seasons, Werbetafel, Moderatoren und besserer Chat', 'Seasons, billboard, moderators and a better chat'], items: [
+    ['Seasons: Weihnachten, Halloween, Ostern, Silvester und Valentinstag – mit Schnee, Mützen und Hüten für Sanitäter, neuem Intro und Effekten. Der Entwickler bestimmt, wie lange sie laufen; du kannst sie unten links ausschalten', 'Seasons: Christmas, Halloween, Easter, New Year and Valentine’s Day – with snow, hats for medics, a new intro and effects. The developer decides how long they run; you can turn them off at the bottom left'],
+    ['Werbetafel: Ankündigungen erscheinen als LED-Wand in den Karten und als Karte im Menü', 'Billboard: announcements appear as an LED wall in the maps and as a card in the menu'],
+    ['Moderatoren: können Anfragen beantworten und Spieler höchstens 7 Tage sperren', 'Moderators: can answer requests and block players for 7 days at most'],
+    ['Besserer Chat mit Schnellantworten, Datumstrennern und Rollen-Namen; nach der Entsperrung verschwindet der Chat automatisch', 'Better chat with quick replies, date separators and role names; after an unblock the chat disappears automatically'] ] },
   { v: '2.1', date: '28.11.2026', title: ['Schöneres Blut mit mehr Spritzern und kürzere Ladeanimation', 'Nicer blood with more splashes and a shorter loading animation'], items: [
     ['Blut spritzt bei Treffern und aus Wunden in alle Richtungen; insgesamt ist es weniger Blut, dafür feiner und gezielter', 'Blood now splashes in all directions on hits and from wounds; there is less of it overall, but finer and more targeted'],
     ['Neuer Look: Tropfen mit Farbvarianten, Glanzpunkten und feineren Schlieren', 'New look: droplets with colour variation, highlights and finer streaks'],
