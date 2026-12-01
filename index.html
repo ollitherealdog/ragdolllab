@@ -16892,7 +16892,7 @@ body.inmenu #devb{display:none!important}
 #dev2 .rw.bn{background:linear-gradient(135deg,rgba(224,56,62,.14),rgba(255,255,255,.03));border-color:rgba(255,90,100,.3)}
 #dev2 .rw .ib{flex:1;min-width:0}#dev2 .rw .ib b{font-size:15px}#dev2 .rw .ib small{display:block;color:#8d9bb2;margin-top:3px;font-size:12.5px;line-height:1.4}
 #dev2 .pl{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:750;margin-left:6px;background:rgba(255,255,255,.1);color:#cfd8e8;vertical-align:1px}#dev2 .pl.u{background:rgba(60,200,110,.2);color:#8dffa8}#dev2 .pl.g{background:rgba(255,200,60,.18);color:#ffd46b}#dev2 .pl.n{background:rgba(110,140,255,.2);color:#a9c0ff}#dev2 .pl.r{background:rgba(255,80,90,.22);color:#ff9aa0}
-#dev2 .tg{position:relative;flex:none;width:48px;height:27px;border-radius:14px;background:#2a3348;border:0;cursor:pointer;transition:.2s}#dev2 .tg::after{content:'';position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}#dev2 .tg.on{background:#2fb862}#dev2 .tg.on::after{left:24px}
+#dev2 .tg{position:relative;flex:none;width:62px;height:28px;border-radius:14px;background:#2a3348;border:0;cursor:pointer;transition:.2s}#dev2 .tg::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}#dev2 .tg.on{background:#2fb862}#dev2 .tg.on::after{left:37px}#dev2 .tg::before{content:'AUS';position:absolute;right:9px;top:0;font:800 10px/28px system-ui,sans-serif;letter-spacing:.6px;color:#8d9bb2}#dev2 .tg.on::before{content:'AN';left:10px;right:auto;color:#04210f}
 #dev2 .ip{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(5,8,13,.7);color:#fff;font:15px system-ui,sans-serif;outline:none}#dev2 .ip:focus{border-color:#ffd46b;box-shadow:0 0 0 4px rgba(255,200,60,.15)}
 #dev2 .fl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#dev2 .fl button{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#b4c0d4;font:600 13px system-ui,sans-serif;cursor:pointer}#dev2 .fl button.on{background:rgba(255,190,60,.18);border-color:#ffd46b;color:#ffd46b}
 #dev2 .em{padding:44px 10px;text-align:center;color:#6c7a91}#dev2 .em i{display:block;font-style:normal;font-size:44px;margin-bottom:8px;opacity:.7}
@@ -16999,7 +16999,7 @@ body.inmenu #devb{display:none!important}
 
   /* ---------- Seite & Zugang ---------- */
   const tg = (id, on) => '<button class="tg' + (on ? ' on' : '') + '" data-t="' + h(id) + '"></button>';
-  const skSite = b => { b.innerHTML = '<div id="si-h"></div><h3>' + h(L('Zugang', 'Access')) + '</h3><div id="si-a"></div><h3>' + h(L('Karten für alle sperren', 'Disable maps for everyone')) + '</h3><div class="gr" id="si-m"></div><div class="note">' + h(L('Gesperrte Karten sind für alle gesperrt – auch für dich. Du hast keine Vorteile.', 'Disabled maps are disabled for everyone – including you. You get no advantages.')) + '</div>'; };
+  const skSite = b => { b.innerHTML = '<div id="si-h"></div><h3>' + h(L('Zugang', 'Access')) + '</h3><div id="si-a"></div><h3>' + h(L('Karten freigeben', 'Release maps')) + '</h3><div class="gr" id="si-m"></div><div class="note">' + h(L('Grün (AN) = Karte ist für alle offen, grau (AUS) = Karte ist gesperrt – auch für dich.', 'Disabled maps are disabled for everyone – including you. You get no advantages.')) + '</div>'; };
   function fillSite() {
     if (!$('si-h')) return;
     $('si-h').innerHTML = '<div class="hero' + (R.locked ? ' lk' : '') + '"><div class="hi">' + (R.locked ? '🔒' : '🛠️') + '</div><div class="tx"><b>' + h(L('Wartungsmodus', 'Maintenance mode')) + '</b><small>' + h(L('Sperrt die ganze Webseite mit der Meldung „Großes Update“. Du siehst unten rechts den Knopf zum Entsperren.', 'Locks the whole site with the “big update” screen. You get the unlock button bottom right.')) + '</small></div><button class="bt ' + (R.locked ? 'grn' : 'pri') + '" data-a="lock">' + (R.locked ? '🔓 ' + h(L('Entsperren', 'Unlock')) : '🔒 ' + h(L('Seite sperren', 'Lock site'))) + '</button></div>';
@@ -17198,11 +17198,11 @@ body.inmenu #devb{display:none!important}
   const L = R ? R.u.L : ((a, b) => a), h = R ? R.u.h : (s => String(s)), gameOf = () => (R && R.u.game ? R.u.game() : window.game);
   const now = () => Date.now();
   const SEASONS = {
-    xmas: { emoji: '🎄', de: 'Weihnachten', en: 'Christmas', hat: 'santa', fx: 'snow', snow: 0.6, wish: ['Frohe Weihnachten!', 'Merry Christmas!'], dec: ['❄️', '🎄', '⛄', '🎁'] },
-    halloween: { emoji: '🎃', de: 'Halloween', en: 'Halloween', hat: 'witch', fx: 'bats', snow: 0, wish: ['Happy Halloween!', 'Happy Halloween!'], dec: ['🎃', '🦇', '👻', '🕸️'] },
-    easter: { emoji: '🐰', de: 'Ostern', en: 'Easter', hat: 'bunny', fx: 'eggs', snow: 0, wish: ['Frohe Ostern!', 'Happy Easter!'], dec: ['🥚', '🐰', '🌷', '🐣'] },
-    newyear: { emoji: '🎆', de: 'Silvester', en: 'New Year', hat: 'party', fx: 'fire', snow: 0, wish: ['Ein frohes neues Jahr!', 'Happy New Year!'], dec: ['🎆', '🥂', '🎉', '✨'] },
-    valentine: { emoji: '💘', de: 'Valentinstag', en: 'Valentine’s Day', hat: 'heart', fx: 'hearts', snow: 0, wish: ['Alles Liebe zum Valentinstag!', 'Happy Valentine’s Day!'], dec: ['💘', '🌹', '💌', '💖'] }
+    xmas: { emoji: '🎄', de: 'Weihnachten', en: 'Christmas', hat: 'santa', grad: 'linear-gradient(145deg,#10462f,#0b2a30 55%,#4a1218)', info: ['Tannen mit Lichtern, Schneemänner, Geschenke, Schnee, Lichterkette, Mütze', 'Lit trees, snowmen, presents, snow, string lights, hat'], fx: 'snow', snow: 0.6, wish: ['Frohe Weihnachten!', 'Merry Christmas!'], dec: ['❄️', '🎄', '⛄', '🎁'] },
+    halloween: { emoji: '🎃', de: 'Halloween', en: 'Halloween', hat: 'witch', grad: 'linear-gradient(145deg,#4a1a6e,#1d0b2c 55%,#7a3200)', info: ['Leuchtende Kürbisse, Grabsteine, Geister, Kessel, Spinnweben, Fledermäuse', 'Glowing pumpkins, tombstones, ghosts, cauldron, cobwebs, bats'], fx: 'bats', snow: 0, wish: ['Happy Halloween!', 'Happy Halloween!'], dec: ['🎃', '🦇', '👻', '🕸️'] },
+    easter: { emoji: '🐰', de: 'Ostern', en: 'Easter', hat: 'bunny', grad: 'linear-gradient(145deg,#6a4fb5,#d783b0 55%,#78c98e)', info: ['Bunte Eier, Hasen, Tulpen, Körbchen, Girlande, fallende Eier', 'Coloured eggs, bunnies, tulips, baskets, bunting'], fx: 'eggs', snow: 0, wish: ['Frohe Ostern!', 'Happy Easter!'], dec: ['🥚', '🐰', '🌷', '🐣'] },
+    newyear: { emoji: '🎆', de: 'Silvester', en: 'New Year', hat: 'party', grad: 'linear-gradient(145deg,#2a2060,#10102c 55%,#8a6a10)', info: ['Echtes 3D-Feuerwerk, leuchtende Jahreszahl, Sektflasche, Luftballons, Konfetti', 'Real 3D fireworks, glowing year sign, champagne, balloons, confetti'], fx: 'fire', snow: 0, wish: ['Ein frohes neues Jahr!', 'Happy New Year!'], dec: ['🎆', '🥂', '🎉', '✨'] },
+    valentine: { emoji: '💘', de: 'Valentinstag', en: 'Valentine’s Day', hat: 'heart', grad: 'linear-gradient(145deg,#a3154a,#3a0a22 55%,#ff6a98)', info: ['Großes Herz, Herz-Ballons, Rosen, Teddys, Herzregen', 'Giant heart, heart balloons, roses, teddies, heart rain'], fx: 'hearts', snow: 0, wish: ['Alles Liebe zum Valentinstag!', 'Happy Valentine’s Day!'], dec: ['💘', '🌹', '💌', '💖'] }
   };
   const LS = 'rl_season', LSO = 'rl_se_off';
   const DEFAULT = { id: 'xmas', until: 0 };      // Standard: Weihnachten, dauerhaft
@@ -17376,12 +17376,13 @@ body.se-halloween #mload .rag{filter:hue-rotate(-12deg) drop-shadow(0 0 18px rgb
     const ES = { sel: 'xmas', dur: 86400000, custom: '' };
     const DUR = [[0, '♾ Dauerhaft', '♾ Permanent'], [3600000, '1 Std.', '1 h'], [21600000, '6 Std.', '6 h'], [86400000, '1 Tag', '1 day'], [259200000, '3 Tage', '3 days'], [604800000, '7 Tage', '7 days'], [1209600000, '14 Tage', '14 days'], [2592000000, '30 Tage', '30 days']];
     const dtf = ts => { try { return new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
-    const sk = b => { b.innerHTML = '<div id="se-h"></div><h3>' + h(L('Season auswählen', 'Pick a season')) + '</h3><div class="gr" id="se-c"></div><h3>' + h(L('Dauer', 'Duration')) + '</h3><div class="fl" id="se-d"></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#8d9bb2;font-size:13px">' + h(L('oder bis:', 'or until:')) + '</span><input class="ip" id="se-u" type="datetime-local" style="width:auto"></div><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="bt pri" data-a="se-go">▶ ' + h(L('Season starten', 'Start season')) + '</button><button class="bt" data-a="se-prev">👁 ' + h(L('Nur bei mir ansehen', 'Preview for me only')) + '</button></div><div class="note">' + h(L('Effekte: Partikel über dem Bild, Schnee-Kappen auf der Oberfläche, Mützen/Hüte für Sanitäter, Ärzte und Feuerwehr, Schnee auf dem Boden (Weihnachten) und ein neues Intro beim Start. Weihnachten läuft standardmäßig immer – Spieler können es nicht ausschalten, nur du hier. Alles ist nur Optik.', 'Effects: particles over the picture, snow caps on the interface, hats for medics, doctors and firefighters, snow on the ground (Christmas) and a new intro on start. Christmas runs by default – players cannot turn it off, only you here. Purely cosmetic.')) + '</div>'; };
+    const sk = b => { b.innerHTML = '<div id="se-h"></div><h3>' + h(L('Season auswählen', 'Pick a season')) + '</h3><div class="gr" id="se-c"></div><h3>' + h(L('Dauer', 'Duration')) + '</h3><div class="fl" id="se-d"></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#8d9bb2;font-size:13px">' + h(L('oder bis:', 'or until:')) + '</span><input class="ip" id="se-u" type="datetime-local" lang="de-DE" style="width:auto"></div><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="bt pri" data-a="se-go">▶ ' + h(L('Season starten', 'Start season')) + '</button><button class="bt" data-a="se-prev">👁 ' + h(L('Nur bei mir ansehen', 'Preview for me only')) + '</button></div><div class="note">' + h(L('Effekte: Partikel über dem Bild, Schnee-Kappen auf der Oberfläche, Mützen/Hüte für Sanitäter, Ärzte und Feuerwehr, Schnee auf dem Boden (Weihnachten) und ein neues Intro beim Start. Weihnachten läuft standardmäßig immer – Spieler können es nicht ausschalten, nur du hier. Alles ist nur Optik.', 'Effects: particles over the picture, snow caps on the interface, hats for medics, doctors and firefighters, snow on the ground (Christmas) and a new intro on start. Christmas runs by default – players cannot turn it off, only you here. Purely cosmetic.')) + '</div>'; };
     const fill = () => {
       const hd = document.getElementById('se-h'); if (!hd) return; const c = SE.cur, S = valid(c) ? SEASONS[c.id] : null;
       hd.innerHTML = '<div class="hero' + (S ? '' : ' lk') + '" style="' + (S ? '' : 'background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-color:rgba(255,255,255,.1)') + '"><div class="hi">' + (S ? S.emoji : '🗓️') + '</div><div class="tx"><b>' + h(S ? L(S.de, S.en) + L(' läuft', ' is running') : L('Keine Season aktiv', 'No season active')) + '</b><small>' + h(S ? (c.until ? L('Endet am ', 'Ends ') + dtf(c.until) : L('Ohne Ende', 'No end')) : L('Wähle unten eine Season und eine Dauer.', 'Pick a season and a duration below.')) + '</small></div>' + (S && c.id === 'xmas' && !c.until ? '' : '<button class="bt" data-a="se-xmas">🎄 ' + h(L('Zurück auf Weihnachten (Standard)', 'Back to Christmas (default)')) + '</button>') + (S ? '<button class="bt pri" data-a="se-stop">⏹ ' + h(L('Alles ausschalten', 'Turn everything off')) + '</button>' : '') + '</div>';
-      document.getElementById('se-c').innerHTML = Object.keys(SEASONS).map(k => '<button class="cd st" data-a="se-sel" data-k="' + k + '" style="cursor:pointer;text-align:left;font:inherit;color:inherit;' + (ES.sel === k ? 'border-color:#ffd46b;box-shadow:0 0 0 3px rgba(255,200,60,.18)' : '') + '"><i style="font-size:30px">' + SEASONS[k].emoji + '</i><span style="margin-top:34px;font-size:15px;font-weight:700;color:#eef3fb">' + h(L(SEASONS[k].de, SEASONS[k].en)) + '</span></button>').join('');
-      document.getElementById('se-d').innerHTML = DUR.map(d => '<button data-a="se-dur" data-v="' + d[0] + '" class="' + (!ES.custom && ES.dur === d[0] ? 'on' : '') + '">' + h(L(d[1], d[2])) + '</button>').join('') + '<button data-a="se-dur" data-v="0" class="' + (!ES.custom && ES.dur === 0 ? 'on' : '') + '">♾ ' + h(L('Ohne Ende', 'No end')) + '</button>';
+      document.getElementById('se-c').innerHTML = Object.keys(SEASONS).map(k => { const Z = SEASONS[k], run = valid(c) && c.id === k;
+        return '<button class="cd st" data-a="se-sel" data-k="' + k + '" style="cursor:pointer;text-align:left;font:inherit;color:inherit;position:relative;overflow:hidden;padding:14px 14px 13px;min-height:132px;background:' + Z.grad + ';' + (ES.sel === k ? 'border-color:#ffd46b;box-shadow:0 0 0 3px rgba(255,200,60,.22)' : '') + '"><i style="font-size:34px;font-style:normal;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))">' + Z.emoji + '</i>' + (run ? '<em style="position:absolute;right:10px;top:10px;font:700 10px system-ui;letter-spacing:.8px;text-transform:uppercase;background:#2fb862;color:#04210f;border-radius:99px;padding:3px 8px;font-style:normal">' + h(L('läuft', 'live')) + '</em>' : '') + '<span style="display:block;margin-top:10px;font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)">' + h(L(Z.de, Z.en)) + '</span><span style="display:block;margin-top:4px;font-size:11.5px;line-height:1.35;color:rgba(255,255,255,.82);text-shadow:0 1px 4px rgba(0,0,0,.5)">' + h(L(Z.info[0], Z.info[1])) + '</span></button>'; }).join('');
+      document.getElementById('se-d').innerHTML = DUR.map(d => '<button data-a="se-dur" data-v="' + d[0] + '" class="' + (!ES.custom && ES.dur === d[0] ? 'on' : '') + '">' + h(L(d[1], d[2])) + '</button>').join('');
       const u = document.getElementById('se-u'); if (u && document.activeElement !== u) u.value = ES.custom;
     };
     const A = R.panelActions = R.panelActions || {};
@@ -17641,7 +17642,7 @@ body.se-halloween #mload .rag{filter:hue-rotate(-12deg) drop-shadow(0 0 18px rgb
       const hv = ((i * 2654435761) >>> 0) / 4294967296, cr = (0.33 + 0.2 * hv) * dim; pa[o + 4] = cr; pa[o + 5] = (0.018 + 0.02 * hv) * dim; pa[o + 6] = (0.02 + 0.015 * hv) * dim; pa[o + 7] = 0.95; na++;
       if (rv > 0.0085 && na < cap) { o = na * 8; pa[o] = this.px[i] + 0.15 * rv; pa[o + 1] = this.py[i] + 0.45 * rv; pa[o + 2] = this.pz[i]; pa[o + 3] = rv * 0.75; pa[o + 4] = 0.95 * dim; pa[o + 5] = 0.45 * dim; pa[o + 6] = 0.4 * dim; pa[o + 7] = 0.38; na++; }      // Glanzpunkt
       if (sp > 0.5) {
-        const Lg = Math.min(0.24, sp * 0.06, 14 * rv * 1.5), m = Math.ceil(Lg / (rv * 1.5)), ix = -vx / sp, iy = -vy / sp, iz = -vz / sp;
+        const Lg = Math.min(0.24, sp * 0.06, 14 * rv * 1.5), m = Math.min(24, Math.ceil(Lg / (rv * 0.85))), ix = -vx / sp, iy = -vy / sp, iz = -vz / sp;
         for (let j = 1; j <= m && na < cap; j++) {
           const t = j / m; o = na * 8;
           pa[o] = this.px[i] + ix * Lg * t; pa[o + 1] = this.py[i] + iy * Lg * t; pa[o + 2] = this.pz[i] + iz * Lg * t; pa[o + 3] = rv * 2 * (1 - 0.35 * t);
@@ -18174,8 +18175,8 @@ body.inmenu #anbar.m{display:flex}body:not(.inmenu) #anbar.t{display:flex}
 #anpop .bx{width:min(460px,100%);padding:26px 26px 22px;border-radius:24px;background:linear-gradient(160deg,#141b2a,#0b0f18);border:1px solid rgba(110,170,255,.45);box-shadow:0 40px 100px #000;color:#eef3fb;text-align:center;font-family:system-ui,sans-serif;animation:sepop .45s}
 #anpop .bx i{display:block;font-style:normal;font-size:46px;margin-bottom:6px}#anpop .bx h2{margin:0 0 8px;font-size:22px}#anpop .bx p{margin:0 0 18px;color:#b9c6da;line-height:1.5;white-space:pre-wrap}
 #anpop .bx button{padding:12px 30px;border-radius:14px;border:0;background:linear-gradient(135deg,#ffd46b,#e0a020);color:#2a1d00;font:800 15px system-ui;cursor:pointer}
-#pocard{display:none;position:fixed;right:16px;bottom:88px;z-index:60;width:min(270px,80vw);max-height:calc(100vh - 150px);overflow:auto;box-sizing:border-box;padding:12px 14px 14px;border-radius:16px;background:rgba(14,18,28,.9);border:1px solid rgba(143,178,255,.5);box-shadow:0 12px 36px rgba(0,0,0,.5);color:#eef3fb;font:500 13px/1.35 system-ui,sans-serif;backdrop-filter:blur(8px);animation:bbin .5s}
-body.inmenu #pocard.on{display:block}#pocard .tg2{display:inline-block;padding:2px 9px;border-radius:999px;background:#2d5fb8;font:800 10.5px system-ui;letter-spacing:.08em;margin-bottom:6px}#pocard b.q{display:block;font-size:14.5px;margin-bottom:9px}
+#pocard{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;width:min(340px,90vw);max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box;padding:12px 14px 14px;border-radius:16px;background:rgba(14,18,28,.9);border:1px solid rgba(143,178,255,.5);box-shadow:0 12px 36px rgba(0,0,0,.5);color:#eef3fb;font:500 13px/1.35 system-ui,sans-serif;backdrop-filter:blur(8px);animation:bbin .5s}
+body.inmenu #pocard.on.open{display:block}#pochip{display:none;position:fixed;top:18px;right:200px;z-index:61;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid rgba(143,178,255,.55);background:rgba(14,18,28,.88);color:#eef3fb;font:700 13px system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.4)}body.inmenu #pochip.on{display:flex}#pochip i{width:9px;height:9px;border-radius:50%;background:#ffd46b;box-shadow:0 0 0 0 rgba(255,212,107,.7);animation:pochp 1.6s infinite}#pochip.done i{background:#4cd27a;animation:none}@keyframes pochp{70%{box-shadow:0 0 0 9px rgba(255,212,107,0)}100%{box-shadow:0 0 0 0 rgba(255,212,107,0)}}#pocard .x{position:absolute;right:8px;top:6px;border:0;background:none;color:#aab6cc;font:700 18px system-ui;cursor:pointer;padding:4px 8px}#pocard .tg2{display:inline-block;padding:2px 9px;border-radius:999px;background:#2d5fb8;font:800 10.5px system-ui;letter-spacing:.08em;margin-bottom:6px}#pocard b.q{display:block;font-size:14.5px;margin-bottom:9px}
 #pocard .op{position:relative;display:block;width:100%;margin:4px 0;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eef3fb;text-align:left;font:600 12.5px system-ui;cursor:pointer;overflow:hidden}
 #pocard .op:hover{background:rgba(255,255,255,.13)}#pocard .op i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(80,140,255,.5),rgba(80,140,255,.25));transition:width .5s;z-index:0}#pocard .op span{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px}
 #pocard .op.me{border-color:#ffd46b}#pocard .op.win{border-color:#7dffa3}#pocard .op.win i{background:linear-gradient(90deg,rgba(60,200,110,.55),rgba(60,200,110,.25))}#pocard small{display:block;margin-top:6px;color:#8fa0bb;font-size:11.5px}
@@ -18209,12 +18210,14 @@ body.inmenu #pocard.on{display:block}#pocard .tg2{display:inline-block;padding:2
   const poShow = p => !!(p && p.q && (poOpen(p) || (p.endedAt && now() < p.endedAt + 172800000) || (p.until && p.until <= now() && now() < p.until + 172800000)));
   const tally = () => { const p = AP.po, n = (p && p.opts ? p.opts.length : 0), c = new Array(n).fill(0); let t = 0, mine = -1; const uid = FB.uid; for (const k in AP.votes) { const v = AP.votes[k]; if (!v || v.poll !== (p && p.id)) continue; if (v.opt >= 0 && v.opt < n) { c[v.opt]++; t++; } if (uid && v.uid === uid) mine = v.opt; } return { c, t, mine }; };
   function poCard() {
-    let c = document.getElementById('pocard'); if (!c) { c = document.createElement('div'); c.id = 'pocard'; document.body.appendChild(c); R && R.u.noKeys && R.u.noKeys(c); c.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) vote(+b.dataset.v); }); }
-    const p = AP.po; if (!poShow(p)) { c.classList.remove('on'); return; }
+    let c = document.getElementById('pocard'); if (!c) { c = document.createElement('div'); c.id = 'pocard'; document.body.appendChild(c); R && R.u.noKeys && R.u.noKeys(c); c.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) vote(+b.dataset.v); if (e.target.closest('.x')) c.classList.remove('open'); });
+      const ch = document.createElement('button'); ch.id = 'pochip'; ch.type = 'button'; ch.onclick = e => { e.stopPropagation(); c.classList.toggle('open'); }; document.body.appendChild(ch); document.addEventListener('pointerdown', e => { if (c.classList.contains('open') && !e.target.closest('#pocard') && !e.target.closest('#pochip')) c.classList.remove('open'); }); }
+    const p = AP.po, chip = document.getElementById('pochip'); if (!poShow(p)) { c.classList.remove('on', 'open'); chip && chip.classList.remove('on'); return; }
     const T = tally(), open = poOpen(p), voted = T.mine >= 0, showRes = voted || !open || (R && R.dev), mx = Math.max(...T.c), left = p.until ? p.until - now() : 0;
     c.innerHTML = '<span class="tg2">🗳️ ' + h(open ? L('Abstimmung', 'Vote') : L('Ergebnis', 'Result')) + '</span><b class="q">' + h(p.q) + '</b>' + p.opts.map((o, i) => '<button class="op' + (T.mine === i ? ' me' : '') + (!open && T.c[i] === mx && mx > 0 ? ' win' : '') + '"' + (open ? ' data-v="' + i + '"' : ' disabled style="cursor:default"') + '>' + (showRes ? '<i style="width:' + (T.t ? Math.round(T.c[i] / T.t * 100) : 0) + '%"></i>' : '') + '<span><em style="font-style:normal">' + (T.mine === i ? '✔ ' : '') + h(o) + '</em>' + (showRes ? '<b>' + (T.t ? Math.round(T.c[i] / T.t * 100) : 0) + ' %</b>' : '') + '</span></button>').join('') +
       '<small>' + h(open ? (voted ? L('Danke! Du kannst deine Stimme ändern.', 'Thanks! You can change your vote.') : L('Tippe auf deine Wahl.', 'Tap your choice.')) + (left ? ' · ' + L('noch ', 'ends in ') + fmtT(left) : '') : L('Beendet', 'Ended')) + ' · ' + T.t + ' ' + h(L('Stimmen', 'votes')) + '</small>';
-    c.classList.add('on');
+    c.insertAdjacentHTML('afterbegin', '<button class="x" aria-label="close">✕</button>'); c.classList.add('on');
+    if (chip) { chip.classList.add('on'); chip.classList.toggle('done', voted || !open); chip.innerHTML = '<i></i>' + h(open ? (voted ? L('Abstimmung · abgestimmt', 'Vote · voted') : L('Abstimmung · jetzt mitmachen', 'Vote · join now')) : L('Abstimmungs-Ergebnis', 'Vote result')); }
   }
   async function vote(i) {
     const p = AP.po; if (!poOpen(p)) return; let uid = FB.uid; if (!uid) { try { await FB.authReady(); uid = FB.uid; } catch (e) { } }
@@ -18365,7 +18368,7 @@ body.inmenu #pocard.on{display:block}#pocard .tg2{display:inline-block;padding:2
       ['cat_xmas', '🎄', 'Weihnachts-Werkzeuge', 'Christmas tools', 'Schneeball, Geschenk, Glühwein, Lichterchaos.', 'Snowball, present, mulled wine, light chaos.'],
       ['cat_police', '🚓', 'Polizei (alles)', 'Police (all)', 'Szenarien mit der Polizei.', 'Police scenarios.']
     ];
-    const tlSk = b => { b.innerHTML = '<div id="tl-h"></div><h3>' + h(L('Werkzeuge ausblenden', 'Hide tools')) + '</h3><div id="tl-l"></div><div class="note">' + h(L('Gesperrte Werkzeuge verschwinden bei allen aus dem Labor und lassen sich auch nicht über eine Taste auslösen. Praktisch z. B. für ein jüngeres Publikum oder wenn etwas Fehler macht.', 'Locked tools disappear from everyone’s Lab and cannot be triggered by a key either. Handy for a younger audience or when something misbehaves.')) + '</div><div id="tl-m" class="note" style="display:none"></div>'; };
+    const tlSk = b => { b.innerHTML = '<div id="tl-h"></div><h3>' + h(L('Werkzeuge für Spieler', 'Tools for players')) + '</h3><div id="tl-l"></div><div class="note">' + h(L('Grün (AN) = Werkzeug ist verfügbar, grau (AUS) = gesperrt. Gesperrte Werkzeuge verschwinden bei allen aus dem Labor und lassen sich auch nicht über eine Taste auslösen. Praktisch z. B. für ein jüngeres Publikum oder wenn etwas Fehler macht.', 'Locked tools disappear from everyone’s Lab and cannot be triggered by a key either. Handy for a younger audience or when something misbehaves.')) + '</div><div id="tl-m" class="note" style="display:none"></div>'; };
     const tlFill = () => {
       const hd = document.getElementById('tl-h'); if (!hd) return; const off = (AP.tools && AP.tools.off) || {}, n = Object.keys(off).filter(k => off[k]).length;
       hd.innerHTML = hero(n === 0, '🧰', n ? n + ' ' + L('gesperrt', 'locked') : L('Alles verfügbar', 'Everything available'), L('Du kannst jederzeit wieder freigeben.', 'You can unlock at any time.'));
@@ -18383,6 +18386,308 @@ body.inmenu #pocard.on{display:block}#pocard .tg2{display:inline-block;padding:2
     for (const [id, icon, de, en, sk, fill] of secs) R.sections.push({ id, icon, de, en, sk, fill });
   }
 })();
+
+;
+/* ---- seasonworld.js: Deko in der Spielwelt + Stimmung fuer Halloween, Ostern, Silvester, Valentinstag (und Stimmung fuer Weihnachten) (v2.5) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Wie bei Weihnachten (xmas.js) stehen im Umkreis der Startposition passende Dekorationen auf freiem, ebenem Boden (nie in den Kammern):
+   Halloween: leuchtende Kuerbisse, Grabsteine, kahle Baeume, schwebende Geister, brodelnder Kessel.
+   Ostern: bunte Eier, Hasen, Tulpen, Koerbchen.
+   Silvester: leuchtende Jahreszahl, Sektflasche, Luftballons, Moerser und echtes 3D-Feuerwerk am Himmel.
+   Valentinstag: grosses leuchtendes Herz aus Bloecken, Herz-Luftballons, Rosen, Teddy.
+   Dazu eine Muetze fuer den Dummy, eine Stimmungsfarbe ueber dem Bild (#seatm), Girlanden/Spinnweben am Bildrand und passende Menue-Farben. Alles nur Optik. */
+{
+  const rn = (a, b) => a + Math.random() * (b - a);
+  const sid = () => { try { const a = window.RLSeason && window.RLSeason.active && window.RLSeason.active(); return a ? a.id : null; } catch (e) { return null; } };
+  const emit = (g, x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, drag, grav, add) => g.fx.emit(x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, drag, grav, !!add, 0.2);
+  const W0 = () => CC(255, 255, 255, 0.55);
+
+  /* ---------- Meshes ---------- */
+  const zs = (x, y) => 0.46 * Math.sqrt(Math.max(0, 1 - (x / 0.46) ** 2 - ((y - 0.34) / 0.36) ** 2));
+  function pumpkin() {
+    const mb = new MB(), O = CC(236, 102, 16, 0.7), D = CC(196, 72, 10, 0.7), G = CC(72, 122, 40, 0.8);
+    sphereMesh(mb, 0, 0.34, 0, 0.42, 0.35, 0.42, O, 14);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; sphereMesh(mb, Math.cos(a) * 0.2, 0.34, Math.sin(a) * 0.2, 0.27, 0.36, 0.27, i % 2 ? O : D, 9); }
+    mbBox(mb, -0.045, 0.66, -0.045, 0.05, 0.82, 0.05, G); mbBox(mb, 0.02, 0.78, -0.03, 0.12, 0.85, 0.05, G); return mb.finish();
+  }
+  function pumpkinFace() {
+    const mb = new MB(), Y = CC(255, 200, 60, 0.3);
+    const bx = (x0, y0, x1, y1) => { const z = Math.min(zs(x0, y0), zs(x1, y1), zs(x0, y1), zs(x1, y0)); mbBox(mb, x0, y0, z - 0.05, x1, y1, z + 0.012, Y); };
+    bx(-0.2, 0.44, -0.1, 0.5); bx(-0.17, 0.5, -0.12, 0.56); bx(0.1, 0.44, 0.2, 0.5); bx(0.12, 0.5, 0.17, 0.56); bx(-0.03, 0.34, 0.03, 0.4);
+    bx(-0.2, 0.24, -0.14, 0.3); bx(-0.14, 0.2, -0.07, 0.26); bx(-0.07, 0.2, 0.0, 0.26); bx(0.0, 0.2, 0.07, 0.26); bx(0.07, 0.2, 0.14, 0.26); bx(0.14, 0.24, 0.2, 0.3);
+    return mb.finish();
+  }
+  function tomb(v) {
+    const mb = new MB(), S = CC(128, 132, 140, 0.95), S2 = CC(100, 105, 112, 0.95), M = CC(60, 92, 52, 0.95), D = CC(72, 52, 36, 0.95);
+    sphereMesh(mb, 0, 0.05, 0.42, 0.42, 0.1, 0.55, D, 10);
+    if (v % 2) { mbBox(mb, -0.34, 0, -0.12, 0.34, 0.12, 0.12, S2); mbBox(mb, -0.08, 0.12, -0.06, 0.08, 1.05, 0.06, S); mbBox(mb, -0.3, 0.66, -0.06, 0.3, 0.8, 0.06, S); }
+    else { mbBox(mb, -0.4, 0, -0.12, 0.4, 0.12, 0.12, S2); mbBox(mb, -0.32, 0.12, -0.08, 0.32, 0.86, 0.08, S); mbBox(mb, -0.27, 0.86, -0.08, 0.27, 0.94, 0.08, S); mbBox(mb, -0.2, 0.94, -0.08, 0.2, 1.0, 0.08, S); mbBox(mb, -0.12, 1.0, -0.08, 0.12, 1.04, 0.08, S); mbBox(mb, -0.12, 0.62, 0.08, 0.12, 0.7, 0.095, S2); mbBox(mb, -0.04, 0.5, 0.08, 0.04, 0.78, 0.095, S2); }
+    mbBox(mb, -0.3, 0.12, 0.07, -0.12, 0.3, 0.09, M); mbBox(mb, 0.18, 0.5, 0.07, 0.3, 0.62, 0.09, M); return mb.finish();
+  }
+  function deadTree() {
+    const mb = new MB(), B = CC(48, 38, 34, 0.95);
+    mbLathe(mb, [[0, 0.3, 0.3, 0, 0], [0.4, 0.2, 0.2, 0.04, 0], [1.4, 0.15, 0.15, 0.1, 0.05], [2.6, 0.1, 0.1, 0.0, 0.1], [3.4, 0.02, 0.02, -0.1, 0.12]], 8, B);
+    const br = (y0, dx, dz, h, r) => { mbLathe(mb, [[y0, r, r, 0.08 * (y0 / 2), 0.03], [y0 + h * 0.55, r * 0.6, r * 0.6, dx * 0.55, dz * 0.55], [y0 + h, 0.01, 0.01, dx, dz]], 6, B); };
+    br(1.2, 1.1, 0.2, 1.0, 0.07); br(1.6, -1.0, -0.3, 1.1, 0.07); br(2.2, 0.5, 1.0, 0.9, 0.055); br(2.4, -0.6, -0.9, 0.9, 0.055); br(2.9, 0.8, -0.2, 0.8, 0.04); br(1.0, -0.4, 0.9, 0.7, 0.05);
+    return mb.finish();
+  }
+  function ghost() {
+    const mb = new MB(), Wc = CC(240, 244, 255, 0.5), K = CC(10, 10, 20, 0.4);
+    mbLathe(mb, [[0.0, 0.0, 0.0, 0, 0], [0.04, 0.3, 0.3, 0, 0], [0.5, 0.34, 0.34, 0, 0], [1.0, 0.3, 0.3, 0, 0], [1.4, 0.26, 0.26, 0, 0], [1.62, 0.15, 0.15, 0, 0], [1.7, 0.0, 0.0, 0, 0]], 14, Wc);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; sphereMesh(mb, Math.cos(a) * 0.3, 0.06, Math.sin(a) * 0.3, 0.11, 0.1, 0.11, Wc, 6); }
+    for (const s of [-1, 1]) { sphereMesh(mb, s * 0.09, 1.38, 0.2, 0.045, 0.07, 0.03, K, 7); mbBox(mb, s * 0.33 - 0.03, 0.9, 0.0, s * 0.33 + 0.03, 1.12, 0.1, Wc); }
+    sphereMesh(mb, 0, 1.2, 0.24, 0.05, 0.07, 0.03, K, 7); return mb.finish();
+  }
+  function cauldron() {
+    const mb = new MB(), K = CC(26, 26, 30, 0.45, 0.4);
+    mbLathe(mb, [[0.22, 0.2, 0.2, 0, 0], [0.4, 0.42, 0.42, 0, 0], [0.7, 0.5, 0.5, 0, 0], [0.82, 0.46, 0.46, 0, 0]], 14, K); mbLathe(mb, [[0.78, 0.52, 0.52, 0, 0], [0.84, 0.5, 0.5, 0, 0]], 14, K);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + 0.5; mbBox(mb, Math.cos(a) * 0.3 - 0.05, 0, Math.sin(a) * 0.3 - 0.05, Math.cos(a) * 0.3 + 0.05, 0.28, Math.sin(a) * 0.3 + 0.05, K); }
+    mbBox(mb, -0.5, 0.0, -0.5, -0.45, 0.01, -0.45, K); return mb.finish();
+  }
+  function cauldronBrew() { const mb = new MB(); mbLathe(mb, [[0.76, 0.43, 0.43, 0, 0], [0.77, 0.0, 0.0, 0, 0]], 14, CC(120, 255, 90, 0.2)); return mb.finish(); }
+
+  function eggMesh(cols) {
+    const mb = new MB(), N = 12, R = t => 0.5 * Math.pow(Math.sin(Math.PI * t), 0.72) * (1.1 - 0.32 * t);
+    for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; mbLathe(mb, [[t0 * 1.0, R(t0) + 0.001, R(t0) + 0.001, 0, 0], [t1 * 1.0, R(t1) + 0.001, R(t1) + 0.001, 0, 0]], 14, cols[i]); }
+    return mb.finish();
+  }
+  const EGGP = [[[255, 143, 184], [255, 255, 255], [127, 212, 255], [255, 230, 109], [255, 143, 184], [255, 255, 255], [166, 240, 160], [255, 143, 184], [255, 230, 109], [255, 255, 255], [201, 166, 255], [255, 143, 184]],
+    [[127, 212, 255], [255, 230, 109], [127, 212, 255], [255, 255, 255], [255, 143, 184], [255, 230, 109], [127, 212, 255], [255, 255, 255], [166, 240, 160], [255, 230, 109], [127, 212, 255], [255, 143, 184]],
+    [[166, 240, 160], [255, 255, 255], [201, 166, 255], [166, 240, 160], [255, 230, 109], [255, 255, 255], [166, 240, 160], [201, 166, 255], [255, 255, 255], [166, 240, 160], [255, 143, 184], [201, 166, 255]]];
+  function bunny() {
+    const mb = new MB(), Wc = CC(247, 245, 243, 0.9), P = CC(255, 160, 190, 0.8), K = CC(20, 20, 24, 0.4);
+    sphereMesh(mb, 0, 0.3, 0, 0.26, 0.3, 0.3, Wc, 12); sphereMesh(mb, 0, 0.72, 0.1, 0.19, 0.17, 0.18, Wc, 12); sphereMesh(mb, 0, 0.27, -0.3, 0.09, 0.09, 0.09, Wc, 8);
+    for (const s of [-1, 1]) { sphereMesh(mb, s * 0.07, 1.0, 0.07, 0.05, 0.25, 0.03, Wc, 8); sphereMesh(mb, s * 0.07, 1.0, 0.09, 0.027, 0.2, 0.015, P, 6); sphereMesh(mb, s * 0.17, 0.07, 0.12, 0.1, 0.07, 0.2, Wc, 8); sphereMesh(mb, s * 0.11, 0.08, 0.32, 0.06, 0.07, 0.07, Wc, 6); sphereMesh(mb, s * 0.07, 0.76, 0.26, 0.025, 0.03, 0.02, K, 6); sphereMesh(mb, s * 0.18, 0.45, 0.04, 0.06, 0.12, 0.08, Wc, 7); }
+    sphereMesh(mb, 0, 0.7, 0.27, 0.025, 0.02, 0.02, P, 6); return mb.finish();
+  }
+  function tulips() {
+    const mb = new MB(), G = CC(60, 150, 70, 0.8), C = [CC(255, 90, 130, 0.6), CC(255, 220, 60, 0.6), CC(255, 255, 255, 0.6), CC(200, 100, 230, 0.6), CC(255, 130, 60, 0.6)];
+    for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 0.1 + (i % 3) * 0.12, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.45 + (i * 37 % 10) / 28; mbBox(mb, x - 0.012, 0, z - 0.012, x + 0.012, h, z + 0.012, G); mbBox(mb, x - 0.06, 0, z - 0.004, x - 0.012, h * 0.5, z + 0.004, G);
+      mbLathe(mb, [[h - 0.02, 0.012, 0.012, x, z], [h + 0.05, 0.075, 0.075, x, z], [h + 0.14, 0.07, 0.07, x, z], [h + 0.2, 0.012, 0.012, x, z]], 7, C[i % 5]); }
+    return mb.finish();
+  }
+  function basket() {
+    const mb = new MB(), Br = CC(150, 100, 52, 0.9), Br2 = CC(120, 78, 40, 0.9), G = CC(90, 190, 90, 0.8), ec = [CC(255, 143, 184, 0.5), CC(127, 212, 255, 0.5), CC(255, 230, 109, 0.5), CC(166, 240, 160, 0.5), CC(201, 166, 255, 0.5)];
+    mbLathe(mb, [[0, 0.2, 0.2, 0, 0], [0.12, 0.27, 0.27, 0, 0], [0.26, 0.32, 0.32, 0, 0]], 14, Br); mbLathe(mb, [[0.24, 0.335, 0.335, 0, 0], [0.29, 0.335, 0.335, 0, 0]], 14, Br2);
+    mbLathe(mb, [[0.25, 0.3, 0.3, 0, 0], [0.27, 0.0, 0.0, 0, 0]], 14, G);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; sphereMesh(mb, Math.cos(a) * 0.14, 0.33, Math.sin(a) * 0.14, 0.07, 0.09, 0.07, ec[i % 5], 7); }
+    for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI, x = -0.32 * Math.cos(a), y = 0.28 + 0.4 * Math.sin(a); mbBox(mb, x - 0.025, y - 0.025, -0.025, x + 0.025, y + 0.025, 0.025, Br2); } return mb.finish();
+  }
+  const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+  function digits(str) {
+    const mb = new MB(), Gd = CC(255, 214, 90, 0.3, 0.8), w = 0.09, hh = 0.5, ww = 0.34;
+    [...str].forEach((ch, i) => { const ox = (i - (str.length - 1) / 2) * 0.82, s = SEG[ch] || '';
+      const sg = { a: [-ww, 2 * hh - w, ww, 2 * hh], d: [-ww, 0, ww, w], g: [-ww, hh - w / 2, ww, hh + w / 2], f: [-ww, hh, -ww + w, 2 * hh], b: [ww - w, hh, ww, 2 * hh], e: [-ww, 0, -ww + w, hh], c: [ww - w, 0, ww, hh] };
+      for (const k of s) { const q = sg[k]; mbBox(mb, ox + q[0], 1.35 + q[1] * 0.9, 0.03, ox + q[2], 1.35 + q[3] * 0.9, 0.11, Gd); } });
+    return mb.finish();
+  }
+  function board() {
+    const mb = new MB(), N = CC(18, 22, 52, 0.7), S = CC(90, 96, 120, 0.5, 0.5), Gd = CC(255, 214, 90, 0.3, 0.8);
+    mbBox(mb, -1.75, 1.15, -0.06, 1.75, 2.6, 0.03, N); mbBox(mb, -1.8, 1.1, -0.07, 1.8, 1.15, 0.05, Gd); mbBox(mb, -1.8, 2.6, -0.07, 1.8, 2.65, 0.05, Gd); mbBox(mb, -1.8, 1.1, -0.07, -1.75, 2.65, 0.05, Gd); mbBox(mb, 1.75, 1.1, -0.07, 1.8, 2.65, 0.05, Gd);
+    mbBox(mb, -1.5, 0, -0.07, -1.4, 1.15, 0.0, S); mbBox(mb, 1.4, 0, -0.07, 1.5, 1.15, 0.0, S);
+    for (let i = 0; i < 14; i++) { const x = -1.6 + i * 0.246; sphereMesh(mb, x, 2.62, 0.05, 0.03, 0.03, 0.03, Gd, 5); } return mb.finish();
+  }
+  function bottle() {
+    const mb = new MB(), Gr = CC(18, 62, 36, 0.3, 0.2), Gd = CC(255, 214, 90, 0.3, 0.8), Lb = CC(245, 240, 225, 0.7), Cr = CC(200, 170, 110, 0.9);
+    mbLathe(mb, [[0, 0.19, 0.19, 0, 0], [0.7, 0.19, 0.19, 0, 0], [0.88, 0.14, 0.14, 0, 0], [1.1, 0.06, 0.06, 0, 0], [1.4, 0.05, 0.05, 0, 0]], 12, Gr);
+    mbLathe(mb, [[1.12, 0.062, 0.062, 0, 0], [1.4, 0.06, 0.06, 0, 0]], 12, Gd); mbLathe(mb, [[1.4, 0.06, 0.06, 0, 0], [1.5, 0.05, 0.05, 0, 0]], 8, Cr); mbBox(mb, -0.11, 0.25, 0.185, 0.11, 0.55, 0.2, Lb);
+    for (const s of [-1, 1]) { const x = s * 0.55; mbLathe(mb, [[0, 0.07, 0.07, x, 0.2], [0.02, 0.01, 0.01, x, 0.2]], 8, Gd); mbBox(mb, x - 0.01, 0.02, 0.19, x + 0.01, 0.35, 0.21, Gd); mbLathe(mb, [[0.35, 0.03, 0.03, x, 0.2], [0.5, 0.055, 0.055, x, 0.2], [0.65, 0.05, 0.05, x, 0.2]], 8, CC(220, 235, 245, 0.1)); }
+    return mb.finish();
+  }
+  function balloon() {
+    const mb = new MB(); sphereMesh(mb, 0, 1.9, 0, 0.27, 0.34, 0.27, W0(), 12); mbLathe(mb, [[1.52, 0.04, 0.04, 0, 0], [1.56, 0.0, 0.0, 0, 0]], 6, W0()); mbBox(mb, -0.006, 0.0, -0.006, 0.006, 1.52, 0.006, CC(220, 220, 225, 0.8)); return mb.finish();
+  }
+  function mortars() {
+    const mb = new MB(), K = CC(30, 30, 36, 0.5, 0.3), R = CC(200, 40, 50, 0.5);
+    for (let i = 0; i < 3; i++) { const x = (i - 1) * 0.38; mbLathe(mb, [[0, 0.13, 0.13, x, 0], [0.8 - Math.abs(i - 1) * 0.12, 0.13, 0.13, x, 0]], 10, K); mbLathe(mb, [[0.32, 0.14, 0.14, x, 0], [0.38, 0.14, 0.14, x, 0]], 10, R); } return mb.finish();
+  }
+  function heartVox(n, k, th) {
+    const mb = new MB(), c = W0(), c2 = CC(255, 215, 225, 0.4), e = 1.3 * k / n;
+    for (let ix = 0; ix < n; ix++) for (let iy = 0; iy < n; iy++) { const x = ((ix + 0.5) / n * 2 - 1) * 1.3, y = ((iy + 0.5) / n * 2 - 1) * 1.3 + 0.1, v = Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y;
+      if (v <= 0) mbBox(mb, x * k - e, y * k - e, -th, x * k + e, y * k + e, th, (ix + iy) % 7 === 0 ? c2 : c); }
+    return mb.finish();
+  }
+  function heartPost() { const mb = new MB(), S = CC(240, 240, 245, 0.6), Gd = CC(255, 214, 90, 0.3, 0.8); mbBox(mb, -0.04, 0, -0.04, 0.04, 1.1, 0.04, S); mbBox(mb, -0.35, 0, -0.35, 0.35, 0.07, 0.35, S); mbBox(mb, -0.32, 0.07, -0.32, 0.32, 0.1, 0.32, Gd); return mb.finish(); }
+  function roses() {
+    const mb = new MB(), G = CC(46, 130, 60, 0.8), R = CC(200, 20, 50, 0.45), R2 = CC(150, 10, 40, 0.5), P = CC(255, 170, 200, 0.7), Pp = CC(255, 235, 240, 0.8);
+    mbLathe(mb, [[0, 0.04, 0.04, 0, 0], [0.5, 0.32, 0.32, 0, 0], [0.55, 0.0, 0.0, 0, 0]], 12, Pp); mbLathe(mb, [[0.06, 0.12, 0.12, 0, 0], [0.5, 0.34, 0.34, 0, 0], [0.54, 0.33, 0.33, 0, 0]], 12, P);
+    for (let i = 0; i < 7; i++) { const a = i * 2.2, r = i ? 0.16 : 0.0, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.95 + (i * 31 % 10) / 22; mbBox(mb, x - 0.012, 0.35, z - 0.012, x + 0.012, h, z + 0.012, G); sphereMesh(mb, x, h + 0.05, z, 0.07, 0.065, 0.07, R, 8); sphereMesh(mb, x, h + 0.09, z, 0.045, 0.04, 0.045, R2, 7); mbBox(mb, x + 0.02, 0.5 + i * 0.03, z - 0.02, x + 0.1, 0.52 + i * 0.03, z + 0.02, G); }
+    return mb.finish();
+  }
+  function teddy() {
+    const mb = new MB(), Br = CC(150, 98, 54, 0.95), Br2 = CC(212, 170, 120, 0.95), K = CC(20, 16, 14, 0.5), Rd = CC(210, 30, 60, 0.5);
+    sphereMesh(mb, 0, 0.36, 0, 0.3, 0.36, 0.26, Br, 12); sphereMesh(mb, 0, 0.34, 0.1, 0.2, 0.26, 0.2, Br2, 10); sphereMesh(mb, 0, 0.86, 0.02, 0.22, 0.2, 0.2, Br, 12); sphereMesh(mb, 0, 0.8, 0.2, 0.1, 0.07, 0.07, Br2, 8); sphereMesh(mb, 0, 0.82, 0.26, 0.03, 0.025, 0.02, K, 6);
+    for (const s of [-1, 1]) { sphereMesh(mb, s * 0.17, 1.03, 0.0, 0.08, 0.08, 0.05, Br, 8); sphereMesh(mb, s * 0.34, 0.45, 0.1, 0.1, 0.18, 0.1, Br, 8); sphereMesh(mb, s * 0.2, 0.1, 0.16, 0.13, 0.1, 0.2, Br, 8); sphereMesh(mb, s * 0.09, 0.9, 0.2, 0.025, 0.03, 0.02, K, 6); }
+    mbBox(mb, -0.12, 0.65, 0.1, 0.12, 0.7, 0.2, Rd); sphereMesh(mb, 0, 0.675, 0.2, 0.05, 0.04, 0.03, Rd, 6); return mb.finish();
+  }
+
+  const MM = {};
+  function meshesFor(g) {
+    if (MM.gfx !== g.gfx) { for (const k in MM) delete MM[k]; MM.gfx = g.gfx; }
+    return MM;
+  }
+  const up = (g, k, f) => { const M = meshesFor(g); return M[k] || (M[k] = g.gfx.upload(f())); };
+
+  /* ---------- Platzierung ---------- */
+  const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const ITEMS = {
+    halloween: [['pumpkin', 0.7, 1.4, 6], ['tomb', 0.6, 1, 7], ['dead', 1.2, 1, 8], ['ghost', 0.6, 1, 6], ['tomb', 0.6, 1, 6], ['cauldron', 0.8, 1, 5.5], ['pumpkin', 0.6, 0.8, 5], ['dead', 1.0, 0.8, 9], ['tomb', 0.6, 0.9, 6], ['ghost', 0.6, 0.8, 8], ['pumpkin', 0.7, 1.1, 5]],
+    easter: [['bunny', 0.5, 1.2, 6], ['egg', 0.7, 1.5, 6], ['tulips', 0.7, 1, 5], ['basket', 0.6, 1.2, 5], ['egg', 0.7, 1.2, 7], ['tulips', 0.7, 1, 6], ['bunny', 0.5, 0.9, 8], ['egg', 0.7, 1.7, 8], ['tulips', 0.7, 1.1, 5.5], ['basket', 0.6, 1, 7], ['egg', 0.4, 0.5, 5]],
+    newyear: [['board', 1.9, 1, 7], ['bottle', 0.9, 1.8, 5.5], ['balloons', 0.5, 1, 5], ['mortar', 0.7, 1, 6], ['balloons', 0.5, 1, 7], ['mortar', 0.7, 1, 8]],
+    valentine: [['bigheart', 1.1, 1, 7], ['hballoon', 0.5, 1, 5], ['roses', 0.6, 1, 5.5], ['teddy', 0.5, 1.3, 6], ['hballoon', 0.5, 1, 7], ['roses', 0.6, 1, 6], ['hballoon', 0.5, 1, 9], ['teddy', 0.5, 0.9, 8]]
+  };
+  function place(g, id) {
+    g._swd = null; g._swId = id; if (!g.env || !g.env.spawns || g.spawnKey === 'chambers' || !ITEMS[id]) return; const sp = g.env.spawns[g.spawnKey]; if (!sp) return;
+    let sd = hash(id + (g.spawnKey || 'x')); const rnd = () => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
+    const C = []; for (const r of [4.5, 5.5, 6.5, 8, 9.5, 11, 12.5, 14, 16]) for (let k = 0; k < 28; k++) { const a = (k + rnd() * 0.7) / 28 * Math.PI * 2; C.push([sp.x + Math.cos(a) * r, sp.z + Math.sin(a) * r, r]); }
+    for (let i = C.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [C[i], C[j]] = [C[j], C[i]]; }
+    const placed = [], out = [];
+    for (const [kind, rad, sc, minR] of ITEMS[id]) {
+      for (const c of C) {
+        if (c[2] < minR || Math.abs(c[0]) > 55 || Math.abs(c[1]) > 55) continue; const R = rad * sc;
+        if (placed.some(p => Math.hypot(p[0] - c[0], p[1] - c[1]) < p[2] + R + 0.9)) continue;
+        if (g.boxHit(c[0], c[1], R + 0.5, 0.2)) continue; let gy = 0; try { gy = g.blood.surfaceAt(c[0], c[1], 40); } catch (e) { continue; } if (!(Math.abs(gy - (sp.y || 0)) < 0.5)) continue;
+        placed.push([c[0], c[1], R]); out.push({ kind, x: c[0], y: gy, z: c[1], yaw: Math.atan2(sp.x - c[0], sp.z - c[1]) + rnd() * 0.6 - 0.3, sc, v: (rnd() * 6) | 0, ph: rnd() * 6 }); break;
+      }
+    }
+    if (out.length < 3) { /* schmale/erhoehte Karten: kleine Deko naeher am Start */
+      const small = { halloween: ['pumpkin', 'pumpkin', 'ghost'], easter: ['egg', 'tulips', 'basket'], newyear: ['balloons', 'mortar', 'bottle'], valentine: ['hballoon', 'roses', 'teddy'] }[id];
+      for (const kind of small) for (let t = 0; t < 60; t++) { const a = rnd() * 6.283, r = 2.4 + rnd() * 3.2, x = sp.x + Math.cos(a) * r, z = sp.z + Math.sin(a) * r; if (placed.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.7)) continue; if (g.boxHit(x, z, 0.85, 0.2)) continue;
+        let gy = 0; try { gy = g.blood.surfaceAt(x, z, 40); } catch (e) { continue; } if (Math.abs(gy - (sp.y || 0)) > 0.3) continue; let ok = true; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let h2 = -99; try { h2 = g.blood.surfaceAt(x + dx * 0.9, z + dz * 0.9, 40); } catch (e) { } if (Math.abs(h2 - gy) > 0.3) ok = false; } if (!ok) continue;
+        placed.push([x, z, 0.6]); out.push({ kind, x, y: gy, z, yaw: rnd() * 6.28, sc: kind === 'bottle' ? 1.2 : 0.8, v: (rnd() * 6) | 0, ph: rnd() * 6 }); break; }
+    }
+    g._swd = out; g._swKey = id + g.spawnKey + ':' + g.env.boxes.length;
+  }
+  const mod = (x, y, z, yaw, s) => { const m = M4.id(); M4.trs(m, [x, y, z], [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)], s, s, s); return m; };
+
+  /* ---------- Silvester: echtes 3D-Feuerwerk ---------- */
+  const FWC = [[1, 0.8, 0.3], [1, 0.3, 0.45], [0.3, 0.8, 1], [0.5, 1, 0.5], [0.8, 0.5, 1], [1, 1, 1]];
+  function fireworks(g, dt) {
+    const st = g._fw || (g._fw = { t: 1.2, l: [] }); st.t -= dt; const sp = g.env && g.env.spawns && g.env.spawns[g.spawnKey]; if (!sp) return;
+    if (st.t <= 0) { st.t = rn(1.1, 2.4); const a = rn(0, 6.283), r = rn(7, 20), c = FWC[(Math.random() * FWC.length) | 0], base = (sp.y || 0); st.l.push({ x: sp.x + Math.cos(a) * r, z: sp.z + Math.sin(a) * r, y: base, top: base + rn(13, 24), c, v: rn(9, 13), kind: Math.random() < 0.3 ? 1 : 0 }); }
+    for (let i = st.l.length - 1; i >= 0; i--) {
+      const f = st.l[i]; f.y += f.v * dt; emit(g, f.x + rn(-.03, .03), f.y, f.z + rn(-.03, .03), rn(-.3, .3), rn(-1.5, -.5), rn(-.3, .3), 0.5, 0.16, 0.02, 1, 0.8, 0.4, 0.9, 1, 0, true);
+      if (f.y >= f.top) { st.l.splice(i, 1); const n = f.kind ? 90 : 70;
+        for (let q = 0; q < n; q++) { let vx, vy, vz; if (f.kind) { const a = q / n * 6.283, s = 7; vx = Math.cos(a) * s; vy = rn(-0.3, 0.3); vz = Math.sin(a) * s * 0.3; const ca = Math.cos(f.x), sa = Math.sin(f.z); [vx, vz] = [vx * 0.7 - vz * 0.7, vx * 0.7 + vz * 0.7]; }
+          else { const u = rn(-1, 1), a = rn(0, 6.283), s = rn(5, 8.5), w = Math.sqrt(1 - u * u); vx = Math.cos(a) * w * s; vy = u * s; vz = Math.sin(a) * w * s; }
+          const cc = Math.random() < 0.25 ? FWC[5] : f.c; emit(g, f.x, f.y, f.z, vx, vy, vz, rn(1.4, 2.3), 0.2, 0.03, cc[0], cc[1], cc[2], 1, 1.1, 3.4, true); }
+        try { g.fx.flash(V3(f.x, f.y, f.z), 30, f.c, 0.5); } catch (e) { } try { g.sfx.play('crack', { vol: 0.28, pitch: 0.5 }); } catch (e) { } }
+    }
+  }
+
+  /* ---------- Zeichnen ---------- */
+  const ac0 = Game.prototype.appendCostume;
+  Game.prototype.appendCostume = function (bd) {
+    const id = sid();
+    if (id && id !== 'xmas' && !this.thumbMode && this.gfx) {
+      try {
+        const g = this, t = performance.now() / 1000, dt = Math.min(0.05, Math.max(0, t - (g._swT || t))); g._swT = t;
+        if (g._swd === undefined || g._swId !== id || (g._swd && g._swKey !== id + g.spawnKey + ':' + g.env.boxes.length)) place(g, id);
+        const D = g._swd || [], one = (mesh, o, tint, y, yaw, s) => bd.push({ mesh, model: mod(o.x, o.y + (y || 0), o.z, yaw === undefined ? o.yaw : yaw, s === undefined ? o.sc : s), tint: tint || [1, 1, 1], gh: 0, mask: 0 });
+        for (const o of D) {
+          if (id === 'halloween') {
+            if (o.kind === 'pumpkin') { one(up(g, 'pk', pumpkin), o); const f = 0.75 + 0.25 * Math.sin(t * 9 + o.ph) * Math.sin(t * 5.3 + o.ph * 2); one(up(g, 'pkf', pumpkinFace), o, [3.2 * f, 1.5 * f, 0.25]); }
+            else if (o.kind === 'tomb') one(up(g, 'tb' + (o.v % 2), () => tomb(o.v % 2)), o);
+            else if (o.kind === 'dead') one(up(g, 'dt', deadTree), o);
+            else if (o.kind === 'ghost') one(up(g, 'gh', ghost), o, [1.5 + 0.4 * Math.sin(t * 2 + o.ph), 1.6, 1.9], 0.55 + 0.25 * Math.sin(t * 1.6 + o.ph), o.yaw + Math.sin(t * 0.8 + o.ph) * 0.4);
+            else if (o.kind === 'cauldron') { one(up(g, 'cd', cauldron), o); one(up(g, 'cb', cauldronBrew), o, [0.6 + 0.5 * Math.sin(t * 4 + o.ph), 2.2, 0.5]); if (Math.random() < dt * 7) emit(g, o.x + rn(-.25, .25), o.y + 0.85, o.z + rn(-.25, .25), rn(-.1, .1), rn(.5, 1.1), rn(-.1, .1), 1.2, 0.07, 0.2, 0.5, 1, 0.35, 0.6, 1, -0.2, true); }
+          } else if (id === 'easter') {
+            if (o.kind === 'egg') one(up(g, 'eg' + (o.v % 3), () => eggMesh(EGGP[o.v % 3].map(c => CC(c[0], c[1], c[2], 0.45)))), o);
+            else if (o.kind === 'bunny') one(up(g, 'bn', bunny), o, null, Math.max(0, Math.sin(t * 1.3 + o.ph * 3)) > 0.97 ? 0.15 : 0);
+            else if (o.kind === 'tulips') one(up(g, 'tu', tulips), o);
+            else if (o.kind === 'basket') one(up(g, 'bk', basket), o);
+          } else if (id === 'newyear') {
+            if (o.kind === 'board') { one(up(g, 'bd', board), o); const yr = (() => { const d = new Date(); return d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear(); })(), f = 0.85 + 0.15 * Math.sin(t * 4); one(up(g, 'dg' + yr, () => digits(String(yr))), o, [2.4 * f, 1.8 * f, 0.5 * f]); }
+            else if (o.kind === 'bottle') { one(up(g, 'bt', bottle), o); if (Math.random() < dt * 0.55) { g._swPop = 1; const px = o.x, py = o.y + 1.9 * o.sc, pz = o.z; g.sfx.play('crack', { vol: 0.35, pitch: 1.6 }); for (let i = 0; i < 40; i++) emit(g, px, py, pz, rn(-0.8, 0.8), rn(2, 5), rn(-0.8, 0.8), rn(0.7, 1.4), 0.07, 0.03, 1, 0.95, 0.7, 0.9, 1.2, 2.5, true); } }
+            else if (o.kind === 'balloons') { const cols = [[1.0, 0.8, 0.25], [0.85, 0.88, 0.95], [0.6, 0.35, 0.95], [1, 0.35, 0.5], [0.3, 0.8, 1]]; for (let i = 0; i < 5; i++) { const a = o.ph + i * 1.3; bd.push({ mesh: up(g, 'bl', balloon), model: mod(o.x + Math.cos(a) * 0.35, o.y + 0.04 * Math.sin(t * 1.5 + i), o.z + Math.sin(a) * 0.35, o.yaw + Math.sin(t * 0.7 + i) * 0.3, 0.8 + (i % 3) * 0.15), tint: cols[i], gh: 0, mask: 0 }); } }
+            else if (o.kind === 'mortar') one(up(g, 'mt', mortars), o);
+          } else if (id === 'valentine') {
+            if (o.kind === 'bigheart') { one(up(g, 'hp', heartPost), o); const f = 1 + 0.06 * Math.max(0, Math.sin(t * 5) * Math.sin(t * 2.5)); const m = mod(o.x, o.y + 1.65, o.z, o.yaw, f * 1.0); bd.push({ mesh: up(g, 'bh', () => heartVox(20, 0.82, 0.12)), model: m, tint: [2.5 * (0.8 + 0.2 * f), 0.35, 0.8], gh: 0, mask: 0 }); }
+            else if (o.kind === 'hballoon') { const cols = [[2.2, 0.3, 0.55], [2.4, 0.9, 1.1], [1.9, 0.2, 0.3]]; for (let i = 0; i < 3; i++) { const a = o.ph + i * 2.1, y = 1.9 + 0.12 * Math.sin(t * 1.3 + i * 2 + o.ph); bd.push({ mesh: up(g, 'hs', () => { const mb = new MB(); mbBox(mb, -0.006, 0, -0.006, 0.006, 1.9, 0.006, CC(235, 235, 240, 0.8)); return mb.finish(); }), model: mod(o.x + Math.cos(a) * 0.3, o.y, o.z + Math.sin(a) * 0.3, o.yaw, 1), tint: [1, 1, 1], gh: 0, mask: 0 });
+              bd.push({ mesh: up(g, 'hv', () => heartVox(9, 0.2, 0.05)), model: mod(o.x + Math.cos(a) * 0.3, o.y + y, o.z + Math.sin(a) * 0.3, o.yaw + Math.sin(t * 0.8 + i) * 0.5, 1), tint: cols[i], gh: 0, mask: 0 }); } }
+            else if (o.kind === 'roses') one(up(g, 'rs', roses), o);
+            else if (o.kind === 'teddy') one(up(g, 'td', teddy), o);
+          }
+        }
+        if (id === 'newyear') fireworks(g, dt);
+        // Muetze fuer den Dummy
+        const se = window.RLSeason, hat = se && se.active && se.active().hat, H = se && se.HATS && hat && se.HATS[hat];
+        if (H && this.dummy && this.boneV && this.set.look !== 0 && !this.xr3 && !this.menuOn && !this.surg) {
+          const M = meshesFor(g); if (M.hatId !== hat) { M.hatM = g.gfx.upload(H()); M.hatId = hat; }
+          const hi = HNAMES.indexOf('head'), B = this.boneV[hi]; if (B) { const loc = M4.id(), m = M4.id(); M4.trs(loc, [0, 1.74, 0.012], [0, 0, 0, 1], 1, 1, 1); M4.mul(m, B, loc); bd.push({ mesh: M.hatM, model: m, tint: [1, 1, 1], gh: 0, mask: 0 }); }
+        }
+      } catch (e) { if (!this._swErr) { this._swErr = 1; console.error('seasonworld', e); } }
+    }
+    return ac0.apply(this, arguments);
+  };
+  const bw0 = Game.prototype.buildWorld;
+  Game.prototype.buildWorld = function () { this._swd = undefined; this._fw = null; return bw0.apply(this, arguments); };
+
+  /* ---------- Stimmung (Farbe ueber dem Bild), Raender, Menue-Farben ---------- */
+  const svg = (s, w, h) => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + s + '</svg>') + '")';
+  const web = '<g fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.3"><path d="M0 0L230 0M0 0L205 95M0 0L150 150M0 0L95 205M0 0L0 230"/><path d="M58 0Q46 46 0 58M118 0Q92 92 0 118M178 0Q138 138 0 178M228 0Q180 180 0 228"/></g><g stroke="rgba(255,255,255,.7)" stroke-width="1"><path d="M115 0V70"/></g><g fill="#120a18"><ellipse cx="115" cy="78" rx="8" ry="9"/></g>';
+  const bunting = '<path d="M0 3Q60 16 120 3" stroke="#c9a6ff" stroke-width="2" fill="none"/><polygon points="6,5 36,8 21,40" fill="#ff8fb8"/><polygon points="44,8 74,9 59,40" fill="#ffe66d"/><polygon points="82,9 112,6 97,40" fill="#a6f0a0"/>';
+  const tinsel = '<path d="M0 6H60" stroke="#ffd46b" stroke-width="3"/><g fill="#ffd46b"><circle cx="8" cy="12" r="3"/><circle cx="26" cy="14" r="2.2"/><circle cx="44" cy="12" r="3"/></g><g fill="#ff6b8a"><circle cx="17" cy="13" r="2"/></g><g fill="#6bd5ff"><circle cx="35" cy="13" r="2"/></g><g fill="#fff"><path d="M54 3l1.6 4 4 1.6-4 1.6L54 14l-1.6-4-4-1.6 4-1.6z"/></g>';
+  const hearts = '<path d="M20 0V22M70 0V12" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M20 44c-14-10-18-18-12-24 5-5 10-2 12 2 2-4 7-7 12-2 6 6 2 14-12 24z" fill="#ff3d6e"/><path d="M70 30c-10-7-13-13-9-17 4-4 7-1 9 1 2-2 5-5 9-1 4 4 1 10-9 17z" fill="#ff9ab8"/>';
+  const st = document.createElement('style'); st.textContent =
+    '#seatm{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1s}body.se-xmas #seatm,body.se-halloween #seatm,body.se-easter #seatm,body.se-newyear #seatm,body.se-valentine #seatm{opacity:1}' +
+    'body.se-xmas #seatm{background:radial-gradient(ellipse at 50% 45%,rgba(235,240,255,.5) 40%,rgba(30,70,130,.55) 100%);mix-blend-mode:multiply}' +
+    'body.se-halloween #seatm{background:radial-gradient(ellipse at 50% 55%,rgba(255,150,70,.35) 15%,rgba(80,30,120,.55) 60%,rgba(40,6,70,.85) 100%);mix-blend-mode:multiply}' +
+    'body.se-easter #seatm{background:radial-gradient(ellipse at 50% 40%,rgba(255,250,210,.1) 30%,rgba(255,170,220,.12) 80%,rgba(160,120,255,.16) 100%);mix-blend-mode:screen}' +
+    'body.se-newyear #seatm{background:radial-gradient(ellipse at 50% 50%,rgba(150,130,200,.5) 30%,rgba(24,10,70,.75) 100%);mix-blend-mode:multiply}' +
+    'body.se-valentine #seatm{background:radial-gradient(ellipse at 50% 45%,rgba(255,80,130,.05) 30%,rgba(190,20,80,.34) 100%);mix-blend-mode:multiply}' +
+    'body.se-halloween::before,body.se-halloween::after{content:"";position:fixed;top:0;width:230px;height:230px;z-index:56;pointer-events:none;background:' + svg(web, 230, 230) + ' no-repeat;opacity:.8}' +
+    'body.se-halloween::before{left:0}body.se-halloween::after{right:0;transform:scaleX(-1)}' +
+    'body.se-easter::before{content:"";position:fixed;left:0;right:0;top:0;height:46px;z-index:56;pointer-events:none;background:' + svg(bunting, 120, 46) + ' repeat-x;transform-origin:top;animation:swsw 4s ease-in-out infinite alternate}@keyframes swsw{from{transform:skewX(-.8deg)}to{transform:skewX(.8deg)}}' +
+    'body.se-newyear::before{content:"";position:fixed;left:0;right:0;top:0;height:20px;z-index:56;pointer-events:none;background:' + svg(tinsel, 60, 20) + ' repeat-x;animation:swtw 1.4s ease-in-out infinite alternate}@keyframes swtw{from{opacity:.65}to{opacity:1}}' +
+    'body.se-valentine::before{content:"";position:fixed;left:0;right:0;top:0;height:60px;z-index:56;pointer-events:none;background:' + svg(hearts, 90, 60) + ' repeat-x;animation:swsw 3.2s ease-in-out infinite alternate}' +
+    'body.se-halloween .logo .lg2{color:#ff8a1f!important;text-shadow:0 0 26px rgba(255,120,0,.6)}body.se-easter .logo .lg2{color:#ff9ad0!important}body.se-newyear .logo .lg2{color:#ffd46b!important;text-shadow:0 0 26px rgba(255,210,90,.6)}body.se-valentine .logo .lg2{color:#ff5c8a!important;text-shadow:0 0 26px rgba(255,60,120,.55)}body.se-xmas .logo .lg2{color:#ff5a64!important;text-shadow:0 0 22px rgba(255,60,70,.5)}' +
+    'body.se-halloween #m-play{background:linear-gradient(180deg,#ffa23a,#e8570a)!important;box-shadow:0 8px 30px rgba(255,100,0,.5)!important}body.se-easter #m-play{background:linear-gradient(180deg,#ffb8e0,#c9a6ff)!important;box-shadow:0 8px 30px rgba(200,150,255,.45)!important}body.se-newyear #m-play{background:linear-gradient(180deg,#ffe58a,#e8a800)!important;box-shadow:0 8px 34px rgba(255,200,60,.55)!important}body.se-valentine #m-play{background:linear-gradient(180deg,#ff8fb0,#e8265e)!important;color:#fff!important;box-shadow:0 8px 30px rgba(255,40,100,.5)!important}body.se-xmas #m-play{background:linear-gradient(180deg,#ff6b73,#c4161f)!important;color:#fff!important;box-shadow:0 8px 30px rgba(220,40,50,.5)!important}';
+  document.head.appendChild(st);
+  const atm = document.createElement('div'); atm.id = 'seatm'; { const cv = document.querySelector('body > canvas'); if (cv) cv.after(atm); else document.body.insertBefore(atm, document.body.firstChild); }
+  window.RLSeasonWorld = { place: () => { const g = window.__game, i = sid(); if (g && i) place(g, i); } };
+}
+
+;
+/* ---- bloodplus.js: nasse Blutflecken auf Haut/Kleidung, die um jede Wunde wachsen, nachdunkeln und nach unten laufen (v2.6) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+{
+  const MM = {};
+  const up = (g, k, f) => { if (MM.gfx !== g.gfx) { for (const q in MM) delete MM[q]; MM.gfx = g.gfx; } return MM[k] || (MM[k] = g.gfx.upload(f())); };
+  const disc = () => { const mb = new MB(); sphereMesh(mb, 0, 0, 0, 1, 0.022, 1, CC(150, 8, 12, 0.22), 16); return mb.finish(); };
+  const hs = (k) => { let h = 2166136261; for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+  const bas = (p, X, Y, Z, sx, sy, sz) => { const m = M4.id(); m[0] = X[0] * sx; m[1] = X[1] * sx; m[2] = X[2] * sx; m[4] = Y[0] * sy; m[5] = Y[1] * sy; m[6] = Y[2] * sy; m[8] = Z[0] * sz; m[9] = Z[1] * sz; m[10] = Z[2] * sz; m[12] = p[0]; m[13] = p[1]; m[14] = p[2]; return m; };
+  const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const ac0 = Game.prototype.appendCostume;
+  Game.prototype.appendCostume = function (bd) {
+    try {
+      const bl = this.blood, lvl = bl && bl.level, now = performance.now() / 1000;
+      if (bl && lvl > 0 && bl.wounds && bl.wounds.length && this.gfx && !this.thumbMode && this.set.look !== 0 && !this.xr3) {
+        const P = [0, 0, 0], N = [0, 0, 0], D = up(this, 'd', disc);
+        for (const w of bl.wounds) {
+          if (!w.b || !w.b.l2w) continue; if (!w._t0) { w._t0 = now; w._h = hs(String(w.i) + w.l[0].toFixed(3) + w.l[1].toFixed(3) + w.l[2].toFixed(3)); }
+          const age = now - w._t0, k = Math.min(1, w.rate0 / 50), rmax = 0.032 + 0.1 * k * (lvl >= 3 ? 1.15 : 0.8), r = rmax * (1 - Math.exp(-age / 5)) + 0.008;
+          w.b.l2w(P, w.l); w.b.d2w(N, w.ln); const n = nrm(N), o = 0.011, c = [P[0] + n[0] * o, P[1] + n[1] * o, P[2] + n[2] * o];
+          let t1 = nrm(crs(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), t2 = crs(n, t1);
+          const dry = Math.min(1, age / 140), tint = [1.15 - 0.55 * dry, 1 - 0.55 * dry, 1 - 0.55 * dry];
+          const add = (ox, oz, s, sy) => { const q = [c[0] + t1[0] * ox + t2[0] * oz, c[1] + t1[1] * ox + t2[1] * oz, c[2] + t1[2] * ox + t2[2] * oz]; bd.push({ mesh: D, model: bas(q, t1, n, t2, s, sy || s, s), tint, gh: 0, mask: 0 }); };
+          const a1 = w._h * 6.28, a2 = a1 + 2.4;
+          add(0, 0, r); add(Math.cos(a1) * r * 0.55, Math.sin(a1) * r * 0.55, r * 0.62); add(Math.cos(a2) * r * 0.6, Math.sin(a2) * r * 0.6, r * 0.5);
+          // Rinnsal nach unten (Schwerkraft entlang der Oberflaeche)
+          const g1 = [0, -1, 0], dp = n[0] * g1[0] + n[1] * g1[1] + n[2] * g1[2], dd = [g1[0] - n[0] * dp, g1[1] - n[1] * dp, g1[2] - n[2] * dp], dl = Math.hypot(dd[0], dd[1], dd[2]);
+          if (dl > 0.35) {
+            const dn = [dd[0] / dl, dd[1] / dl, dd[2] / dl], tx = crs(dn, n), L = Math.min(0.42, age * 0.01 * (0.5 + k * 1.4)) * Math.min(1, dl * 1.4) + r * 0.4;
+            if (L > r * 0.7) { const q = [c[0] + dn[0] * L * 0.5, c[1] + dn[1] * L * 0.5, c[2] + dn[2] * L * 0.5]; bd.push({ mesh: D, model: bas(q, tx, n, dn, 0.0085 + 0.012 * k, 1, L * 0.5), tint, gh: 0, mask: 0 }); }
+          }
+        }
+      }
+    } catch (e) { if (!this._bpErr) { this._bpErr = 1; console.error('bloodplus', e); } }
+    return ac0.apply(this, arguments);
+  };
+}
 
 ;
 /* ---- chair.js: Elektrischer Stuhl mit AN/AUS und Watt-Regler (v2.3) ---- */
@@ -18662,6 +18967,28 @@ function anLong(mb, a, b, r, rEnd, col, seg) { anTube(mb, anLine(a, b, 6), [r * 
 function anVert(mb, c, w, h, d, col) { anBlob(mb, c, [w, h, d], col, 10, 5); anBlob(mb, [c[0], c[1] + h * 0.2, c[2] - d * 1.0], [w * 0.28, h * 0.9, d * 0.5], col, 6, 4); for (const s of [-1, 1]) anBlob(mb, [c[0] + s * w * 1.05, c[1], c[2] - d * 0.7], [w * 0.35, h * 0.35, d * 0.25], col, 6, 4); }
 
 /* ---- Knochen je Koerperteil: liefert MB-Daten ---- */
+/* Rippen: Punkte der Rippe i (0..11) auf der Seite s (+1 = links) */
+function anRibPts(i, s) {
+  const cz = 0.002, y0 = 1.43 - i * 0.0185, w = 0.7 + 0.3 * Math.sin((i + 1.6) / 13 * Math.PI), rx = 0.178 * w, rz = 0.1 * (0.78 + 0.22 * Math.sin((i + 1.5) / 13 * Math.PI)), pm = i < 7 ? 2.9 : i < 10 ? 2.55 : i < 11 ? 1.55 : 1.2, pts = [];
+  for (let k = 0; k <= 14; k++) { const ps = 0.16 + (pm - 0.16) * k / 14, e = ps / Math.PI; pts.push([s * (0.022 + Math.sin(ps) * rx), y0 - 0.026 * e - 0.014 * Math.sin(ps), -0.088 - Math.cos(ps) * rz * (ps < 1.3 ? 0.35 : 1) + (ps < 1.3 ? 0 : 0.03) + cz]); }
+  return pts;
+}
+/* Haut-Querschnitt des Oberkoerpers (aus dem Koerperprofil TK) und Einpassen: nichts darf aus dem Koerper ragen */
+function anTorso(y) {
+  if (y < TK[0][0] || y > TK[TK.length - 1][0]) return null; let i = 0; while (i < TK.length - 2 && TK[i + 1][0] < y) i++;
+  const A = TK[i], B = TK[i + 1], f = (y - A[0]) / ((B[0] - A[0]) || 1), L = (k) => A[k] + (B[k] - A[k]) * f; return [L(1), L(2), L(3), L(4)];
+}
+function anFit(P, K, T) {          // P: Float32Array x,y,z; T = {p,s,ry}: Organ-Lokalkoordinaten -> Ruhepose
+  const c = T ? Math.cos(T.ry) : 1, sn = T ? Math.sin(T.ry) : 0;
+  for (let i = 0; i < P.length; i += 3) {
+    let x = P[i], y = P[i + 1], z = P[i + 2];
+    if (T) { const sx = x * T.s, sy = y * T.s, sz = z * T.s; x = T.p[0] + sx * c + sz * sn; y = T.p[1] + sy; z = T.p[2] - sx * sn + sz * c; }
+    const t = anTorso(y); if (!t) continue;
+    const dx = x - t[2], dz = z - t[3], sh = false, qx = dx / (t[0] * K), qz = dz / (t[1] * K), q = Math.hypot(qx, qz); if (q <= 1) continue;
+    const nx = sh ? x : t[2] + dx / q, nz = t[3] + dz / q;
+    if (T) { const rx = nx - T.p[0], rz = nz - T.p[2]; P[i] = (rx * c - rz * sn) / T.s; P[i + 2] = (rx * sn + rz * c) / T.s; } else { P[i] = nx; P[i + 2] = nz; }
+  }
+}
 const AN_SKEL = {
   head() {
     const mb = new MB();
@@ -18692,22 +19019,32 @@ const AN_SKEL = {
     for (const s of [-1, 1]) anTube(mb, [[s * 0.03, 1.57, 0.0], [s * 0.032, 1.5, 0.0], [s * 0.035, 1.44, 0.008]], 0.0065, AN_RED, 6);   // Halsschlagader
     return mb.finish();
   },
-  chest() {
+  chest(R) {
     const mb = new MB();
     for (let i = 0; i < 12; i++) { const y = 1.432 - i * 0.0178; anVert(mb, [0, y, -0.088 - Math.sin(i / 11 * Math.PI) * 0.006], 0.0195 + i * 0.0006, 0.0078, 0.0165, AN_BONE); if (i) anBlob(mb, [0, y + 0.0092, -0.09], [0.015, 0.0028, 0.012], AN_DISC, 8, 3); }
-    const cz = 0.002;
     for (let i = 0; i < 12; i++) {
-      const y0 = 1.43 - i * 0.0185, w = 0.7 + 0.3 * Math.sin((i + 1.6) / 13 * Math.PI), rx = 0.178 * w, rz = 0.1 * (0.78 + 0.22 * Math.sin((i + 1.5) / 13 * Math.PI)), pm = i < 7 ? 2.9 : i < 10 ? 2.55 : i < 11 ? 1.55 : 1.2;
       for (const s of [-1, 1]) {
-        const pts = []; for (let k = 0; k <= 14; k++) { const ps = 0.16 + (pm - 0.16) * k / 14, e = ps / Math.PI; pts.push([s * (0.022 + Math.sin(ps) * rx), y0 - 0.026 * e - 0.014 * Math.sin(ps), -0.088 - Math.cos(ps) * rz * (ps < 1.3 ? 0.35 : 1) + (ps < 1.3 ? 0 : 0.03) + cz]); }
+        if (R && i < 10 && R(i, s)) continue;                 // gebrochene oder herausgefallene Rippen werden getrennt gezeichnet
+        const pts = anRibPts(i, s);
         anTube(mb, pts, 0.0052 - i * 0.00008, AN_BONE, 5);
         if (i < 10) { const l = pts[pts.length - 1]; anTube(mb, [l, [s * (Math.abs(l[0]) * 0.55 + 0.012), l[1] - 0.012 + (i > 6 ? 0.012 : 0), 0.104]], 0.0052, AN_CART, 5); }   // Rippenknorpel
       }
     }
     mbBox(mb, -0.018, 1.255, 0.103, 0.018, 1.395, 0.116, AN_BONE); mbBox(mb, -0.034, 1.395, 0.096, 0.034, 1.44, 0.108, AN_BONE); mbBox(mb, -0.008, 1.2, 0.106, 0.008, 1.255, 0.114, AN_CART);   // Brustbein
     for (const s of [-1, 1]) {
-      anTube(mb, [[s * 0.03, 1.437, 0.098], [s * 0.1, 1.447, 0.066], [s * 0.178, 1.435, 0.03]], 0.0075, AN_BONE, 6); anBlob(mb, [s * 0.18, 1.432, 0.028], [0.011, 0.01, 0.01], AN_BONE, 8, 5);   // Schluesselbein
-      anBlob(mb, [s * 0.125, 1.375, -0.1], [0.052, 0.06, 0.008], AN_BONE2, 10, 6, 0.18); anTube(mb, [[s * 0.1, 1.425, -0.105], [s * 0.178, 1.44, -0.06]], 0.0065, AN_BONE2, 5);          // Schulterblatt + Schulterhoehe
+      anTube(mb, [[s * 0.03, 1.415, 0.094], [s * 0.095, 1.424, 0.062], [s * 0.148, 1.408, 0.03]], 0.0075, AN_BONE, 6); anBlob(mb, [s * 0.15, 1.405, 0.028], [0.011, 0.01, 0.01], AN_BONE, 8, 5);   // Schluesselbein
+      anBlob(mb, [s * 0.125, 1.375, -0.1], [0.052, 0.06, 0.008], AN_BONE2, 10, 6, 0.18); anTube(mb, [[s * 0.1, 1.405, -0.098], [s * 0.15, 1.415, -0.06]], 0.0065, AN_BONE2, 5);          // Schulterblatt + Schulterhoehe
+    }
+    return mb.finish();
+  },
+  chestBroken(list) {
+    const mb = new MB(), RD = CC(150, 20, 24, 0.4);
+    for (const [i, s] of list) {
+      const pts = anRibPts(i, s), k = 8, rad = 0.0052 - i * 0.00008, d = [s * 0.007, -0.011, 0.016];
+      anTube(mb, pts.slice(0, k + 1), rad, AN_BONE, 5);
+      const q = pts.slice(k + 1).map(p => [p[0] + d[0], p[1] + d[1], p[2] + d[2]]); anTube(mb, q, rad, AN_BONE, 5);
+      const e = pts[k]; anBlob(mb, [e[0] + d[0] * 0.5, e[1] + d[1] * 0.5, e[2] + d[2] * 0.5], [0.0075, 0.0075, 0.0075], RD, 7, 5);
+      for (const sg of [-1, 1]) anTube(mb, [e, [e[0] + sg * 0.004, e[1] - 0.006, e[2] + 0.012 * sg], [e[0] + sg * 0.008, e[1] - 0.012, e[2] + 0.02 * sg]], [0.0042, 0.0006], AN_BONE, 4);
     }
     return mb.finish();
   },
@@ -18838,13 +19175,37 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
   Object.assign(DE, { 'X-RAY MODE': 'RÖNTGENMODUS', 'REMOVED': 'ENTNOMMEN', 'Skeleton': 'Skelett' });
   Object.assign(Game.prototype, {
     anatInit() {
-      if (this._an) return this._an; const A = this._an = { skel: [], org: {} };
-      for (const [bn, key, s] of AN_PARTS) { const f = AN_SKEL[key]; A.skel.push({ bi: AN_BI(bn), mesh: this.gfx.upload(f(s)) }); }
+      if (this._an) return this._an; const A = this._an = { skel: [], org: {}, ck: null };
+      for (const [bn, key, s] of AN_PARTS) {
+        if (key === 'chest') { A.skel.push({ bi: AN_BI(bn), bn, key, mesh: null }); continue; }
+        const d = AN_SKEL[key](s); if (bn === 'abdomen') anFit(d.pos, 0.8); else if (bn === 'pelvis') anFit(d.pos, 0.88);
+        const it = { bi: AN_BI(bn), bn, key, mesh: this.gfx.upload(d) };
+        if (/^(arm|farm|thigh|shank)$/.test(key)) { let y0 = 1e9, y1 = -1e9; for (let i = 1; i < d.pos.length; i += 3) { y0 = Math.min(y0, d.pos[i]); y1 = Math.max(y1, d.pos[i]); } const cy = (y0 + y1) / 2; let rr = 0, cx = 0, cz = 0, n = 0; for (let i = 0; i < d.pos.length; i += 3) if (Math.abs(d.pos[i + 1] - cy) < 0.03) { cx += d.pos[i]; cz += d.pos[i + 2]; n++; } if (n) { cx /= n; cz /= n; for (let i = 0; i < d.pos.length; i += 3) if (Math.abs(d.pos[i + 1] - cy) < 0.03) rr = Math.max(rr, Math.hypot(d.pos[i] - cx, d.pos[i + 2] - cz)); it.shard = { cx, cy, cz, rr: Math.max(0.012, rr) }; } }
+        A.skel.push(it);
+      }
       return A;
+    },
+    /* Brustkorb neu bauen, wenn Rippen brechen oder herausfallen */
+    anatChest() {
+      const A = this.anatInit(), R = this.ribs || {}, br = [], out = [];
+      for (let i = 0; i < 10; i++) for (const s of [-1, 1]) { const r = R[(s > 0 ? 'L' : 'R') + (i + 1)]; if (r) (r.out ? out : br).push(i + (s > 0 ? 'L' : 'R')); }
+      const key = br.join() + '|' + out.join(); if (A.ck === key) return A;
+      A.ck = key; const sk = A.skel.find(q => q.key === 'chest'), hasR = (i, s) => !!R[(s > 0 ? 'L' : 'R') + (i + 1)];
+      const d = AN_SKEL.chest(hasR); anFit(d.pos, 0.8); sk.mesh = this.gfx.upload(d);
+      const list = []; for (let i = 0; i < 10; i++) for (const s of [-1, 1]) { const r = R[(s > 0 ? 'L' : 'R') + (i + 1)]; if (r && !r.out) list.push([i, s]); }
+      if (list.length) { const d2 = AN_SKEL.chestBroken(list); anFit(d2.pos, 0.84); A.chestB = this.gfx.upload(d2); } else A.chestB = null;
+      A.brokenRibs = br.map(x => ({ i: parseInt(x), s: x.slice(-1) })); A.outRibs = out; return A;
+    },
+    anatShard(A, it) {
+      if (!it.shard) return null; if (it.shardM) return it.shardM; const c = it.shard, mb = new MB(), RD = CC(150, 20, 24, 0.4);
+      for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + 0.3, ca = Math.cos(a), sa = Math.sin(a), r = c.rr; anTube(mb, [[c.cx + ca * r * 0.7, c.cy - 0.014, c.cz + sa * r * 0.7], [c.cx + ca * r * 1.5, c.cy + 0.004 * (k % 2 ? 1 : -1), c.cz + sa * r * 1.5], [c.cx + ca * r * 2.1, c.cy + 0.02 * (k % 2 ? 1 : -1), c.cz + sa * r * 2.1]], [0.0045, 0.0008], AN_BONE, 4); }
+      anBlob(mb, [c.cx, c.cy, c.cz], [c.rr * 1.5, 0.007, c.rr * 1.5], RD, 10, 4); return (it.shardM = this.gfx.upload(mb.finish()));
     },
     anatOrgMesh(o) {
       const A = this.anatInit(); if (A.org[o.id]) return A.org[o.id];
-      const m = o.own ? this.gfx.upload(AN_OWN[o.k]()) : this.organMesh(o.k); return (A.org[o.id] = m);
+      let d; if (o.own) d = AN_OWN[o.k](); else d = organMeshData(o.k);
+      if (o.b === 'chest' || o.b === 'abdomen' || o.b === 'pelvis') anFit(d.pos, 0.74, o.own ? null : { p: o.p, s: o.s, ry: o.ry });
+      return (A.org[o.id] = this.gfx.upload(d));
     },
     anatRemoved(id) { const S = this.surg; return !!(S && S.rem && S.rem[id]); },
     /* Weltposition eines Organs (fuer Beschriftung / Entnahme) */
@@ -18856,8 +19217,14 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
     anatDraw(bd) {
       const xr = !!this.xr3; if (!this.boneV || this.thumbMode || this.menuOn || !this.dummy || this.set.look === 0) return;
       if (this.halves && !xr) return;
-      const A = this.anatInit();
-      for (const s of A.skel) { if (!this.boneV[s.bi]) continue; const m = M4.id(); for (let i = 0; i < 16; i++) m[i] = this.boneV[s.bi][i]; bd.push({ mesh: s.mesh, model: m, tint: [1, 1, 1], gh: 1, mask: 0 }); }
+      const A = this.anatChest(), F = this.fract || {}, pu = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * 7);
+      for (const s of A.skel) {
+        if (!this.boneV[s.bi] || !s.mesh) continue; const m = M4.id(); for (let i = 0; i < 16; i++) m[i] = this.boneV[s.bi][i];
+        const fr = s.key !== 'chest' && F[s.bn] && xr;
+        bd.push({ mesh: s.mesh, model: m, tint: fr ? [1.2 + 1.3 * pu, 0.5, 0.45] : [1, 1, 1], gh: 1, mask: 0 });
+        if (fr) { const sh = this.anatShard(A, s); if (sh) bd.push({ mesh: sh, model: m, tint: [1.6 + 1.4 * pu, 0.7, 0.6], gh: 1, mask: 0 }); }
+        if (s.key === 'chest' && A.chestB) bd.push({ mesh: A.chestB, model: m, tint: [1.2 + 1.5 * pu, 0.5, 0.45], gh: 1, mask: 0 });
+      }
       for (const o of AN_ORGANS) {
         if (this.anatRemoved(o.id)) continue;
         const bi = AN_BI(o.b), B = this.boneV[bi]; if (!B) continue; const mesh = this.anatOrgMesh(o), m = M4.id();
@@ -18875,7 +19242,13 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
     anatLabels(show) {
       let box = document.getElementById('xr3lb');
       if (!box) { box = document.createElement('div'); box.id = 'xr3lb'; box.innerHTML = '<svg></svg>'; document.body.appendChild(box); }
-      if (!show) { box.classList.remove('on'); return; }
+      let fr = document.getElementById('xr3fr'); if (!fr) { fr = document.createElement('div'); fr.id = 'xr3fr'; document.body.appendChild(fr); }
+      if (!show) { box.classList.remove('on'); fr.classList.remove('on'); return; }
+      { const de = (typeof T === 'function' && T('Lab') === 'Labor'), FN = { head: ['Schädel', 'Skull'], neck: ['Halswirbel', 'Neck vertebrae'], abdomen: ['Lendenwirbel', 'Lumbar spine'], pelvis: ['Becken', 'Pelvis'], uarm: ['Oberarm', 'Upper arm'], farm: ['Unterarm', 'Forearm'], hand: ['Hand', 'Hand'], thigh: ['Oberschenkel', 'Thigh'], shank: ['Schienbein', 'Shin'], foot: ['Fuß', 'Foot'] }, parts = [], F = this.fract || {};
+        for (const nm in F) { if (nm === 'chest') continue; const b = nm.replace(/[LR]$/, ''), sd = nm.slice(-1), f = FN[b]; if (f) parts.push(f[de ? 0 : 1] + (/[LR]$/.test(nm) && b !== nm ? (de ? (sd === 'L' ? ' links' : ' rechts') : (sd === 'L' ? ' left' : ' right')) : '')); }
+        const R = this.ribs || {}, rb = [], ro = []; for (const id in R) (R[id].out ? ro : rb).push(id); rb.sort(); ro.sort();
+        if (rb.length) parts.unshift((de ? 'Rippen ' : 'Ribs ') + rb.join(', ')); if (ro.length) parts.push((de ? 'Rippen herausgefallen: ' : 'Ribs fallen out: ') + ro.join(', '));
+        const t = parts.length ? '⚠ ' + (de ? 'Brüche: ' : 'Fractures: ') + parts.join(' · ') : (de ? 'Keine Brüche' : 'No fractures'); if (fr._t !== t) { fr._t = t; fr.textContent = t; } fr.classList.add('on'); fr.classList.toggle('bad', !!parts.length); }
       box.classList.add('on'); const g = this, cv = g.canvas || document.querySelector('canvas'), r = cv.getBoundingClientRect(), vp = g.gfx.vp, P = [0, 0, 0];
       const lang = (typeof T === 'function' && T('Lab') === 'Labor') ? 'de' : 'en', svg = box.firstChild;
       if (!box._els) box._els = {};
@@ -18914,6 +19287,7 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
   UI.prototype.xrayToggle = function () { const r = xt0.apply(this, arguments); const el = this.$('xr'); window.__game && window.__game.setXr3(!!(el && el.classList.contains('show'))); return r; };
   /* Overlay + Beschriftungen */
   const st = document.createElement('style'); st.textContent =
+    '#xr3fr{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:7;max-width:min(92vw,720px);padding:8px 14px;border-radius:12px;font:700 13px system-ui;background:rgba(10,30,60,.82);color:#bfe6ff;border:1px solid rgba(120,200,255,.35);pointer-events:none;opacity:0;transition:opacity .3s;text-align:center}#xr3fr.on{opacity:1}#xr3fr.bad{background:rgba(70,10,14,.86);color:#ffd0c8;border-color:rgba(255,90,80,.6)}' +
     '#xr3fx{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(20,60,110,0) 30%,rgba(6,24,60,.55) 100%),repeating-linear-gradient(0deg,rgba(120,200,255,.05) 0 1px,transparent 1px 4px)}#xr3fx.on{opacity:1}' +
     '#xr3lb{position:fixed;inset:0;z-index:8;pointer-events:none;display:none}#xr3lb.on{display:block}' +
     '#xr3lb svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#xr3lb line{stroke:rgba(127,212,255,.6);stroke-width:1}#xr3lb circle{fill:#7fd4ff}#xr3lb button{position:fixed;pointer-events:auto;border:1px solid rgba(127,212,255,.55);background:rgba(8,24,44,.72);color:#bfe8ff;border-radius:999px;padding:0 10px!important;height:22px!important;min-height:0!important;line-height:20px;font:600 11px system-ui,sans-serif;cursor:pointer;white-space:nowrap;backdrop-filter:blur(3px)}' +
@@ -19505,10 +19879,10 @@ Object.assign(ORG_R, { rib: 0.07, ribBroken: 0.06 });
 Object.assign(Game.prototype, {
   /* n Rippen brechen: rund um die Trefferhoehe (lv 1..10) auf der Treffer-Seite (sd 'L'/'R') */
   breakRibs(n, lv, sd, sev) {
-    const R = this.ribs || (this.ribs = {}); let cnt = 0;
+    const R = this.ribs || (this.ribs = {}); let cnt = 0; const newIds = [];
     for (let k = 0; k < n; k++) {
       let i = Math.max(1, Math.min(10, Math.round(lv + (k === 0 ? 0 : (Math.random() < 0.5 ? -1 : 1) * Math.ceil(k / 2)))));
-      const id = (Math.random() < 0.88 ? sd : (sd === 'L' ? 'R' : 'L')) + i; if (R[id]) continue; R[id] = { sev: sev || 0.8, t: this.realTime }; cnt++;
+      const id = (Math.random() < 0.88 ? sd : (sd === 'L' ? 'R' : 'L')) + i; if (R[id]) continue; R[id] = { sev: sev || 0.8, t: this.realTime }; newIds.push(id); cnt++;
     }
     if (!cnt) return 0;
     this.fracVer = (this.fracVer || 0) + 1; this.ribVer = (this.ribVer || 0) + 1;
@@ -19518,10 +19892,10 @@ Object.assign(Game.prototype, {
     const G = this.gorel;
     if (G && G.out && G.out.chest && G.holes && this.goreOk(false)) {                       // offene Brust: Bruchstuecke fallen heraus
       const h = G.holes.find(q => q.b === ch);
-      if (h) { const P = ch.l2w(V3(), V3(h.lp[0], h.lp[1], h.lp[2])), nw = qrot(V3(), ch.q, V3(h.nl[0], h.nl[1], h.nl[2])); for (let k = 0; k < Math.min(cnt, 3); k++) this.dropOrgan('ribBroken', P, [nw[0] * 1.6 + (Math.random() - 0.5), nw[1] * 1.6 + 1.2, nw[2] * 1.6 + (Math.random() - 0.5)], 9, 1); }
+      if (h) { const P = ch.l2w(V3(), V3(h.lp[0], h.lp[1], h.lp[2])), nw = qrot(V3(), ch.q, V3(h.nl[0], h.nl[1], h.nl[2])); for (let k = 0; k < Math.min(cnt, 3); k++) { this.dropOrgan('ribBroken', P, [nw[0] * 1.6 + (Math.random() - 0.5), nw[1] * 1.6 + 1.2, nw[2] * 1.6 + (Math.random() - 0.5)], 9, 1); if (R[newIds[k]]) R[newIds[k]].out = 1; } }
     }
     if (this.ui && this.ui.xrayPing) this.ui.xrayPing();
-    this._ribLast = { n: cnt, t: this.realTime };
+    this._ribLast = { n: cnt, t: this.realTime, ids: newIds };
     return cnt;
   },
   ribReset() { this.ribs = null; this._ribLast = null; this.ribVer = (this.ribVer || 0) + 1; }
@@ -19554,7 +19928,7 @@ Object.assign(Game.prototype, {
   const ob = Game.prototype.openBody;
   Game.prototype.openBody = function (part, b, sp) {
     const r = ob.apply(this, arguments);
-    if (part === 'chest' && this.goreOk(false)) { const G = this.goreInit(), h = G.holes[G.holes.length - 1]; if (h) { const P = b.l2w(V3(), V3(h.lp[0], h.lp[1], h.lp[2])), nw = qrot(V3(), b.q, V3(h.nl[0], h.nl[1], h.nl[2])); for (let k = 0; k < 2; k++) this.dropOrgan('ribBroken', P, [nw[0] * 1.8 + (Math.random() - 0.5) * 0.8, nw[1] * 1.8 + 1.3, nw[2] * 1.8 + (Math.random() - 0.5) * 0.8], 9, 1); this.breakRibs(2, 3 + Math.random() * 3, Math.random() < 0.5 ? 'L' : 'R', 0.9); } }
+    if (part === 'chest' && this.goreOk(false)) { const G = this.goreInit(), h = G.holes[G.holes.length - 1]; if (h) { const P = b.l2w(V3(), V3(h.lp[0], h.lp[1], h.lp[2])), nw = qrot(V3(), b.q, V3(h.nl[0], h.nl[1], h.nl[2])); for (let k = 0; k < 2; k++) this.dropOrgan('ribBroken', P, [nw[0] * 1.8 + (Math.random() - 0.5) * 0.8, nw[1] * 1.8 + 1.3, nw[2] * 1.8 + (Math.random() - 0.5) * 0.8], 9, 1); this.breakRibs(2, 3 + Math.random() * 3, Math.random() < 0.5 ? 'L' : 'R', 0.9); if (this._ribLast && this.ribs) for (const id of this._ribLast.ids.slice(0, 2)) if (this.ribs[id]) this.ribs[id].out = 1; } }
     return r;
   };
 }
@@ -19785,9 +20159,24 @@ Renderer.prototype.setFoliage = function (f) {
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.6';
 const APP_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAQAElEQVR4AYRZC5hcRZU+p+7t7nlkMs9MksmTIA95hIQ8CY8YEcHVT4UAifggAdkPcEFlESLuip+oq37rJ+KTdUEBEVB5C4IgQSAkPEMSCElmhlkC5DGTZDIzPd19+/ats/+puj0zUffbmu7//vXXqVN/1a263TNj6ho76pum1jdNG9c8A6+G1sMaWmeNb3sfXo0TjsSrqf3oxvajmyYe0zTx2OZJxzVNOq558my8WjrmtHSc0DplbkvH3NapJ7ZOObFt6rzWqfPaps332DZ1/oRpC4BQPKqOGBfZMmWu64skc5onn9Ay+YTmycfj5UY5tkmHe3/jhKMa248a33ZE44QjGloPH986q6HlsIaWmeOap+NV3wjbUwyzIWIGAoCEiyrkuEd2nJmJUbSVU0W5McY1OO50w04xhjQ85YiB7hWMqNxVEMLsIoHEbIyQaojhQxTViRk6qQ6q3BB5RowfYh5tI1TQSKow8oLjAoRjIMMY8ajOKVdnaIN7UslFBg4NBMMBBtJe2hhAYQSDs9EYh4bVK3TyuuiFCDWNwYUI4GKIDbOqzExEzIqUKmN1zx16Z8Ywwk1VYcaoqcIo0DFNIKwqot2lN6SNxnMmQi/PidCS6u4OgHuFkFob2St8KKcxqt479EGER8ZFo9UlqFYZRSm7Cvoya16HCqkCypggMSbhMzAK8gAZMZCB6GoICnQEAZUzKK4OscZoN45DP4SjAp0wgl6IXB2APszpHUQf5dqmo4J7pYoqGGZiBjIQkbAGBs6ExfVjGxcCNJCImI3qiFTOyr2iHcnBKKJVK9XIEc5OAZKBRi4LgTuZCBo7MESOMwp4FeEAlI2CImIM3gzdXRwY7QoFQUCVGOB86zVtBWWNTOcGzkijCjETAfyaplwF1RmFCK1smJiIqnXtWeVM+OG/U1I3Xh9FOHDhhtDf9YKCxM4xKwewUQWIGKNDwyyjmzHVXrgaIiA7gHvlOBWEXkSoEAprq+NOZUYd1RFk1l1EjB8iVBwYZaPxzDCABj82kBBoIDAa8IbikWDSEEM12qq60fkQMzQnsSKqEBCDiiHUfH42qKNGKIxAIigCoi9mVJhJGAUtxFABHjF7JgSowES4+FwemVXwXPG4oydfePZRP7jqhDWrj/3QkpkN9TVsAu2UZjAu3DhFu/KITswpZ9eqxiF5TkRVnrYSeUVRiDQjqAgD0URYe8iaEQITeWQ2iCRmKKxcQTnWEpvk65fN/s2ahu+sKHxq9s4rTtn961VDt/zrzNmzxiMSgUBiFGRArHEcVVadOEUd0Yk6olFg5Ceu6mMUr6domFNGRMy4G0D098goROA+BjrXZOmEacmKhXFNBrrB+8Zr5156+lB79iCV8hRXKCpycXBJw/Y7r2g5ZmYjs2HCWyO9V8zZpTREaKgigpghaAwTMytn16pca4QyyhlBRGMimJkI4qHIKNhLqk9vsWcel6xYUKnJ8OOvZ0sV7BBa/uGZn5g7RBGsx1RJMIEHnh86eLB897p88+Cb3zivJYdo3D34SseCJ0aNiFgVzU9EnHLG7SdyMcxExKwKaysq0IlTrmvtJY0g1mjUCcVzh8yqM5t5M+30VtnRa+5Yn3uxJxwswT1DXza/LRMPwPe/3dr7q8f7b3r4IKZx7Jp9r7xVBpnTsHfGlGYijQTo2jMx5oMKfLCWtNVdHBhCDDMRMacoUuVkRjkyEBmitA1XQnF9iJiImN0smT90TIJanHDvQEBM7Hoyc8O4mo7GCsXqdd9AfONDA9OacIbs9m+OXzDdYFa18dD7OzLGBOx7MQpGZMOGmBUJChPhYhTYc49QnC6McmgrM2HdtcEwq0vUiRDNRFWklJ87v1Io83FTbZSYYszMPi9awVkSS7HunCvPHLfpOxNmtfLHjwvGhfb849npCesaIRIzB+pw1Qwuj2GCPJpTa6TAhILVIK0QCqtPVARc3YNiDu6OgEJlv9tIe7LLSMwLZtmKNQ01cs+LmU3vBGw0CyIJbcxDw9GegyG2Cl7HTOTh4Xj/wfipN6LhfHoeIqrdtidhNsSs642euAJ1FyGHwRs1IlLEm6EQ44e0QqQXIofOIpHj7sGvlNgwM5GqGuBmhhqRKoZlWrNsfNs8sTUT6drDPaMQaSsR0Dzw7P5CZRyVK5t7ootvGdi8M978TnzRb6PX39E5PNvf8e7uQcQxwxnrHAgJMCIQilY0DasCQkSsd4yYofwjJHgg8q2kZSQLMX6ImJlQXNiKhfLk1mDnAf8UMqRT1LvGrL3IRa59ec9D29vJ5KaPt3evrv3SqcGXTjb3rOBp9XZ/07HffyKOYgvfSMq66pyi6wtdh1LOKODECAQwTiqR435NR3SYAIcTAtMQgzAX7evOuIs463i7vtsMlQwRQlwu6OCjyCgQrrul554d0xsaJ5CpoYqQBJRp6GuZ+8/3Bm/tKjBmizh1T849MTN6gcMGo1UrUIhZERenO+7cM3lXBJ/MDOfMQKiq67q6KjGjLrhgKgtnSd8gv73fr71GExqrI4ETEbPTiayVNb9675L7m3627Yj7BhbcuW/+Y3J8zZzx9/648bW7W3/+5dysSVgF5tSr55oOEhEBhVA0G7gyHuH6nCFyKIgEJXazIo+MpDi7gioyCmlPGVcjPfv51Z1+bkwo0IWYNYYZSBopNLElHFeHALzo6U0H//OBvmt+szfTXjzrLJraboloXI7OmMu3Xl5pqGV0YQxHxMxEYxDDkirEunO0UdBMCqi4Zcdt1VYijy4alDAhuPTzEy8Qcb7E+wZTl4L+BO5j0OjHgEIfObl2w51LNv/ulNvWjP/M6ZmWBkaZNSU4/4waGilJggfU1EZ77ollJoaMGHEXB5qNONWxRdjNgSCIAyFiHYtpBIXh2stoJSwJo03IIdqIHCXSCwkzNEW3BoQCQYg+cWrtL9YcHbR9IGhfuvTEKTesoJe/x3/4cnLpWdghiKq+8OUisZjDGUdGkNj5AxJSgJMfBBcI6SjaSoQGF4LRwX0rqXPfC/tHEAKF9A4oFQICSKOI8aNrn9ZAVUENrULnnFrz48vqeLiXkhIlEQ31URRTqTx3cvmcY4ZdVBWshXtKkjmTSrkQS6wuazJ09tLcHV9vfv6/Dv/4khyGgkHk96O4e67DsIJ3hBB3r3AlwgyFkAfZCDGGMCfXldJgYswPFWbSAnTRULRKnzuj9qZLahiOhw7QlpvptZ/SYC/cU1RWHCyQrSZC2uodyFIyd2LxlNnh9y/NvvTzuh9cnD3lw5/pmH3+Tdcuuuuq7NQ2+NNR4JkZO4IIrhTIF82osl4xQ4ZDQQgLuTvAjEYh9sGYmSjF8Min6LKjWeiSs2r+44IswX0pAj63cfDIK4snfYNvuJ83bLNJMaZiREOFNFHVPblddPPq6Ndf4nPm2zrcNHTXzIRPwCUz4rXXypVncKjPPB0dQ+ECDz4ESwfu0DsBFWdZMJDeAUQTOlXDtY0IAhEph471ELnqk7XfWJ6Bb13pKH7spfKFN6Mmuwf41ufDC24bd+IPmq9+qKGrs7qLnG91j6Oc2Lr8gE6vUFIcLtCmX9G2+6nnGSqUcnH0laWlv15ZXjTdYkQYJF1SdYk1VA4JCkHRVcd8nCk0ilH3EAizQYiithHa8HaNaBW57tyaq3FAq2v/4Avx5XeYGB9bCEQHh0MR37e19vr7s9oT70PvAA0O01CRClH+QPSH55JVN/Zf9r0tPTvdfNysptcU7105dNM/DbfUCeywWzWkURO4iDgjDlHVEYkYTyFl8E24kk5B2KHWq30uWpa9YpnBahNufRTfsy6+4m4T44Aykh8SjySvvlkux0Jo9XcABDMBxpWXX81fequZd0PNV/4QPr0jePSN4Iyf1f/wCVPJlwlzKETA5Yfln1vZe84RRex15wGArIpQ1BsJZgJJUQT7DnUY0QgS0ggRVISgExD8klN4xP1v11Wuvi/Apy90zYhM1sULPrlErI1iu3F7rDunUnGYjOC6jaU/vxlGFUTqzNG1XLE/XFf3wVvHP9dJcO92V6nJln560t7TpxQxBFx6Dwjm6j2RqkNiMowTDZ+YglcdajTe0AkXueMZPGEizOEXa5OvPBhaF5NmUQ7qPFVnsmGz/opT9Z24J6kFLm4dRKhLiXjQdOY9A+HKh9v+5YmmA/2xzgH3Oa4sbtOHgagH7HtEpifYCZoDbywDfkNDG4gw5kDCkNWTKo4KZvnTp5OLbrcrbuVv/jnEsF5HpPhVT+O9J0tC6zeXqu4tfI/wOU35jLG4Sz6Drg36YlwgyX1v1Z/84IzbOxsqwkOxuaenweXXqOpYyE3wA3OEor1wBlyjA3UvUNOMCKsqRI9s5Wd6/GwRUvWqycUBfI/qr74ZlUuJ8+13ETDBTHKBzG0a0ngcCU0vCnrf0FfHGijTtS+1z3tg+vwHp3UOhM4k8mvUCEfFccJM0N9oHY7d3JBGVcxBB9GMqniOGF1vhKcZESWqiABFC9qstWBR2R0DnF1/jkeQ6KQJQyKwLCgusV8LnxMcPmRvMTgY+SX1HlQnEt0jGItAxTcDDaoYGOgyahu4KurY5wWiEQhZc6GicciFFahWHEUr6oqvbi/rHXCfAFh75brqtLhtiDTU3TFMRBNpvCDbKPdjeZdoHR0XjjUS3iht9btCu7r5aU+E4z7oc1Bl6/romII1d4qCpP0hijoToAvCeDJxfPKJ42N8BVLfI/dBF4YWtBUnNiIQg2gkukEWzES0eD6rna9fntv47Yb1X6+f0abPSdUF3nyMnmbvgYiNezShDRmlyl0cZjm6Ktrq+mBU0vEIMeApWo0UwUyEjppo/3ildGSKVLHp2vs5kJaA7IbrzY8vrzvxfQE6VHMKCr5KfPQE8/svZNevyVx+kp2SKR1eF31hifZCmF4wBywnYVwdXleZbHoHRB04VQHzERT0qSL6iGCdkEkjwVERFBWggAGJFs1KHrgsac9G7utGdRdhYpgD0rlXsK//k7PtQ1eFj1yTXT7fZIx0NNGaj/Ar1/F/r7CndUQ0XNLP7HyR8oVaWxZ0d460N+aAi4hORKCSOwNuTuQckFPhB2GOg8I9KKLHcpJ0CkL4QV+RD7/f3n1hpd469/hWhxd8+xPs0mpOvIfVGeVLc1pKN50dv35Dw0tXJV9cVGrnEhwTfOProIv58+b4q4/rQos6xOjeA5BQQSagewo5xdeBWFTMT+BJw1yb44Ghn1/Zuuv2iZt+1Pr7q8d994Kai5cGpx3JkxstAlctTm5dEYVl776MT72HX0ncGagourweLBu4J7iE1/Y5DR/9Kp9+LZWE8gVd+3zh4P7Szevs4l/mPnV/djDS9UFH0SUAjPjBmMr1Dghi4FpEt73zKpKe3VRBhMjHFtYsnxcG5XhSTXzqYbJqkXzr43zPRfLKNbLz+vjbZze4D9Gy+75U/u7a8NIHax/dyuoe9wEW3Ov1/txpv6z/yZOVgf0lwgRmGf+QKQAACSVJREFUnUxY4nGtNOlYVF/tjq94NHvsLQ1fe7a2sx/eBIXUKryCAlHTHUECVFs4A2Akri4iyKaIsBFFUEGMGFvRnY3P+VI59YpNgt9jilE4byWd+TVafCHc47eCLzxcc9NLdTjZVz2SW/9OqHMgOlgObnyjefnaKV39/O21meN/UvfFhzNd995O3S/HLz5y22/Xn3ZX45kPNN21vSZKxvjB4OJX1iOcEDT4RBAIZglUtepb/Yq6R8Ah/C9bot8/k6dSTEUsM14ROfeKk49BVpo6u5SPL7iv/r7OGs0gMlCScx5smXznYZPvOvzoe2d+b3PLQAnD4fjYqEJ3b8ud/KMDp372tvdd8uTVzze+2e+/p6ArxsXocCUEJ4KCHQHEHEigAMTHCO6AMij/cN8L4nQbWQT0DyWX3V6Ycc3QGTeWLr8rvvEvyR9fq2x/rxIPl2ndXdSzMf/4rz92b+Nf38tZa9FR4JPwTkSLZrB4nhAqygU+RNC8fSBTKMOoiFeALsb5gTf/UkmnDj+4pM8PzJCM2qv20VXUCKTTNs2IjiOjgovNR/Lqu/Z3r8m3nuLV92VOuaVm+k0Ni6/bfPbnb1n0729s2Y9VRF8RWMMLfQUlnY8OXVWUIwA5rbeT9oIuI35EC0IkVXQy4hzConOLz4HqCfZ17Y+E7uLWwOet9kRv9FesriJJbG33gHlud9hXMtbCq77SUX2kViCKwD2JhRsRcRwIK6jogNBJUBzXESlVMBZVdeeHsJcggJOeAVDXR+vgf3NPJM2iGWHeGNw0GwaSCy3+htdQY5vrpKU+aW+QiQ1JR5PtaEqmNdupLcmMVjujTQ5ro+ktyUzw1mRGm53enOBfVR3NyZRmmTQ+wdeKtnrbUi+NtbahhupynA3IsOi3BQymtrwroKCMrnK11WANNKxa15kqFxlzH5hsNpS6rG1tyjXVxhPGSzvsNkpbfTJxvH7zwUfppMako9lOabLTWmRqczKjVdR3O8H0YW0yoy2Z2QalMqNNprXgv1XU0ZRMbaYO7YWZ2EmNyGnbG+zklmx7A7WOs831+Mukrc1wwHCvvpxPx9Ub7pxyc9Gy3OoPZPBatTR0GKxaGlx4WrBakVcvNRcvpUuW8UVLafWy8NOLSp89WT69xH56iaxcbD+1RFYsSs5fJOcuqJy3wC6fn5y7cAQr5y20582LVyxKViyqrFxkz19YOX+RLJ9f0Zh5DhcgXs5dmKxYLOcvtCtPIoStXBR95hTzuVPN506mVUvN6qX0+Q8GlywzFy8LVqmrzKql4UUfAGZWq/Os+dOm+LFNyZ82VR7bXFHcZFF9PEX500b72GZ57DX8o8A89Tr/5Q1Z+wb99U3z9FZ5dhvhta7TPL+DNnSa9V304ltmQyeQX+yml3r4hW56sSfY0MUbunlDF73QzS90QTdARAKhIH5DJ6/bIc938nPb7LM76OmtyTM7zNqt9NRWeXKLfWILPb4pgYdHNyaPb4a3ymMjbl+LYdjsG8r2DWX25YHZPmA+0zec61XM9ubDvuHs7oHMuwPZt/vrduyhrr1B9/5Md1/41v5sV1/YvS/b2Rt09WV27A129Ga37Q637c1s3RW+sTu75d3w9fey+K/UFsVw87uZze8GW3ZltrwXbt2tMdv2aPyO3sz2PWFnb3ZHb9jVl+3qDd/al9mx2/7PwXHgyN/dF+7sz+4aCHqH4SfTl0+xbyi7L5+Dc1OO8nF5OI7yFYdVXoij4Uq5CLESF60k5eJgOSoUS8XBfOHAYLG3v7DnQOmd3sLO3lLPnmJPb9S9q9i9p9S1u9S9N+pSDiy9tbfStTvq2hN17gLGnbtK3agiZg9ai117EV/s2YsMhbf3Fnf2FnbtL+7ZXzgwUDxwcKBUsaXicCUuwBKcxKXhShk+PebjaLgcDUExoydDz67W9J0+eXBKBL8zQLFJDJQRXVC01aKIxJUkTqRUtsVI8gU7VJKBYTtQlP7hpL9A/UP2YEHwOTgwLAeHk8GCDBWTQlmKJYu/IJUrNrFiq09VHcVaSWIRYTP6OwPjGLuzCx3PIlEnKhkR0brrT6pCUGfiuLVJmMlVyvgLh4hTxEUqFxQXCQXUt3qEglxWv9PgCk8WnBDk4kV1EauexDoZOq5AQVE/YpNyMcjkRHRyaANBHkVBQV9oGo9/tAVYYzaGmNmAH4LZ3LhKXIJExEyGhJkDh4aIOVX+juMLM1rZsCvk+N8i/sNLTOz6ekQ2YvbcYRKXstk6/jtX7Nwa1QMThNkwzAZhLgxrAgNeEwbAXGAyGdfZBAjKBGHWhJkgAwyCMINu/xhNiGZtDVLC6B+EXjHamlHUDEEQZAIoyhGcMWGY5syA61hsAjZhJlMbhLlAXdUAM/AZ5EIocJ7JmTjKl0s4E8ChuOww0mpcHrbWRoX+6unxp3y4EvlTVYij4eoJG8PjYXTElovLhTguVMpFrCJ4BdVyIY1Pz2VBIz33iBjkBJaGK2Wc1zwQBoRsDEvwFjmHKeYhlktDOAPYT7qr0h2GreX2ZZipRX8BV0XS/eq4A91/1VYcLlC3m9N41+pOAhqqme0ox852kdafh7+NFPGKQxjFXoBUzSPk+voYM8YZRiUfhxtnpWKrT540RsT3wSXNJfL/K0g5Op7VeEHBWA4BvhU4lqOXcy9iJakkNjYmIyMxmAI4YsQa4oANzm5gTEjsz3QYZmuTSpkNWnGo8JcZd9pYOY0gu1YgJDJEuAC1mYTQQQXowilHJDiQmD0SWhxnJcTMGJFYkb0TlYjZJmXsCGY4hFugYVbPUEyYqQnCXCaTC3Am9GTkcnWNmHQIjnMT+NMzBoNsgMMXZA3Qn+wqchAGesozKYZZDgITZvAKfEwma9DLo1c8BlnNGWYD454fGNePnqKeXbGVXG2j+kSrus3h+Y6XHmJsMpyGOBoqlwYx13JxoBwNlktDqkdVHD1DOD3pCYtL+Yp+IuppQ3CCk+cUcJwfJEziYgVnFzo+NaPRXji+1RjN4DieBPnYjxK5Z4nnHqN8VBqIo8FKJYoj9QmMIzjJ46aTL4JPNGZjMhhVbHWPun32f54B1+rgkPhUQUbNM2bfQ6nuXT1FaBVIyRg+Jk/a6p8NghisBe4kmDfs8X8BAAD//8bKDzsAAAAGSURBVAMAiGSaWUhIHYYAAAAASUVORK5CYII=';
 const APP_LOG = [
+  { v: '2.6', date: '01.12.2026', title: ['Skelett im Körper, gebrochene Rippen, mehr Blut-Realismus', 'Skeleton inside the body, broken ribs, more realistic blood'], items: [
+    ['Rippen, Brustbein, Schulterblätter und Organe sitzen jetzt komplett im Körper und ragen nirgends mehr heraus', 'Ribs, sternum, shoulder blades and organs now sit fully inside the body and no longer poke out'],
+    ['3D-Röntgen zeigt Brüche: gebrochene Rippen und Knochen leuchten rot und pulsieren, Arm-/Beinbrüche mit Splittern; unten steht eine Liste aller Brüche', '3D X-ray shows fractures: broken ribs and bones glow red and pulse, limb fractures with splinters; a list of all fractures is shown at the bottom'],
+    ['Herausgefallene Rippen fehlen im Brustkorb', 'Ribs that fell out are missing from the rib cage'],
+    ['Blut: nasse Flecken wachsen um jede Wunde, dunkeln nach und laufen als Rinnsal nach unten; Blutstränge sind durchgehend statt gepunktet', 'Blood: wet stains grow around every wound, darken over time and run downwards; blood streaks are continuous instead of dotted'],
+    ['Abstimmung: kleines Symbol oben rechts im Menü, öffnet die Abstimmung als Fenster – verdeckt nichts mehr', 'Poll: small chip at the top right of the menu that opens the vote as a window – no longer covers anything'],
+  ] },
+  { v: '2.5', date: '01.12.2026', title: ['Seasons deutlich schöner, Admin-Schalter klarer', 'Seasons much prettier, clearer admin switches'], items: [
+    ['Halloween: leuchtende Kürbisse, Grabsteine, kahle Bäume, schwebende Geister, brodelnder Kessel, Spinnweben am Rand und dunkle Stimmung', 'Halloween: glowing pumpkins, tombstones, bare trees, floating ghosts, bubbling cauldron, cobwebs at the edges and a dark mood'],
+    ['Ostern: bunte Eier, Hasen, Tulpen, Körbchen und eine Girlande am oberen Rand', 'Easter: coloured eggs, bunnies, tulips, baskets and bunting along the top'],
+    ['Silvester: echtes 3D-Feuerwerk am Himmel, leuchtende Jahreszahl, Sektflasche mit Knall, Luftballons und Mörser', 'New Year: real 3D fireworks in the sky, glowing year sign, popping champagne bottle, balloons and mortars'],
+    ['Valentinstag: großes leuchtendes Herz aus Blöcken, Herz-Ballons, Rosensträuße, Teddys und hängende Herzen', 'Valentine’s Day: giant glowing block heart, heart balloons, rose bouquets, teddies and hanging hearts'],
+    ['Jede Season hat eigene Stimmungsfarbe, Menü-Farben, Mütze/Hut für den Dummy und Deko nur auf freiem, ebenem Boden', 'Every season has its own mood colour, menu colours, a hat for the dummy and decorations only on free, level ground'],
+    ['Admin-Panel: Schalter zeigen jetzt AN/AUS, Karten- und Werkzeugsperre eindeutig (grün = offen), Season-Karten mit Vorschau und „läuft“-Markierung', 'Admin panel: switches now show ON/OFF, map and tool locks are unambiguous (green = open), season cards with preview and a “live” tag'],
+  ] },
   { v: '2.4', date: '01.12.2026', title: ['Medizin-Labor: Skelett, Röntgen, Operation, Giftspritze und Weihnachten', 'Medical lab: skeleton, X-ray, surgery, lethal injection and Christmas'], items: [
     ['Ganzes Skelett im Körper: Schädel mit Kiefer und Zähnen, Wirbelsäule, 12 Rippenpaare, Brustbein, Schlüsselbeine, Becken, Arm- und Beinknochen und Hände/Füße', 'Full skeleton inside the body: skull with jaw and teeth, spine, 12 pairs of ribs, sternum, collarbones, pelvis, arm and leg bones, hands and feet'],
     ['3D-Röntgenmodus (Röntgen-Taste): Haut wird durchsichtig, alle Organe sind sichtbar und beschriftet – Klick auf einen Namen wählt das Organ', '3D X-ray mode (X-ray button): skin turns transparent, all organs are visible and labelled – click a name to select the organ'],
