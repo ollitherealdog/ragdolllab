@@ -16743,7 +16743,7 @@ body.inmenu #devb{display:none!important}
     const m = { from: 'user', type: type || 'msg', text, ts: FB.TS }; if (cat) m.cat = cat; if (m.type === 'request') m.status = 'open';
     const id = await FB.push('tickets/' + tid + '/msgs', m);
     if (!id) return { ok: false, code: 'denied' };
-    lastSend = Date.now(); return { ok: true };
+    lastSend = Date.now(); try { window.dispatchEvent(new CustomEvent('rl-ticket', { detail: { kind, type: type || 'msg', cat: cat || '' } })); } catch (e) { } return { ok: true };
   }
   const SERR = c => c === 'empty' ? L('Bitte schreibe zuerst etwas.', 'Please write something first.') : c === 'offline' ? L('Dafür brauchst du eine Verbindung und musst angemeldet sein.', 'You need a connection and must be signed in for this.') : c === 'wait' ? L('Bitte kurz warten, bevor du noch eine Nachricht sendest.', 'Please wait a moment before sending another message.') : L('Konnte nicht gesendet werden.', 'Could not be sent.');
   const CAT = { idea: ['💡', 'Update-Wunsch', 'Update wish'], bug: ['🐞', 'Fehler', 'Bug'], other: ['✉️', 'Nachricht', 'Message'] };
@@ -18059,7 +18059,7 @@ function vexit(v, sc) {
         const G = this._xGift; if (G) bd.push({ mesh: T.pres[0], model: mod(G.p[0], G.p[1], G.p[2], G.yaw, 1.5), tint: [1, 1, 1], gh: 0, mask: 0 });
         // Muetze fuer den Dummy
         const se = window.RLSeason, H = se && se.HATS && se.HATS.santa;
-        if (H && this.dummy && this.boneV && this.boneV[4] !== undefined && this.set.look !== 0 && !this.xr3 && !this.menuOn && !this.surg) {
+        if (H && !window.RLShopHat && this.dummy && this.boneV && this.boneV[4] !== undefined && this.set.look !== 0 && !this.xr3 && !this.menuOn && !this.surg) {
           if (!M.hat || M.hatG !== this.gfx) { M.hat = this.gfx.upload(H()); M.hatG = this.gfx; }
           const hi = HNAMES.indexOf('head'), B = this.boneV[hi]; if (B) { const loc = M4.id(), m = M4.id(); M4.trs(loc, [0, 1.74, 0.012], [0, 0, 0, 1], 1, 1, 1); M4.mul(m, B, loc); bd.push({ mesh: M.hat, model: m, tint: [1, 1, 1], gh: 0, mask: 0 }); }
         }
@@ -18224,6 +18224,7 @@ body.inmenu #pocard.on.open{display:block}#pochip{display:none;position:fixed;to
     if (!uid) { R && R.u.toast(L('Zum Abstimmen bitte anmelden.', 'Please sign in to vote.')); return; }
     AP.votes[p.id + '_' + uid] = { poll: p.id, uid, opt: i }; poCard();                              // sofort sichtbar
     const ok = await FB.set('votes/' + p.id + '_' + uid, { poll: p.id, uid, opt: i, ts: FB.TS });
+    if (ok) { try { window.dispatchEvent(new CustomEvent('rl-vote', { detail: { poll: p.id } })); } catch (e) { } }
     if (!ok) R && R.u.toast(L('Stimme konnte nicht gespeichert werden.', 'Could not save your vote.'));
   }
   async function poSet(p) {
@@ -18613,7 +18614,7 @@ body.inmenu #pocard.on.open{display:block}#pochip{display:none;position:fixed;to
         if (id === 'newyear') fireworks(g, dt);
         // Muetze fuer den Dummy
         const se = window.RLSeason, hat = se && se.active && se.active().hat, H = se && se.HATS && hat && se.HATS[hat];
-        if (H && this.dummy && this.boneV && this.set.look !== 0 && !this.xr3 && !this.menuOn && !this.surg) {
+        if (H && !window.RLShopHat && this.dummy && this.boneV && this.set.look !== 0 && !this.xr3 && !this.menuOn && !this.surg) {
           const M = meshesFor(g); if (M.hatId !== hat) { M.hatM = g.gfx.upload(H()); M.hatId = hat; }
           const hi = HNAMES.indexOf('head'), B = this.boneV[hi]; if (B) { const loc = M4.id(), m = M4.id(); M4.trs(loc, [0, 1.74, 0.012], [0, 0, 0, 1], 1, 1, 1); M4.mul(m, B, loc); bd.push({ mesh: M.hatM, model: m, tint: [1, 1, 1], gh: 0, mask: 0 }); }
         }
@@ -20153,15 +20154,1153 @@ Renderer.prototype.setFoliage = function (f) {
 })();
 
 ;
+/* ---- wimg.js: Waffenbilder (v2.7) – rendert die echten 3D-Modelle per Software-Rasterizer in kleine Bilder ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+const WIMG = (() => {
+  const cache = {};
+  function eig(Cv) {                         // Hauptachsen einer 3x3-Kovarianz (Potenzmethode)
+    const mul = (M, v) => [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[6] * v[0] + M[7] * v[1] + M[8] * v[2]];
+    const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+    let v1 = nrm([0.7, 0.5, 0.3]); for (let i = 0; i < 60; i++) v1 = nrm(mul(Cv, v1));
+    const l1 = v1[0] * mul(Cv, v1)[0] + v1[1] * mul(Cv, v1)[1] + v1[2] * mul(Cv, v1)[2];
+    const D = Cv.slice(); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) D[r * 3 + c] -= l1 * v1[r] * v1[c];
+    let v2 = nrm([0.2, 0.9, 0.4]); for (let i = 0; i < 60; i++) { v2 = mul(D, v2); const d = v2[0] * v1[0] + v2[1] * v1[1] + v2[2] * v1[2]; v2 = nrm([v2[0] - d * v1[0], v2[1] - d * v1[1], v2[2] - d * v1[2]]); }
+    const v3 = [v1[1] * v2[2] - v1[2] * v2[1], v1[2] * v2[0] - v1[0] * v2[2], v1[0] * v2[1] - v1[1] * v2[0]];
+    return [v1, v2, v3];
+  }
+  /* m: Mesh {pos,nrm,col,mat,idx}; opt: {w,h,kind:'gun'|'blade'|'free', yaw, pitch, rot, boost, view:[e1,e2,e3]} -> Canvas */
+  function render(m, opt) {
+    opt = opt || {}; const OW = opt.w || 200, OH = opt.h || 112, SS = 2, W = OW * SS, H = OH * SS;
+    const P = m.pos, N = m.nrm, C = m.col, MT = m.mat, I = m.idx, nv = P.length / 3;
+    let mx = 0, my = 0, mz = 0; for (let i = 0; i < nv; i++) { mx += P[i * 3]; my += P[i * 3 + 1]; mz += P[i * 3 + 2]; } mx /= nv; my /= nv; mz /= nv;
+    const Cv = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < nv; i++) { const x = P[i * 3] - mx, y = P[i * 3 + 1] - my, z = P[i * 3 + 2] - mz; Cv[0] += x * x; Cv[1] += x * y; Cv[2] += x * z; Cv[4] += y * y; Cv[5] += y * z; Cv[8] += z * z; }
+    Cv[3] = Cv[1]; Cv[6] = Cv[2]; Cv[7] = Cv[5];
+    let [e1, e2, e3] = opt.view || eig(Cv);
+    const kind = opt.kind || 'gun';
+    // Vorzeichen: Gewehre: Muendung (weit vom Ursprung) rechts, +Z oben. Klingen: Spitze (Ursprung) rechts.
+    let far = 0, fs = 1; for (let i = 0; i < nv; i++) { const d = P[i * 3] * e1[0] + P[i * 3 + 1] * e1[1] + P[i * 3 + 2] * e1[2]; if (Math.abs(d) > far) { far = Math.abs(d); fs = d >= 0 ? 1 : -1; } }
+    if (!opt.view) {
+      const sr = kind === 'gun' ? fs : kind === 'blade' ? -fs : 1;
+      if (sr < 0) { e1 = [-e1[0], -e1[1], -e1[2]]; }
+      const upv = kind === 'gun' ? [0, 0, 1] : [0, 1, 0];
+      if (e2[0] * upv[0] + e2[1] * upv[1] + e2[2] * upv[2] < 0) e2 = [-e2[0], -e2[1], -e2[2]];
+      e3 = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    }
+    const yaw = opt.yaw == null ? 0.42 : opt.yaw, pit = opt.pitch == null ? 0.22 : opt.pitch, rot = opt.rot || 0;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), cr = Math.cos(rot), sr2 = Math.sin(rot);
+    const proj = (x, y, z) => {                   // Modell -> Ansicht (u rechts, v oben, w zum Betrachter)
+      let u = x * e1[0] + y * e1[1] + z * e1[2], v = x * e2[0] + y * e2[1] + z * e2[2], w = x * e3[0] + y * e3[1] + z * e3[2];
+      let u2 = u * cy + w * sy, w2 = -u * sy + w * cy; u = u2; w = w2;
+      let v2 = v * cp - w * sp, w3 = v * sp + w * cp; v = v2; w = w3;
+      if (rot) { const u3 = u * cr - v * sr2, v3 = u * sr2 + v * cr; u = u3; v = v3; }
+      return [u, v, w];
+    };
+    const X = new Float32Array(nv), Y = new Float32Array(nv), Z = new Float32Array(nv), NX = new Float32Array(nv), NY = new Float32Array(nv), NZ = new Float32Array(nv);
+    let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+    for (let i = 0; i < nv; i++) {
+      const p = proj(P[i * 3] - mx, P[i * 3 + 1] - my, P[i * 3 + 2] - mz); X[i] = p[0]; Y[i] = p[1]; Z[i] = p[2];
+      const q = proj(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); NX[i] = q[0]; NY[i] = q[1]; NZ[i] = q[2];
+      if (p[0] < u0) u0 = p[0]; if (p[0] > u1) u1 = p[0]; if (p[1] < v0) v0 = p[1]; if (p[1] > v1) v1 = p[1];
+    }
+    const pad = 0.1 * SS * 10, sc = Math.min((W - 2 * pad) / Math.max(1e-6, u1 - u0), (H - 2 * pad) / Math.max(1e-6, v1 - v0)), cx = (u0 + u1) / 2, cyy = (v0 + v1) / 2;
+    const SX = new Float32Array(nv), SY = new Float32Array(nv);
+    for (let i = 0; i < nv; i++) { SX[i] = W / 2 + (X[i] - cx) * sc; SY[i] = H / 2 - (Y[i] - cyy) * sc; }
+    const zb = new Float32Array(W * H).fill(-1e9), img = new Uint8ClampedArray(W * H * 4), boost = opt.boost || 1.9;
+    const Lx = -0.45, Ly = 0.65, Lz = 0.62, ll = Math.hypot(Lx, Ly, Lz), lx = Lx / ll, ly = Ly / ll, lz = Lz / ll;
+    const hx = lx, hy = ly, hz = lz + 1, hl = Math.hypot(hx, hy, hz), Hx = hx / hl, Hy = hy / hl, Hz = hz / hl;
+    for (let t = 0; t + 2 < I.length; t += 3) {
+      const a = I[t], b = I[t + 1], c = I[t + 2];
+      const ax = SX[a], ay = SY[a], bx = SX[b], by = SY[b], cxx = SX[c], cyy2 = SY[c];
+      const area = (bx - ax) * (cyy2 - ay) - (by - ay) * (cxx - ax); if (Math.abs(area) < 1e-6) continue;
+      const minx = Math.max(0, Math.floor(Math.min(ax, bx, cxx))), maxx = Math.min(W - 1, Math.ceil(Math.max(ax, bx, cxx)));
+      const miny = Math.max(0, Math.floor(Math.min(ay, by, cyy2))), maxy = Math.min(H - 1, Math.ceil(Math.max(ay, by, cyy2)));
+      const ia = 1 / area;
+      for (let py = miny; py <= maxy; py++) for (let px = minx; px <= maxx; px++) {
+        const qx = px + 0.5, qy = py + 0.5;
+        const w0 = ((bx - qx) * (cyy2 - qy) - (by - qy) * (cxx - qx)) * ia, w1 = ((cxx - qx) * (ay - qy) - (cyy2 - qy) * (ax - qx)) * ia, w2 = 1 - w0 - w1;
+        if (w0 < -0.001 || w1 < -0.001 || w2 < -0.001) continue;
+        const z = w0 * Z[a] + w1 * Z[b] + w2 * Z[c], k = py * W + px; if (z <= zb[k]) continue; zb[k] = z;
+        let nx = w0 * NX[a] + w1 * NX[b] + w2 * NX[c], ny = w0 * NY[a] + w1 * NY[b] + w2 * NY[c], nz = w0 * NZ[a] + w1 * NZ[b] + w2 * NZ[c];
+        const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        const cr0 = w0 * C[a * 3] + w1 * C[b * 3] + w2 * C[c * 3], cg0 = w0 * C[a * 3 + 1] + w1 * C[b * 3 + 1] + w2 * C[c * 3 + 1], cb0 = w0 * C[a * 3 + 2] + w1 * C[b * 3 + 2] + w2 * C[c * 3 + 2];
+        const rough = w0 * MT[a * 3] + w1 * MT[b * 3] + w2 * MT[c * 3], metal = w0 * MT[a * 3 + 1] + w1 * MT[b * 3 + 1] + w2 * MT[c * 3 + 1];
+        const dif = Math.max(0, nx * lx + ny * ly + nz * lz), hemi = 0.5 + 0.5 * ny, rim = Math.pow(1 - Math.max(0, nz), 2.4) * 0.28;
+        const spc = Math.pow(Math.max(0, nx * Hx + ny * Hy + nz * Hz), 8 + (1 - rough) * 40) * (0.15 + metal * 0.9) * (1 - rough * 0.6);
+        const lit = (0.32 + 0.35 * hemi + 0.85 * dif) * boost;
+        let r = cr0 * lit * (1 - metal * 0.35) + spc + rim * 0.5, gg = cg0 * lit * (1 - metal * 0.35) + spc + rim * 0.55, bb = cb0 * lit * (1 - metal * 0.35) + spc + rim * 0.65;
+        r = Math.pow(Math.min(1, Math.max(0, r)), 0.4545); gg = Math.pow(Math.min(1, Math.max(0, gg)), 0.4545); bb = Math.pow(Math.min(1, Math.max(0, bb)), 0.4545);
+        const o = k * 4; img[o] = r * 255; img[o + 1] = gg * 255; img[o + 2] = bb * 255; img[o + 3] = 255;
+      }
+    }
+    // Kontur
+    const out = new Uint8ClampedArray(img);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const o = (y * W + x) * 4; if (img[o + 3]) continue;
+      if (img[o + 7] || img[o - 1] || img[o + W * 4 + 3] || img[o - W * 4 + 3]) { out[o] = 8; out[o + 1] = 10; out[o + 2] = 14; out[o + 3] = 235; }
+    }
+    const big = document.createElement('canvas'); big.width = W; big.height = H; big.getContext('2d').putImageData(new ImageData(out, W, H), 0, 0);
+    const cv = document.createElement('canvas'); cv.width = OW; cv.height = OH; const cx2 = cv.getContext('2d'); cx2.imageSmoothingQuality = 'high'; cx2.drawImage(big, 0, 0, OW, OH);
+    return cv;
+  }
+  const KIND = { pistol: 'gun', rifle: 'gun', smg: 'gun', shotgun: 'gun', sniper: 'gun', axe: 'blade', katana: 'blade', knife: 'blade', spear: 'blade' };
+  const GV = [[0, -1, 0], [0, 0, 1], [-1, 0, 0]];
+  const OPT = { pistol: { view: GV }, rifle: { view: GV }, smg: { view: GV }, shotgun: { view: GV }, sniper: { view: GV }, axe: { rot: 0.5, yaw: 0.5, pitch: 0.2 }, katana: { rot: 0.38, yaw: 0.25, pitch: 0.15 }, knife: { rot: 0.42, yaw: 0.3 }, spear: { rot: 0.28, yaw: 0.2, pitch: 0.1 }, grenade: { kind: 'free', view: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: 0.5, pitch: 0.3 }, ball: { kind: 'free', view: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: 0.5, pitch: 0.3 } };
+  const SRC = {};                           // id -> () => Mesh   (erweiterbar: WIMG.src.id = fn)
+  function meshFor(id) {
+    if (SRC[id]) return SRC[id]();
+    if (id === 'pistol' || id === 'rifle' || id === 'smg' || id === 'shotgun' || id === 'sniper') return wpnMesh(id);
+    if (id === 'grenade' || id === 'ball') return pmGunMesh(id);
+    if (id === 'axe' || id === 'katana' || id === 'knife' || id === 'spear') return bladeMesh(id);
+    return null;
+  }
+  function url(id, w, h) {
+    const key = id + '|' + (w || 200); if (key in cache) return cache[key];
+    let u = null;
+    try { const m = meshFor(id); if (m) { const o = Object.assign({ kind: KIND[id] || 'gun', w: w || 200, h: h || Math.round((w || 200) * 0.56) }, OPT[id] || {}, (SRC.opt && SRC.opt[id]) || {}); u = render(m, o).toDataURL('image/png'); } } catch (e) { u = null; }
+    return cache[key] = u;
+  }
+  return { render, url, src: SRC, cache, KIND, OPT };
+})();
+
+;
+/* ---- wbar.js: neue Waffenleiste mit Waffenbildern, Mausrad-Auswahl und Waffenmenue (v2.7) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+{
+  Object.assign(DE, {
+    'Weapon menu': 'Waffenmenü', 'Weapons': 'Waffen', 'Equip': 'Ausrüsten', 'Shop': 'Shop', 'Close': 'Schließen', 'Scroll to switch weapon': 'Zum Wechseln scrollen',
+    'Action': 'Aktion', 'Weapon': 'Waffe', 'Pick a weapon – the wheel over the bar switches too.': 'Waffe wählen – das Mausrad über der Leiste wechselt auch.'
+  });
+  const css = document.createElement('style'); css.textContent = `
+#wbrow{display:flex;align-items:flex-end;gap:8px;max-width:100%;pointer-events:none}
+#wbmenu{pointer-events:auto;flex:0 0 auto;width:48px;height:62px;min-height:0;padding:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(180deg,rgba(40,46,62,.95),rgba(16,20,30,.95));border:1px solid rgba(255,255,255,.16);color:#dfe7f3;margin-bottom:6px}
+#wbmenu svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#wbmenu:hover{border-color:var(--acc);color:var(--acc)}
+#weapons{gap:8px;padding:14px 12px 8px;align-items:flex-end;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+#weapons .wb.wc{position:relative;width:98px;min-width:98px;padding:0 0 6px;border-radius:15px;background:linear-gradient(180deg,rgba(34,41,57,.94),rgba(13,17,25,.95));border:1px solid rgba(255,255,255,.12);filter:saturate(.7) brightness(.82);scroll-snap-align:center;transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s,border-color .18s,filter .18s;gap:0;overflow:visible}
+#weapons .wb.wc:hover{filter:saturate(.95) brightness(1);border-color:rgba(255,255,255,.3)}
+#weapons .wb.wc .wp{display:flex;align-items:center;justify-content:center;width:calc(100% - 10px);height:54px;margin:5px 5px 3px;border-radius:10px;background:radial-gradient(120% 120% at 30% 15%,#e9edf4 0,#aab3c4 60%,#7d879a 100%);box-shadow:inset 0 -8px 14px rgba(20,28,45,.28),inset 0 1px 0 rgba(255,255,255,.7);overflow:hidden}
+#weapons .wb.wc .wp img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,20,40,.35))}
+#weapons .wb.wc .wp.ic{background:radial-gradient(120% 120% at 30% 15%,#3a4663 0,#232b40 70%,#171d2d 100%);color:#cfe0ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#weapons .wb.wc .wp.ic.act{background:radial-gradient(120% 120% at 30% 15%,#5a3d3a 0,#34252a 70%,#241a20 100%);color:#ffd9c9}
+#weapons .wb.wc .wp.ic svg{width:60%;height:84%}
+#weapons .wb.wc b{display:block;font-size:11.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px;color:#e5ebf6}
+#weapons .wb.wc .wk{position:absolute;left:-4px;top:-8px;min-width:19px;height:19px;border-radius:7px;background:#0b0e14;border:1px solid rgba(255,255,255,.28);color:#cfd8e8;font:800 10.5px/17px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#weapons .wb.wc small.touch{display:none}
+#weapons .wb.wc.on{transform:translateY(-9px) scale(1.12);z-index:2;filter:none;border-color:var(--acc);box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1px rgba(255,201,40,.5) inset,0 0 26px rgba(255,201,40,.3)}
+#weapons .wb.wc.on b{color:var(--acc)}
+#weapons .wb.wc.on .wk{background:var(--acc);color:#14100a;border-color:#fff3c4}
+#weapons .wb.wc.flash{animation:wbf .5s}
+body.cining #wbrow,body.intro #wbrow{display:none}
+#wmenu-back{position:fixed;inset:0;z-index:40;background:rgba(4,6,12,.62);backdrop-filter:blur(3px);display:none}
+#wmenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%) scale(.97);z-index:41;width:min(94vw,700px);max-height:min(86vh,640px);display:flex;flex-direction:column;border-radius:20px;background:linear-gradient(180deg,rgba(24,30,44,.98),rgba(10,13,20,.98));border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+body.wm-open #wmenu{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+body.wm-open #wmenu-back{display:block}
+#wmenu header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;font-weight:800;font-size:16px;letter-spacing:.02em}
+#wmenu header small{color:var(--dim);font-weight:500;font-size:11.5px;flex:1}
+#wmenu header button{min-height:32px;padding:5px 12px;font-size:12px}
+#wmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:6px 16px 18px;overflow:auto}
+.wmc{position:relative;text-align:left;padding:0 0 9px;border-radius:15px;background:linear-gradient(180deg,rgba(34,41,57,.95),rgba(15,19,28,.95));border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden}
+.wmc .wp{height:78px;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 30% 15%,#e9edf4 0,#aab3c4 60%,#7d879a 100%);box-shadow:inset 0 -10px 16px rgba(20,28,45,.28)}
+.wmc .wp img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,20,40,.4))}
+.wmc .wp.ic{background:radial-gradient(120% 120% at 30% 15%,#3a4663 0,#232b40 70%,#171d2d 100%);color:#cfe0ff}
+.wmc .wp.ic.act{background:radial-gradient(120% 120% at 30% 15%,#5a3d3a 0,#34252a 70%,#241a20 100%);color:#ffd9c9}
+.wmc .wp.ic svg{width:44px;height:44px}
+.wmc b{padding:3px 10px 0;font-size:13px}.wmc p{margin:0;padding:0 10px;font-size:10.5px;line-height:1.3;color:var(--dim);min-height:27px}
+.wmc u{position:absolute;right:7px;top:7px;font-size:9px;text-decoration:none;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:99px;background:rgba(8,10,16,.72);color:#cfd8e8}
+.wmc .wk{position:absolute;left:7px;top:7px;min-width:19px;height:19px;border-radius:7px;background:#0b0e14;border:1px solid rgba(255,255,255,.28);color:#cfd8e8;font:800 10.5px/17px system-ui,sans-serif;text-align:center}
+.wmc.on{border-color:var(--acc);box-shadow:0 0 0 1px rgba(255,201,40,.5) inset,0 0 22px rgba(255,201,40,.22)}
+.wmc:hover{border-color:rgba(255,255,255,.4)}
+@media (max-height:520px) and (orientation:landscape){
+ #wbrow{flex-direction:column;align-items:flex-start}#wbmenu{width:48px;height:34px;flex-direction:row;margin:0}#wbmenu span{display:none}
+ #weapons{padding:8px 6px;-webkit-mask-image:none;mask-image:none}
+ #weapons .wb.wc{width:70px;min-width:70px;padding-bottom:4px}#weapons .wb.wc .wp{height:34px;margin:4px 4px 2px}#weapons .wb.wc b{font-size:10px;max-width:64px}
+ #weapons .wb.wc.on{transform:translateX(6px) scale(1.06)}
+}
+@media (max-width:620px){#weapons .wb.wc{width:84px;min-width:84px}#weapons .wb.wc .wp{height:46px}#weapons .wb.wc b{font-size:10.5px;max-width:78px}#wbmenu{height:54px;width:42px}}
+`; document.head.appendChild(css);
+
+  const MENU_ICON = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>';
+  const pic = (id, big) => { const u = WIMG.url(id, big ? 300 : 220); return u ? '<span class="wp"><img alt="" draggable="false" src="' + u + '"></span>' : '<span class="wp ic' + (WEAPONS[id] && WEAPONS[id].act ? ' act' : '') + '">' + ico(id) + '</span>'; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const key = (i) => String((i + 1) % 10);
+
+  UI.prototype.buildWeapons = function () {
+    const el = this.$('weapons'); el.innerHTML = '';
+    WEAPON_ORDER.forEach((id, i) => {
+      const W = WEAPONS[id], b = document.createElement('button'); b.className = 'wb wc'; b.dataset.id = id; b.title = T(W.info || '');
+      b.innerHTML = '<i class="wk">' + key(i) + '</i>' + pic(id) + '<b>' + esc(T(W.name)) + '</b>';
+      b.addEventListener('click', () => { this.g.sfx.unlock(); this.g.setWeapon(id); });
+      el.appendChild(b);
+    });
+    this.syncWeapon();
+  };
+  UI.prototype.syncWeapon = function () {
+    const el = this.$('weapons'), w = this.g.weapon; let on = null;
+    for (const b of el.children) { const o = b.dataset.id === w; b.classList.toggle('on', o); if (o) on = b; }
+    if (on) { const l = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; if (el.scrollWidth > el.clientWidth + 2 && Math.abs(el.scrollLeft - l) > 4 && el.clientWidth > 0) { try { el.scrollTo({ left: l, behavior: 'smooth' }); } catch (e) { el.scrollLeft = l; } } }
+  };
+
+  function cycle(g, dir) {
+    const L = WEAPON_ORDER.filter(id => WEAPONS[id] && !WEAPONS[id].act); if (!L.length) return;
+    let i = L.indexOf(g.weapon); i = i < 0 ? 0 : (i + dir + L.length) % L.length; g.sfx.unlock(); g.setWeapon(L[i]);
+  }
+  function mount(g) {
+    const ui = g.ui, el = ui.$('weapons'); if (!el || el.parentNode.id === 'wbrow') return;
+    const row = document.createElement('div'); row.id = 'wbrow'; el.parentNode.insertBefore(row, el);
+    const mb = document.createElement('button'); mb.id = 'wbmenu'; mb.title = T('Weapon menu'); mb.innerHTML = MENU_ICON + '<span>' + T('Weapons') + '</span>'; row.appendChild(mb); row.appendChild(el);
+    mb.addEventListener('click', () => { g.sfx.unlock(); open(g); });
+    const back = document.createElement('div'); back.id = 'wmenu-back'; back.addEventListener('click', () => close()); document.body.appendChild(back);
+    const m = document.createElement('div'); m.id = 'wmenu'; document.body.appendChild(m);
+    row.addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); const now = performance.now(); if (now - (mount.t || 0) < 90) return; mount.t = now; const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (d) cycle(g, d > 0 ? 1 : -1); }, { passive: false, capture: true });
+    addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('wm-open') && e.key === 'Escape') { close(); e.stopImmediatePropagation(); return; }
+      const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.key === ']') cycle(g, 1); else if (e.key === '[') cycle(g, -1);
+    }, true);
+    ui.buildWeapons();
+  }
+  function close() { document.body.classList.remove('wm-open'); }
+  function open(g) {
+    const m = document.getElementById('wmenu'); let h = '';
+    h += '<header><span>' + T('Weapon menu') + '</span><small>' + T('Pick a weapon – the wheel over the bar switches too.') + '</small>';
+    h += '<button id="wm-eq">' + T('Equip') + '</button>' + (window.RLShop ? '<button id="wm-shop" class="on">' + T('Shop') + '</button>' : '') + '<button id="wm-x">' + T('Close') + '</button></header><div id="wmgrid">';
+    WEAPON_ORDER.forEach((id, i) => {
+      const W = WEAPONS[id];
+      h += '<button class="wmc' + (g.weapon === id ? ' on' : '') + '" data-id="' + id + '"><i class="wk">' + key(i) + '</i><u>' + T(W.act ? 'Action' : 'Weapon') + '</u>' + pic(id, true) + '<b>' + esc(T(W.name)) + '</b><p>' + esc(T(W.info || '')) + '</p></button>';
+    });
+    m.innerHTML = h + '</div>';
+    m.querySelector('#wm-x').onclick = close;
+    m.querySelector('#wm-eq').onclick = () => { close(); if (g.sbx) g.sbx.toggle(true); };
+    const sh = m.querySelector('#wm-shop'); if (sh) sh.onclick = () => { close(); RLShop.open(); };
+    for (const b of m.querySelectorAll('.wmc')) b.onclick = () => { g.sfx.unlock(); g.setWeapon(b.dataset.id); if (!(WEAPONS[b.dataset.id] || {}).act) close(); else { for (const c of m.querySelectorAll('.wmc')) c.classList.toggle('on', c.dataset.id === g.weapon); } };
+    document.body.classList.add('wm-open');
+  }
+  window.RLWbar = { open: (g) => open(g || window.__game), close, cycle };
+  // Start: sobald das Spiel und die UI stehen
+  const tryMount = () => { const g = window.__game; if (g && g.ui && g.ui.$ && g.ui.$('weapons')) { mount(g); return true; } return false; };
+  if (!tryMount()) { let n = 0; const iv = setInterval(() => { if (tryMount() || ++n > 400) clearInterval(iv); }, 150); }
+}
+
+;
+/* ---- shopitems.js: Shop-Katalog + Meshes fuer Kleidung, Huete, Accessoires, Sticker (v2.7) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+const SHOPI = (() => {
+  const HP = [0, 1.74, 0.012];                       // Hut-Position am Kopf (wie Season-Huete)
+  const col = {
+    red: CC(200, 24, 32, 0.7), dred: CC(140, 14, 24, 0.7), wht: CC(244, 244, 246, 0.9), blk: CC(22, 22, 26, 0.5), grey: CC(120, 126, 136, 0.35, 0.7), steel: CC(176, 182, 192, 0.25, 0.9),
+    gold: CC(240, 190, 40, 0.25, 0.9), brown: CC(112, 70, 36, 0.7), dbrown: CC(78, 46, 24, 0.75), green: CC(26, 140, 62, 0.7), dgreen: CC(14, 90, 44, 0.7), blue: CC(40, 90, 210, 0.6),
+    orange: CC(255, 128, 20, 0.6), pink: CC(255, 120, 170, 0.6), yel: CC(255, 224, 60, 0.5), purple: CC(120, 50, 170, 0.6), glass: CC(30, 40, 54, 0.1, 0.8), skin: CC(236, 190, 150, 0.7),
+    cream: CC(244, 226, 196, 0.8), carrot: CC(255, 120, 20, 0.6), snow: CC(246, 250, 255, 0.9), lblue: CC(150, 200, 255, 0.4, 0.2), nose: CC(230, 20, 30, 0.4)
+  };
+  const L = (mb, keys, c, seg) => mbLathe(mb, keys, seg || 20, c);
+  const S = (mb, x, y, z, rx, ry, rz, c, seg) => sphereMesh(mb, x, y, z, rx, ry, rz, c, seg || 10);
+  const ring = (mb, y, y2, rx, rz, c, ox, oz) => L(mb, [[y, rx, rz, ox || 0, oz || 0], [y2, rx, rz, ox || 0, oz || 0]], c, 20);
+  const TRI = (v) => (...a) => v(...a);
+  /* ---------- Meshes (jede Funktion liefert MB-Daten) ---------- */
+  const MESH = {
+    tophat() { const mb = new MB(); L(mb, [[0, .17, .17], [.014, .17, .17]], col.blk); L(mb, [[.01, .098, .104], [.17, .092, .098], [.175, .088, .094]], col.blk); ring(mb, .012, .05, .1, .106, col.red); return mb.finish(); },
+    cowboy() { const mb = new MB(); L(mb, [[-.004, .23, .2], [.01, .21, .18], [.03, .17, .15]], col.brown, 22); L(mb, [[.01, .112, .12], [.09, .1, .11], [.125, .076, .09], [.135, .06, .07]], col.brown); ring(mb, .014, .04, .114, .122, col.dbrown); return mb.finish(); },
+    crown() { const mb = new MB(); ring(mb, .0, .06, .118, .126, col.gold); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832, x = Math.sin(a) * .118, z = Math.cos(a) * .126; mbBox(mb, x - .014, .06, z - .014, x + .014, .13, z + .014, col.gold); S(mb, x, .135, z, .02, .02, .02, i % 2 ? col.red : col.blue, 8); } return mb.finish(); },
+    pirate() { const mb = new MB(); L(mb, [[0, .13, .13], [.08, .105, .11], [.12, .06, .07], [.125, .0, .0]], col.blk); L(mb, [[-.01, .24, .1], [.012, .24, .1]], col.blk, 22); ring(mb, .0, .018, .131, .131, col.gold); mbBox(mb, -.03, .04, .122, .03, .09, .132, col.wht); mbBox(mb, -.022, .05, .13, -.008, .064, .134, col.blk); mbBox(mb, .008, .05, .13, .022, .064, .134, col.blk); return mb.finish(); },
+    chef() { const mb = new MB(); ring(mb, 0, .06, .117, .124, col.wht); S(mb, 0, .12, 0, .13, .08, .135, col.wht, 12); S(mb, .07, .14, .03, .07, .07, .07, col.wht); S(mb, -.07, .14, .03, .07, .07, .07, col.wht); S(mb, 0, .17, -.03, .08, .07, .08, col.wht); return mb.finish(); },
+    halo() { const mb = new MB(); const em = CC(255, 230, 120, 0.2, 0.9); ring(mb, .12, .134, .12, .125, em); ring(mb, .134, .14, .1, .105, em); return mb.finish(); },
+    antlers() { const mb = new MB(); for (const s of [-1, 1]) { anTube(mb, [[s * .07, .02, -.01], [s * .11, .1, -.02], [s * .16, .19, -.03], [s * .17, .26, -.03]], [.014, .012, .011, .008], col.dbrown, 6); anTube(mb, [[s * .12, .11, -.02], [s * .07, .17, 0], [s * .06, .22, .0]], [.01, .008, .006], col.dbrown, 5); anTube(mb, [[s * .155, .185, -.03], [s * .215, .22, -.03]], [.009, .006], col.dbrown, 5); } return mb.finish(); },
+    helmet() { const mb = new MB(); L(mb, [[-.07, .115, .12], [.0, .124, .13], [.07, .12, .126], [.13, .09, .095], [.16, .03, .035]], col.steel); mbBox(mb, -.012, .0, .12, .012, .15, .14, col.steel); mbBox(mb, -.075, .005, .11, .075, .028, .136, col.glass); S(mb, 0, .17, -.02, .018, .05, .03, col.red, 8); return mb.finish(); },
+    ninjaband() { const mb = new MB(); ring(mb, .0, .035, .116, .122, col.red); mbBox(mb, -.016, -.03, -.19, .016, .0, -.12, col.red); mbBox(mb, .03, -.05, -.2, .06, -.01, -.13, col.red); return mb.finish(); },
+    ninjamask() { const mb = new MB(); L(mb, [[-.115, .086, .092, 0, .008], [-.05, .102, .112, 0, .01], [-.01, .11, .118, 0, .008]], col.blk); return mb.finish(); },
+    shades() { const mb = new MB(); mbBox(mb, -.095, -.03, .108, -.012, .0, .124, col.blk); mbBox(mb, .012, -.03, .108, .095, .0, .124, col.blk); mbBox(mb, -.012, -.02, .112, .012, -.01, .12, col.blk); return mb.finish(); },
+    eyepatch() { const mb = new MB(); mbBox(mb, .03, -.035, .11, .085, .005, .124, col.blk); mbBox(mb, -.1, -.005, -.0, .1, .005, .0, col.blk); mbBox(mb, -.1, 0, .0, .1, .004, .12, col.blk); return mb.finish(); },
+    stache() { const mb = new MB(); S(mb, -.026, 0, 0, .034, .012, .012, col.blk, 8); S(mb, .026, 0, 0, .034, .012, .012, col.blk, 8); return mb.finish(); },
+    beard() { const mb = new MB(); anBlob(mb, [0, -.075, .075], [.095, .09, .06], col.wht, 12, 8); anBlob(mb, [0, -.02, .1], [.07, .018, .02], col.wht, 8, 4); anBlob(mb, [-.07, -.04, .09], [.03, .06, .03], col.wht, 8, 5); anBlob(mb, [.07, -.04, .09], [.03, .06, .03], col.wht, 8, 5); return mb.finish(); },
+    clownnose() { const mb = new MB(); S(mb, 0, 0, 0, .026, .026, .026, col.nose, 10); return mb.finish(); },
+    carrot() { const mb = new MB(); anTube(mb, [[0, 0, .1], [0, -.004, .15], [0, -.01, .2]], [.02, .013, .004], col.carrot, 7); return mb.finish(); },
+    wig() { const mb = new MB(); const c = CC(250, 120, 30, 0.8); S(mb, 0, 1.66, -.02, .14, .12, .14, c, 12); for (const s of [-1, 1]) { S(mb, s * .13, 1.62, 0, .06, .06, .06, c); S(mb, s * .09, 1.73, .02, .06, .05, .06, c); } return mb.finish(); },
+    scarf() { const mb = new MB(); L(mb, [[1.5, .082, .09, 0, 0], [1.56, .1, .108, 0, 0], [1.6, .1, .108, 0, 0]], col.red, 16); mbBox(mb, .03, 1.34, .1, .085, 1.52, .118, col.red); mbBox(mb, .03, 1.34, .1, .085, 1.37, .119, col.wht); mbBox(mb, .03, 1.4, .1, .085, 1.43, .119, col.wht); return mb.finish(); },
+    scarfG() { const mb = new MB(); L(mb, [[1.5, .082, .09, 0, 0], [1.56, .1, .108, 0, 0], [1.6, .1, .108, 0, 0]], col.green, 16); mbBox(mb, .03, 1.34, .1, .085, 1.52, .118, col.green); for (let k = 0; k < 3; k++) mbBox(mb, .03, 1.36 + k * .05, .1, .085, 1.375 + k * .05, .119, col.red); return mb.finish(); },
+    cape() { const mb = new MB(); const c = col.red; const pts = []; for (let k = 0; k <= 8; k++) { const y = 1.46 - k * .085, w = .16 + k * .022; pts.push([y, w]); } for (let k = 0; k < 8; k++) { const [y0, w0] = pts[k], [y1, w1] = pts[k + 1], z0 = -.12 - k * .013, z1 = -.12 - (k + 1) * .013; const a = mb.v(-w0, y0, z0, c), b = mb.v(w0, y0, z0, c), cc = mb.v(w1, y1, z1, c), d = mb.v(-w1, y1, z1, c); mb.tri(a, b, cc); mb.tri(a, cc, d); mb.tri(a, cc, b); mb.tri(a, d, cc); } mbBox(mb, -.17, 1.43, -.12, .17, 1.47, -.1, col.gold); return mb.finish(); },
+    wings() { const mb = new MB(); for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { anTube(mb, [[s * .08, 1.34, -.12], [s * (.2 + k * .06), 1.46 + k * .04 - .02, -.17], [s * (.34 + k * .1), 1.52 + k * .06 - k * .03, -.22]], [.026, .024, .008], col.wht, 6); } return mb.finish(); },
+    backpack() { const mb = new MB(); mbBox(mb, -.12, 1.2, -.22, .12, 1.46, -.12, col.orange); mbBox(mb, -.1, 1.22, -.235, .1, 1.3, -.22, col.dbrown); mbBox(mb, -.1, 1.4, -.12, -.06, 1.44, .02, col.dbrown); mbBox(mb, .06, 1.4, -.12, .1, 1.44, .02, col.dbrown); return mb.finish(); },
+    jetpack() { const mb = new MB(); for (const s of [-1, 1]) { L(mb, [[1.18, .05, .05, s * .075, -.19], [1.22, .06, .06, s * .075, -.19], [1.46, .06, .06, s * .075, -.19], [1.5, .04, .04, s * .075, -.19]], col.steel, 14); ring(mb, 1.14, 1.18, .04, .04, col.orange, s * .075, -.19); } mbBox(mb, -.08, 1.3, -.17, .08, 1.4, -.14, col.grey); return mb.finish(); },
+    belt() { const mb = new MB(); ring(mb, .93, .99, .178, .128, col.blk, 0, 0); mbBox(mb, -.032, .935, .122, .032, .99, .14, col.gold); return mb.finish(); },
+    trimChest() { const mb = new MB(); ring(mb, 1.2, 1.25, .18, .125, col.wht); mbBox(mb, -.012, 1.0, .1, .012, 1.44, .15, col.wht); return mb.finish(); },
+    buttons() { const mb = new MB(); for (let k = 0; k < 3; k++) S(mb, 0, 1.12 + k * .1, .128 + k * .002, .02, .02, .012, col.blk, 8); return mb.finish(); },
+    buttonsG() { const mb = new MB(); for (let k = 0; k < 3; k++) S(mb, 0, 1.12 + k * .1, .128, .022, .022, .012, col.wht, 8); mbBox(mb, -.1, 1.38, .13, .1, 1.4, .136, col.wht); return mb.finish(); },
+    apron() { const mb = new MB(); mbBox(mb, -.13, .78, .128, .13, 1.34, .14, col.wht); mbBox(mb, -.16, 1.2, .1, .16, 1.22, .14, col.wht); mbBox(mb, -.1, 1.3, .13, -.07, 1.46, .136, col.wht); mbBox(mb, .07, 1.3, .13, .1, 1.46, .136, col.wht); return mb.finish(); },
+    plate() { const mb = new MB(); L(mb, [[1.2, .185, .125], [1.3, .205, .145], [1.42, .21, .15], [1.46, .17, .12]], col.steel, 22); mbBox(mb, -.04, 1.25, .14, .04, 1.4, .17, col.gold); for (const s of [-1, 1]) S(mb, s * .22, 1.43, 0, .085, .05, .085, col.steel, 10); return mb.finish(); },
+    astro() { const mb = new MB(); L(mb, [[1.18, .17, .13], [1.3, .21, .16], [1.43, .2, .15], [1.47, .14, .11]], col.wht, 22); mbBox(mb, -.13, 1.25, .14, .13, 1.4, .17, col.grey); S(mb, -.05, 1.33, .17, .016, .016, .01, col.red, 6); S(mb, .0, 1.33, .17, .016, .016, .01, col.green, 6); return mb.finish(); },
+    bubble() { const mb = new MB(); const gl = CC(150, 200, 235, 0.05, 0.9); S(mb, 0, 1.655, 0, .165, .17, .17, gl, 16); ring(mb, 1.5, 1.545, .122, .13, col.wht); return mb.finish(); },
+    medal() { const mb = new MB(); S(mb, 0, 1.3, .13, .028, .028, .012, col.gold, 10); mbBox(mb, -.01, 1.33, .124, .01, 1.46, .13, col.red); return mb.finish(); },
+    mask() { const mb = new MB(); mbBox(mb, -.1, -.035, .105, .1, .004, .122, col.blue); mbBox(mb, -.1, -.035, -.0, .1, .004, .12, col.blue); return mb.finish(); },
+    gingerIce() { const mb = new MB(); for (let k = 0; k < 3; k++) S(mb, 0, 1.1 + k * .1, .13, .02, .02, .012, col.wht, 8); ring(mb, 1.2, 1.235, .18, .13, col.wht); ring(mb, .93, .96, .175, .126, col.wht); return mb.finish(); },
+    elfCollar() { const mb = new MB(); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832, x = Math.sin(a) * .1, z = Math.cos(a) * .105; mbBox(mb, x - .022, 1.41, z - .022, x + .022, 1.46, z + .022, k % 2 ? col.red : col.yel); } return mb.finish(); },
+    elfhat() { const mb = new MB(); L(mb, [[0, .118, .124], [.08, .1, .105, 0, -.01], [.17, .07, .075, 0, -.06], [.26, .035, .038, 0, -.15], [.31, .01, .01, 0, -.2]], col.green); ring(mb, -.01, .03, .125, .132, col.red); S(mb, 0, .32, -.2, .022, .022, .022, col.gold, 8); return mb.finish(); },
+    pinfall() { const mb = new MB(); return mb.finish(); }
+  };
+  /* ---------- Kopf-/Gesichts-Positionen ---------- */
+  const FACE = [0, 1.66, 0.0];      // Augenhoehe-Referenz fuer Brillen etc. (Mesh-Koordinaten oben haben y relativ dazu)
+  /* ---------- Katalog ---------- */
+  // Teile: { b: Knochen, m: Meshname, p: Offset }.  Outfits sind echte Kostueme (Hemd/Hose-Farbe + Zubehoer).
+  const OUT = [
+    { id: 'o_santa', name: 'Santa', price: 120, season: 'xmas', shirt: [196, 24, 32], pants: [170, 20, 28], acc: [{ b: 'head', m: 'santa', p: HP, hat: 'santa' }, { b: 'head', m: 'beard', p: [0, 1.665, 0] }, { b: 'abdomen', m: 'belt' }, { b: 'chest', m: 'trimChest' }], icon: '🎅', info: 'Red suit, beard and hat' },
+    { id: 'o_elf', name: 'Elf', price: 90, season: 'xmas', shirt: [26, 140, 62], pants: [196, 30, 40], acc: [{ b: 'head', m: 'elfhat', p: HP }, { b: 'chest', m: 'elfCollar' }, { b: 'abdomen', m: 'belt' }], icon: '🧝', info: 'Pointy hat and zig-zag collar' },
+    { id: 'o_reindeer', name: 'Reindeer', price: 100, season: 'xmas', shirt: [130, 84, 44], pants: [100, 64, 34], acc: [{ b: 'head', m: 'antlers', p: HP }, { b: 'head', m: 'clownnose', p: [0, 1.63, 0.118] }, { b: 'neck', m: 'scarfG' }], icon: '🦌', info: 'Antlers and a red nose' },
+    { id: 'o_snowman', name: 'Snowman', price: 110, season: 'xmas', shirt: [244, 248, 252], pants: [236, 242, 250], acc: [{ b: 'head', m: 'tophat', p: HP }, { b: 'head', m: 'carrot', p: [0, 1.64, 0] }, { b: 'neck', m: 'scarf' }, { b: 'chest', m: 'buttons' }], icon: '⛄', info: 'Top hat, carrot, scarf' },
+    { id: 'o_ginger', name: 'Gingerbread', price: 80, season: 'xmas', shirt: [150, 92, 44], pants: [138, 84, 40], acc: [{ b: 'chest', m: 'gingerIce' }], icon: '🍪', info: 'Icing and candy buttons' },
+    { id: 'o_ninja', name: 'Ninja', price: 70, shirt: [24, 24, 28], pants: [20, 20, 24], acc: [{ b: 'head', m: 'ninjamask', p: [0, 1.665, 0] }, { b: 'head', m: 'ninjaband', p: [0, 1.7, 0] }, { b: 'abdomen', m: 'belt' }], icon: '🥷', info: 'Black suit, mask, headband' },
+    { id: 'o_pirate', name: 'Pirate', price: 80, shirt: [236, 232, 220], pants: [150, 30, 36], acc: [{ b: 'head', m: 'pirate', p: HP }, { b: 'head', m: 'eyepatch', p: [0, 1.665, 0] }, { b: 'abdomen', m: 'belt' }], icon: '🏴‍☠️', info: 'Tricorn and eye patch' },
+    { id: 'o_knight', name: 'Knight', price: 140, shirt: [120, 126, 138], pants: [96, 102, 112], acc: [{ b: 'head', m: 'helmet', p: [0, 1.74, 0.0] }, { b: 'chest', m: 'plate' }, { b: 'abdomen', m: 'belt' }], icon: '🛡️', info: 'Steel helmet and armour' },
+    { id: 'o_chef', name: 'Chef', price: 50, shirt: [244, 244, 246], pants: [60, 60, 70], acc: [{ b: 'head', m: 'chef', p: HP }, { b: 'abdomen', m: 'apron' }], icon: '👨‍🍳', info: 'Tall hat and apron' },
+    { id: 'o_clown', name: 'Clown', price: 60, shirt: [255, 200, 40], pants: [40, 110, 220], acc: [{ b: 'head', m: 'wig', p: [0, 0, 0] }, { b: 'head', m: 'clownnose', p: [0, 1.63, 0.118] }, { b: 'neck', m: 'scarfG' }], icon: '🤡', info: 'Wig and red nose' },
+    { id: 'o_hero', name: 'Superhero', price: 90, shirt: [30, 70, 200], pants: [196, 24, 32], acc: [{ b: 'head', m: 'mask', p: [0, 1.665, 0] }, { b: 'chest', m: 'cape' }, { b: 'abdomen', m: 'belt' }], icon: '🦸', info: 'Cape and mask' },
+    { id: 'o_astro', name: 'Astronaut', price: 150, shirt: [236, 238, 242], pants: [226, 228, 234], acc: [{ b: 'chest', m: 'astro' }, { b: 'head', m: 'bubble', p: [0, 0, 0] }], icon: '🧑‍🚀', info: 'Suit with glass helmet' },
+    { id: 'o_gold', name: 'Gold Dummy', price: 300, shirt: [236, 188, 44], pants: [226, 176, 38], acc: [{ b: 'head', m: 'crown', p: HP }, { b: 'chest', m: 'medal' }], icon: '👑', info: 'Solid gold suit and crown' }
+  ];
+  const ACC = [
+    { id: 'h_top', name: 'Top hat', price: 30, slot: 'hat', m: 'tophat', b: 'head', p: HP, icon: '🎩' },
+    { id: 'h_cow', name: 'Cowboy hat', price: 35, slot: 'hat', m: 'cowboy', b: 'head', p: HP, icon: '🤠' },
+    { id: 'h_crown', name: 'Crown', price: 80, slot: 'hat', m: 'crown', b: 'head', p: HP, icon: '👑' },
+    { id: 'h_party', name: 'Party hat', price: 15, slot: 'hat', se: 'party', b: 'head', p: HP, icon: '🥳' },
+    { id: 'h_santa', name: 'Santa hat', price: 25, slot: 'hat', se: 'santa', season: 'xmas', b: 'head', p: HP, icon: '🎅' },
+    { id: 'h_elf', name: 'Elf hat', price: 25, slot: 'hat', m: 'elfhat', season: 'xmas', b: 'head', p: HP, icon: '🧝' },
+    { id: 'h_antl', name: 'Antlers', price: 30, slot: 'hat', m: 'antlers', season: 'xmas', b: 'head', p: HP, icon: '🦌' },
+    { id: 'h_witch', name: 'Witch hat', price: 25, slot: 'hat', se: 'witch', b: 'head', p: HP, icon: '🧙' },
+    { id: 'h_bunny', name: 'Bunny ears', price: 20, slot: 'hat', se: 'bunny', b: 'head', p: HP, icon: '🐰' },
+    { id: 'h_chef', name: 'Chef hat', price: 20, slot: 'hat', m: 'chef', b: 'head', p: HP, icon: '👨‍🍳' },
+    { id: 'h_halo', name: 'Halo', price: 40, slot: 'hat', m: 'halo', b: 'head', p: HP, icon: '😇' },
+    { id: 'f_shades', name: 'Sunglasses', price: 25, slot: 'face', m: 'shades', b: 'head', p: [0, 1.665, 0], icon: '😎' },
+    { id: 'f_patch', name: 'Eye patch', price: 10, slot: 'face', m: 'eyepatch', b: 'head', p: [0, 1.665, 0], icon: '🏴‍☠️' },
+    { id: 'f_stache', name: 'Moustache', price: 15, slot: 'face', m: 'stache', b: 'head', p: [0, 1.6, 0.112], icon: '🥸' },
+    { id: 'f_beard', name: 'Santa beard', price: 30, slot: 'face', m: 'beard', season: 'xmas', b: 'head', p: [0, 1.665, 0], icon: '🧔' },
+    { id: 'n_scarf', name: 'Red scarf', price: 20, slot: 'neck', m: 'scarf', season: 'xmas', b: 'neck', icon: '🧣' },
+    { id: 'n_scarfg', name: 'Green scarf', price: 20, slot: 'neck', m: 'scarfG', season: 'xmas', b: 'neck', icon: '🧣' },
+    { id: 'b_cape', name: 'Cape', price: 45, slot: 'back', m: 'cape', b: 'chest', icon: '🦸' },
+    { id: 'b_wings', name: 'Angel wings', price: 70, slot: 'back', m: 'wings', b: 'chest', icon: '🪽' },
+    { id: 'b_pack', name: 'Backpack', price: 25, slot: 'back', m: 'backpack', b: 'chest', icon: '🎒' },
+    { id: 'b_jet', name: 'Jetpack', price: 90, slot: 'back', m: 'jetpack', b: 'chest', icon: '🚀' }
+  ];
+  /* ---------- Sticker-Bibliothek (Emoji -> Pixelbild) ---------- */
+  const STICKERS = [['s_star', 'Star', '⭐', 5], ['s_heart', 'Heart', '❤️', 5], ['s_skull', 'Skull', '💀', 10], ['s_fire', 'Flame', '🔥', 10], ['s_bolt', 'Bolt', '⚡', 10], ['s_tree', 'Tree', '🎄', 8, 'xmas'], ['s_snow', 'Snowflake', '❄️', 8, 'xmas'], ['s_gift', 'Present', '🎁', 8, 'xmas'],
+    ['s_pump', 'Pumpkin', '🎃', 8, 'halloween'], ['s_cat', 'Cat', '🐱', 12], ['s_dog', 'Dog', '🐶', 12], ['s_rainbow', 'Rainbow', '🌈', 12], ['s_pizza', 'Pizza', '🍕', 8], ['s_ghost', 'Ghost', '👻', 8], ['s_alien', 'Alien', '👽', 15], ['s_peace', 'Peace', '☮️', 8], ['s_sun', 'Sun', '☀️', 8], ['s_bomb', 'Bomb', '💣', 12]]
+    .map(a => ({ id: a[0], name: a[1], emoji: a[2], price: a[3], season: a[4] || null, cat: 'sticker' }));
+  /* Emoji/Bild -> 24x24 Pixelraster (Array RGBA als Hex-String) */
+  const GRID = 22;
+  function gridFromCanvas(cv) {
+    const c = document.createElement('canvas'); c.width = c.height = GRID; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, GRID, GRID);
+    const d = x.getImageData(0, 0, GRID, GRID).data; let out = ''; for (let i = 0; i < GRID * GRID; i++) { const a = d[i * 4 + 3]; if (a < 110) out += '000000'; else { const h = (v) => (v < 16 ? '0' : '') + v.toString(16); out += h(d[i * 4]) + h(d[i * 4 + 1]) + h(d[i * 4 + 2]); } }
+    return out;                                       // 6 Hex je Pixel, '000000' = transparent
+  }
+  function gridFromEmoji(e) {
+    const c = document.createElement('canvas'); c.width = c.height = 88; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '70px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillText(e, 44, 48); return gridFromCanvas(c);
+  }
+  /* Pixelraster -> Mesh (Koerper: pos = Platz auf dem Koerper) */
+  const PLACE = { chest: { y: 1.33, z: 1 }, back: { y: 1.33, z: -1 }, belly: { y: 1.12, z: 1 } };
+  function stickerMesh(grid, place, size) {
+    const mb = new MB(), pl = PLACE[place] || PLACE.chest, px = (size || 0.11) / GRID, y0 = pl.y, zs = pl.z;
+    for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) {
+      const o = (j * GRID + i) * 6, h = grid.substr(o, 6); if (h === '000000') continue;
+      const c = [parseInt(h.substr(0, 2), 16) / 255, parseInt(h.substr(2, 2), 16) / 255, parseInt(h.substr(4, 2), 16) / 255];
+      const cx = (i - GRID / 2 + 0.5) * px * (zs > 0 ? 1 : -1), cy = y0 + (GRID / 2 - j - 0.5) * px;
+      const T = (typeof anTorso === 'function') ? anTorso(cy) : null; const rx = T ? T[0] : 0.17, rz = T ? T[1] : 0.11, ox = T ? T[2] : 0, oz = T ? T[3] : 0;
+      const ex = Math.max(-0.97, Math.min(0.97, (cx - ox) / rx)), z = (oz + zs * rz * Math.sqrt(1 - ex * ex)) + zs * 0.012;
+      const lin = [Math.pow(c[0], 2.2), Math.pow(c[1], 2.2), Math.pow(c[2], 2.2)];
+      const col2 = NC(lin[0], lin[1], lin[2], 0.7, 0);
+      const za = z - zs * px * 0.3, zb = z + zs * px * 0.55; mbBox(mb, cx - px * 0.5, cy - px * 0.5, Math.min(za, zb), cx + px * 0.5, cy + px * 0.5, Math.max(za, zb), col2);
+    }
+    return mb.finish();
+  }
+  /* Meshes mehrerer Teile zusammenfuegen (fuer Vorschaubilder) */
+  function merge(list) {
+    let nv = 0, ni = 0; for (const m of list) { nv += m.pos.length / 3; ni += m.idx.length; }
+    const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), colr = new Float32Array(nv * 3), mat = new Float32Array(nv * 3), idx = new Uint32Array(ni); let vo = 0, io = 0;
+    for (const m of list) { pos.set(m.pos, vo * 3); nrm.set(m.nrm, vo * 3); colr.set(m.col, vo * 3); mat.set(m.mat, vo * 3); for (let i = 0; i < m.idx.length; i++) idx[io + i] = m.idx[i] + vo; vo += m.pos.length / 3; io += m.idx.length; }
+    return { pos, nrm, col: colr, mat, idx };
+  }
+  function mannequin(shirt, pants) {                 // einfache Figur, damit Outfits als Bild gezeigt werden koennen
+    const mb = new MB(), sh = CC(shirt[0], shirt[1], shirt[2], 0.7), pa = CC(pants[0], pants[1], pants[2], 0.7);
+    L(mb, [[0.93, .17, .115], [1.1, .165, .115], [1.3, .19, .125], [1.42, .2, .12], [1.5, .09, .09]], sh);
+    for (const s of [-1, 1]) { mbBox(mb, s * .2 - .035, 0.92, -.04, s * .2 + .035, 1.42, .04, sh); S(mb, s * .2, .88, 0, .04, .045, .04, col.skin, 8); mbBox(mb, s * .1 - .06, .06, -.06, s * .1 + .06, .95, .06, pa); mbBox(mb, s * .1 - .065, 0, -.06, s * .1 + .065, .07, .12, col.blk); }
+    L(mb, [[1.5, .04, .04], [1.58, .04, .04]], col.skin, 10); S(mb, 0, 1.66, 0, .092, .11, .1, col.skin, 14); S(mb, 0, 1.64, .09, .012, .012, .012, col.blk, 6);
+    return mb.finish();
+  }
+  return { HP, MESH, OUT, ACC, STICKERS, col, gridFromEmoji, gridFromCanvas, stickerMesh, merge, mannequin, GRID, PLACE };
+})();
+
+;
+/* ---- shopweap.js: neue Waffen (Armbrust, Wurfstern, Machete), Angriffshunde, Luftschlag (v2.7) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+{
+  Object.assign(DE, {
+    'Crossbow': 'Armbrust', 'Silent bolt that sticks in the body': 'Leiser Bolzen, bleibt im Körper stecken',
+    'Shuriken': 'Wurfstern', 'Fast throwing stars, hold for a volley': 'Schnelle Wurfsterne, halten für Salve',
+    'Machete': 'Machete', 'Heavy thrown blade': 'Schwere Wurfklinge',
+    'Attack dogs': 'Angriffshunde', 'Three dogs run in and bite': 'Drei Hunde rennen los und beißen',
+    'Dog pack': 'Hunderudel', 'A pack of six dogs': 'Ein Rudel aus sechs Hunden',
+    'Airstrike': 'Luftschlag', 'Bombs fall around the dummy': 'Bomben fallen rund um die Puppe'
+  });
+  const Wd = (o) => Object.assign({ key: '', rate: 0.5, auto: false }, o);
+  WEAPONS.bolt = Wd({ name: 'Crossbow', rate: 0.9, info: 'Silent bolt that sticks in the body', prof: 'rifle' });
+  WEAPONS.star = Wd({ name: 'Shuriken', rate: 0.11, auto: true, info: 'Fast throwing stars, hold for a volley', prof: 'bullet' });
+  WEAPONS.machete = Wd({ name: 'Machete', rate: 0.6, info: 'Heavy thrown blade', prof: 'bullet' });
+  WEAPONS.dogs = Wd({ name: 'Attack dogs', rate: 1, act: true, info: 'Three dogs run in and bite' });
+  WEAPONS.pack = Wd({ name: 'Dog pack', rate: 1, act: true, info: 'A pack of six dogs' });
+  WEAPONS.airstrike = Wd({ name: 'Airstrike', rate: 1, act: true, info: 'Bombs fall around the dummy' });
+  BLADES.bolt = { speed: 52, J: 38, dmg: 0.26, tumble: 0, emb: 0.3, prof: 'rifle', frac: 0.2, loud: 0.3 };
+  BLADES.star = { speed: 32, J: 7, dmg: 0.06, tumble: 6, emb: 0.015, prof: 'bullet', frac: 0, loud: 0.1 };
+  BLADES.machete = { speed: 19, J: 44, dmg: 0.3, tumble: 2.4, emb: 0.12, prof: 'bullet', frac: 0.4, loud: 0.4 };
+  Object.assign(ICON_P, {
+    bolt: '<path d="M6 44L52 14"/><path d="M52 14l6-4M52 14l-1-8M52 14l8 4"/><path d="M14 38l-6-10M14 38l-10 4"/><path d="M20 52l8-20 8 8z"/>',
+    star: '<path d="M32 4l6 20 22 8-22 8-6 20-6-20-22-8 22-8z"/><circle cx="32" cy="32" r="4"/>',
+    machete: '<path d="M10 54L50 8c3-3 8 0 6 5L26 54z"/><path d="M8 56l6-4"/>',
+    dogs: '<path d="M10 36l8-10 12-2 6-8 4 4 8 2 6 6-4 6-8 2v14h-6V38H24v14h-6V38"/><circle cx="46" cy="22" r="1.6" fill="currentColor"/>',
+    pack: '<path d="M6 40l6-8 9-1 4-6 3 3 6 1 4 5-3 4-6 1v10h-4V40h-8v10H8V40"/><path d="M34 46l5-6 7-1 3-5 2 2 5 1 3 4-2 3-5 1v9h-3v-9h-6v9h-4"/>',
+    airstrike: '<path d="M32 4v16M24 12l8 8 8-8"/><path d="M18 30l14 8 14-8"/><path d="M32 38v12"/><path d="M14 56h36" opacity=".7"/><circle cx="32" cy="46" r="3"/>'
+  });
+
+  /* ---- Meshes der Wurfwaffen ---- */
+  const NEWM = {
+    bolt() { const mb = new MB(); lathe(mb, [[0, 0, 0, 0, 0], [-0.012, 0.007, 0.007, 0, 0], [-0.045, 0.011, 0.004, 0, 0], [-0.052, 0.0, 0.0, 0, 0]], 8, 1, () => STEEL, null, false);
+      lathe(mb, [[-0.045, 0.0058, 0.0058, 0, 0], [-0.43, 0.0058, 0.0058, 0, 0]], 8, 1, () => WOOD, null, false);
+      for (const a of [0, 1, 2]) { const an = a * 2.0944, cx = Math.sin(an), cz = Math.cos(an); mbBox(mb, cx * 0.012 - 0.0015, -0.43, cz * 0.012 - 0.0015, cx * 0.022 + 0.0015, -0.35, cz * 0.022 + 0.0015, [0.7, 0.1, 0.08]); }
+      return mb.finish(); },
+    star() { const mb = new MB(); extrudePoly(mb, [[0, 0.075], [0.017, 0.017], [0.075, 0], [0.017, -0.017], [0, -0.075], [-0.017, -0.017], [-0.075, 0], [-0.017, 0.017]], [0.0016, 0.0035, 0.0016, 0.0035, 0.0016, 0.0035, 0.0016, 0.0035], STEEL, 0, 0);
+      lathe(mb, [[-0.006, 0.014, 0.014, 0, 0], [0.006, 0.014, 0.014, 0, 0]], 10, 1, () => BRASS, null, false); return mb.finish(); },
+    machete() { const mb = new MB(); extrudePoly(mb, [[0, 0], [0.034, -0.05], [0.042, -0.2], [0.04, -0.4], [-0.012, -0.4], [-0.012, -0.08]], [0.0004, 0.003, 0.0034, 0.0034, 0.0034, 0.0026], STEEL, 0, 0);
+      lathe(mb, [[-0.4, 0.014, 0.014, 0.01, 0], [-0.41, 0.02, 0.012, 0.01, 0], [-0.52, 0.0145, 0.0125, 0.01, 0], [-0.53, 0.012, 0.012, 0.01, 0]], 10, 1, () => WRAP, null, false); return mb.finish(); }
+  };
+  const bm0 = bladeMesh; bladeMesh = function (kind) { return NEWM[kind] ? NEWM[kind]() : bm0(kind); };
+  WIMG.src.bolt = () => NEWM.bolt(); WIMG.src.star = () => NEWM.star(); WIMG.src.machete = () => NEWM.machete();
+  WIMG.KIND.bolt = WIMG.KIND.star = WIMG.KIND.machete = 'blade';
+  WIMG.OPT.bolt = { rot: 0.3, yaw: 0.3 }; WIMG.OPT.machete = { rot: 0.4, yaw: 0.3 }; WIMG.OPT.star = { kind: 'free', view: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: 0.35, pitch: 0.25 };
+
+  /* Wurf ausloesen (die Waffen-Schalter in fire() kennen die neuen Namen nicht) */
+  const f0 = Game.prototype.fire;
+  Game.prototype.fire = function (sx, sy) {
+    const w = this.weapon, mine = (w === 'bolt' || w === 'star' || w === 'machete'), was = this.cool, r = f0.apply(this, arguments);
+    if (mine && r && !(was > 0)) { const o = V3(this.camPos[0], this.camPos[1], this.camPos[2]), d = this.rayFromScreen(sx, sy, V3()), mz = this.muzzlePos(d, V3()); this.throwBlade(w, o, d, mz); }
+    return r;
+  };
+
+  /* ---------- Hunde ---------- */
+  const D = (() => {
+    const tan = CC(166, 104, 46, 0.85), dk = CC(34, 26, 20, 0.85), lt = CC(222, 190, 140, 0.85), nose = CC(14, 14, 16, 0.4), tng = CC(226, 80, 96, 0.5), eye = CC(10, 10, 12, 0.2);
+    const body = () => { const mb = new MB(); anBlob(mb, [0, 0.54, -0.02], [0.125, 0.145, 0.33], tan, 12, 8); anBlob(mb, [0, 0.6, -0.05], [0.13, 0.1, 0.24], dk, 10, 6); anBlob(mb, [0, 0.52, 0.2], [0.115, 0.15, 0.17], tan, 10, 7); anBlob(mb, [0, 0.45, 0.0], [0.1, 0.07, 0.3], lt, 10, 5); return mb.finish(); };
+    const head = () => { const mb = new MB(); anBlob(mb, [0, 0.05, 0.1], [0.082, 0.078, 0.1], tan, 10, 7); anBlob(mb, [0, 0.025, 0.215], [0.045, 0.04, 0.085], lt, 8, 6); anBlob(mb, [0, 0.04, 0.3], [0.026, 0.02, 0.02], nose, 6, 4);
+      for (const s of [-1, 1]) { anBlob(mb, [s * 0.065, 0.13, 0.06], [0.03, 0.06, 0.02], dk, 7, 5, 0.3); anBlob(mb, [s * 0.04, 0.085, 0.17], [0.012, 0.012, 0.01], eye, 5, 4); } anBlob(mb, [0, -0.03, 0.24], [0.016, 0.005, 0.04], tng, 6, 4); anTube(mb, [[0, 0, -0.02], [0, 0.03, 0.0]], [0.05, 0.06], tan, 8, false); return mb.finish(); };
+    const tail = () => { const mb = new MB(); anTube(mb, [[0, 0, 0], [0, 0.07, -0.08], [0, 0.17, -0.12], [0, 0.26, -0.1]], [0.03, 0.025, 0.018, 0.01], tan, 6); return mb.finish(); };
+    const leg = () => { const mb = new MB(); anTube(mb, [[0, 0, 0], [0, -0.2, 0.015], [0, -0.4, -0.005]], [0.052, 0.034, 0.024], tan, 7); anBlob(mb, [0, -0.41, 0.03], [0.03, 0.02, 0.05], lt, 7, 5); return mb.finish(); };
+    return { body, head, tail, leg };
+  })();
+  const dogMesh = (g, k) => { const M = g._dogM || (g._dogM = {}); return M[k] || (M[k] = g.gfx.upload(D[k]())); };
+  WIMG.src.dogs = WIMG.src.pack = () => {
+    const parts = [], sh = (m, x, y, z) => { const p = new Float32Array(m.pos); for (let i = 0; i < p.length; i += 3) { p[i] += x; p[i + 1] += y; p[i + 2] += z; } return Object.assign({}, m, { pos: p }); };
+    parts.push(D.body()); parts.push(sh(D.head(), 0, 0.62, 0.34)); parts.push(sh(D.tail(), 0, 0.58, -0.33));
+    for (const [x, z] of [[-0.09, 0.25], [0.09, 0.25], [-0.09, -0.25], [0.09, -0.25]]) parts.push(sh(D.leg(), x, 0.48, z));
+    return SHOPI.merge(parts);
+  };
+  WIMG.KIND.dogs = WIMG.KIND.pack = 'free';
+  WIMG.OPT.dogs = WIMG.OPT.pack = { kind: 'free', view: [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], yaw: 0.55, pitch: 0.22 };
+
+  const bark = (g, vol) => {
+    const s = g.sfx; if (!s || !s.enabled || !s.ctx || s.ctx.state !== 'running') return; const t0 = performance.now(); if (t0 - (bark.t || 0) < 160) return; bark.t = t0;
+    try {
+      const c = s.ctx, t = c.currentTime + 0.01, o = c.createOscillator(), gn = c.createGain(), f = c.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(380 + Math.random() * 90, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.15); f.type = 'bandpass'; f.frequency.value = 850; f.Q.value = 1.3;
+      gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(vol * 0.32, t + 0.012); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+      o.connect(f); f.connect(gn); gn.connect(s.master || c.destination); o.start(t); o.stop(t + 0.21);
+    } catch (e) { }
+  };
+  const TGT = ['thighL', 'thighR', 'shankL', 'shankR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'chest', 'abdomen'];
+  const gy = (g, x, y, z, def) => { try { const r = g.world.raycast(V3(x, y + 1.2, z), V3(0, -1, 0), 6, g.rayOpt()); return r ? y + 1.2 - r.t : def; } catch (e) { return def; } };
+
+  Object.assign(Game.prototype, {
+    callDogs(n) {
+      if (!this.dummy) return; this.dogs = this.dogs || []; const P = this.dummy.b.pelvis.p, lo = this.supportInfo().y, a0 = Math.random() * 6.28;
+      for (let i = 0; i < n; i++) {
+        let x = P[0], z = P[2], y = lo, ok = false;
+        for (let k = 0; k < 14 && !ok; k++) { const a = a0 + i * (6.28 / n) + k * 0.7, d = 7 + Math.random() * 3 - k * 0.3, xx = P[0] + Math.cos(a) * d, zz = P[2] + Math.sin(a) * d, yy = gy(this, xx, lo, zz, null); if (yy !== null && Math.abs(yy - lo) < 0.6) { x = xx; z = zz; y = yy; ok = true; } }
+        if (!ok) { const a = a0 + i * 2.1; x = P[0] + Math.cos(a) * 2.6; z = P[2] + Math.sin(a) * 2.6; y = lo; }
+        this.dogs.push({ x, y, z, yaw: Math.atan2(P[0] - x, P[2] - z), st: 'run', t: 0, ph: Math.random() * 6, spd: 6.4 + Math.random() * 1.6, bites: 0, life: 0, tg: null, lp: null, gT: 0, gyv: y, w: 0 });
+      }
+      if (this.dogs.length > 10) this.dogs.splice(0, this.dogs.length - 10);
+      bark(this, 1); setTimeout(() => bark(this, 0.8), 180); this.popup(n > 3 ? 'DOG PACK' : 'ATTACK DOGS', this.dummy.b.head.p, '#ffb347', 1.4);
+    },
+    callAirstrike() {
+      if (!this.dummy) return; this._air = this._air || []; const P = this.dummy.b.pelvis.p, lo = this.supportInfo().y;
+      for (let i = 0; i < 5; i++) { const a = Math.random() * 6.28, r = i === 4 ? 0.5 : 1.6 + Math.random() * 2.2; this._air.push({ t: 0.5 + i * 0.38, x: P[0] + Math.cos(a) * r, z: P[2] + Math.sin(a) * r, y: lo }); }
+      this.sfx.play('whoosh', { vol: 1, pitch: 0.55 }); this.popup('AIRSTRIKE', this.dummy.b.head.p, '#ff6a3d', 1.6);
+    }
+  });
+  const ta0 = Game.prototype.triggerAction;
+  Game.prototype.triggerAction = function (id) {
+    if (id === 'dogs') { this.sfx.unlock(); this.callDogs(3); return; } if (id === 'pack') { this.sfx.unlock(); this.callDogs(6); return; } if (id === 'airstrike') { this.sfx.unlock(); this.callAirstrike(); return; }
+    return ta0.apply(this, arguments);
+  };
+
+  function stepDogs(g, dt) {
+    const A = g._air; if (A && A.length) for (let i = A.length - 1; i >= 0; i--) { const a = A[i]; a.t -= dt; if (a.t <= 0) { A.splice(i, 1); try { g.explode({ body: { p: V3(a.x, a.y, a.z), invMass: 0, v: V3(), tag: {} } }); } catch (e) { } } }
+    const ds = g.dogs; if (!ds || !ds.length || !g.dummy) return; const P = g.dummy.b.pelvis.p, set = g.set, br = g.brain;
+    for (let i = ds.length - 1; i >= 0; i--) {
+      const d = ds[i]; d.t += dt; d.life += dt; d.ph += dt * 9; d.gT -= dt;
+      if (d.gT <= 0) { d.gT = 0.12; d.gyv = gy(g, d.x, d.y, d.z, d.y); }
+      if (d.st === 'run' || d.st === 'flee') {
+        let dx = P[0] - d.x, dz = P[2] - d.z; const dist = Math.hypot(dx, dz) || 1; if (d.st === 'flee') { dx = -dx; dz = -dz; }
+        const ty = Math.atan2(dx, dz); let da = ty - d.yaw; while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832; d.yaw += da * Math.min(1, dt * 9);
+        const sp = d.st === 'flee' ? d.spd * 1.1 : d.spd; d.x += Math.sin(d.yaw) * sp * dt; d.z += Math.cos(d.yaw) * sp * dt; d.y += (d.gyv - d.y) * Math.min(1, dt * 14); d.w = sp;
+        if (d.st === 'run' && dist < 1.7 && Math.abs(P[1] - d.y) < 2.2) {
+          const nm = TGT[(Math.random() * TGT.length) | 0], b = g.dummy.b[nm]; d.tg = nm; d.st = 'leap'; d.t = 0; d.T = 0.42; d.x0 = d.x; d.y0 = d.y; d.z0 = d.z; d.b = b; bark(g, 0.9);
+        } else if (d.st === 'flee' && d.t > 3.2) { ds.splice(i, 1); continue; }
+        if (d.st === 'run' && d.life > 16) { d.st = 'flee'; d.t = 0; }
+      } else if (d.st === 'leap') {
+        const b = d.b, k = Math.min(1, d.t / d.T), mx = b.p[0] - Math.sin(d.yaw) * 0.0, mz = b.p[2];
+        d.x = d.x0 + (mx - d.x0) * k; d.z = d.z0 + (mz - d.z0) * k; d.y = d.y0 + (b.p[1] - 0.5 - d.y0) * k + Math.sin(k * Math.PI) * 0.45; d.yaw = Math.atan2(b.p[0] - d.x, b.p[2] - d.z); d.w = 0;
+        if (k >= 1) { d.st = 'bite'; d.t = 0; d.hang = 1.0 + Math.random() * 0.9; d.bt = 0; }
+      } else if (d.st === 'bite') {
+        const b = d.b; d.w = 0; d.yaw += Math.sin(d.t * 18) * dt * 2.4;
+        const ox = Math.sin(d.yaw) * 0.32, oz = Math.cos(d.yaw) * 0.32; d.x = b.p[0] - ox; d.z = b.p[2] - oz; d.y = Math.max(d.gyv, b.p[1] - 0.58);
+        d.bt -= dt;
+        if (d.bt <= 0) {
+          d.bt = 0.27; const dir = V3(Math.sin(d.yaw), 0.05, Math.cos(d.yaw)), pt = V3(b.p[0] + (Math.random() - 0.5) * 0.04, b.p[1] + (Math.random() - 0.5) * 0.08, b.p[2]);
+          if (!set.mortal) br.health = Math.max(br.health, 0.35);
+          const sh = V3(-dir[0] * (Math.random() * 0.9 + 0.4) + (Math.random() - 0.5) * 0.9, 0.12, -dir[2] * (Math.random() * 0.9 + 0.4) + (Math.random() - 0.5) * 0.9); vnorm(sh, sh);
+          g.applyImpulse(b, pt, sh, 9 * set.impact);
+          const nin = V3(-dir[0], 0.1, -dir[2]);
+          try { br.hit({ body: b.name, point: pt, dir, dmg: 0.028, kind: 'bullet', prof: 'bullet', from: V3(d.x, d.y + 0.5, d.z), bone: false, fracture: false, through: false }); } catch (e) { }
+          try { if (g.blood) g.blood.bullet(b, pt, nin, V3(pt[0] + dir[0] * 0.02, pt[1], pt[2] + dir[2] * 0.02), null, dir, { dmg: 0.18, stopped: true }, false); } catch (e) { }
+          try { g.fx.puff(pt, nin, 3, 1.4, g.woundColor(b.tag.part)); } catch (e) { }
+          if (Math.random() < 0.5) bark(g, 0.6); b.flash = 1; g.stats.hits++;
+        }
+        if (d.t > d.hang) { d.bites++; d.st = d.bites >= 3 ? 'flee' : 'run'; d.t = 0; d.x += Math.sin(d.yaw) * -0.5; d.z += Math.cos(d.yaw) * -0.5; }
+      }
+    }
+  }
+  const sb0 = Game.prototype.stepBlades; Game.prototype.stepBlades = function (dt) { try { stepDogs(this, dt); } catch (e) { if (!this._dogErr) { this._dogErr = 1; console.error('dogs', e); } } return sb0.apply(this, arguments); };
+  const bw0 = Game.prototype.buildWorld; Game.prototype.buildWorld = function () { this.dogs = []; this._air = []; return bw0.apply(this, arguments); };
+
+  /* ---------- Zeichnen ---------- */
+  const qy = (a) => [0, Math.sin(a / 2), 0, Math.cos(a / 2)], qx = (a) => [Math.sin(a / 2), 0, 0, Math.cos(a / 2)];
+  const loc = (x, y, z, q) => { const m = M4.id(); M4.trs(m, [x, y, z], q || [0, 0, 0, 1], 1, 1, 1); return m; };
+  const ac0 = Game.prototype.appendCostume;
+  Game.prototype.appendCostume = function (bd) {
+    const ds = this.dogs;
+    if (ds && ds.length && this.gfx && !this.thumbMode && !this.menuOn) {
+      try {
+        const mB = dogMesh(this, 'body'), mH = dogMesh(this, 'head'), mT = dogMesh(this, 'tail'), mL = dogMesh(this, 'leg'), tint = [1, 1, 1];
+        for (const d of ds) {
+          const B = loc(d.x, d.y, d.z, qy(d.yaw)), run = d.w > 0.5, ph = d.ph, hang = d.st === 'bite', leap = d.st === 'leap';
+          const push = (mesh, M) => { const m = M4.id(); M4.mul(m, B, M); bd.push({ mesh, model: m, tint, gh: 0, mask: 0 }); };
+          const bob = run ? Math.abs(Math.sin(ph)) * 0.05 : 0;
+          push(mB, loc(0, bob, 0, qx(run ? Math.sin(ph) * 0.06 : leap ? -0.35 : 0)));
+          push(mH, loc(0, 0.62 + bob, 0.34, qx(hang ? -0.15 + Math.sin(d.t * 22) * 0.12 : leap ? -0.5 : run ? Math.sin(ph + 1) * 0.08 : 0)));
+          push(mT, loc(0, 0.58 + bob, -0.33, qy(Math.sin(ph * 0.8) * (run ? 0.3 : 0.7))));
+          const legs = [[-0.09, 0.25, 0], [0.09, 0.25, 0.5], [-0.09, -0.25, 3.1], [0.09, -0.25, 3.6]];
+          for (const [x, z, o] of legs) { const a = leap ? (z > 0 ? -0.9 : 0.9) : hang ? 0.1 : run ? Math.sin(ph + o) * 0.9 : 0; push(mL, loc(x, 0.48 + bob, z, qx(a))); }
+        }
+      } catch (e) { if (!this._dogDrawErr) { this._dogDrawErr = 1; console.error('dogdraw', e); } }
+    }
+    return ac0.apply(this, arguments);
+  };
+}
+
+;
+/* ---- shop.js: Shop mit Kill-Pounds (KP), Aufgaben, Anprobe, Sticker, Admin-Items (v2.7) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+(() => {
+  const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
+  const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const R = window.RLAccount, FB = (R && R.FB) || window.RLFirebase, SE = window.RLSeason;
+
+  Object.assign(DE, {
+    'Santa': 'Weihnachtsmann', 'Red suit, beard and hat': 'Roter Anzug, Bart und Mütze', 'Elf': 'Elf', 'Pointy hat and zig-zag collar': 'Spitzmütze und Zackenkragen', 'Reindeer': 'Rentier', 'Antlers and a red nose': 'Geweih und rote Nase',
+    'Snowman': 'Schneemann', 'Top hat, carrot, scarf': 'Zylinder, Karotte, Schal', 'Gingerbread': 'Lebkuchenmann', 'Icing and candy buttons': 'Zuckerguss und Bonbonknöpfe', 'Ninja': 'Ninja', 'Black suit, mask, headband': 'Schwarzer Anzug, Maske, Stirnband',
+    'Pirate': 'Pirat', 'Tricorn and eye patch': 'Dreispitz und Augenklappe', 'Knight': 'Ritter', 'Steel helmet and armour': 'Stahlhelm und Rüstung', 'Chef': 'Koch', 'Tall hat and apron': 'Kochmütze und Schürze', 'Clown': 'Clown', 'Wig and red nose': 'Perücke und rote Nase',
+    'Superhero': 'Superheld', 'Cape and mask': 'Umhang und Maske', 'Astronaut': 'Astronaut', 'Suit with glass helmet': 'Anzug mit Glashelm', 'Gold Dummy': 'Gold-Dummy', 'Solid gold suit and crown': 'Goldanzug und Krone',
+    'Top hat': 'Zylinder', 'Cowboy hat': 'Cowboyhut', 'Crown': 'Krone', 'Party hat': 'Partyhut', 'Santa hat': 'Weihnachtsmütze', 'Elf hat': 'Elfenmütze', 'Antlers': 'Geweih', 'Witch hat': 'Hexenhut', 'Bunny ears': 'Hasenohren', 'Chef hat': 'Kochmütze', 'Halo': 'Heiligenschein',
+    'Sunglasses': 'Sonnenbrille', 'Eye patch': 'Augenklappe', 'Moustache': 'Schnurrbart', 'Santa beard': 'Weihnachtsbart', 'Red scarf': 'Roter Schal', 'Green scarf': 'Grüner Schal', 'Cape': 'Umhang', 'Angel wings': 'Engelsflügel', 'Backpack': 'Rucksack', 'Jetpack': 'Düsenrucksack',
+    'Star': 'Stern', 'Heart': 'Herz', 'Skull': 'Totenkopf', 'Flame': 'Flamme', 'Bolt': 'Blitz', 'Tree': 'Tannenbaum', 'Snowflake': 'Schneeflocke', 'Present': 'Geschenk', 'Pumpkin': 'Kürbis', 'Cat': 'Katze', 'Dog': 'Hund', 'Rainbow': 'Regenbogen', 'Pizza': 'Pizza', 'Ghost': 'Geist', 'Alien': 'Alien', 'Peace': 'Frieden', 'Sun': 'Sonne', 'Bomb': 'Bombe'
+  });
+  const LS = 'rl_shop_v1', CM_ = CM, today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const gameOf = () => window.__game;
+  /* ---------- Zustand ---------- */
+  const blank = () => ({ v: 1, kp: 0, own: {}, worn: { outfit: '', hat: '', face: '', neck: '', back: '' }, stk: {}, mine: [], cnt: { k: 0 }, day: { d: today(), w: {}, min: 0, c: {} }, voted: {}, upd: 0, earned: 0 });
+  let ST = blank();
+  try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s && s.v === 1) { ST = Object.assign(blank(), s); ST.worn = Object.assign(blank().worn, s.worn || {}); } } catch (e) { }
+  const dayRoll = () => { if (ST.day.d !== today()) ST.day = { d: today(), w: {}, min: 0, c: {} }; };
+  let saveT = 0, cloudT = 0;
+  const save = () => {
+    ST.upd = Date.now(); try { localStorage.setItem(LS, JSON.stringify(ST)); } catch (e) { }
+    clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 4000);
+  };
+  const cloudOn = () => { try { return FB && FB.uid && FB.user && !FB.user.anon; } catch (e) { return false; } };
+  async function cloudPush() { if (!cloudOn()) return; try { await FB.set('shop/' + FB.uid, { kp: ST.kp, own: ST.own, worn: ST.worn, stk: ST.stk, mine: ST.mine.slice(0, 20), upd: ST.upd, earned: ST.earned, voted: ST.voted }); } catch (e) { } }
+  let pulled = false;
+  async function cloudPull() {
+    if (pulled || !cloudOn()) return; pulled = true;
+    try {
+      const c = await FB.get('shop/' + FB.uid); if (!c) { cloudPush(); return; }
+      for (const k in (c.own || {})) ST.own[k] = 1;
+      if ((c.upd || 0) > (ST.upd || 0)) { ST.kp = c.kp | 0; ST.worn = Object.assign(blank().worn, c.worn || {}); ST.stk = c.stk || {}; ST.mine = c.mine || []; ST.earned = c.earned || 0; ST.voted = Object.assign({}, c.voted || {}, ST.voted); }
+      else { for (const m of (c.mine || [])) if (!ST.mine.find(x => x.id === m.id)) ST.mine.push(m); }
+      ST.upd = Math.max(ST.upd, c.upd || 0); try { localStorage.setItem(LS, JSON.stringify(ST)); } catch (e) { } refresh(); wearAll(); unlockAll(); cloudPush();
+    } catch (e) { }
+  }
+
+  /* ---------- Katalog ---------- */
+  const WITEMS = [
+    { id: 'bolt', cat: 'weapon', name: 'Armbrust', en: 'Crossbow', price: 150, info: 'Leiser Bolzen, bleibt im Körper stecken', icon: '🏹' },
+    { id: 'star', cat: 'weapon', name: 'Wurfstern', en: 'Shuriken', price: 90, info: 'Schnelle Sterne – halten für eine Salve', icon: '✴️' },
+    { id: 'machete', cat: 'weapon', name: 'Machete', en: 'Machete', price: 110, info: 'Schwere Wurfklinge', icon: '🔪' },
+    { id: 'airstrike', cat: 'weapon', name: 'Luftschlag', en: 'Airstrike', price: 260, info: 'Fünf Bomben fallen rund um die Puppe', icon: '💣' },
+    { id: 'dogs', cat: 'dog', name: 'Angriffshunde', en: 'Attack dogs', price: 200, info: 'Drei Hunde rennen los und beißen zu', icon: '🐕' },
+    { id: 'pack', cat: 'dog', name: 'Hunderudel', en: 'Dog pack', price: 380, info: 'Sechs Hunde – das volle Rudel', icon: '🐺' }
+  ];
+  let XI = {};                                      // Admin-Items { id: {...} }
+  try { XI = JSON.parse(localStorage.getItem('rl_shop_x') || '{}') || {}; } catch (e) { }
+  const meshOf = (m) => SHOPI.MESH[m] || (SE && SE.HATS && SE.HATS[m]);
+  /* alle Meshes als Kostuem-Bausteine registrieren */
+  const regMeshes = () => { for (const k of Object.keys(SHOPI.MESH)) CM_['shp_' + k] = SHOPI.MESH[k]; if (SE && SE.HATS) for (const k of Object.keys(SE.HATS)) CM_['shp_' + k] = SE.HATS[k]; };
+  regMeshes();
+  const regOutfit = (o) => { COSTUMES[o.id] = { name: o.name, icon: 'none', shirt: o.shirt, pants: o.pants, acc: (o.acc || []).map(a => ({ b: a.b, m: 'shp_' + a.m, p: a.p })) }; };
+  const xItem = (x) => {                            // Admin-Daten -> Katalogeintrag
+    const base = { id: x.id, name: x.name || 'Item', price: Math.max(0, x.price | 0), season: x.season || null, icon: x.emoji || '✨', info: x.info || L('Spezial vom Entwickler', 'Special from the developer'), x: 1 };
+    if (x.type === 'outfit') { const acc = []; if (x.hat) acc.push({ b: 'head', m: x.hat, p: SHOPI.HP }); if (x.face) acc.push({ b: 'head', m: x.face, p: x.face === 'shades' || x.face === 'eyepatch' ? [0, 1.665, 0] : [0, 1.665, 0] }); if (x.back) acc.push({ b: 'chest', m: x.back }); if (x.neck) acc.push({ b: 'neck', m: x.neck });
+      return Object.assign(base, { cat: 'outfit', shirt: x.c1 || [200, 30, 40], pants: x.c2 || [40, 40, 60], acc, emoji: x.emoji || '' }); }
+    if (x.type === 'acc') { const sl = x.slot || 'hat'; return Object.assign(base, { cat: 'acc', slot: sl, m: x.m || 'tophat', b: sl === 'hat' || sl === 'face' ? 'head' : sl === 'neck' ? 'neck' : 'chest', p: sl === 'hat' ? SHOPI.HP : sl === 'face' ? [0, 1.665, 0] : undefined }); }
+    return Object.assign(base, { cat: 'sticker', emoji: x.emoji || '⭐' });
+  };
+  const items = () => {
+    const out = []; for (const o of SHOPI.OUT) out.push(Object.assign({ cat: 'outfit' }, o)); for (const a of SHOPI.ACC) out.push(Object.assign({ cat: 'acc' }, a)); for (const s of SHOPI.STICKERS) out.push(s); for (const w of WITEMS) out.push(w);
+    for (const k of Object.keys(XI)) { try { out.push(xItem(XI[k])); } catch (e) { } } return out;
+  };
+  const byId = (id) => items().find(i => i.id === id);
+  const regAll = () => { for (const i of items()) if (i.cat === 'outfit') regOutfit(i); };
+  regAll();
+  const seasonId = () => { try { const a = SE && SE.active && SE.active(); return a ? a.id : null; } catch (e) { return null; } };
+  const seasonName = (id) => { const S = SE && SE.SEASONS && SE.SEASONS[id]; return S ? L(S.de, S.en) : id; };
+  const locked = (i) => !!(i.season && !ST.own[i.id] && i.season !== seasonId());
+  const nm = (i) => i.en ? L(i.name, i.en) : T(i.name);
+
+  /* ---------- Kill-Pounds ---------- */
+  let toastBox = null;
+  const kpToast = (txt, cls) => {
+    if (!toastBox) { toastBox = document.createElement('div'); toastBox.id = 'kpt'; document.body.appendChild(toastBox); }
+    const e = document.createElement('div'); e.className = 'kpe' + (cls ? ' ' + cls : ''); e.innerHTML = txt; toastBox.appendChild(e); setTimeout(() => e.classList.add('out'), 2400); setTimeout(() => e.remove(), 3000); while (toastBox.children.length > 4) toastBox.firstChild.remove();
+  };
+  function add(n, why, quiet) {
+    n = Math.round(n); if (!n) return; ST.kp = Math.max(0, ST.kp + n); if (n > 0) ST.earned += n; save(); refresh();
+    if (!quiet) kpToast('<b>+' + n + '</b> KP' + (why ? ' <small>' + h(why) + '</small>' : ''));
+  }
+  const spend = (n) => { if (ST.kp < n) return false; ST.kp -= n; save(); refresh(); return true; };
+  /* Kill */
+  const bd0 = Brain.prototype.die;
+  Brain.prototype.die = function () { const was = this.alive, r = bd0.apply(this, arguments); if (was && !this.alive) { ST.cnt.k++; add(6, L('Kill', 'Kill')); } return r; };
+  /* Waffen benutzt */
+  const f1 = Game.prototype.fire;
+  Game.prototype.fire = function () { const r = f1.apply(this, arguments); if (r) { dayRoll(); if (!ST.day.w[this.weapon]) { ST.day.w[this.weapon] = 1; save(); refresh(); } } return r; };
+  const ta1 = Game.prototype.triggerAction;
+  Game.prototype.triggerAction = function (id) { dayRoll(); if (id && !ST.day.w[id] && WEAPONS[id]) { ST.day.w[id] = 1; save(); refresh(); } return ta1.apply(this, arguments); };
+  /* Spielzeit */
+  setInterval(() => { if (document.hidden || document.body.classList.contains('inmenu')) return; dayRoll(); ST.day.min += 1 / 6; if (ST.day.min % 1 < 0.17) { save(); refresh(); } }, 10000);
+  /* Ereignisse */
+  window.addEventListener('rl-ticket', (e) => { const d = e.detail || {}; if (d.type !== 'request') return; dayRoll(); if (!ST.day.c.wish) { ST.day.c.wish = 1; add(25, L('Update-Wunsch gesendet', 'Update wish sent')); } });
+  window.addEventListener('rl-vote', (e) => { const p = e.detail && e.detail.poll; if (!p || ST.voted[p]) return; ST.voted[p] = 1; add(15, L('Abstimmung', 'Poll vote')); });
+
+  const TASKS = [
+    { id: 'daily', icon: '🎁', t: ['Tägliche Belohnung', 'Daily bonus'], d: ['Einmal am Tag abholen', 'Claim once a day'], r: 20, goal: 1, prog: () => 1, day: true },
+    { id: 'k10', icon: '💀', t: ['10 Kills', '10 kills'], d: ['Schicke die Puppe 10-mal K.o.', 'Knock the dummy out 10 times'], r: 40, goal: 10, prog: () => ST.cnt.k, rep: true },
+    { id: 'w3', icon: '🔫', t: ['3 verschiedene Waffen', '3 different weapons'], d: ['Heute 3 Waffen oder Aktionen benutzen', 'Use 3 weapons or actions today'], r: 15, goal: 3, prog: () => Object.keys(ST.day.w).length, day: true },
+    { id: 'min5', icon: '⏱️', t: ['5 Minuten spielen', 'Play 5 minutes'], d: ['Heute 5 Minuten im Spiel sein', 'Spend 5 minutes in the game today'], r: 10, goal: 5, prog: () => Math.floor(ST.day.min), day: true },
+    { id: 'wish', icon: '💡', t: ['Update-Wunsch senden', 'Send an update wish'], d: ['Einstellungen → Support → Wunsch abschicken', 'Settings → Support → send a wish'], r: 25, goal: 1, prog: () => (ST.day.c.wish ? 1 : 0), auto: true, go: 'support' },
+    { id: 'vote', icon: '🗳️', t: ['An der Abstimmung teilnehmen', 'Vote in the poll'], d: ['Läuft gerade eine Umfrage, gibt es KP', 'KP for voting in a running poll'], r: 15, goal: 1, prog: () => { const p = window.RLAdminPlus && RLAdminPlus.po; return p && ST.voted[p.id] ? 1 : 0; }, auto: true, go: 'vote' }
+  ];
+  const claimed = (t) => !!(t.day ? ST.day.c[t.id] : t.rep ? false : ST.day.c[t.id]);
+  const claimable = (t) => !t.auto && t.prog() >= t.goal && !claimed(t);
+  const claim = (id) => {
+    const t = TASKS.find(x => x.id === id); if (!t || !claimable(t)) return; dayRoll();
+    if (t.rep) ST.cnt.k -= t.goal; else ST.day.c[t.id] = 1;
+    add(t.r, L(t.t[0], t.t[1])); save(); refresh();
+  };
+
+  /* ---------- Anziehen / Zeichnen ---------- */
+  const SLOTS = ['hat', 'face', 'neck', 'back'];
+  let tryOn = null;                                  // Anprobe { id }
+  const gridCache = {};
+  const gridOf = (i) => gridCache[i.id] || (gridCache[i.id] = SHOPI.gridFromEmoji(i.emoji));
+  function wearAll() {
+    const g = gameOf(); if (!g || !g.dummy) return;
+    const o = ST.worn.outfit && byId(ST.worn.outfit); regAll();
+    if (o) { if (g.costume !== o.id) g.setCostume(o.id); } else if (g.costume && String(g.costume).indexOf('o_') === 0 || (g.costume && XI[g.costume])) g.setCostume('none');
+    if (anyWorn() && g.set.look === 0) { g.set.look = 1; g.applySettings(); if (g.ui && g.ui.syncSettings) g.ui.syncSettings(); }
+  }
+  const anyWorn = () => SLOTS.some(s => ST.worn[s]) || Object.keys(ST.stk).length > 0;
+  function wear(id) {
+    const i = byId(id); if (!i || !ST.own[id]) return;
+    if (i.cat === 'outfit') ST.worn.outfit = ST.worn.outfit === id ? '' : id; else if (i.cat === 'acc') ST.worn[i.slot] = ST.worn[i.slot] === id ? '' : id;
+    save(); wearAll(); refresh();
+  }
+  function placeSticker(sid, place) {
+    const cur = ST.stk[place]; if (cur && cur.id === sid) { delete ST.stk[place]; } else {
+      let grid = null; const m = ST.mine.find(x => x.id === sid); if (m) grid = m.grid; else { const i = byId(sid); if (i && ST.own[sid]) grid = gridOf(i); }
+      if (!grid) return; ST.stk[place] = { id: sid, grid, size: 0.11 };
+    }
+    save(); wearAll(); refresh();
+  }
+  const hatFlag = () => { const tr = tryOn && byId(tryOn); window.RLShopHat = !!(ST.worn.outfit || ST.worn.hat || (tr && (tr.cat === 'outfit' || tr.slot === 'hat'))); };
+  const accDefs = () => { hatFlag();                             // Liste (Knochen, Meshname, p, Tint) aller getragenen / anprobierten Dinge
+    const L2 = [], worn = Object.assign({}, ST.worn), tr = tryOn && byId(tryOn);
+    if (tr) { if (tr.cat === 'acc') worn[tr.slot] = tr.id; }
+    for (const s of SLOTS) { const i = worn[s] && byId(worn[s]); if (i) L2.push({ b: i.b, m: i.m || i.se, p: i.p }); }
+    return L2;
+  };
+  const ac0 = Game.prototype.appendCostume;
+  Game.prototype.appendCostume = function (bd) {
+    if (this.gfx && this.boneV && this.dummy && this.set.look !== 0 && !this.thumbMode && !this.menuOn && !this.xr3 && !this.surg && !this.hideDummy) {
+      try {
+        for (const a of accDefs()) {
+          const bi = HNAMES.indexOf(a.b); if (bi < 0 || !a.m || !this.boneV[bi]) continue; const mesh = this.costumeMesh('shp_' + a.m); if (!mesh) continue;
+          let mm = this.boneV[bi]; if (a.p) { const lc = M4.id(); M4.trs(lc, a.p, [0, 0, 0, 1], 1, 1, 1); mm = M4.id(); M4.mul(mm, this.boneV[bi], lc); }
+          bd.push({ mesh, model: mm, tint: [1, 1, 1], gh: 0, mask: 0 });
+        }
+        const SM = this._shs || (this._shs = {}), stk = Object.assign({}, ST.stk), o = ST.worn.outfit && byId(ST.worn.outfit);
+        if (o && o.emoji && !stk.chest) stk.chest = { id: o.id, grid: gridOf(o), size: 0.11 };
+        const tr = tryOn && byId(tryOn); if (tr && tr.cat === 'outfit' && tr.emoji) stk.chest = { id: tr.id, grid: gridOf(tr), size: 0.11 };
+        for (const pl in stk) {
+          const s = stk[pl], key = pl + ':' + s.id + ':' + s.size; let mesh = SM[key]; if (!mesh) { SM[key] = mesh = this.gfx.upload(SHOPI.stickerMesh(s.grid, pl, s.size)); }
+          const bi = HNAMES.indexOf(pl === 'belly' ? 'abdomen' : 'chest'); if (bi >= 0 && this.boneV[bi]) bd.push({ mesh, model: this.boneV[bi], tint: [1, 1, 1], gh: 0, mask: 0 });
+        }
+      } catch (e) { if (!this._shErr) { this._shErr = 1; console.error('shop', e); } }
+    }
+    return ac0.apply(this, arguments);
+  };
+  const bw1 = Game.prototype.buildWorld; Game.prototype.buildWorld = function () { const r = bw1.apply(this, arguments); this._shs = {}; return r; };
+
+  /* ---------- Waffen freischalten ---------- */
+  function unlockAll() {
+    for (const w of WITEMS) if (ST.own[w.id] && WEAPONS[w.id] && SBX_ITEMS.weapons.indexOf(w.id) < 0 && w.cat === 'weapon') SBX_ITEMS.weapons.push(w.id);
+    for (const w of WITEMS) if (ST.own[w.id] && w.cat === 'dog' && SBX_ITEMS.police.indexOf(w.id) < 0) SBX_ITEMS.police.push(w.id);
+    const g = gameOf(); if (g && g.sbx && g.sbx.box && g.sbx.box.offsetParent) g.sbx.render();
+  }
+  unlockAll();
+  const wname = (id) => { const w = WEAPONS[id]; const n = (w && w.name) || id; return (typeof T === 'function' ? T(n) : n); };
+  const inBar = (id) => { const g = gameOf(); return !!(g && g.sbx && g.sbx.load.indexOf(id) >= 0); };
+  function toggleBar(id) {
+    const g = gameOf(); if (!g || !g.sbx || !ST.own[id]) return; unlockAll();
+    if (!inBar(id) && g.sbx.load.length >= SBX_MAX) { const last = g.sbx.load[g.sbx.load.length - 1]; g.sbx.toggleItem(last); kpToast(L('Leiste voll – „', 'Bar full – “') + wname(last) + L('“ ersetzt', '” replaced')); }
+    g.sbx.toggleItem(id); refresh();
+  }
+
+  /* ---------- Kaufen ---------- */
+  function buy(id) {
+    const i = byId(id); if (!i || ST.own[id]) return; if (locked(i)) { kpToast(L('Gerade nicht verfügbar – nur in der Saison: ', 'Not available – only during the season: ') + seasonName(i.season), 'warn'); return; }
+    if (!spend(i.price)) { kpToast(L('Zu wenig KP – hol dir welche bei „Aufgaben“.', 'Not enough KP – earn some under “Tasks”.'), 'warn'); return; }
+    ST.own[id] = 1; save();
+    if (i.cat === 'weapon' || i.cat === 'dog') { unlockAll(); const g = gameOf(); if (g && g.sbx) { if (g.sbx.load.length >= SBX_MAX) g.sbx.toggleItem(g.sbx.load[g.sbx.load.length - 1]); g.sbx.toggleItem(id); kpToast(L('In deiner Leiste', 'Added to your bar')); } else kpToast(L('Im Labor ausrüsten', 'Equip it in the Lab')); }
+    else if (i.cat === 'outfit' || i.cat === 'acc') { if (tryOn === id) tryOn = null; wear(id); }
+    else if (i.cat === 'sticker') { const pl = !ST.stk.chest ? 'chest' : !ST.stk.back ? 'back' : 'belly'; placeSticker(id, pl); }
+    refresh(true);
+  }
+  /* Eigenes Bild aus der Galerie */
+  const PRICE_PHOTO = 40;
+  function pickPhoto() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none'; document.body.appendChild(inp);
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0]; inp.remove(); if (!f) return; if (ST.kp < PRICE_PHOTO) { kpToast(L('Zu wenig KP – eigenes Bild kostet ', 'Not enough KP – a custom image costs ') + PRICE_PHOTO, 'warn'); return; }
+      const img = new Image(), url = URL.createObjectURL(f);
+      img.onload = () => {
+        try {
+          const s = Math.min(img.width, img.height), cv = document.createElement('canvas'); cv.width = cv.height = 88; const x = cv.getContext('2d'); x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 88, 88);
+          const grid = SHOPI.gridFromCanvas(cv), id = 'm' + Date.now().toString(36);
+          if (!spend(PRICE_PHOTO)) return; ST.mine.push({ id, grid, name: f.name.slice(0, 18) }); if (ST.mine.length > 12) ST.mine.shift(); save(); placeSticker(id, !ST.stk.chest ? 'chest' : 'back'); kpToast(L('Eigener Sticker hinzugefügt', 'Custom sticker added')); refresh(true);
+        } catch (e) { kpToast(L('Bild konnte nicht gelesen werden', 'Could not read image'), 'warn'); } finally { URL.revokeObjectURL(url); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); kpToast(L('Bild konnte nicht gelesen werden', 'Could not read image'), 'warn'); }; img.src = url;
+    };
+    inp.click();
+  }
+
+  /* ---------- Vorschaubilder ---------- */
+  const pcache = {};
+  const shiftM = (m, p) => { if (!p) return m; const q = new Float32Array(m.pos); for (let i = 0; i < q.length; i += 3) { q[i] += p[0]; q[i + 1] += p[1]; q[i + 2] += p[2]; } return Object.assign({}, m, { pos: q }); };
+  const partMesh = (a) => { const f = meshOf(a.m); return f ? shiftM(f(), a.p) : null; };
+  const headMan = () => { const mb = new MB(); sphereMesh(mb, 0, 1.66, 0, .092, .11, .1, SHOPI.col.skin, 14); mbLathe(mb, [[1.5, .04, .04], [1.58, .04, .04]], SHOPI.col.skin, 10); mbLathe(mb, [[1.36, .15, .1], [1.5, .1, .09]], CC(90, 100, 120, 0.7), 14); return mb.finish(); };
+  function preview(i) {
+    const k = i.id + (i.x ? ':x' : ''); if (pcache[k] !== undefined) return pcache[k]; let url = null;
+    try {
+      if (i.cat === 'weapon' || i.cat === 'dog') url = WIMG.url(i.id, 240);
+      else if (i.cat === 'sticker') { const g = gridOf(i), cv = document.createElement('canvas'); cv.width = cv.height = 66; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const px = 3; for (let j = 0; j < SHOPI.GRID; j++) for (let q = 0; q < SHOPI.GRID; q++) { const hx = g.substr((j * SHOPI.GRID + q) * 6, 6); if (hx === '000000') continue; x.fillStyle = '#' + hx; x.fillRect(q * px, j * px, px, px); } url = cv.toDataURL(); }
+      else if (i.cat === 'outfit') {
+        const parts = [SHOPI.mannequin(i.shirt, i.pants)]; for (const a of i.acc || []) { const m = partMesh(a); if (m) parts.push(m); }
+        if (i.emoji) { const sm = SHOPI.stickerMesh(gridOf(i), 'chest', 0.11); parts.push(sm); }
+        url = WIMG.render(SHOPI.merge(parts), { kind: 'free', view: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: 0.4, pitch: 0.1, w: 150, h: 190, boost: 1.5 }).toDataURL();
+      } else if (i.cat === 'acc') {
+        const m = partMesh({ m: i.m || i.se, p: i.p }); if (m) { const back = i.slot === 'back', parts = back ? [SHOPI.mannequin([120, 130, 150], [60, 70, 90]), m] : [headMan(), m];
+          url = WIMG.render(SHOPI.merge(parts), { kind: 'free', view: back ? [[-1, 0, 0], [0, 1, 0], [0, 0, -1]] : [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: back ? 0.5 : 0.5, pitch: 0.12, w: 150, h: back ? 190 : 150, boost: 1.5 }).toDataURL(); }
+      }
+    } catch (e) { url = null; }
+    return pcache[k] = url;
+  }
+
+  /* ---------- Oberflaeche ---------- */
+  const TABS = [['outfit', '👕', 'Kleidung', 'Outfits'], ['acc', '🎩', 'Zubehör', 'Accessories'], ['sticker', '⭐', 'Sticker', 'Stickers'], ['weapon', '🔫', 'Waffen', 'Weapons'], ['dog', '🐕', 'Hunde', 'Dogs'], ['task', '🎯', 'Aufgaben', 'Tasks']];
+  let tab = 'outfit', open_ = false;
+  const css = document.createElement('style'); css.textContent = `
+#shopbtn{position:fixed;right:calc(14px + var(--sar,0px));top:calc(122px + env(safe-area-inset-top,0px));z-index:7;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:999px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#06241a;background:linear-gradient(135deg,#7dffc4,#2ee6a8 55%,#15b88a);border:0;box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.35) inset,0 0 24px rgba(46,230,168,.35);cursor:pointer;min-height:0}
+#shopbtn:hover{filter:brightness(1.08)}#shopbtn i{font-style:normal;font-size:18px;line-height:1}#shopbtn b{font-weight:900;letter-spacing:.02em;background:rgba(6,36,26,.18);padding:2px 8px;border-radius:99px;font-size:12.5px;text-transform:none}
+#shopbtn .dot{position:absolute;right:-2px;top:-3px;width:15px;height:15px;border-radius:50%;background:#ff3b4e;border:2px solid #0b0e14;display:none}#shopbtn.has .dot{display:block;animation:shpulse 1.4s infinite}@keyframes shpulse{50%{transform:scale(1.3)}}
+body.inmenu #shopbtn,body.intro #shopbtn,body.cining #shopbtn,body.shop-open #shopbtn{display:none}
+@media (max-height:520px) and (orientation:landscape){#shopbtn{top:calc(100px + env(safe-area-inset-top,0px));padding:6px 12px 6px 9px;font-size:11px}}
+#shop{position:fixed;right:0;top:0;bottom:0;width:min(470px,100vw);z-index:41;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(18,24,36,.97),rgba(8,11,18,.98));border-left:1px solid rgba(255,255,255,.14);box-shadow:-24px 0 70px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .26s cubic-bezier(.2,.9,.3,1);color:#e8eef9}
+body.shop-open #shop{transform:none}
+@media (orientation:portrait){#shop{top:auto;width:100vw;height:68vh;border-left:0;border-top:1px solid rgba(255,255,255,.14);transform:translateY(105%);border-radius:20px 20px 0 0}body.shop-open #shop{transform:none}}
+#shop header{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}#shop header h2{margin:0;font-size:19px;letter-spacing:.1em;text-transform:uppercase;flex:1;display:flex;align-items:center;gap:8px}
+#shop .kpb{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:linear-gradient(135deg,#2a2208,#1a1505);border:1px solid rgba(255,201,40,.6);color:#ffd24a;font-weight:900;font-size:14px}
+#shop .kpb i{font-style:normal}#shop header button{min-height:32px;padding:5px 12px;font-size:12px}
+#shtabs{display:flex;gap:6px;padding:4px 12px 8px;overflow-x:auto;scrollbar-width:none}#shtabs::-webkit-scrollbar{display:none}
+#shtabs button{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;font-size:12.5px;font-weight:700;border-radius:99px;background:rgba(255,255,255,.06);position:relative}
+#shtabs button.on{background:linear-gradient(135deg,#7dffc4,#2ee6a8);color:#04241a;border-color:transparent}#shtabs .n{position:absolute;right:-3px;top:-4px;min-width:16px;height:16px;border-radius:99px;background:#ff3b4e;color:#fff;font-size:10px;line-height:16px;text-align:center}
+#shbody{flex:1;overflow:auto;padding:4px 12px 14px;-webkit-overflow-scrolling:touch}
+#shbody h4{margin:14px 2px 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fa0bd}
+.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.shc{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(34,42,60,.95),rgba(14,18,28,.95));border:1px solid rgba(255,255,255,.1);transition:transform .15s,border-color .15s}
+.shc:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
+.shc .shp{height:116px;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 30% 10%,#eef2f8 0,#b6bfd0 62%,#8792a8 100%);box-shadow:inset 0 -12px 18px rgba(20,28,45,.25);position:relative}
+.shc.xm .shp{background:radial-gradient(120% 120% at 30% 10%,#fff 0,#cfe6d6 55%,#8bb89a 100%)}.shc.sp .shp{background:radial-gradient(120% 120% at 30% 10%,#fff6d6 0,#e8cf86 60%,#b79a45 100%)}
+.shc .shp img{max-width:92%;max-height:94%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,20,40,.35));image-rendering:auto}.shc .shp img.px{image-rendering:pixelated;width:84px;height:84px}
+.shc .shp .em{font-size:50px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.shc .sbd{position:absolute;left:7px;top:7px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:rgba(8,10,16,.78);color:#cfd8e8;width:auto;height:auto;border:0}
+.shc .sbd.s{background:linear-gradient(135deg,#e0383e,#2a9d5c);color:#fff}.shc .sbd.w{background:#2ee6a8;color:#04241a}
+.shc b{padding:8px 10px 0;font-size:13.5px}.shc small{padding:2px 10px 0;font-size:10.5px;line-height:1.3;color:#98a6bf;min-height:27px}
+.shc .shb{display:flex;gap:6px;padding:8px 10px 10px;margin-top:auto;flex-wrap:wrap}.shc .shb button{flex:1;min-width:0;min-height:30px;padding:5px 8px;font-size:11.5px;font-weight:800;border-radius:10px;white-space:nowrap}
+.shc .shb button.buy{background:linear-gradient(135deg,#ffe27a,#ffc928);color:#2a1c00;border:0}.shc .shb button.buy.no{filter:grayscale(.7) brightness(.7)}.shc .shb button.ok{background:rgba(46,230,168,.18);border-color:#2ee6a8;color:#7dffc4}
+.shc.lk .shp{filter:grayscale(.85) brightness(.75)}.shc.lk .shb button.buy{background:rgba(255,255,255,.08);color:#9aa8c0}
+.shc.own{border-color:rgba(46,230,168,.45)}.shc.worn{border-color:#2ee6a8;box-shadow:0 0 0 1px #2ee6a8 inset,0 0 20px rgba(46,230,168,.25)}
+.tkc{display:flex;gap:12px;align-items:center;padding:12px;margin-bottom:8px;border-radius:15px;background:linear-gradient(180deg,rgba(34,42,60,.95),rgba(14,18,28,.95));border:1px solid rgba(255,255,255,.1)}
+.tkc .ti{font-size:30px;width:44px;text-align:center}.tkc .tx{flex:1;min-width:0}.tkc b{display:block;font-size:14px}.tkc small{color:#98a6bf;font-size:11.5px;display:block;margin:2px 0 6px}
+.tkc .bar{height:7px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.tkc .bar i{display:block;height:100%;background:linear-gradient(90deg,#2ee6a8,#7dffc4);border-radius:9px}
+.tkc button{min-height:34px;padding:6px 12px;font-weight:800;font-size:12px;flex:0 0 auto}.tkc button.go{background:linear-gradient(135deg,#ffe27a,#ffc928);color:#2a1c00;border:0}.tkc.done{opacity:.55}
+.shn{margin:8px 2px 0;color:#8fa0bd;font-size:11.5px;line-height:1.5}
+.mys{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.mys .ms{width:92px;border-radius:12px;padding:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);text-align:center}.mys img{width:64px;height:64px;image-rendering:pixelated;border-radius:6px;background:#8892a6}
+.mys .pl{display:flex;gap:3px;margin-top:4px;justify-content:center}.mys .pl button{min-height:24px;padding:2px 6px;font-size:10px;border-radius:7px}.mys .pl button.on{background:#2ee6a8;color:#04241a;border-color:transparent}
+#kpt{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.kpe{padding:7px 16px;border-radius:99px;background:linear-gradient(135deg,#2a2208,#17120a);border:1px solid rgba(255,201,40,.7);color:#ffd24a;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:kpin .3s cubic-bezier(.3,1.5,.5,1);transition:opacity .5s,transform .5s}.kpe b{font-size:16px}.kpe small{color:#e8d9a8;margin-left:4px}.kpe.warn{border-color:#ff6a6a;color:#ffb0b0;background:#2a0f12}.kpe.out{opacity:0;transform:translateY(-10px)}
+@keyframes kpin{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+`; document.head.appendChild(css);
+
+  let btn = null, panel = null;
+  const claimN = () => TASKS.filter(claimable).length;
+  const sticky = () => { dayRoll(); };
+  function mount() {
+    if (btn) return; btn = document.createElement('button'); btn.id = 'shopbtn'; btn.innerHTML = '<i>🪙</i><span>Shop</span><b id="shopkp">0</b><span class="dot"></span>'; btn.title = L('Shop – Kleidung, Sticker, Waffen, Hunde', 'Shop – clothes, stickers, weapons, dogs');
+    btn.addEventListener('click', () => { const g = gameOf(); if (g && g.sfx) g.sfx.unlock(); openShop(); }); document.body.appendChild(btn);
+    panel = document.createElement('div'); panel.id = 'shop'; document.body.appendChild(panel); if (R && R.u && R.u.noKeys) R.u.noKeys(panel);
+    panel.addEventListener('click', onClick);
+    addEventListener('keydown', (e) => { if (open_ && e.key === 'Escape') { closeShop(); e.stopImmediatePropagation(); } }, true);
+    refresh();
+  }
+  function openShop(t) { mount(); sticky(); if (t) tab = t; open_ = true; document.body.classList.add('shop-open'); const g = gameOf(); if (g && g.ui && g.ui.$ && document.body.classList.contains('wm-open')) document.body.classList.remove('wm-open'); render(); }
+  function closeShop() { const had = tryOn; open_ = false; tryOn = null; document.body.classList.remove('shop-open'); if (had) wearAll(); }
+  let rq = 0;
+  function refresh(full) {
+    const kp = document.getElementById('shopkp'); if (kp) kp.textContent = ST.kp; if (btn) btn.classList.toggle('has', claimN() > 0);
+    if (open_ && panel) { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => render(!full)); }
+  }
+  const btnFor = (i) => {
+    const own = !!ST.own[i.id], lk = locked(i);
+    if (!own) { const ok = ST.kp >= i.price; return (i.cat === 'outfit' || i.cat === 'acc' ? '<button data-a="try" data-id="' + i.id + '" class="' + (tryOn === i.id ? 'on' : '') + '">' + h(L('Anprobe', 'Try on')) + '</button>' : '') + '<button class="buy' + (ok && !lk ? '' : ' no') + '" data-a="buy" data-id="' + i.id + '">' + (lk ? '🔒 ' : '') + i.price + ' 🪙</button>'; }
+    if (i.cat === 'outfit') return '<button data-a="wear" data-id="' + i.id + '" class="' + (ST.worn.outfit === i.id ? 'ok' : '') + '">' + h(ST.worn.outfit === i.id ? L('Ausziehen', 'Take off') : L('Anziehen', 'Wear')) + '</button>';
+    if (i.cat === 'acc') return '<button data-a="wear" data-id="' + i.id + '" class="' + (ST.worn[i.slot] === i.id ? 'ok' : '') + '">' + h(ST.worn[i.slot] === i.id ? L('Ablegen', 'Remove') : L('Tragen', 'Wear')) + '</button>';
+    if (i.cat === 'sticker') return ['chest', 'back', 'belly'].map(p => '<button data-a="stk" data-id="' + i.id + '" data-p="' + p + '" class="' + (ST.stk[p] && ST.stk[p].id === i.id ? 'ok' : '') + '">' + h({ chest: L('Brust', 'Chest'), back: L('Rücken', 'Back'), belly: L('Bauch', 'Belly') }[p]) + '</button>').join('');
+    return '<button data-a="bar" data-id="' + i.id + '" class="' + (inBar(i.id) ? 'ok' : '') + '">' + h(inBar(i.id) ? L('In der Leiste ✓', 'In bar ✓') : L('In die Leiste', 'Add to bar')) + '</button>';
+  };
+  function card(i) {
+    const own = !!ST.own[i.id], lk = locked(i), url = preview(i), worn = i.cat === 'outfit' ? ST.worn.outfit === i.id : i.cat === 'acc' ? ST.worn[i.slot] === i.id : i.cat === 'sticker' ? Object.values(ST.stk).some(s => s.id === i.id) : inBar(i.id);
+    const art = url ? '<img class="' + (i.cat === 'sticker' ? 'px' : '') + '" alt="" src="' + url + '">' : '<span class="em">' + h(i.icon || '🎁') + '</span>';
+    return '<div class="shc' + (own ? ' own' : '') + (worn ? ' worn' : '') + (lk ? ' lk' : '') + (i.season === 'xmas' ? ' xm' : '') + (i.x ? ' sp' : '') + '"><div class="shp">' + art + (worn ? '<span class="sbd w">' + h(L('Aktiv', 'Active')) + '</span>' : i.season ? '<span class="sbd s">' + h(seasonName(i.season)) + '</span>' : i.x ? '<span class="sbd">' + h(L('Spezial', 'Special')) + '</span>' : '') + '</div><b>' + h(i.x ? i.name : nm(i)) + '</b><small>' + h(i.x || i.en ? (i.info || '') : T(i.info || '')) + '</small><div class="shb">' + btnFor(i) + '</div></div>';
+  }
+  function render(keepScroll) {
+    if (!panel) return; const sc = panel.querySelector('#shbody'), top = keepScroll && sc ? sc.scrollTop : 0, n = claimN();
+    let html = '<header><h2>🛍️ ' + h(L('Shop', 'Shop')) + '</h2><span class="kpb"><i>🪙</i> ' + ST.kp + ' KP</span><button data-a="close">' + h(L('Schließen', 'Close')) + '</button></header><nav id="shtabs">';
+    for (const t of TABS) html += '<button data-a="tab" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + (t[0] === 'task' && n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+    html += '</nav><div id="shbody">';
+    const all = items(), sid = seasonId();
+    if (tab === 'task') {
+      html += '<h4>' + h(L('KP verdienen', 'Earn KP')) + '</h4>';
+      for (const t of TASKS) {
+        dayRoll(); const p = Math.min(t.goal, t.prog());
+        const isDone = t.auto ? p >= t.goal : claimed(t), can = claimable(t);
+        html += '<div class="tkc' + (isDone && !can ? ' done' : '') + '"><div class="ti">' + t.icon + '</div><div class="tx"><b>' + h(L(t.t[0], t.t[1])) + ' <span style="color:#ffd24a">+' + t.r + ' KP</span></b><small>' + h(L(t.d[0], t.d[1])) + '</small><div class="bar"><i style="width:' + Math.round(p / t.goal * 100) + '%"></i></div></div>'
+          + (can ? '<button class="go" data-a="claim" data-id="' + t.id + '">' + h(L('Abholen', 'Claim')) + '</button>' : t.go && !isDone ? '<button data-a="go" data-id="' + t.go + '">' + h(L('Los', 'Go')) + '</button>' : isDone ? '<span style="color:#7dffc4;font-size:20px">✓</span>' : '<span style="color:#8fa0bd;font-size:12px">' + p + '/' + t.goal + '</span>') + '</div>';
+      }
+      html += '<div class="shn">' + h(L('Jeder Kill (Puppe K.o.) bringt 6 KP. Aufgaben setzen sich täglich zurück.', 'Every kill (dummy knocked out) gives 6 KP. Daily tasks reset every day.')) + '</div>';
+    } else {
+      let list = all.filter(i => i.cat === tab);
+      if (tab === 'sticker') {
+        html += '<h4>' + h(L('Eigenes Bild', 'Your own image')) + '</h4><div class="shg"><div class="shc"><div class="shp"><span class="em">🖼️</span></div><b>' + h(L('Bild aus der Galerie', 'Image from gallery')) + '</b><small>' + h(L('Foto wählen – wird zum Pixel-Sticker', 'Pick a photo – becomes a pixel sticker')) + '</small><div class="shb"><button class="buy' + (ST.kp >= PRICE_PHOTO ? '' : ' no') + '" data-a="photo">' + PRICE_PHOTO + ' 🪙</button></div></div></div>';
+        if (ST.mine.length) html += '<h4>' + h(L('Meine Bilder', 'My images')) + '</h4><div class="mys">' + ST.mine.map(m => { const cv = document.createElement('canvas'); cv.width = cv.height = 66; const x = cv.getContext('2d'); for (let j = 0; j < SHOPI.GRID; j++) for (let q = 0; q < SHOPI.GRID; q++) { const hx = m.grid.substr((j * SHOPI.GRID + q) * 6, 6); if (hx === '000000') continue; x.fillStyle = '#' + hx; x.fillRect(q * 3, j * 3, 3, 3); }
+          return '<div class="ms"><img alt="" src="' + cv.toDataURL() + '"><div class="pl">' + ['chest', 'back', 'belly'].map(p => '<button data-a="stk" data-id="' + m.id + '" data-p="' + p + '" class="' + (ST.stk[p] && ST.stk[p].id === m.id ? 'on' : '') + '">' + h({ chest: L('Br', 'Ch'), back: L('Rü', 'Bk'), belly: L('Ba', 'Be') }[p]) + '</button>').join('') + '<button data-a="delmine" data-id="' + m.id + '">✕</button></div></div>'; }).join('') + '</div>';
+        html += '<h4>' + h(L('Sticker', 'Stickers')) + '</h4>';
+      }
+      if (tab === 'outfit' || tab === 'acc' || tab === 'sticker') { const w = list.filter(i => i.season && i.season === sid && !ST.own[i.id]), rest = list.filter(i => !w.includes(i)); list = w.concat(rest); }
+      if (tab === 'weapon') html += '<div class="shn" style="margin-top:0">' + h(L('Gekaufte Waffen landen in deiner Leiste (max. 10 Plätze) und im Labor.', 'Bought weapons go into your bar (max 10 slots) and the Lab.')) + '</div>';
+      html += '<div class="shg">' + list.map(card).join('') + '</div>';
+      if (!list.length) html += '<div class="shn">' + h(L('Hier gibt es noch nichts.', 'Nothing here yet.')) + '</div>';
+      if (tab === 'outfit' || tab === 'acc') html += '<div class="shn">' + h(L('„Anprobe“ zeigt es sofort an deiner Figur – ohne zu kaufen. Zeitlich begrenzte Sachen gibt es nur in ihrer Saison.', '“Try on” shows it on your character without buying. Seasonal items are sold only in their season.')) + '</div>';
+    }
+    panel.innerHTML = html + '</div>'; const nb = panel.querySelector('#shbody'); if (nb && keepScroll) nb.scrollTop = top;
+  }
+  function onClick(e) {
+    const t = e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a, id = t.dataset.id, g = gameOf(); if (g && g.sfx) g.sfx.unlock();
+    if (a === 'close') closeShop(); else if (a === 'tab') { tab = t.dataset.t; tryOn = null; render(); }
+    else if (a === 'buy') buy(id); else if (a === 'wear') wear(id);
+    else if (a === 'try') { tryOn = tryOn === id ? null : id; const i = byId(id); if (i && i.cat === 'outfit') { if (tryOn) { regAll(); if (g) g.setCostume(id); } else wearAll(); } else if (g && g.set.look === 0) { g.set.look = 1; g.applySettings(); } render(true); }
+    else if (a === 'stk') placeSticker(id, t.dataset.p); else if (a === 'bar') toggleBar(id); else if (a === 'photo') pickPhoto();
+    else if (a === 'delmine') { ST.mine = ST.mine.filter(m => m.id !== id); for (const p in ST.stk) if (ST.stk[p].id === id) delete ST.stk[p]; save(); render(true); }
+    else if (a === 'claim') claim(id);
+    else if (a === 'go') { closeShop(); if (id === 'support') { const b = document.getElementById('btn-menu'); if (b) b.click(); setTimeout(() => { const s = document.querySelector('#sbody section[data-supp]'); if (s) { s.classList.remove('closed'); s.scrollIntoView({ block: 'start' }); } }, 350); } else if (id === 'vote') { const c = document.getElementById('pochip') || document.getElementById('pocard'); if (c) c.click(); else kpToast(L('Gerade läuft keine Abstimmung.', 'No poll is running right now.'), 'warn'); } }
+  }
+  window.RLShop = { open: openShop, close: closeShop, add, spend, get kp() { return ST.kp; }, get state() { return ST; }, items, byId, setItems: (x) => { XI = x || {}; try { localStorage.setItem('rl_shop_x', JSON.stringify(XI)); } catch (e) { } regAll(); if (open_) render(true); }, wearAll, unlockAll, TASKS, buy, wear };
+  /* ---------- Start ---------- */
+  const boot = () => { const g = gameOf(); if (!g || !g.dummy || !g.ui) return false; mount(); wearAll(); unlockAll(); cloudPull(); return true; };
+  if (!boot()) { let n = 0; const iv = setInterval(() => { if (boot() || ++n > 400) clearInterval(iv); }, 200); }
+  setInterval(cloudPull, 5000);
+  if (FB) { try { FB.listen('site/shopitems', (v) => { RLShop.setItems(v && v.items || {}); }); } catch (e) { } }
+  /* ---------- Entwickler-Bereich ---------- */
+  if (R && R.sections) {
+    const AD = { type: 'outfit', name: '', price: 100, season: '', c1: '#c81e28', c2: '#2a2f45', hat: '', face: '', neck: '', back: '', emoji: '', slot: 'hat', m: 'tophat', give: 500 };
+    const hex = (c) => '#' + (c || [0, 0, 0]).map(v => (v < 16 ? '0' : '') + Math.round(v).toString(16)).join(''), rgb = (s) => [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)];
+    const meshNames = () => Object.keys(SHOPI.MESH).concat(SE && SE.HATS ? Object.keys(SE.HATS) : []).filter(k => k !== 'pinfall');
+    const opts = (list, cur, none) => (none ? '<option value="">' + h(none) + '</option>' : '') + list.map(k => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + h(Array.isArray(k) ? k[1] : k) + '</option>').join('');
+    const sk = (b) => { b.innerHTML = '<div id="sh-h"></div><h3>' + h(L('Neues Spezial-Item', 'New special item')) + '</h3><div id="sh-f"></div><h3>' + h(L('Eigene Items', 'Your items')) + '</h3><div id="sh-l"></div>'; };
+    const fill = () => {
+      const hd = document.getElementById('sh-h'); if (!hd) return; const ks = Object.keys(XI);
+      hd.innerHTML = '<div class="hero"><div class="hi">🛍️</div><div class="tx"><b>' + h(ks.length + ' ' + L('Spezial-Items im Shop', 'special items in the shop')) + '</b><small>' + h(L('Nur du legst hier Items an. Alle Spieler sehen sie sofort im Shop.', 'Only you create items here. Everybody sees them in the shop right away.')) + '</small></div></div>';
+      const f = document.getElementById('sh-f'); if (f && !f.dataset.in) {
+        f.dataset.in = '1';
+        f.innerHTML = '<div class="fl"><button data-a="sh-type" data-v="outfit">' + h(L('Outfit', 'Outfit')) + '</button><button data-a="sh-type" data-v="acc">' + h(L('Zubehör', 'Accessory')) + '</button><button data-a="sh-type" data-v="sticker">' + h(L('Sticker', 'Sticker')) + '</button></div><div id="sh-fx"></div>';
+      }
+      const fx = document.getElementById('sh-fx'); if (fx && document.activeElement && !fx.contains(document.activeElement) || (fx && !fx.dataset.t) || (fx && fx.dataset.t !== AD.type)) {
+        fx.dataset.t = AD.type; const sel = (id, list, cur, none) => '<select class="ip" style="width:auto" id="' + id + '">' + opts(list, cur, none) + '</select>', inp = (id, ph, v, w) => '<input class="ip" id="' + id + '" placeholder="' + h(ph) + '" value="' + h(v) + '" style="' + (w || '') + '">';
+        let ff = '<div class="fl" style="gap:8px;align-items:center;flex-wrap:wrap">' + inp('sh-n', L('Name', 'Name'), AD.name, 'min-width:150px') + '<input class="ip" id="sh-p" type="number" min="0" max="9999" value="' + AD.price + '" style="width:90px"> KP ' + sel('sh-s', [['', L('immer', 'always')]].concat(Object.keys(SE && SE.SEASONS || {})), AD.season) + '</div>';
+        if (AD.type === 'outfit') ff += '<div class="fl" style="gap:10px;align-items:center;margin-top:8px"><label>' + h(L('Oberteil', 'Shirt')) + ' <input id="sh-c1" type="color" value="' + AD.c1 + '"></label><label>' + h(L('Hose', 'Pants')) + ' <input id="sh-c2" type="color" value="' + AD.c2 + '"></label>' + inp('sh-e', L('Emoji-Aufdruck', 'Emoji print'), AD.emoji, 'width:120px') + '</div><div class="fl" style="gap:8px;margin-top:8px;flex-wrap:wrap">' + sel('sh-hat', meshNames(), AD.hat, L('– Hut –', '– hat –')) + sel('sh-face', meshNames(), AD.face, L('– Gesicht –', '– face –')) + sel('sh-neck', meshNames(), AD.neck, L('– Hals –', '– neck –')) + sel('sh-back', meshNames(), AD.back, L('– Rücken –', '– back –')) + '</div>';
+        else if (AD.type === 'acc') ff += '<div class="fl" style="gap:8px;margin-top:8px;flex-wrap:wrap">' + sel('sh-slot', ['hat', 'face', 'neck', 'back'], AD.slot) + sel('sh-m', meshNames(), AD.m) + '</div>';
+        else ff += '<div class="fl" style="gap:8px;margin-top:8px">' + inp('sh-e', L('Emoji', 'Emoji'), AD.emoji, 'width:120px') + '</div>';
+        ff += '<div class="fl" style="margin-top:12px"><button class="on" data-a="sh-add">' + h(L('Im Shop anlegen', 'Add to the shop')) + '</button><button data-a="sh-give">' + h(L('Mir ' + AD.give + ' KP geben', 'Give me ' + AD.give + ' KP')) + '</button></div>';
+        fx.innerHTML = ff; for (const b of f.querySelectorAll('[data-a=sh-type]')) b.classList.toggle('on', b.dataset.v === AD.type);
+      }
+      const l = document.getElementById('sh-l'); if (l) l.innerHTML = ks.length ? ks.map(k => { const x = XI[k]; return '<div class="rw"><b class="ni" style="font-size:22px;width:30px;text-align:center">' + h(x.emoji || (x.type === 'outfit' ? '👕' : x.type === 'acc' ? '🎩' : '⭐')) + '</b><div class="ib"><b>' + h(x.name) + '</b><small>' + h({ outfit: L('Outfit', 'Outfit'), acc: L('Zubehör', 'Accessory'), sticker: 'Sticker' }[x.type] || '') + ' · ' + x.price + ' KP' + (x.season ? ' · ' + h(seasonName(x.season)) : '') + '</small></div><button data-a="sh-del" data-k="' + h(k) + '">' + h(L('Löschen', 'Delete')) + '</button></div>'; }).join('') : '<div class="note">' + h(L('Noch keine eigenen Items.', 'No items yet.')) + '</div>';
+    };
+    const A = R.panelActions = R.panelActions || {};
+    A['sh-type'] = (t) => { AD.type = t.dataset.v; const fx = document.getElementById('sh-fx'); if (fx) fx.dataset.t = ''; fill(); };
+    A['sh-add'] = async () => {
+      const name = (AD.name || '').trim(); if (!name) { R.u.toast(L('Bitte einen Namen eingeben.', 'Please enter a name.')); return; }
+      const id = 'x_' + Date.now().toString(36), it = { id, type: AD.type, name: name.slice(0, 24), price: Math.max(0, Math.min(9999, AD.price | 0)), season: AD.season || '', emoji: AD.emoji || '' };
+      if (AD.type === 'outfit') Object.assign(it, { c1: rgb(AD.c1), c2: rgb(AD.c2), hat: AD.hat, face: AD.face, neck: AD.neck, back: AD.back }); else if (AD.type === 'acc') Object.assign(it, { slot: AD.slot, m: AD.m }); else if (!it.emoji) it.emoji = '⭐';
+      const nx = Object.assign({}, XI); nx[id] = it; const ok = await FB.set('site/shopitems', { items: nx, ts: FB.TS, by: R.name });
+      if (ok) { RLShop.setItems(nx); AD.name = ''; const n = document.getElementById('sh-n'); if (n) n.value = ''; fill(); }
+      R.u.toast(ok ? L('Im Shop angelegt: ', 'Added to the shop: ') + it.name : L('Konnte nicht gespeichert werden.', 'Could not save.'));
+    };
+    A['sh-del'] = async (t) => { const nx = Object.assign({}, XI); delete nx[t.dataset.k]; const ok = await FB.set('site/shopitems', { items: nx, ts: FB.TS, by: R.name }); if (ok) { RLShop.setItems(nx); fill(); } R.u.toast(ok ? L('Gelöscht.', 'Deleted.') : L('Konnte nicht gespeichert werden.', 'Could not save.')); };
+    A['sh-give'] = () => { add(AD.give, L('Entwickler-Bonus', 'Developer bonus')); };
+    const pi0 = R.panelInput; R.panelInput = (ev) => {
+      const t = ev.target, id = t && t.id;
+      if (id === 'sh-n') AD.name = t.value; else if (id === 'sh-p') AD.price = +t.value || 0; else if (id === 'sh-s') AD.season = t.value; else if (id === 'sh-c1') AD.c1 = t.value; else if (id === 'sh-c2') AD.c2 = t.value; else if (id === 'sh-e') AD.emoji = t.value;
+      else if (id === 'sh-hat') AD.hat = t.value; else if (id === 'sh-face') AD.face = t.value; else if (id === 'sh-neck') AD.neck = t.value; else if (id === 'sh-back') AD.back = t.value; else if (id === 'sh-slot') AD.slot = t.value; else if (id === 'sh-m') AD.m = t.value;
+      if (pi0) pi0(ev);
+    };
+    R.sections.push({ id: 'shop', icon: '🛍️', de: 'Shop', en: 'Shop', sk, fill });
+  }
+})();
+
+;
+/* ---- seasonann.js: Ankuendigung, wenn eine Season beginnt (v2.7) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+(() => {
+  const SE = window.RLSeason; if (!SE) return;
+  const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
+  const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEY = 'rl_seasonseen';
+  const css = document.createElement('style'); css.textContent = `
+#sann-b{position:fixed;inset:0;z-index:50;background:rgba(3,5,10,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+body.sann-open #sann-b{display:flex}
+#sann{width:min(440px,100%);border-radius:24px;overflow:hidden;color:#fff;box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.2) inset;text-align:center;animation:sannin .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes sannin{from{opacity:0;transform:translateY(30px) scale(.9)}}
+#sann .em{font-size:76px;padding-top:26px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:sannb 2.4s ease-in-out infinite}@keyframes sannb{50%{transform:translateY(-8px) rotate(4deg)}}
+#sann small.k{display:block;margin-top:6px;letter-spacing:.3em;text-transform:uppercase;font-size:11px;opacity:.85;font-weight:800}
+#sann h2{margin:4px 14px 6px;font-size:30px;letter-spacing:.03em}#sann p{margin:0 24px;font-size:14px;line-height:1.5;opacity:.92}
+#sann .sh{margin:14px 24px 0;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.28);font-size:13px}
+#sann .bt{display:flex;gap:10px;justify-content:center;padding:18px 20px 22px;flex-wrap:wrap}#sann .bt button{min-height:42px;padding:9px 20px;font-weight:800;border-radius:99px}#sann .bt .go{background:#fff;color:#14202e;border:0}
+`; document.head.appendChild(css);
+  let seen = ''; try { seen = localStorage.getItem(KEY) || ''; } catch (e) { }
+  const key = (a) => a.id + ':' + (a.until || 0);
+  function show(a, force) {
+    if (!a) return; const k = key(a); if (!force) { seen = k; try { localStorage.setItem(KEY, k); } catch (e) { } }
+    let b = document.getElementById('sann-b'); if (!b) { b = document.createElement('div'); b.id = 'sann-b'; document.body.appendChild(b); b.addEventListener('click', (e) => { if (e.target === b || e.target.closest('[data-x]')) document.body.classList.remove('sann-open'); else if (e.target.closest('[data-shop]')) { document.body.classList.remove('sann-open'); if (window.RLShop) RLShop.open('outfit'); } }); }
+    const n = window.RLShop ? RLShop.items().filter(i => i.season === a.id).length : 0, inf = a.info ? L(a.info[0], a.info[1]) : '';
+    const until = a.until ? L('Bis ', 'Until ') + new Date(a.until).toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : '';
+    b.innerHTML = '<div id="sann" style="background:' + a.grad + '"><div class="em">' + h(a.emoji) + '</div><small class="k">' + h(L('Neue Season', 'New season')) + '</small><h2>' + h(L(a.de, a.en)) + '</h2><p>' + h(inf) + '</p>' + (n ? '<div class="sh">🛍️ ' + h(L(n + ' besondere Sachen jetzt im Shop' + (until ? ' · ' + until : ''), n + ' special items in the shop now' + (until ? ' · ' + until : ''))) + '</div>' : '') + '<div class="bt">' + (n ? '<button class="go" data-shop>' + h(L('Zum Shop', 'Open shop')) + '</button>' : '') + '<button data-x>' + h(L('Los geht’s', 'Let’s go')) + '</button></div></div>';
+    document.body.classList.add('sann-open');
+  }
+  const tick = () => {
+    if (document.body.classList.contains('inmenu') || document.body.classList.contains('intro') || document.body.classList.contains('cining') || !window.__game || !window.__game.dummy) return;
+    let a = null; try { a = SE.active(); } catch (e) { } if (!a || SE.preview) return; if (key(a) !== seen) show(a);
+  };
+  setInterval(tick, 2500);
+  window.RLSeasonAnn = { show: (id) => { const a = SE.SEASONS[id] && Object.assign({ id, until: 0 }, SE.SEASONS[id]); show(a, true); }, reset: () => { seen = ''; try { localStorage.removeItem(KEY); } catch (e) { } } };
+})();
+
+;
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* ===================================================================
+   firetruck.js — neues Feuerwehrauto (v2.7): selbst gebaut statt aus dem GLB-Modell.
+   Wenige Dreiecke (laggt nicht mehr), kraeftig rot, Fuehrerhaus HOHL: Seitenscheiben, Frontscheibe, Boden, Sitze, Armaturenbrett,
+   die Besatzung sitzt sichtbar drinnen; vier Tueren (dr, pa, bl, br) oeffnen sich wie bisher. Hinten Geraeteraeume mit Rollladen,
+   Leiter auf dem Dach, Blaulichtbalken. Alle anderen Fahrzeuge bleiben unveraendert.
+   =================================================================== */
+{
+  const RED = NC(0.80, 0.035, 0.045, 0.26, 0.12), RED2 = NC(0.55, 0.02, 0.03, 0.4, 0.1), WHT = NC(0.93, 0.93, 0.91, 0.35), YEL = NC(0.95, 0.80, 0.05, 0.35),
+    ALU = NC(0.74, 0.76, 0.80, 0.3, 0.7), RIB = NC(0.50, 0.52, 0.56, 0.4, 0.6), DK = NC(0.17, 0.18, 0.21, 0.55, 0.25), BLK = NC(0.03, 0.03, 0.04, 0.5),
+    LIN = NC(0.30, 0.10, 0.10, 0.8), CHR = NC(0.72, 0.74, 0.78, 0.2, 0.9);
+  PXF.F = '11111,10000,10000,11110,10000,10000,10000';
+  const FD = { dr: [1, 1.8], pa: [-1, 1.8], bl: [1, 1.4], br: [-1, 1.4] };          // Seite (+1 rechts/+x), Tuerlaenge
+  const Y0 = 1.08, YW = 1.55, YT = 2.52;                                             // Tuer unten, Fensterunterkante, Dach
+  const sym = (mb, x0, y0, z0, x1, y1, z1, col) => { mbBox(mb, x0, y0, z0, x1, y1, z1, col); mbBox(mb, -x1, y0, z0, -x0, y1, z1, col); };
+
+  function fireBody() {
+    const C = VEHCFG.fire, mb = new MB();
+    /* Fahrgestell */
+    sym(mb, 0.0, 0.55, -4.4, 0.62, 0.82, 4.0, DK);
+    for (const z of [3.0, -2.3]) mbBox(mb, -1.1, 0.42, z - 0.07, 1.1, 0.55, z + 0.07, DK);
+    /* Fuehrerhaus: Boden, Dach (innen dunkel), Rueckwand, Seitenteile, Stuetzen */
+    mbBox(mb, -1.2, 0.78, 0.5, 1.2, 0.85, 4.0, VK_FLOOR);
+    mbBox(mb, -1.25, YT, 0.40, 1.25, 2.60, 4.05, RED); mbBox(mb, -1.2, 2.50, 0.53, 1.2, 2.52, 4.0, VK_INT);
+    mbBox(mb, -1.25, 0.78, 0.40, 1.25, 2.52, 0.50, RED); mbBox(mb, -1.2, 0.85, 0.50, 1.2, 2.5, 0.53, VK_INT);
+    mbBox(mb, -1.25, 0.55, 4.0, 1.25, 1.70, 4.07, RED);                                                 // Front unten
+    mbBox(mb, -1.25, 2.38, 3.88, 1.25, 2.60, 4.07, RED);                                                // Frontscheibenrahmen oben
+    sym(mb, 1.19, 1.70, 3.99, 1.25, 2.52, 4.07, RED);                                                   // A-Saeulen
+    for (const sx of [1, -1]) {
+      const s = (a, b) => sx > 0 ? [a, b] : [-b, -a];
+      const bx = (x0, y0, z0, x1, y1, z1, c) => { const [a, b] = s(x0, x1); mbBox(mb, a, y0, z0, b, y1, z1, c); };
+      bx(1.2, 0.55, 0.45, 1.25, Y0, 2.45, RED); bx(1.2, 0.55, 3.55, 1.25, Y0, 4.05, RED);              // Schweller vor/hinter dem Radkasten
+      bx(0.9, 0.55, 0.45, 1.2, 0.85, 2.45, DK); bx(0.9, 0.55, 3.55, 1.2, 0.85, 4.0, DK);
+      bx(0.88, 0.85, 2.42, 1.2, 1.05, 3.58, DK);                                                        // Radkasten innen (Rad schaut sonst in den Fussraum)
+      bx(0.86, 1.00, 2.42, 1.27, 1.08, 3.58, RED2);                                                     // Kotfluegel ueber dem Rad
+      bx(1.2, Y0, 3.73, 1.25, YW, 4.05, RED); bx(1.2, YW, 3.73, 1.25, 2.52, 3.80, RED);               // Viertelfenster vorn: Rahmen
+      bx(1.2, 1.47, 3.73, 1.255, YW, 4.05, WHT);
+      bx(1.12, Y0, 1.88, 1.25, 2.52, 1.95, RED);                                                        // B-Saeule
+      bx(1.15, Y0, 0.40, 1.25, 2.52, 0.52, RED);                                                        // hintere Saeule
+      bx(1.0, 0.62, 0.6, 1.4, 0.67, 2.3, DK);                                                           // Trittbrett hinten
+      bx(1.3, 0.95, 4.07, 1.45, 1.05, 4.1, CHR);
+      bx(0.62, 0.95, 4.07, 1.22, 1.20, 4.10, K_LAMP);                                                   // Scheinwerfer
+      bx(1.18, 0.55, 3.55, 1.25, 0.75, 3.7, DK);
+    }
+    /* Front: Kuehlergrill, Stossstange, Beschriftung */
+    mbBox(mb, -0.55, 0.9, 4.07, 0.55, 1.5, 4.1, BLK);
+    for (let k = 0; k < 6; k++) mbBox(mb, -0.5, 0.96 + k * 0.085, 4.1, 0.5, 0.99 + k * 0.085, 4.12, CHR);
+    mbBox(mb, -1.32, 0.55, 4.07, 1.32, 0.86, 4.25, YEL);
+    for (let k = 0; k < 9; k++) mbBox(mb, -1.3 + k * 0.29, 0.58, 4.25, -1.3 + k * 0.29 + 0.145, 0.83, 4.265, RED);
+    /* Sitze, Armaturenbrett, Lenkrad */
+    C.seats.forEach((s, i) => {
+      mbBox(mb, s[0] - 0.2, 0.85, s[2] - 0.2, s[0] + 0.2, s[1] - 0.2, s[2] + 0.16, VK_SEAT);                   // Sockel
+      mbBox(mb, s[0] - 0.22, s[1] - 0.2, s[2] - 0.26, s[0] + 0.22, s[1] - 0.06, s[2] + 0.2, VK_SEAT);          // Sitzflaeche
+      mbBox(mb, s[0] - 0.22, s[1] - 0.06, s[2] - 0.32, s[0] + 0.22, s[1] + 0.58, s[2] - 0.24, VK_SEAT);        // Lehne
+      mbBox(mb, s[0] - 0.1, s[1] + 0.58, s[2] - 0.31, s[0] + 0.1, s[1] + 0.72, s[2] - 0.25, VK_SEAT);          // Kopfstuetze
+    });
+    const s0 = C.seats[0], dz = C.dash;
+    mbBox(mb, -1.0, s0[1] - 0.15, dz, 1.0, s0[1] + 0.3, dz + 0.22, VK_DASH);
+    mbBox(mb, -0.9, s0[1] + 0.3, dz + 0.02, 0.9, s0[1] + 0.34, dz + 0.2, DK);
+    { const wz = Math.min(dz - 0.12, s0[2] + 0.62), wy = s0[1] + 0.3; mbLathe(mb, [[-0.015, 0.17, 0.17, 0, 0], [0.015, 0.17, 0.17, 0, 0]], 12, K_BLK, (x, y, z) => [s0[0] + x, wy + y * 0.5 + z * 0.866, wz - y * 0.866 + z * 0.5]); }
+    /* Aufbau hinten */
+    mbBox(mb, -1.25, Y0, -4.4, 1.25, 2.52, 0.40, RED);
+    mbBox(mb, -1.27, 2.52, -4.42, 1.27, 2.58, 0.42, RED2);
+    for (const sx of [1, -1]) {
+      const s = (a, b) => sx > 0 ? [a, b] : [-b, -a];
+      const bx = (x0, y0, z0, x1, y1, z1, c) => { const [a, b] = s(x0, x1); mbBox(mb, a, y0, z0, b, y1, z1, c); };
+      bx(1.15, 0.62, -4.4, 1.25, Y0, -2.9, DK); bx(1.15, 0.62, -1.7, 1.25, Y0, 0.4, DK);              // Seitenschweller (Radkasten frei)
+      bx(1.25, 1.47, -4.4, 1.255, YW, 0.4, WHT);
+      for (const [z0, z1] of [[-4.2, -3.0], [-2.85, -1.65], [-1.5, 0.25]]) {                           // Rollladen
+        bx(1.25, 1.62, z0, 1.262, 2.42, z1, ALU);
+        for (let y = 1.68; y < 2.4; y += 0.1) bx(1.262, y, z0 + 0.03, 1.268, y + 0.03, z1 - 0.03, RIB);
+        bx(1.262, 1.66, (z0 + z1) / 2 - 0.12, 1.28, 1.72, (z0 + z1) / 2 + 0.12, CHR);
+      }
+    }
+    // Aufschrift an den Seiten (Leserichtung: von der Seite aus gesehen von vorn nach hinten)
+    pxText('FIRE DEPT', (a0, a1, b0, b1) => { const u = 0.04, zc = -2.1, y = 1.28; mbBox(mb, 1.25, y + b0 * u, zc - a1 * u, 1.268, y + b1 * u, zc - a0 * u, WHT); mbBox(mb, -1.268, y + b0 * u, zc + a0 * u, -1.25, y + b1 * u, zc + a1 * u, WHT); });
+    // Heck
+    mbBox(mb, -1.25, 0.62, -4.44, 1.25, 1.05, -4.4, DK);
+    for (let k = 0; k < 10; k++) mbBox(mb, -1.25 + k * 0.25, 0.64, -4.465, -1.25 + k * 0.25 + 0.125, 1.03, -4.44, k % 2 ? WHT : RED);
+    mbBox(mb, -1.3, 0.55, -4.75, 1.3, 0.68, -4.4, DK);                                                  // Trittflaeche
+    sym(mb, 0.9, 1.15, -4.43, 1.15, 1.55, -4.4, K_LRED);
+    mbBox(mb, -0.3, 1.1, -4.43, 0.3, 1.22, -4.4, WHT);
+    // Dach: Leiter, Saugschlaeuche, Lichtbalken-Sockel
+    for (const sx of [1, -1]) { mbBox(mb, sx * 0.42 - 0.035, 2.64, -4.2, sx * 0.42 + 0.035, 2.72, 0.2, ALU); mbBox(mb, sx * 0.42 - 0.03, 2.58, -4.0, sx * 0.42 + 0.03, 2.64, -3.9, DK); mbBox(mb, sx * 0.42 - 0.03, 2.58, -1.9, sx * 0.42 + 0.03, 2.64, -1.8, DK); mbBox(mb, sx * 0.42 - 0.03, 2.58, 0.0, sx * 0.42 + 0.03, 2.64, 0.1, DK); }
+    for (let z = -4.1; z < 0.2; z += 0.34) mbBox(mb, -0.42, 2.67, z - 0.015, 0.42, 2.7, z + 0.015, ALU);
+    for (const sx of [1, -1]) { mbBox(mb, sx * 0.9 - 0.09, 2.58, -3.9, sx * 0.9 + 0.09, 2.7, -0.6, ALU); mbBox(mb, sx * 0.9 - 0.092, 2.62, -3.9, sx * 0.9 + 0.092, 2.66, -0.6, DK); }   // Schlaeuche
+    mbBox(mb, -0.92, 2.6, 3.2, 0.92, 2.68, 3.65, BLK);
+    mbBox(mb, -0.2, 2.6, 3.2, 0.2, 2.8, 3.65, DK);                                                     // Mittelsteg zwischen den Lichtern
+    const L = []; for (const l of C.lights) L.push({ b: [l[0], VK_LC[l[1]]()], ph: l[2] });
+    const m = mb.finish(); m.lights = L;
+    const mkw = (zc) => { const w = new MB(); for (const sx of [1, -1]) { mbWheel(w, sx * 1.1, 0.5, zc, 0.5, 0.34); for (let k = 0; k < 6; k++) { const a = k * 1.0472; mbBox(w, sx * 1.1 + sx * 0.17 - 0.005 * sx - 0.01, 0.5 + Math.sin(a) * 0.19 - 0.02, zc + Math.cos(a) * 0.19 - 0.02, sx * 1.1 + sx * 0.17 + 0.012, 0.5 + Math.sin(a) * 0.19 + 0.02, zc + Math.cos(a) * 0.19 + 0.02, DK); } } return w.finish(); };
+    m.wheelParts = C.wheels.map(w => ({ yc: w[0], zc: w[1], R: w[2], m: mkw(w[1]), n: 1 }));
+    return m;
+  }
+
+  function fireGlass() {
+    const mb = new MB(), g = VK_GL;
+    facePoly(mb, [[-1.18, 1.70, 4.065], [1.18, 1.70, 4.065], [1.18, 2.38, 3.89], [-1.18, 2.38, 3.89]], g, [0, 0.4, 0.9]);                 // Windschutzscheibe
+    for (const sx of [1, -1]) mbBox(mb, sx > 0 ? 1.215 : -1.225, YW, 3.80, sx > 0 ? 1.225 : -1.215, 2.45, 3.99, g);                       // Viertelfenster
+    return mb.finish();
+  }
+  function fireDoor(id) {
+    const [sx, L] = FD[id], mb = new MB(), s = (a, b) => sx > 0 ? [a, b] : [-b, -a];
+    const bx = (x0, y0, z0, x1, y1, z1, c) => { const [a, b] = s(x0, x1); mbBox(mb, a, y0, z0, b, y1, z1, c); };
+    bx(0.14, Y0, -L, 0.18, YW, -0.02, RED); bx(0.14, 1.47, -L, 0.182, YW, -0.02, WHT);                  // Aussenhaut + weisser Streifen
+    bx(0.06, Y0 + 0.04, -L + 0.04, 0.10, YW, -0.06, VK_INT);                                              // Innenverkleidung (nur unten, Fenster bleibt frei)
+    bx(0.06, Y0, -L, 0.18, Y0 + 0.04, -0.02, RED2); bx(0.06, Y0, -L, 0.18, YT, -L + 0.04, RED); bx(0.06, Y0, -0.06, 0.18, YT, -0.02, RED);   // Rahmen unten, hinten, vorn
+    bx(0.08, 2.44, -L, 0.18, YT, -0.02, RED);                                                              // oben
+    bx(0.18, 1.33, -L + 0.16, 0.215, 1.39, -L + 0.34, CHR);                                                 // Griff
+    if (id === 'dr' || id === 'pa') { bx(0.18, 2.14, -0.12, 0.36, 2.18, -0.07, BLK); bx(0.34, 1.95, -0.2, 0.39, 2.4, -0.03, BLK); }   // Spiegel
+    return mb.finish();
+  }
+  function fireDoorGlass(id) { const [sx, L] = FD[id], mb = new MB(), a = sx > 0 ? 0.15 : -0.16, b = sx > 0 ? 0.16 : -0.15; mbBox(mb, a, YW, -L + 0.04, b, 2.44, -0.06, VK_GL); return mb.finish(); }
+
+  VEHCFG.fire.wheels = [[0.5, 3.0, 0.5], [0.5, -2.3, 0.5]];
+  VEHCFG.fire.lights = [[[-0.88, 2.68, 3.25, -0.22, 2.82, 3.6], 'red', 0], [[0.22, 2.68, 3.25, 0.88, 2.82, 3.6], 'blue', 1],
+    [[-1.1, 1.0, 4.1, -0.9, 1.16, 4.15], 'blue', 1], [[0.9, 1.0, 4.1, 1.1, 1.16, 4.15], 'red', 0]];
+  const vb0 = vehBody, vg0 = vehGlassMB, vd0 = vehDoorMB, vdg0 = vehDoorGlassMB;
+  vehBody = function (k) { return k === 'fire' ? fireBody() : vb0(k); };
+  vehGlassMB = function (k) { return k === 'fire' ? fireGlass() : vg0(k); };
+  vehDoorMB = function (k, id) { return k === 'fire' ? fireDoor(id) : vd0(k, id); };
+  vehDoorGlassMB = function (k, id) { return k === 'fire' ? fireDoorGlass(id) : vdg0(k, id); };
+  window.RLFireTruck = { body: fireBody, door: fireDoor };
+}
+
+;
 /* ---- changelog.js ---- */
 'use strict';
 /* ===================================================================
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.7', date: '02.12.2026', title: ['Shop, Kill-Pounds, Hunde, neue Waffenleiste, neues Feuerwehrauto', 'Shop, Kill-Pounds, dogs, new weapon bar, new fire truck'], items: [
+    ['Shop (grüner Knopf rechts): Outfits, Hüte, Gesichts-, Hals- und Rückenteile, Sticker, Waffen und Hunde – alles mit Kill-Pounds (KP) bezahlen, vorher anprobieren', 'Shop (green button on the right): outfits, hats, face, neck and back items, stickers, weapons and dogs – pay everything with Kill-Pounds (KP), try on first'],
+    ['KP gibt es für Kills und Aufgaben (täglich, 10 Kills, 3 Waffen, 5 Minuten, Update-Wunsch senden, abstimmen)', 'KP are earned from kills and tasks (daily, 10 kills, 3 weapons, 5 minutes, send an update wish, vote)'],
+    ['Eigene Sticker aus der Galerie (Pixel-Bild auf Brust, Rücken oder Bauch); Weihnachts-Skins in der Weihnachts-Season', 'Your own stickers from the gallery (pixel image on chest, back or belly); Christmas skins during the Christmas season'],
+    ['Admin: im Entwickler-Panel unter „Shop“ eigene Outfits, Zubehör und Sticker anlegen (auch pro Season)', 'Admin: create your own outfits, accessories and stickers in the developer panel under “Shop” (also per season)'],
+    ['Neue Waffen: Bolzen, Wurfstern, Machete, Angriffshunde, Hunderudel, Luftschlag', 'New weapons: bolt, throwing star, machete, attack dogs, dog pack, airstrike'],
+    ['Waffenleiste mit Bildern der Waffen; per Mausrad, [ ] oder Waffenmenü wählen', 'Weapon bar with pictures of the weapons; choose with the mouse wheel, [ ] or the weapon menu'],
+    ['Jede Season wird beim Start mit einem Fenster angekündigt', 'Every season is announced with a pop-up when it starts'],
+    ['Feuerwehrauto neu gebaut: leichter (weniger Ruckeln), Führerhaus hohl, Besatzung durch die Scheiben sichtbar, Türen öffnen sich', 'Fire truck rebuilt: lighter (less lag), hollow cab, crew visible through the windows, doors open'],
+  ] },
   { v: '2.6', date: '01.12.2026', title: ['Skelett im Körper, gebrochene Rippen, mehr Blut-Realismus', 'Skeleton inside the body, broken ribs, more realistic blood'], items: [
     ['Rippen, Brustbein, Schulterblätter und Organe sitzen jetzt komplett im Körper und ragen nirgends mehr heraus', 'Ribs, sternum, shoulder blades and organs now sit fully inside the body and no longer poke out'],
     ['3D-Röntgen zeigt Brüche: gebrochene Rippen und Knochen leuchten rot und pulsieren, Arm-/Beinbrüche mit Splittern; unten steht eine Liste aller Brüche', '3D X-ray shows fractures: broken ribs and bones glow red and pulse, limb fractures with splinters; a list of all fractures is shown at the bottom'],
