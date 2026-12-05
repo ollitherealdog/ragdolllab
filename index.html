@@ -4216,6 +4216,8 @@ function buildEnv(world, key) {
     buildMeadow(world, env, sp, add, deco);
   } else if (key === 'farm' || key === 'skate' || key === 'arena' || key === 'warehouse') {
     buildMaps3(key, world, env, sp, add, deco, edge);
+  } else if (typeof MAPS5 !== 'undefined' && MAPS5.indexOf(key) >= 0) {
+    buildMaps5(key, world, env, sp, add, deco, edge);
   } else if (typeof MAPS4 !== 'undefined' && MAPS4.indexOf(key) >= 0) {
     buildMaps4(key, world, env, sp, add, deco, edge);
   } else if (key === 'roof') {
@@ -5409,6 +5411,17 @@ void main(){
     base = mix(vec3(0.70,0.56,0.35), vec3(0.80,0.67,0.44), smoothstep(0.3,0.7,sn)); base *= 0.9 + 0.1*rp + 0.12*(sg-0.5);
     float rr = length(vW.xz); base = mix(base, vec3(0.45,0.34,0.20), smoothstep(0.35,0.0,abs(rr-8.0))*0.5 + smoothstep(0.25,0.0,abs(rr-8.4))*0.0);
     rough = 0.97; ao = 1.0;
+  } else if (em==15){   // Block-Material: 16er-Pixeltextur, Palette je Variante (vMat.y)
+    int bv = int(vMat.y + 0.5); vec2 cell = floor(uv*8.0); float pn = h21(cell + float(bv)*7.31), pn2 = h21(cell*1.7 + float(bv)*3.1);
+    vec3 pc = bv==0 ? vec3(0.30,0.62,0.18) : bv==1 ? vec3(0.45,0.30,0.18) : bv==2 ? vec3(0.50,0.50,0.52) : bv==3 ? vec3(0.66,0.50,0.28) : bv==4 ? vec3(0.38,0.27,0.14) : bv==5 ? vec3(0.17,0.50,0.14) : bv==6 ? vec3(0.84,0.78,0.52) : bv==7 ? vec3(0.16,0.34,0.80) : bv==8 ? vec3(0.62,0.26,0.20) : bv==9 ? vec3(0.62,0.82,0.92) : bv==10 ? vec3(0.94,0.96,0.98) : bv==11 ? vec3(0.90,0.90,0.88) : bv==12 ? vec3(0.13,0.13,0.15) : bv==13 ? vec3(0.95,0.35,0.62) : bv==14 ? vec3(0.20,0.82,0.90) : bv==15 ? vec3(0.93,0.88,0.74) : bv==16 ? vec3(0.14,0.62,0.58) : bv==17 ? vec3(0.17,0.17,0.19) : bv==18 ? vec3(0.96,0.78,0.20) : vec3(0.96);
+    if (bv==0 && a.y<0.5) { pc = vW.y > floor(vW.y) + 0.74 ? vec3(0.30,0.62,0.18) : vec3(0.45,0.30,0.18); }
+    base = pc*(0.80+0.34*pn)*(0.94+0.1*pn2);
+    if (bv==2 || bv==12) base *= 0.85+0.3*step(0.82, pn2);
+    if (bv==3 && a.y<0.5) base *= 1.0 - 0.18*step(0.94, fract(vW.y*2.0));
+    if (bv==8) { vec2 bq = vec2(uv.x*2.0 + step(0.5, fract(uv.y*2.0))*0.5, uv.y*4.0); base *= 1.0 - 0.35*step(0.92, fract(bq.y)) - 0.25*step(0.94, fract(bq.x)); }
+    if (bv==9) { base = mix(base, vec3(0.8,0.92,1.0), 0.25*step(0.9,pn)); }
+    if (bv==17 && a.y>0.5) { base *= 1.0 + 0.9*step(0.995, fract(vW.x*0.25 + 0.5)) ; }
+    rough = bv==7 ? 0.15 : bv==9 ? 0.2 : bv==18 ? 0.3 : 0.9; metal = bv==18 ? 0.8 : 0.0; if (bv==7) base *= 1.0 + 0.12*sin(uTime*1.5 + vW.x*3.0 + vW.z*2.0);
   } else if (em==12){   // Laub / Gras: Vertexfarben
     base = vCol*(0.93+0.14*fbm(vW.xz*4.0+vW.y)); rough = 0.8;
   } else {               // wooden crate
@@ -6739,7 +6752,7 @@ Object.assign(Blood.prototype, {
 const DT = 1 / 60;
 const DEFAULT_SETTINGS = {
   impact: 1, assist: 0, strength: 1, pain: 1, timeScale: 1, gravity: 1, substeps: 16,
-  windmill: true, catchFall: true, hold: true, grab: true, recoil: true, writhe: true, getUp: true, escalate: true, react: 1, mortal: true, autoReset: false, lang: 0, sliceAll: false, fallDamage: true, fallScale: 1, walkSpeed: 1.3, wander: false, mannequin: 0, screams: true, voiceType: 0,
+  windmill: true, catchFall: true, hold: true, grab: true, recoil: true, writhe: true, getUp: true, escalate: true, react: 1, mortal: true, autoReset: false, lang: 0, sliceAll: false, fallDamage: true, fallScale: 1, walkSpeed: 1.3, wander: false, mannequin: 0, flee: true, screams: true, voiceType: 0,
   shadows: true, sound: true, voice: 2, quality: 1,
   look: 0, polyTone: 0, outfit: 0, skinTone: 1, hairCol: 1, hairOn: true, shirtCol: 2, pantsCol: 0, eyeCol: 0,
   blood: 2, dropAssist: true, bulletTime: false, bulletScale: 0.06, ricochet: true, penetrate: true, holes: true, ballHud: true,
@@ -7927,6 +7940,7 @@ const SET_UI = [
   { k: 'autoReset', t: 'check', label: 'Auto-reset after knock-out' },
   { k: 'fallDamage', t: 'check', label: 'Fall damage', help: 'Hard landings hurt, bleed and can kill. Off = only light bruising' },
   { k: 'fallScale', t: 'range', label: 'Fall damage strength', min: 0.2, max: 2.5, step: 0.05, fmt: v => '×' + v.toFixed(2) },
+  { k: 'flee', t: 'check', label: 'Run away when scared', help: 'After a close shot or blast he sprints away from it and may jump' },
   { k: 'walkSpeed', t: 'range', label: 'Walk speed', min: 0.4, max: 2.0, step: 0.05, fmt: v => v.toFixed(2) + ' m/s', help: 'Walk tool: tap the floor and he walks there' },
   { k: 'wander', t: 'check', label: 'Wander around by himself' },
   { k: 'sliceAll', t: 'check', label: 'Slice everything on the line', help: 'Off: a cut through the body only severs the spine/neck/hips and leaves the arms attached' },
@@ -12203,7 +12217,7 @@ WEAPONS.autofire = { name: 'Auto fire dept.', key: '', rate: 1, act: true, info:
 SBX_ITEMS.weapons.splice(1, 0, 'smg', 'magnum');
 SBX_ITEMS.rescue.push('fire', 'clean');
 SBX_ITEMS.police.push('arrest', 'prison', 'deathpen');
-SBX_ITEMS.tools.push('shock', 'blast', 'spin', 'float', 'drop', 'autoclean', 'autofire', 'walk');
+SBX_ITEMS.tools.push('shock', 'blast', 'spin', 'float', 'drop', 'autoclean', 'autofire', 'walk', 'chain');
 ICON_P.autoclean = ICON_P.clean; ICON_P.autofire = ICON_P.fire;
 WEAPON_ORDER.splice(1, 0, 'smg', 'magnum');
 
@@ -16128,7 +16142,16 @@ function buildChambers(key, world, env, sp, add, deco, edge) {
     for (let k = -1; k <= 1; k++) deco([x + k * 1.2 - 0.3, 1.5, z + 5.38], [x + k * 1.2 + 0.3, 2.3, z + 5.45], 7);      // Schild-Rippen
     deco([x - 6, 0, z - 6], [x - 5.6, 0.7, z + 6], 8, 4); deco([x + 5.6, 0, z - 6], [x + 6, 0.7, z + 6], 8, 4);              // Warnstreifen
     switch (c.t) {
-      case 'gas': case 'co2': case 'helium': for (let k = -4; k <= 4; k += 2) { deco([x + k - 0.12, 2.6, z - 5.9], [x + k + 0.12, 3.2, z - 5.6], 7); deco([x + k - 0.3, 3.1, z - 5.95], [x + k + 0.3, 3.25, z - 5.55], 7); } break;
+      case 'gas': case 'co2': case 'helium':
+        deco([x - 5.4, 3.0, z - 5.95], [x + 5.4, 3.18, z - 5.66], 7);                                                  // Sammelrohr
+        deco([x - 5.8, 2.9, z - 5.98], [x - 5.55, 3.28, z - 5.6], 7);
+        for (let k = -4; k <= 4; k += 2) {
+          deco([x + k - 0.07, 2.62, z - 5.9], [x + k + 0.07, 3.0, z - 5.7], 7);                                          // Abzweig
+          deco([x + k - 0.46, 2.0, z - 5.96], [x + k + 0.46, 2.6, z - 5.62], 7);                                         // Duesenrahmen
+          for (let j = 0; j < 4; j++) deco([x + k - 0.38, 2.08 + j * 0.13, z - 5.7], [x + k + 0.38, 2.15 + j * 0.13, z - 5.6], 15, 12);   // dunkle Lamellen
+        }
+        deco([x + 4.9, 0.9, z - 5.96], [x + 5.7, 1.75, z - 5.6], 15, 8); deco([x + 5.15, 1.2, z - 5.62], [x + 5.45, 1.5, z - 5.5], 7); deco([x + 5.0, 1.7, z - 5.7], [x + 5.6, 1.78, z - 5.55], 15, 18);   // Ventilkasten, Handrad, Warnlicht
+        break;
       case 'heat': case 'fire': for (let k = -4; k <= 4; k += 2) deco([x + k - 0.5, 0.2, z - 5.9], [x + k + 0.5, 2.4, z - 5.75], 8, 0); break;
       case 'cold': for (let k = -4; k <= 4; k += 2) deco([x + k - 0.4, 0.2, z - 5.9], [x + k + 0.4, 2.4, z - 5.75], 0); break;
       case 'press': for (const sx of [-1, 1]) for (const sz of [-1, 1]) add([x + sx * 5.2 - 0.4, 0, z + sz * 5.2 - 0.4], [x + sx * 5.2 + 0.4, 3.3, z + sz * 5.2 + 0.4], 7, 0.9, 0); break;
@@ -20537,12 +20560,13 @@ const SHOPI = (() => {
     red: CC(200, 24, 32, 0.7), dred: CC(140, 14, 24, 0.7), wht: CC(244, 244, 246, 0.9), blk: CC(22, 22, 26, 0.5), grey: CC(120, 126, 136, 0.35, 0.7), steel: CC(176, 182, 192, 0.25, 0.9),
     gold: CC(240, 190, 40, 0.25, 0.9), brown: CC(112, 70, 36, 0.7), dbrown: CC(78, 46, 24, 0.75), green: CC(26, 140, 62, 0.7), dgreen: CC(14, 90, 44, 0.7), blue: CC(40, 90, 210, 0.6),
     orange: CC(255, 128, 20, 0.6), pink: CC(255, 120, 170, 0.6), yel: CC(255, 224, 60, 0.5), purple: CC(120, 50, 170, 0.6), glass: CC(30, 40, 54, 0.1, 0.8), skin: CC(236, 190, 150, 0.7),
-    cream: CC(244, 226, 196, 0.8), carrot: CC(255, 120, 20, 0.6), snow: CC(246, 250, 255, 0.9), lblue: CC(150, 200, 255, 0.4, 0.2), nose: CC(230, 20, 30, 0.4)
+    cream: CC(244, 226, 196, 0.8), hoodc: CC(92, 108, 150, 0.85), hoodd: CC(66, 80, 118, 0.85), hair: CC(70, 36, 20, 0.5), lip: CC(210, 40, 70, 0.4), reap: CC(20, 20, 26, 0.9), pinkc: CC(236, 150, 190, 0.7), pantF: CC(70, 80, 130, 0.7), cyan: CC(90, 230, 240, 0.1, 0.9), carrot: CC(255, 120, 20, 0.6), snow: CC(246, 250, 255, 0.9), lblue: CC(150, 200, 255, 0.4, 0.2), nose: CC(230, 20, 30, 0.4)
   };
   const L = (mb, keys, c, seg) => mbLathe(mb, keys, seg || 20, c);
   const S = (mb, x, y, z, rx, ry, rz, c, seg) => sphereMesh(mb, x, y, z, rx, ry, rz, c, seg || 10);
   const ring = (mb, y, y2, rx, rz, c, ox, oz) => L(mb, [[y, rx, rz, ox || 0, oz || 0], [y2, rx, rz, ox || 0, oz || 0]], c, 20);
   const TRI = (v) => (...a) => v(...a);
+  const PCH = [[-.075, 1.5, .06], [-.06, 1.42, .118], [-.03, 1.345, .146], [0, 1.325, .15], [.03, 1.345, .146], [.06, 1.42, .118], [.075, 1.5, .06]];   // Kettenverlauf
   /* ---------- Meshes (jede Funktion liefert MB-Daten) ---------- */
   const MESH = {
     tophat() { const mb = new MB(); L(mb, [[0, .17, .17], [.014, .17, .17]], col.blk); L(mb, [[.01, .098, .104], [.17, .092, .098], [.175, .088, .094]], col.blk); ring(mb, .012, .05, .1, .106, col.red); return mb.finish(); },
@@ -20581,6 +20605,26 @@ const SHOPI = (() => {
     gingerIce() { const mb = new MB(); for (let k = 0; k < 3; k++) S(mb, 0, 1.1 + k * .1, .13, .02, .02, .012, col.wht, 8); ring(mb, 1.2, 1.235, .18, .13, col.wht); ring(mb, .93, .96, .175, .126, col.wht); return mb.finish(); },
     elfCollar() { const mb = new MB(); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832, x = Math.sin(a) * .1, z = Math.cos(a) * .105; mbBox(mb, x - .022, 1.41, z - .022, x + .022, 1.46, z + .022, k % 2 ? col.red : col.yel); } return mb.finish(); },
     elfhat() { const mb = new MB(); L(mb, [[0, .118, .124], [.08, .1, .105, 0, -.01], [.17, .07, .075, 0, -.06], [.26, .035, .038, 0, -.15], [.31, .01, .01, 0, -.2]], col.green); ring(mb, -.01, .03, .125, .132, col.red); S(mb, 0, .32, -.2, .022, .022, .022, col.gold, 8); return mb.finish(); },
+    /* ---- Anhaenger (an Kette um den Hals, Brust) ---- */
+    pendHeart() { const mb = new MB(); anTube(mb, PCH, .0045, col.gold, 5); S(mb, -.011, 1.322, .15, .014, .014, .008, col.red, 8); S(mb, .011, 1.322, .15, .014, .014, .008, col.red, 8); S(mb, 0, 1.303, .15, .012, .016, .008, col.red, 8); return mb.finish(); },
+    pendStar() { const mb = new MB(); anTube(mb, PCH, .0045, col.gold, 5); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.2832; S(mb, Math.sin(a) * .016, 1.31 + Math.cos(a) * .016, .15, .008, .012, .006, col.gold, 6); } S(mb, 0, 1.31, .15, .014, .014, .008, col.gold, 8); return mb.finish(); },
+    pendSkull() { const mb = new MB(); anTube(mb, PCH, .0045, col.steel, 5); S(mb, 0, 1.314, .15, .02, .02, .014, col.wht, 8); mbBox(mb, -.01, 1.285, .146, .01, 1.3, .158, col.wht); S(mb, -.008, 1.318, .162, .005, .006, .003, col.blk, 5); S(mb, .008, 1.318, .162, .005, .006, .003, col.blk, 5); return mb.finish(); },
+    pendGem() { const mb = new MB(); anTube(mb, PCH, .0045, col.steel, 5); S(mb, 0, 1.312, .15, .017, .024, .012, col.cyan, 6); return mb.finish(); },
+    pendKey() { const mb = new MB(); anTube(mb, PCH, .0045, col.gold, 5); ring(mb, 1.318, 1.326, .012, .012, col.gold, 0, .15); mbBox(mb, -.003, 1.27, .146, .003, 1.318, .154, col.gold); mbBox(mb, .003, 1.275, .146, .016, 1.283, .154, col.gold); mbBox(mb, .003, 1.29, .146, .012, 1.298, .154, col.gold); return mb.finish(); },
+    pendTrophy() { const mb = new MB(); anTube(mb, PCH, .0045, col.gold, 5); L(mb, [[1.28, .008, .008, 0, .15], [1.296, .006, .006, 0, .15], [1.31, .022, .022, 0, .15], [1.335, .026, .026, 0, .15]], col.gold, 10); mbBox(mb, -.016, 1.275, .144, .016, 1.282, .156, col.gold); return mb.finish(); },
+    pendCoin() { const mb = new MB(); anTube(mb, PCH, .0045, col.gold, 5); S(mb, 0, 1.312, .15, .022, .022, .007, col.gold, 12); S(mb, 0, 1.312, .157, .012, .012, .003, col.yel, 8); return mb.finish(); },
+    /* ---- Kapuzenpulli: Kapuze + Kordeln schwingen (siehe Shop: sw) ---- */
+    hood() { const mb = new MB(); anBlob(mb, [0, 1.62, -.075], [.13, .135, .1], col.hoodc, 14, 10); anBlob(mb, [0, 1.49, -.1], [.125, .075, .065], col.hoodc, 12, 8); ring(mb, 1.455, 1.53, .108, .114, col.hoodd); anBlob(mb, [0, 1.56, -.13], [.07, .1, .035], col.hoodd, 8, 6); return mb.finish(); },
+    hoodReap() { const mb = new MB(); anBlob(mb, [0, 1.63, -.07], [.14, .15, .11], col.reap, 14, 10); anBlob(mb, [0, 1.5, -.1], [.13, .08, .07], col.reap, 12, 8); ring(mb, 1.455, 1.53, .108, .114, col.reap); return mb.finish(); },
+    strL() { const mb = new MB(); anTube(mb, [[-.035, 1.47, .115], [-.036, 1.42, .124], [-.034, 1.36, .13]], .0055, col.wht, 5); S(mb, -.034, 1.352, .13, .009, .011, .009, col.wht, 6); return mb.finish(); },
+    strR() { const mb = new MB(); anTube(mb, [[.035, 1.47, .115], [.036, 1.4, .124], [.034, 1.33, .13]], .0055, col.wht, 5); S(mb, .034, 1.322, .13, .009, .011, .009, col.wht, 6); return mb.finish(); },
+    pocket() { const mb = new MB(); mbBox(mb, -.12, .98, .122, .12, 1.1, .138, col.hoodd); mbBox(mb, -.03, 1.1, .12, .03, 1.2, .134, col.hoodd); return mb.finish(); },
+    robe() { const mb = new MB(); L(mb, [[1.42, .2, .14], [1.0, .22, .16], [.55, .27, .22], [.18, .3, .25]], col.reap, 22); return mb.finish(); },
+    /* ---- weibliche Figur ---- */
+    hairF() { const mb = new MB(); anBlob(mb, [0, 1.69, -.02], [.118, .1, .115], col.hair, 14, 9); anBlob(mb, [0, 1.58, -.1], [.11, .2, .06], col.hair, 12, 9); for (const s of [-1, 1]) anBlob(mb, [s * .1, 1.64, -.01], [.025, .08, .08], col.hair, 8, 6); return mb.finish(); },
+    bust() { const mb = new MB(); for (const s of [-1, 1]) S(mb, s * .068, 1.255, .1, .066, .06, .06, col.pinkc, 12); return mb.finish(); },
+    hips() { const mb = new MB(); for (const s of [-1, 1]) S(mb, s * .1, .94, 0, .1, .1, .125, col.pantF, 10); return mb.finish(); },
+    lips() { const mb = new MB(); mbBox(mb, -.022, 1.608, .097, .022, 1.62, .109, col.lip); for (const s of [-1, 1]) mbBox(mb, s * .045 - .012, 1.66, .097, s * .045 + .012, 1.664, .107, col.blk); return mb.finish(); },
     pinfall() { const mb = new MB(); return mb.finish(); }
   };
   /* ---------- Kopf-/Gesichts-Positionen ---------- */
@@ -20600,6 +20644,9 @@ const SHOPI = (() => {
     { id: 'o_clown', name: 'Clown', price: 60, shirt: [255, 200, 40], pants: [40, 110, 220], acc: [{ b: 'head', m: 'wig', p: [0, 0, 0] }, { b: 'head', m: 'clownnose', p: [0, 1.63, 0.118] }, { b: 'neck', m: 'scarfG' }], icon: '🤡', info: 'Wig and red nose' },
     { id: 'o_hero', name: 'Superhero', price: 90, shirt: [30, 70, 200], pants: [196, 24, 32], acc: [{ b: 'head', m: 'mask', p: [0, 1.665, 0] }, { b: 'chest', m: 'cape' }, { b: 'abdomen', m: 'belt' }], icon: '🦸', info: 'Cape and mask' },
     { id: 'o_astro', name: 'Astronaut', price: 150, shirt: [236, 238, 242], pants: [226, 228, 234], acc: [{ b: 'chest', m: 'astro' }, { b: 'head', m: 'bubble', p: [0, 0, 0] }], icon: '🧑‍🚀', info: 'Suit with glass helmet' },
+    { id: 'o_hoodie', name: 'Hoodie', price: 90, shirt: [92, 108, 150], pants: [44, 50, 70], acc: [{ b: 'neck', m: 'hood', sw: { pv: [0, 1.5, -.05], ax: 'x', a: .09, f: 2.6, ph: 0 } }, { b: 'chest', m: 'strL', sw: { pv: [-.035, 1.47, .115], ax: 'x', a: .22, f: 3.4, ph: .8 } }, { b: 'chest', m: 'strR', sw: { pv: [.035, 1.47, .115], ax: 'x', a: .22, f: 3.1, ph: 2.1 } }, { b: 'abdomen', m: 'pocket' }], icon: '🧥', info: 'Hooded sweater – the hood and strings flutter' },
+    { id: 'o_female', name: 'Female Dummy', price: 60, shirt: [236, 150, 190], pants: [70, 80, 130], acc: [{ b: 'head', m: 'hairF', sw: { pv: [0, 1.7, -.08], ax: 'x', a: .06, f: 2.2, ph: 1.3 } }, { b: 'chest', m: 'bust' }, { b: 'pelvis', m: 'hips' }, { b: 'head', m: 'lips' }], icon: '👩', info: 'Hair, figure and lips – same body and organs inside' },
+    { id: 'o_reaper', name: 'Reaper', price: 0, ach: 'k100', shirt: [20, 20, 26], pants: [16, 16, 20], acc: [{ b: 'neck', m: 'hoodReap', sw: { pv: [0, 1.5, -.05], ax: 'x', a: .1, f: 2.2, ph: 0 } }, { b: 'abdomen', m: 'robe' }], icon: '💀', info: 'Reward: 100 kills. Black robe with a fluttering hood' },
     { id: 'o_gold', name: 'Gold Dummy', price: 300, shirt: [236, 188, 44], pants: [226, 176, 38], acc: [{ b: 'head', m: 'crown', p: HP }, { b: 'chest', m: 'medal' }], icon: '👑', info: 'Solid gold suit and crown' }
   ];
   const ACC = [
@@ -20624,6 +20671,15 @@ const SHOPI = (() => {
     { id: 'b_wings', name: 'Angel wings', price: 70, slot: 'back', m: 'wings', b: 'chest', icon: '🪽' },
     { id: 'b_pack', name: 'Backpack', price: 25, slot: 'back', m: 'backpack', b: 'chest', icon: '🎒' },
     { id: 'b_jet', name: 'Jetpack', price: 90, slot: 'back', m: 'jetpack', b: 'chest', icon: '🚀' }
+  ];
+  const PEND = [
+    { id: 'p_heart', name: 'Heart pendant', price: 40, slot: 'pend', m: 'pendHeart', b: 'chest', icon: '❤️' },
+    { id: 'p_star', name: 'Star pendant', price: 60, slot: 'pend', m: 'pendStar', b: 'chest', icon: '⭐' },
+    { id: 'p_skull', name: 'Skull pendant', price: 80, slot: 'pend', m: 'pendSkull', b: 'chest', icon: '💀' },
+    { id: 'p_key', name: 'Golden key', price: 90, slot: 'pend', m: 'pendKey', b: 'chest', icon: '🗝️' },
+    { id: 'p_gem', name: 'Diamond pendant', price: 160, slot: 'pend', m: 'pendGem', b: 'chest', icon: '💎' },
+    { id: 'p_trophy', name: 'Trophy pendant', price: 0, ach: 'k500', slot: 'pend', m: 'pendTrophy', b: 'chest', icon: '🏆', info: 'Reward: 500 kills' },
+    { id: 'p_coin', name: 'Lucky coin', price: 0, ach: 'kp1000', slot: 'pend', m: 'pendCoin', b: 'chest', icon: '🪙', info: 'Reward: earn 1000 KP in total' }
   ];
   /* ---------- Sticker-Bibliothek (Emoji -> Pixelbild) ---------- */
   const STICKERS = [['s_star', 'Star', '⭐', 5], ['s_heart', 'Heart', '❤️', 5], ['s_skull', 'Skull', '💀', 10], ['s_fire', 'Flame', '🔥', 10], ['s_bolt', 'Bolt', '⚡', 10], ['s_tree', 'Tree', '🎄', 8, 'xmas'], ['s_snow', 'Snowflake', '❄️', 8, 'xmas'], ['s_gift', 'Present', '🎁', 8, 'xmas'],
@@ -20669,7 +20725,7 @@ const SHOPI = (() => {
     L(mb, [[1.5, .04, .04], [1.58, .04, .04]], col.skin, 10); S(mb, 0, 1.66, 0, .092, .11, .1, col.skin, 14); S(mb, 0, 1.64, .09, .012, .012, .012, col.blk, 6);
     return mb.finish();
   }
-  return { HP, MESH, OUT, ACC, STICKERS, col, gridFromEmoji, gridFromCanvas, stickerMesh, merge, mannequin, GRID, PLACE };
+  return { HP, MESH, OUT, ACC, PEND, STICKERS, col, gridFromEmoji, gridFromCanvas, stickerMesh, merge, mannequin, GRID, PLACE };
 })();
 
 ;
@@ -20870,7 +20926,7 @@ const SHOPI = (() => {
   const LS = 'rl_shop_v1', CM_ = CM, today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const gameOf = () => window.__game;
   /* ---------- Zustand ---------- */
-  const blank = () => ({ v: 1, kp: 0, own: {}, worn: { outfit: '', hat: '', face: '', neck: '', back: '' }, stk: {}, mine: [], cnt: { k: 0 }, day: { d: today(), w: {}, min: 0, c: {} }, voted: {}, upd: 0, earned: 0 });
+  const blank = () => ({ v: 1, kp: 0, own: {}, worn: { outfit: '', hat: '', face: '', neck: '', back: '', pend: '' }, stk: {}, mine: [], cnt: { k: 0 }, day: { d: today(), w: {}, min: 0, c: {} }, voted: {}, upd: 0, earned: 0, tot: { k: 0, min: 0, w: {}, init: 0 }, ach: {} });
   let ST = blank();
   try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s && s.v === 1) { ST = Object.assign(blank(), s); ST.worn = Object.assign(blank().worn, s.worn || {}); } } catch (e) { }
   const dayRoll = () => { if (ST.day.d !== today()) ST.day = { d: today(), w: {}, min: 0, c: {} }; };
@@ -20880,13 +20936,14 @@ const SHOPI = (() => {
     clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 4000);
   };
   const cloudOn = () => { try { return FB && FB.uid && FB.user && !FB.user.anon; } catch (e) { return false; } };
-  async function cloudPush() { if (!cloudOn()) return; try { await FB.set('shop/' + FB.uid, { kp: ST.kp, own: ST.own, worn: ST.worn, stk: ST.stk, mine: ST.mine.slice(0, 20), upd: ST.upd, earned: ST.earned, voted: ST.voted }); } catch (e) { } }
+  async function cloudPush() { if (!cloudOn()) return; try { await FB.set('shop/' + FB.uid, { kp: ST.kp, own: ST.own, worn: ST.worn, stk: ST.stk, mine: ST.mine.slice(0, 20), upd: ST.upd, earned: ST.earned, voted: ST.voted, tot: ST.tot, ach: ST.ach }); } catch (e) { } }
   let pulled = false;
   async function cloudPull() {
     if (pulled || !cloudOn()) return; pulled = true;
     try {
       const c = await FB.get('shop/' + FB.uid); if (!c) { cloudPush(); return; }
-      for (const k in (c.own || {})) ST.own[k] = 1;
+      for (const k in (c.own || {})) ST.own[k] = 1; for (const k in (c.ach || {})) ST.ach[k] = 1;
+      if (c.tot) { ST.tot.k = Math.max(ST.tot.k | 0, c.tot.k | 0); ST.tot.min = Math.max(ST.tot.min || 0, c.tot.min || 0); Object.assign(ST.tot.w, c.tot.w || {}); }
       if ((c.upd || 0) > (ST.upd || 0)) { ST.kp = c.kp | 0; ST.worn = Object.assign(blank().worn, c.worn || {}); ST.stk = c.stk || {}; ST.mine = c.mine || []; ST.earned = c.earned || 0; ST.voted = Object.assign({}, c.voted || {}, ST.voted); }
       else { for (const m of (c.mine || [])) if (!ST.mine.find(x => x.id === m.id)) ST.mine.push(m); }
       ST.upd = Math.max(ST.upd, c.upd || 0); try { localStorage.setItem(LS, JSON.stringify(ST)); } catch (e) { } refresh(); wearAll(); unlockAll(); cloudPush();
@@ -20899,6 +20956,8 @@ const SHOPI = (() => {
     { id: 'star', cat: 'weapon', name: 'Wurfstern', en: 'Shuriken', price: 90, info: 'Schnelle Sterne – halten für eine Salve', icon: '✴️' },
     { id: 'machete', cat: 'weapon', name: 'Machete', en: 'Machete', price: 110, info: 'Schwere Wurfklinge', icon: '🔪' },
     { id: 'airstrike', cat: 'weapon', name: 'Luftschlag', en: 'Airstrike', price: 260, info: 'Fünf Bomben fallen rund um die Puppe', icon: '💣' },
+    { id: 'w_blockworld', cat: 'world', name: 'Blockwelt', en: 'Block World', price: 350, info: 'Eine Welt aus Würfeln: Hügel, Holzhaus, Turm, Mine', icon: '🟩', map: 'blockworld' },
+    { id: 'w_metropolis', cat: 'world', name: 'Metropole', en: 'Metropolis', price: 400, info: 'Sonnige Großstadt mit Palmen, Neon-Türmen und Rampe', icon: '🌆', map: 'metropolis' },
     { id: 'dogs', cat: 'dog', name: 'Angriffshunde', en: 'Attack dogs', price: 200, info: 'Drei Hunde rennen los und beißen zu', icon: '🐕' },
     { id: 'pack', cat: 'dog', name: 'Hunderudel', en: 'Dog pack', price: 380, info: 'Sechs Hunde – das volle Rudel', icon: '🐺' }
   ];
@@ -20908,24 +20967,27 @@ const SHOPI = (() => {
   /* alle Meshes als Kostuem-Bausteine registrieren */
   const regMeshes = () => { for (const k of Object.keys(SHOPI.MESH)) CM_['shp_' + k] = SHOPI.MESH[k]; if (SE && SE.HATS) for (const k of Object.keys(SE.HATS)) CM_['shp_' + k] = SE.HATS[k]; };
   regMeshes();
-  const regOutfit = (o) => { COSTUMES[o.id] = { name: o.name, icon: 'none', shirt: o.shirt, pants: o.pants, acc: (o.acc || []).map(a => ({ b: a.b, m: 'shp_' + a.m, p: a.p })) }; };
+  const regOutfit = (o) => { COSTUMES[o.id] = { name: o.name, icon: 'none', shirt: o.shirt, pants: o.pants, acc: (o.acc || []).filter(a => !a.sw).map(a => ({ b: a.b, m: 'shp_' + a.m, p: a.p })) }; };
   const xItem = (x) => {                            // Admin-Daten -> Katalogeintrag
-    const base = { id: x.id, name: x.name || 'Item', price: Math.max(0, x.price | 0), season: x.season || null, icon: x.emoji || '✨', info: x.info || L('Spezial vom Entwickler', 'Special from the developer'), x: 1 };
+    const base = { id: x.id, name: x.name || 'Item', price: Math.max(0, x.price | 0), season: x.season || null, icon: x.emoji || '✨', info: x.info || L('Spezial vom Entwickler', 'Special from the developer'), x: 1, until: +x.until || 0 };
     if (x.type === 'outfit') { const acc = []; if (x.hat) acc.push({ b: 'head', m: x.hat, p: SHOPI.HP }); if (x.face) acc.push({ b: 'head', m: x.face, p: x.face === 'shades' || x.face === 'eyepatch' ? [0, 1.665, 0] : [0, 1.665, 0] }); if (x.back) acc.push({ b: 'chest', m: x.back }); if (x.neck) acc.push({ b: 'neck', m: x.neck });
       return Object.assign(base, { cat: 'outfit', shirt: x.c1 || [200, 30, 40], pants: x.c2 || [40, 40, 60], acc, emoji: x.emoji || '' }); }
     if (x.type === 'acc') { const sl = x.slot || 'hat'; return Object.assign(base, { cat: 'acc', slot: sl, m: x.m || 'tophat', b: sl === 'hat' || sl === 'face' ? 'head' : sl === 'neck' ? 'neck' : 'chest', p: sl === 'hat' ? SHOPI.HP : sl === 'face' ? [0, 1.665, 0] : undefined }); }
-    return Object.assign(base, { cat: 'sticker', emoji: x.emoji || '⭐' });
+    return Object.assign(base, { cat: 'sticker', emoji: x.emoji || '⭐', grid: x.grid || '' });
   };
   const items = () => {
     const out = []; for (const o of SHOPI.OUT) out.push(Object.assign({ cat: 'outfit' }, o)); for (const a of SHOPI.ACC) out.push(Object.assign({ cat: 'acc' }, a)); for (const s of SHOPI.STICKERS) out.push(s); for (const w of WITEMS) out.push(w);
-    for (const k of Object.keys(XI)) { try { out.push(xItem(XI[k])); } catch (e) { } } return out;
+    for (const p of SHOPI.PEND) out.push(Object.assign({ cat: 'acc', pend: true }, p));
+    for (const k of Object.keys(XI)) { try { out.push(xItem(XI[k])); } catch (e) { } }
+    const now = Date.now(); return out.filter(i => !(i.until && i.until < now && !ST.own[i.id]));
   };
   const byId = (id) => items().find(i => i.id === id);
   const regAll = () => { for (const i of items()) if (i.cat === 'outfit') regOutfit(i); };
   regAll();
   const seasonId = () => { try { const a = SE && SE.active && SE.active(); return a ? a.id : null; } catch (e) { return null; } };
   const seasonName = (id) => { const S = SE && SE.SEASONS && SE.SEASONS[id]; return S ? L(S.de, S.en) : id; };
-  const locked = (i) => !!(i.season && !ST.own[i.id] && i.season !== seasonId());
+  const locked = (i) => !!((i.season && !ST.own[i.id] && i.season !== seasonId()) || (i.ach && !ST.own[i.id]));
+  const left = (t) => { const m = Math.max(0, Math.ceil((t - Date.now()) / 60000)); if (m >= 1440) return Math.floor(m / 1440) + L(' Tg ', ' d ') + Math.floor(m % 1440 / 60) + ' h'; if (m >= 60) return Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; return m + ' min'; };
   const nm = (i) => i.en ? L(i.name, i.en) : T(i.name);
 
   /* ---------- Kill-Pounds ---------- */
@@ -20941,14 +21003,14 @@ const SHOPI = (() => {
   const spend = (n) => { if (ST.kp < n) return false; ST.kp -= n; save(); refresh(); return true; };
   /* Kill */
   const bd0 = Brain.prototype.die;
-  Brain.prototype.die = function () { const was = this.alive, r = bd0.apply(this, arguments); if (was && !this.alive) { ST.cnt.k++; add(6, L('Kill', 'Kill')); } return r; };
+  Brain.prototype.die = function () { const was = this.alive, r = bd0.apply(this, arguments); if (was && !this.alive) { ST.cnt.k++; ST.tot.k++; add(6, L('Kill', 'Kill')); } return r; };
   /* Waffen benutzt */
   const f1 = Game.prototype.fire;
-  Game.prototype.fire = function () { const r = f1.apply(this, arguments); if (r) { dayRoll(); if (!ST.day.w[this.weapon]) { ST.day.w[this.weapon] = 1; save(); refresh(); } } return r; };
+  Game.prototype.fire = function () { const r = f1.apply(this, arguments); if (r) { dayRoll(); ST.tot.w[this.weapon] = 1; if (!ST.day.w[this.weapon]) { ST.day.w[this.weapon] = 1; save(); refresh(); } } return r; };
   const ta1 = Game.prototype.triggerAction;
   Game.prototype.triggerAction = function (id) { dayRoll(); if (id && !ST.day.w[id] && WEAPONS[id]) { ST.day.w[id] = 1; save(); refresh(); } return ta1.apply(this, arguments); };
   /* Spielzeit */
-  setInterval(() => { if (document.hidden || document.body.classList.contains('inmenu')) return; dayRoll(); ST.day.min += 1 / 6; if (ST.day.min % 1 < 0.17) { save(); refresh(); } }, 10000);
+  setInterval(() => { if (document.hidden || document.body.classList.contains('inmenu')) return; dayRoll(); ST.day.min += 1 / 6; ST.tot.min = (ST.tot.min || 0) + 1 / 6; if (ST.day.min % 1 < 0.17) { save(); refresh(); } }, 10000);
   /* Ereignisse */
   window.addEventListener('rl-ticket', (e) => { const d = e.detail || {}; if (d.type !== 'request') return; dayRoll(); if (!ST.day.c.wish) { ST.day.c.wish = 1; add(25, L('Update-Wunsch gesendet', 'Update wish sent')); } });
   window.addEventListener('rl-vote', (e) => { const p = e.detail && e.detail.poll; if (!p || ST.voted[p]) return; ST.voted[p] = 1; add(15, L('Abstimmung', 'Poll vote')); });
@@ -20969,11 +21031,46 @@ const SHOPI = (() => {
     add(t.r, L(t.t[0], t.t[1])); save(); refresh();
   };
 
+  /* ---------- Erfolge (Profil) ---------- */
+  if (!ST.tot.init) { ST.tot.init = 1; ST.tot.k = Math.max(ST.tot.k | 0, ST.cnt.k | 0); }
+  const ACH = [
+    { id: 'k10', icon: '🗡️', t: ['Erster Schritt', 'First steps'], d: ['10 Kills insgesamt', '10 kills in total'], goal: 10, prog: () => ST.tot.k, r: { kp: 50 } },
+    { id: 'k100', icon: '💀', t: ['Hundertmal K.o.', 'Hundred knockouts'], d: ['100 Kills insgesamt', '100 kills in total'], goal: 100, prog: () => ST.tot.k, r: { kp: 200, own: ['o_reaper'] } },
+    { id: 'k500', icon: '🏆', t: ['Legende', 'Legend'], d: ['500 Kills insgesamt', '500 kills in total'], goal: 500, prog: () => ST.tot.k, r: { kp: 500, own: ['p_trophy'] } },
+    { id: 'min60', icon: '⏱️', t: ['Stammgast', 'Regular'], d: ['Insgesamt 60 Minuten spielen', 'Play 60 minutes in total'], goal: 60, prog: () => Math.floor(ST.tot.min || 0), r: { kp: 100 } },
+    { id: 'w10', icon: '🔫', t: ['Waffenkenner', 'Weapon expert'], d: ['10 verschiedene Waffen benutzen', 'Use 10 different weapons'], goal: 10, prog: () => Object.keys(ST.tot.w || {}).length, r: { kp: 80 } },
+    { id: 'buy5', icon: '🛍️', t: ['Shopper', 'Shopper'], d: ['5 Dinge im Shop besitzen', 'Own 5 things from the shop'], goal: 5, prog: () => Object.keys(ST.own).length, r: { kp: 60 } },
+    { id: 'kp1000', icon: '🪙', t: ['Reich', 'Rich'], d: ['Insgesamt 1000 KP verdienen', 'Earn 1000 KP in total'], goal: 1000, prog: () => ST.earned, r: { kp: 100, own: ['p_coin'] } }
+  ];
+  const achCan = (a) => !ST.ach[a.id] && a.prog() >= a.goal;
+  const achN = () => ACH.filter(achCan).length;
+  function claimAch(id) {
+    const a = ACH.find(x => x.id === id); if (!a || !achCan(a)) return; ST.ach[id] = 1;
+    for (const o of (a.r.own || [])) { ST.own[o] = 1; const it = byId(o); kpToast('🎁 ' + h(L('Freigeschaltet: ', 'Unlocked: ') + (it ? nm(it) : o))); }
+    if (a.r.kp) add(a.r.kp, L(a.t[0], a.t[1])); save(); refresh(true);
+  }
+  /* ---------- Welten: nur mit Kauf (Entwickler/Moderatoren frei) ---------- */
+  const WORLDS = { blockworld: 'w_blockworld', metropolis: 'w_metropolis' };
+  const worldOwned = (k) => !WORLDS[k] || !!ST.own[WORLDS[k]] || !!(R && (R.dev || R.mod));
+  function markWorlds() {
+    for (const c of document.querySelectorAll('#mcards .mcard')) {
+      const k = c.dataset.k; if (!WORLDS[k]) continue; const lk = !worldOwned(k); c.classList.toggle('lockw', lk); let b = c.querySelector('.lkb');
+      if (lk && !b) { b = document.createElement('span'); b.className = 'lkb'; b.textContent = '🔒 Shop'; (c.querySelector('.pv') || c).appendChild(b); } else if (!lk && b) b.remove();
+    }
+  }
+  const rs0 = Game.prototype.reset;
+  Game.prototype.reset = function (key) {
+    if (key && WORLDS[key] && !this.thumbMode && !worldOwned(key)) { kpToast(L('Diese Welt gibt es im Shop (Tab „Welten“).', 'This world is sold in the shop (tab “Worlds”).'), 'warn'); arguments[0] = this.spawnKey && !WORLDS[this.spawnKey] ? this.spawnKey : 'ground'; }
+    return rs0.apply(this, arguments);
+  };
+  if (typeof Menu !== 'undefined') { const mb0 = Menu.prototype.build; Menu.prototype.build = function () { const r = mb0.apply(this, arguments); try { markWorlds(); } catch (e) { } return r; }; }
+  document.addEventListener('click', (e) => { const c = e.target && e.target.closest && e.target.closest('#mcards .mcard'); if (c && WORLDS[c.dataset.k] && !worldOwned(c.dataset.k)) { e.stopImmediatePropagation(); e.preventDefault(); kpToast(L('Diese Welt gibt es im Shop.', 'This world is sold in the shop.'), 'warn'); const g = gameOf(); if (g && g.menu && g.menu.maps) g.menu.maps(false); openShop('world'); } }, true);
+
   /* ---------- Anziehen / Zeichnen ---------- */
-  const SLOTS = ['hat', 'face', 'neck', 'back'];
+  const SLOTS = ['hat', 'face', 'neck', 'back', 'pend'];
   let tryOn = null;                                  // Anprobe { id }
   const gridCache = {};
-  const gridOf = (i) => gridCache[i.id] || (gridCache[i.id] = SHOPI.gridFromEmoji(i.emoji));
+  const gridOf = (i) => i.grid ? i.grid : gridCache[i.id] || (gridCache[i.id] = SHOPI.gridFromEmoji(i.emoji));
   function wearAll() {
     const g = gameOf(); if (!g || !g.dummy) return;
     const o = ST.worn.outfit && byId(ST.worn.outfit); regAll();
@@ -21009,6 +21106,17 @@ const SHOPI = (() => {
           let mm = this.boneV[bi]; if (a.p) { const lc = M4.id(); M4.trs(lc, a.p, [0, 0, 0, 1], 1, 1, 1); mm = M4.id(); M4.mul(mm, this.boneV[bi], lc); }
           bd.push({ mesh, model: mm, tint: [1, 1, 1], gh: 0, mask: 0 });
         }
+        { const oi = this.costume && byId(this.costume);
+          if (oi && oi.acc && oi.acc.some(a => a.sw)) {
+            const t = performance.now() / 1000, hb = this.boneV[HNAMES.indexOf('head')], sp0 = this._swP || (this._swP = { x: 0, y: 0, z: 0, t, sp: 0 });
+            if (hb) { const dtt = Math.max(0.001, t - sp0.t); if (dtt > 0.004) { const d = Math.hypot(hb[12] - sp0.x, hb[13] - sp0.y, hb[14] - sp0.z) / dtt; sp0.sp += (Math.min(1, d / 3) - sp0.sp) * Math.min(1, dtt * 6); sp0.x = hb[12]; sp0.y = hb[13]; sp0.z = hb[14]; sp0.t = t; } }
+            const wind = 0.55 + 0.45 * Math.sin(t * 0.7);
+            for (const a of oi.acc) {
+              if (!a.sw) continue; const bi = HNAMES.indexOf(a.b); if (bi < 0 || !this.boneV[bi]) continue; const mesh = this.costumeMesh('shp_' + a.m); if (!mesh) continue;
+              const w = a.sw, ang = w.a * (0.5 + 1.8 * sp0.sp + 0.6 * wind) * Math.sin(t * w.f * (1 + 0.8 * sp0.sp) + w.ph) + w.a * 0.8 * sp0.sp, q = w.ax === 'z' ? [0, 0, Math.sin(ang / 2), Math.cos(ang / 2)] : [Math.sin(ang / 2), 0, 0, Math.cos(ang / 2)];
+              const A1 = M4.id(), B1 = M4.id(), C1 = M4.id(), mm = M4.id(); M4.trs(A1, w.pv, q, 1, 1, 1); M4.trs(B1, [-w.pv[0], -w.pv[1], -w.pv[2]], [0, 0, 0, 1], 1, 1, 1); M4.mul(C1, A1, B1); M4.mul(mm, this.boneV[bi], C1);
+              bd.push({ mesh, model: mm, tint: [1, 1, 1], gh: 0, mask: 0 });
+            } } }
         const SM = this._shs || (this._shs = {}), stk = Object.assign({}, ST.stk), o = ST.worn.outfit && byId(ST.worn.outfit);
         if (o && o.emoji && !stk.chest) stk.chest = { id: o.id, grid: gridOf(o), size: 0.11 };
         const tr = tryOn && byId(tryOn); if (tr && tr.cat === 'outfit' && tr.emoji) stk.chest = { id: tr.id, grid: gridOf(tr), size: 0.11 };
@@ -21039,11 +21147,12 @@ const SHOPI = (() => {
 
   /* ---------- Kaufen ---------- */
   function buy(id) {
-    const i = byId(id); if (!i || ST.own[id]) return; if (locked(i)) { kpToast(L('Gerade nicht verfügbar – nur in der Saison: ', 'Not available – only during the season: ') + seasonName(i.season), 'warn'); return; }
+    const i = byId(id); if (!i || ST.own[id]) return; if (i.ach) { kpToast(L('Nur als Belohnung für einen Erfolg – siehe Profil.', 'Only as an achievement reward – see Profile.'), 'warn'); return; } if (locked(i)) { kpToast(L('Gerade nicht verfügbar – nur in der Saison: ', 'Not available – only during the season: ') + seasonName(i.season), 'warn'); return; }
     if (!spend(i.price)) { kpToast(L('Zu wenig KP – hol dir welche bei „Aufgaben“.', 'Not enough KP – earn some under “Tasks”.'), 'warn'); return; }
     ST.own[id] = 1; save();
     if (i.cat === 'weapon' || i.cat === 'dog') { unlockAll(); const g = gameOf(); if (g && g.sbx) { if (g.sbx.load.length >= SBX_MAX) g.sbx.toggleItem(g.sbx.load[g.sbx.load.length - 1]); g.sbx.toggleItem(id); kpToast(L('In deiner Leiste', 'Added to your bar')); } else kpToast(L('Im Labor ausrüsten', 'Equip it in the Lab')); }
     else if (i.cat === 'outfit' || i.cat === 'acc') { if (tryOn === id) tryOn = null; wear(id); }
+    else if (i.cat === 'world') { kpToast(L('Welt freigeschaltet: ', 'World unlocked: ') + h(nm(i))); markWorlds(); }
     else if (i.cat === 'sticker') { const pl = !ST.stk.chest ? 'chest' : !ST.stk.back ? 'back' : 'belly'; placeSticker(id, pl); }
     refresh(true);
   }
@@ -21052,13 +21161,13 @@ const SHOPI = (() => {
   function pickPhoto() {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none'; document.body.appendChild(inp);
     inp.onchange = () => {
-      const f = inp.files && inp.files[0]; inp.remove(); if (!f) return; if (ST.kp < PRICE_PHOTO) { kpToast(L('Zu wenig KP – eigenes Bild kostet ', 'Not enough KP – a custom image costs ') + PRICE_PHOTO, 'warn'); return; }
+      const f = inp.files && inp.files[0]; inp.remove(); if (!f) return; if (!(R && R.dev) && ST.kp < PRICE_PHOTO) { kpToast(L('Zu wenig KP – eigenes Bild kostet ', 'Not enough KP – a custom image costs ') + PRICE_PHOTO, 'warn'); return; }
       const img = new Image(), url = URL.createObjectURL(f);
       img.onload = () => {
         try {
           const s = Math.min(img.width, img.height), cv = document.createElement('canvas'); cv.width = cv.height = 88; const x = cv.getContext('2d'); x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 88, 88);
           const grid = SHOPI.gridFromCanvas(cv), id = 'm' + Date.now().toString(36);
-          if (!spend(PRICE_PHOTO)) return; ST.mine.push({ id, grid, name: f.name.slice(0, 18) }); if (ST.mine.length > 12) ST.mine.shift(); save(); placeSticker(id, !ST.stk.chest ? 'chest' : 'back'); kpToast(L('Eigener Sticker hinzugefügt', 'Custom sticker added')); refresh(true);
+          if (!(R && R.dev) && !spend(PRICE_PHOTO)) return; ST.mine.push({ id, grid, name: f.name.slice(0, 18) }); if (ST.mine.length > 12) ST.mine.shift(); save(); placeSticker(id, !ST.stk.chest ? 'chest' : 'back'); kpToast(L('Eigener Sticker hinzugefügt', 'Custom sticker added')); refresh(true);
         } catch (e) { kpToast(L('Bild konnte nicht gelesen werden', 'Could not read image'), 'warn'); } finally { URL.revokeObjectURL(url); }
       };
       img.onerror = () => { URL.revokeObjectURL(url); kpToast(L('Bild konnte nicht gelesen werden', 'Could not read image'), 'warn'); }; img.src = url;
@@ -21081,15 +21190,15 @@ const SHOPI = (() => {
         if (i.emoji) { const sm = SHOPI.stickerMesh(gridOf(i), 'chest', 0.11); parts.push(sm); }
         url = WIMG.render(SHOPI.merge(parts), { kind: 'free', view: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: 0.4, pitch: 0.1, w: 150, h: 190, boost: 1.5 }).toDataURL();
       } else if (i.cat === 'acc') {
-        const m = partMesh({ m: i.m || i.se, p: i.p }); if (m) { const back = i.slot === 'back', parts = back ? [SHOPI.mannequin([120, 130, 150], [60, 70, 90]), m] : [headMan(), m];
-          url = WIMG.render(SHOPI.merge(parts), { kind: 'free', view: back ? [[-1, 0, 0], [0, 1, 0], [0, 0, -1]] : [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: back ? 0.5 : 0.5, pitch: 0.12, w: 150, h: back ? 190 : 150, boost: 1.5 }).toDataURL(); }
+        const m = partMesh({ m: i.m || i.se, p: i.p }); if (m) { const back = i.slot === 'back', torso = back || i.slot === 'pend', parts = torso ? [SHOPI.mannequin([120, 130, 150], [60, 70, 90]), m] : [headMan(), m];
+          url = WIMG.render(SHOPI.merge(parts), { kind: 'free', view: back ? [[-1, 0, 0], [0, 1, 0], [0, 0, -1]] : [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: back ? 0.5 : 0.5, pitch: 0.12, w: 150, h: torso ? 190 : 150, boost: 1.5 }).toDataURL(); }
       }
     } catch (e) { url = null; }
     return pcache[k] = url;
   }
 
   /* ---------- Oberflaeche ---------- */
-  const TABS = [['outfit', '👕', 'Kleidung', 'Outfits'], ['acc', '🎩', 'Zubehör', 'Accessories'], ['sticker', '⭐', 'Sticker', 'Stickers'], ['weapon', '🔫', 'Waffen', 'Weapons'], ['dog', '🐕', 'Hunde', 'Dogs'], ['task', '🎯', 'Aufgaben', 'Tasks']];
+  const TABS = [['outfit', '👕', 'Kleidung', 'Outfits'], ['acc', '🎩', 'Zubehör', 'Accessories'], ['sticker', '⭐', 'Sticker', 'Stickers'], ['weapon', '🔫', 'Waffen', 'Weapons'], ['dog', '🐕', 'Hunde', 'Dogs'], ['world', '🌍', 'Welten', 'Worlds'], ['profile', '🏅', 'Profil', 'Profile'], ['task', '🎯', 'Aufgaben', 'Tasks']];
   let tab = 'outfit', open_ = false;
   const css = document.createElement('style'); css.textContent = `
 #shopbtn{position:fixed;right:calc(14px + var(--sar,0px));top:calc(122px + env(safe-area-inset-top,0px));z-index:7;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:999px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#06241a;background:linear-gradient(135deg,#7dffc4,#2ee6a8 55%,#15b88a);border:0;box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.35) inset,0 0 24px rgba(46,230,168,.35);cursor:pointer;min-height:0}
@@ -21133,6 +21242,7 @@ body.shop-open #shop{transform:none}
 #kpt{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .kpe{padding:7px 16px;border-radius:99px;background:linear-gradient(135deg,#2a2208,#17120a);border:1px solid rgba(255,201,40,.7);color:#ffd24a;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:kpin .3s cubic-bezier(.3,1.5,.5,1);transition:opacity .5s,transform .5s}.kpe b{font-size:16px}.kpe small{color:#e8d9a8;margin-left:4px}.kpe.warn{border-color:#ff6a6a;color:#ffb0b0;background:#2a0f12}.kpe.out{opacity:0;transform:translateY(-10px)}
 @keyframes kpin{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+.mcard.lockw .pv img,.mcard.lockw .pv svg{filter:grayscale(.9) brightness(.55)}.mcard .pv .lkb{position:absolute;right:8px;top:8px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:900;background:linear-gradient(135deg,#ffe27a,#ffc928);color:#2a1c00;z-index:3;letter-spacing:.04em}
 `; document.head.appendChild(css);
 
   let btn = null, panel = null;
@@ -21161,12 +21271,13 @@ body.shop-open #shop{transform:none}
   function closeShop() { const had = tryOn; open_ = false; tryOn = null; document.body.classList.remove('shop-open'); if (had) wearAll(); }
   let rq = 0;
   function refresh(full) {
-    const kp = document.getElementById('shopkp'); if (kp) kp.textContent = ST.kp; if (btn) btn.classList.toggle('has', claimN() > 0);
+    const kp = document.getElementById('shopkp'); if (kp) kp.textContent = ST.kp; if (btn) btn.classList.toggle('has', claimN() + achN() > 0); try { markWorlds(); } catch (e) { }
     if (open_ && panel) { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => render(!full)); }
   }
   const btnFor = (i) => {
     const own = !!ST.own[i.id], lk = locked(i);
-    if (!own) { const ok = ST.kp >= i.price; return (i.cat === 'outfit' || i.cat === 'acc' ? '<button data-a="try" data-id="' + i.id + '" class="' + (tryOn === i.id ? 'on' : '') + '">' + h(L('Anprobe', 'Try on')) + '</button>' : '') + '<button class="buy' + (ok && !lk ? '' : ' no') + '" data-a="buy" data-id="' + i.id + '">' + (lk ? '🔒 ' : '') + i.price + ' 🪙</button>'; }
+    if (!own) { const ok = ST.kp >= i.price; return (i.cat === 'outfit' || i.cat === 'acc' ? '<button data-a="try" data-id="' + i.id + '" class="' + (tryOn === i.id ? 'on' : '') + '">' + h(L('Anprobe', 'Try on')) + '</button>' : '') + '<button class="buy' + (ok && !lk ? '' : ' no') + '" data-a="buy" data-id="' + i.id + '">' + (i.ach ? '🔒 ' + h(L('Erfolg', 'Achievement')) : (lk ? '🔒 ' : '') + i.price + ' 🪙') + '</button>'; }
+    if (i.cat === 'world') return '<button data-a="goworld" data-id="' + i.id + '" class="ok">' + h(L('Hingehen', 'Go there')) + '</button>';
     if (i.cat === 'outfit') return '<button data-a="wear" data-id="' + i.id + '" class="' + (ST.worn.outfit === i.id ? 'ok' : '') + '">' + h(ST.worn.outfit === i.id ? L('Ausziehen', 'Take off') : L('Anziehen', 'Wear')) + '</button>';
     if (i.cat === 'acc') return '<button data-a="wear" data-id="' + i.id + '" class="' + (ST.worn[i.slot] === i.id ? 'ok' : '') + '">' + h(ST.worn[i.slot] === i.id ? L('Ablegen', 'Remove') : L('Tragen', 'Wear')) + '</button>';
     if (i.cat === 'sticker') return ['chest', 'back', 'belly'].map(p => '<button data-a="stk" data-id="' + i.id + '" data-p="' + p + '" class="' + (ST.stk[p] && ST.stk[p].id === i.id ? 'ok' : '') + '">' + h({ chest: L('Brust', 'Chest'), back: L('Rücken', 'Back'), belly: L('Bauch', 'Belly') }[p]) + '</button>').join('');
@@ -21175,12 +21286,12 @@ body.shop-open #shop{transform:none}
   function card(i) {
     const own = !!ST.own[i.id], lk = locked(i), url = preview(i), worn = i.cat === 'outfit' ? ST.worn.outfit === i.id : i.cat === 'acc' ? ST.worn[i.slot] === i.id : i.cat === 'sticker' ? Object.values(ST.stk).some(s => s.id === i.id) : inBar(i.id);
     const art = url ? '<img class="' + (i.cat === 'sticker' ? 'px' : '') + '" alt="" src="' + url + '">' : '<span class="em">' + h(i.icon || '🎁') + '</span>';
-    return '<div class="shc' + (own ? ' own' : '') + (worn ? ' worn' : '') + (lk ? ' lk' : '') + (i.season === 'xmas' ? ' xm' : '') + (i.x ? ' sp' : '') + '"><div class="shp">' + art + (worn ? '<span class="sbd w">' + h(L('Aktiv', 'Active')) + '</span>' : i.season ? '<span class="sbd s">' + h(seasonName(i.season)) + '</span>' : i.x ? '<span class="sbd">' + h(L('Spezial', 'Special')) + '</span>' : '') + '</div><b>' + h(i.x ? i.name : nm(i)) + '</b><small>' + h(i.x || i.en ? (i.info || '') : T(i.info || '')) + '</small><div class="shb">' + btnFor(i) + '</div></div>';
+    return '<div class="shc' + (own ? ' own' : '') + (worn ? ' worn' : '') + (lk ? ' lk' : '') + (i.season === 'xmas' ? ' xm' : '') + (i.x ? ' sp' : '') + '"><div class="shp">' + art + (worn ? '<span class="sbd w">' + h(L('Aktiv', 'Active')) + '</span>' : i.season ? '<span class="sbd s">' + h(seasonName(i.season)) + '</span>' : i.until ? '<span class="sbd s">⏳ ' + h(left(i.until)) + '</span>' : i.ach ? '<span class="sbd s">🏅 ' + h(L('Erfolg', 'Reward')) + '</span>' : i.x ? '<span class="sbd">' + h(L('Spezial', 'Special')) + '</span>' : '') + '</div><b>' + h(i.x ? i.name : nm(i)) + '</b><small>' + h(i.x || i.en ? (i.info || '') : T(i.info || '')) + '</small><div class="shb">' + btnFor(i) + '</div></div>';
   }
   function render(keepScroll) {
     if (!panel) return; const sc = panel.querySelector('#shbody'), top = keepScroll && sc ? sc.scrollTop : 0, n = claimN();
     let html = '<header><h2>🛍️ ' + h(L('Shop', 'Shop')) + '</h2><span class="kpb"><i>🪙</i> ' + ST.kp + ' KP</span><button data-a="close">' + h(L('Schließen', 'Close')) + '</button></header><nav id="shtabs">';
-    for (const t of TABS) html += '<button data-a="tab" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + (t[0] === 'task' && n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+    for (const t of TABS) html += '<button data-a="tab" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + (t[0] === 'task' && n ? '<span class="n">' + n + '</span>' : t[0] === 'profile' && achN() ? '<span class="n">' + achN() + '</span>' : '') + '</button>';
     html += '</nav><div id="shbody">';
     const all = items(), sid = seasonId();
     if (tab === 'task') {
@@ -21192,15 +21303,27 @@ body.shop-open #shop{transform:none}
           + (can ? '<button class="go" data-a="claim" data-id="' + t.id + '">' + h(L('Abholen', 'Claim')) + '</button>' : t.go && !isDone ? '<button data-a="go" data-id="' + t.go + '">' + h(L('Los', 'Go')) + '</button>' : isDone ? '<span style="color:#7dffc4;font-size:20px">✓</span>' : '<span style="color:#8fa0bd;font-size:12px">' + p + '/' + t.goal + '</span>') + '</div>';
       }
       html += '<div class="shn">' + h(L('Jeder Kill (Puppe K.o.) bringt 6 KP. Aufgaben setzen sich täglich zurück.', 'Every kill (dummy knocked out) gives 6 KP. Daily tasks reset every day.')) + '</div>';
+    } else if (tab === 'profile') {
+      const pw = ST.worn.pend && byId(ST.worn.pend), done = ACH.filter(a => ST.ach[a.id]).length;
+      html += '<div class="tkc" style="align-items:center"><div class="ti" style="font-size:38px">' + (pw ? h(pw.icon) : '🙂') + '</div><div class="tx"><b style="font-size:16px">' + h((R && R.name) || L('Gast', 'Guest')) + (pw ? ' <span style="color:#ffd24a">' + h(pw.icon) + '</span>' : '') + '</b><small>'
+        + h(ST.tot.k + ' ' + L('Kills', 'kills') + ' · ' + Math.floor(ST.tot.min || 0) + ' ' + L('Min. gespielt', 'min played') + ' · ' + ST.earned + ' ' + L('KP verdient', 'KP earned') + ' · ' + done + '/' + ACH.length + ' ' + L('Erfolge', 'achievements')) + '</small></div></div>';
+      html += '<h4>' + h(L('Erfolge', 'Achievements')) + '</h4>';
+      for (const a of ACH) {
+        const p = Math.min(a.goal, a.prog()), isDone = !!ST.ach[a.id], can = achCan(a), rw = [(a.r.kp ? '+' + a.r.kp + ' KP' : '')].concat((a.r.own || []).map(o => { const it = byId(o); return it ? it.icon + ' ' + nm(it) : o; })).filter(Boolean).join(' · ');
+        html += '<div class="tkc' + (isDone ? ' done' : '') + '"><div class="ti">' + a.icon + '</div><div class="tx"><b>' + h(L(a.t[0], a.t[1])) + ' <span style="color:#ffd24a;font-size:12px">' + h(rw) + '</span></b><small>' + h(L(a.d[0], a.d[1])) + ' (' + Math.min(p, a.goal) + '/' + a.goal + ')</small><div class="bar"><i style="width:' + Math.round(p / a.goal * 100) + '%"></i></div></div>'
+          + (can ? '<button class="go" data-a="ach" data-id="' + a.id + '">' + h(L('Abholen', 'Claim')) + '</button>' : isDone ? '<span style="color:#7dffc4;font-size:20px">✓</span>' : '') + '</div>';
+      }
+      html += '<h4>' + h(L('Anhänger', 'Pendants')) + '</h4><div class="shg">' + all.filter(i => i.pend).map(card).join('') + '</div><div class="shn">' + h(L('Anhänger hängen an einer Kette vor der Brust. Manche gibt es nur als Belohnung.', 'Pendants hang on a chain in front of the chest. Some are only given as rewards.')) + '</div>';
     } else {
-      let list = all.filter(i => i.cat === tab);
+      let list = all.filter(i => i.cat === tab && !(tab === 'acc' && i.pend));
       if (tab === 'sticker') {
         html += '<h4>' + h(L('Eigenes Bild', 'Your own image')) + '</h4><div class="shg"><div class="shc"><div class="shp"><span class="em">🖼️</span></div><b>' + h(L('Bild aus der Galerie', 'Image from gallery')) + '</b><small>' + h(L('Foto wählen – wird zum Pixel-Sticker', 'Pick a photo – becomes a pixel sticker')) + '</small><div class="shb"><button class="buy' + (ST.kp >= PRICE_PHOTO ? '' : ' no') + '" data-a="photo">' + PRICE_PHOTO + ' 🪙</button></div></div></div>';
         if (ST.mine.length) html += '<h4>' + h(L('Meine Bilder', 'My images')) + '</h4><div class="mys">' + ST.mine.map(m => { const cv = document.createElement('canvas'); cv.width = cv.height = 66; const x = cv.getContext('2d'); for (let j = 0; j < SHOPI.GRID; j++) for (let q = 0; q < SHOPI.GRID; q++) { const hx = m.grid.substr((j * SHOPI.GRID + q) * 6, 6); if (hx === '000000') continue; x.fillStyle = '#' + hx; x.fillRect(q * 3, j * 3, 3, 3); }
           return '<div class="ms"><img alt="" src="' + cv.toDataURL() + '"><div class="pl">' + ['chest', 'back', 'belly'].map(p => '<button data-a="stk" data-id="' + m.id + '" data-p="' + p + '" class="' + (ST.stk[p] && ST.stk[p].id === m.id ? 'on' : '') + '">' + h({ chest: L('Br', 'Ch'), back: L('Rü', 'Bk'), belly: L('Ba', 'Be') }[p]) + '</button>').join('') + '<button data-a="delmine" data-id="' + m.id + '">✕</button></div></div>'; }).join('') + '</div>';
         html += '<h4>' + h(L('Sticker', 'Stickers')) + '</h4>';
       }
-      if (tab === 'outfit' || tab === 'acc' || tab === 'sticker') { const w = list.filter(i => i.season && i.season === sid && !ST.own[i.id]), rest = list.filter(i => !w.includes(i)); list = w.concat(rest); }
+      if (tab === 'outfit' || tab === 'acc' || tab === 'sticker') { const w = list.filter(i => ((i.season && i.season === sid) || i.until) && !ST.own[i.id]), rest = list.filter(i => !w.includes(i)); list = w.concat(rest); }
+      if (tab === 'world') html += '<div class="shn" style="margin-top:0">' + h(L('Gekaufte Welten erscheinen im Kartenmenü und sind sofort spielbar.', 'Bought worlds appear in the map menu and are playable right away.')) + '</div>';
       if (tab === 'weapon') html += '<div class="shn" style="margin-top:0">' + h(L('Gekaufte Waffen landen in deiner Leiste (max. 10 Plätze) und im Labor.', 'Bought weapons go into your bar (max 10 slots) and the Lab.')) + '</div>';
       html += '<div class="shg">' + list.map(card).join('') + '</div>';
       if (!list.length) html += '<div class="shn">' + h(L('Hier gibt es noch nichts.', 'Nothing here yet.')) + '</div>';
@@ -21215,18 +21338,20 @@ body.shop-open #shop{transform:none}
     else if (a === 'try') { tryOn = tryOn === id ? null : id; const i = byId(id); if (i && i.cat === 'outfit') { if (tryOn) { regAll(); if (g) g.setCostume(id); } else wearAll(); } else if (g && g.set.look === 0) { g.set.look = 1; g.applySettings(); } render(true); }
     else if (a === 'stk') placeSticker(id, t.dataset.p); else if (a === 'bar') toggleBar(id); else if (a === 'photo') pickPhoto();
     else if (a === 'delmine') { ST.mine = ST.mine.filter(m => m.id !== id); for (const p in ST.stk) if (ST.stk[p].id === id) delete ST.stk[p]; save(); render(true); }
-    else if (a === 'claim') claim(id);
+    else if (a === 'claim') claim(id); else if (a === 'ach') claimAch(id);
+    else if (a === 'goworld') { const w = byId(id); closeShop(); if (w && g) { try { if (document.body.classList.contains('inmenu') && g.menu) { g.menu.sel = w.map; g.menu.play(); } else g.reset(w.map); } catch (er) { console.warn('world', er); } } }
     else if (a === 'go') { closeShop(); if (id === 'support') { const b = document.getElementById('btn-menu'); if (b) b.click(); setTimeout(() => { const s = document.querySelector('#sbody section[data-supp]'); if (s) { s.classList.remove('closed'); s.scrollIntoView({ block: 'start' }); } }, 350); } else if (id === 'vote') { const c = document.getElementById('pochip') || document.getElementById('pocard'); if (c) c.click(); else kpToast(L('Gerade läuft keine Abstimmung.', 'No poll is running right now.'), 'warn'); } }
   }
-  window.RLShop = { open: openShop, close: closeShop, add, spend, get kp() { return ST.kp; }, get state() { return ST; }, items, byId, setItems: (x) => { XI = x || {}; try { localStorage.setItem('rl_shop_x', JSON.stringify(XI)); } catch (e) { } regAll(); if (open_) render(true); }, wearAll, unlockAll, TASKS, buy, wear };
+  window.RLShop = { open: openShop, close: closeShop, add, spend, get kp() { return ST.kp; }, get state() { return ST; }, items, byId, setItems: (x) => { XI = x || {}; try { localStorage.setItem('rl_shop_x', JSON.stringify(XI)); } catch (e) { } regAll(); if (open_) render(true); }, wearAll, unlockAll, TASKS, ACH, buy, wear, worldOwned, markWorlds };
   /* ---------- Start ---------- */
   const boot = () => { const g = gameOf(); if (!g || !g.dummy || !g.ui) return false; mount(); wearAll(); unlockAll(); cloudPull(); return true; };
   if (!boot()) { let n = 0; const iv = setInterval(() => { if (boot() || ++n > 400) clearInterval(iv); }, 200); }
-  setInterval(cloudPull, 5000);
+  setInterval(cloudPull, 5000); setInterval(() => { if (open_) render(true); }, 30000);
+  setInterval(() => { if (R && (R.dev || R.mod)) for (const k in WORLDS) if (!ST.own[WORLDS[k]]) { ST.own[WORLDS[k]] = 1; refresh(); } }, 2000);
   if (FB) { try { FB.listen('site/shopitems', (v) => { RLShop.setItems(v && v.items || {}); }); } catch (e) { } }
   /* ---------- Entwickler-Bereich ---------- */
   if (R && R.sections) {
-    const AD = { type: 'outfit', name: '', price: 100, season: '', c1: '#c81e28', c2: '#2a2f45', hat: '', face: '', neck: '', back: '', emoji: '', slot: 'hat', m: 'tophat', give: 500 };
+    const AD = { hours: 0, grid: '', type: 'outfit', name: '', price: 100, season: '', c1: '#c81e28', c2: '#2a2f45', hat: '', face: '', neck: '', back: '', emoji: '', slot: 'hat', m: 'tophat', give: 500 };
     const hex = (c) => '#' + (c || [0, 0, 0]).map(v => (v < 16 ? '0' : '') + Math.round(v).toString(16)).join(''), rgb = (s) => [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)];
     const meshNames = () => Object.keys(SHOPI.MESH).concat(SE && SE.HATS ? Object.keys(SE.HATS) : []).filter(k => k !== 'pinfall');
     const opts = (list, cur, none) => (none ? '<option value="">' + h(none) + '</option>' : '') + list.map(k => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + h(Array.isArray(k) ? k[1] : k) + '</option>').join('');
@@ -21244,6 +21369,8 @@ body.shop-open #shop{transform:none}
         if (AD.type === 'outfit') ff += '<div class="fl" style="gap:10px;align-items:center;margin-top:8px"><label>' + h(L('Oberteil', 'Shirt')) + ' <input id="sh-c1" type="color" value="' + AD.c1 + '"></label><label>' + h(L('Hose', 'Pants')) + ' <input id="sh-c2" type="color" value="' + AD.c2 + '"></label>' + inp('sh-e', L('Emoji-Aufdruck', 'Emoji print'), AD.emoji, 'width:120px') + '</div><div class="fl" style="gap:8px;margin-top:8px;flex-wrap:wrap">' + sel('sh-hat', meshNames(), AD.hat, L('– Hut –', '– hat –')) + sel('sh-face', meshNames(), AD.face, L('– Gesicht –', '– face –')) + sel('sh-neck', meshNames(), AD.neck, L('– Hals –', '– neck –')) + sel('sh-back', meshNames(), AD.back, L('– Rücken –', '– back –')) + '</div>';
         else if (AD.type === 'acc') ff += '<div class="fl" style="gap:8px;margin-top:8px;flex-wrap:wrap">' + sel('sh-slot', ['hat', 'face', 'neck', 'back'], AD.slot) + sel('sh-m', meshNames(), AD.m) + '</div>';
         else ff += '<div class="fl" style="gap:8px;margin-top:8px">' + inp('sh-e', L('Emoji', 'Emoji'), AD.emoji, 'width:120px') + '</div>';
+        ff += '<div class="fl" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">⏳ ' + h(L('Nur für', 'Only for')) + ' <input class="ip" id="sh-hr" type="number" min="0" max="9999" value="' + (AD.hours || 0) + '" style="width:80px"> ' + h(L('Stunden (0 = unbegrenzt)', 'hours (0 = unlimited)')) + '</div>';
+        if (AD.type === 'sticker') ff += '<div class="fl" style="gap:8px;margin-top:8px;align-items:center"><button data-a="sh-pick">🖼️ ' + h(L('Bild aus der Galerie', 'Image from gallery')) + '</button><span id="sh-gp">' + h(AD.grid ? L('Bild gewählt ✓', 'Image picked ✓') : L('(sonst Emoji)', '(else emoji)')) + '</span></div>';
         ff += '<div class="fl" style="margin-top:12px"><button class="on" data-a="sh-add">' + h(L('Im Shop anlegen', 'Add to the shop')) + '</button><button data-a="sh-give">' + h(L('Mir ' + AD.give + ' KP geben', 'Give me ' + AD.give + ' KP')) + '</button></div>';
         fx.innerHTML = ff; for (const b of f.querySelectorAll('[data-a=sh-type]')) b.classList.toggle('on', b.dataset.v === AD.type);
       }
@@ -21255,15 +21382,17 @@ body.shop-open #shop{transform:none}
       const name = (AD.name || '').trim(); if (!name) { R.u.toast(L('Bitte einen Namen eingeben.', 'Please enter a name.')); return; }
       const id = 'x_' + Date.now().toString(36), it = { id, type: AD.type, name: name.slice(0, 24), price: Math.max(0, Math.min(9999, AD.price | 0)), season: AD.season || '', emoji: AD.emoji || '' };
       if (AD.type === 'outfit') Object.assign(it, { c1: rgb(AD.c1), c2: rgb(AD.c2), hat: AD.hat, face: AD.face, neck: AD.neck, back: AD.back }); else if (AD.type === 'acc') Object.assign(it, { slot: AD.slot, m: AD.m }); else if (!it.emoji) it.emoji = '⭐';
+      if (AD.type === 'sticker' && AD.grid) it.grid = AD.grid; if ((AD.hours | 0) > 0) it.until = Date.now() + AD.hours * 3600000;
       const nx = Object.assign({}, XI); nx[id] = it; const ok = await FB.set('site/shopitems', { items: nx, ts: FB.TS, by: R.name });
-      if (ok) { RLShop.setItems(nx); AD.name = ''; const n = document.getElementById('sh-n'); if (n) n.value = ''; fill(); }
+      if (ok) { RLShop.setItems(nx); AD.name = ''; AD.grid = ''; const n = document.getElementById('sh-n'); if (n) n.value = ''; fill(); }
       R.u.toast(ok ? L('Im Shop angelegt: ', 'Added to the shop: ') + it.name : L('Konnte nicht gespeichert werden.', 'Could not save.'));
     };
     A['sh-del'] = async (t) => { const nx = Object.assign({}, XI); delete nx[t.dataset.k]; const ok = await FB.set('site/shopitems', { items: nx, ts: FB.TS, by: R.name }); if (ok) { RLShop.setItems(nx); fill(); } R.u.toast(ok ? L('Gelöscht.', 'Deleted.') : L('Konnte nicht gespeichert werden.', 'Could not save.')); };
+    A['sh-pick'] = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { const f = inp.files && inp.files[0]; inp.remove(); if (!f) return; const img = new Image(), url = URL.createObjectURL(f); img.onload = () => { try { const sq = Math.min(img.width, img.height), cv = document.createElement('canvas'); cv.width = cv.height = 88; cv.getContext('2d').drawImage(img, (img.width - sq) / 2, (img.height - sq) / 2, sq, sq, 0, 0, 88, 88); AD.grid = SHOPI.gridFromCanvas(cv); const e = document.getElementById('sh-gp'); if (e) e.textContent = L('Bild gewählt ✓', 'Image picked ✓'); } catch (e) { } URL.revokeObjectURL(url); }; img.src = url; }; inp.click(); };
     A['sh-give'] = () => { add(AD.give, L('Entwickler-Bonus', 'Developer bonus')); };
     const pi0 = R.panelInput; R.panelInput = (ev) => {
       const t = ev.target, id = t && t.id;
-      if (id === 'sh-n') AD.name = t.value; else if (id === 'sh-p') AD.price = +t.value || 0; else if (id === 'sh-s') AD.season = t.value; else if (id === 'sh-c1') AD.c1 = t.value; else if (id === 'sh-c2') AD.c2 = t.value; else if (id === 'sh-e') AD.emoji = t.value;
+      if (id === 'sh-n') AD.name = t.value; else if (id === 'sh-p') AD.price = +t.value || 0; else if (id === 'sh-s') AD.season = t.value; else if (id === 'sh-c1') AD.c1 = t.value; else if (id === 'sh-c2') AD.c2 = t.value; else if (id === 'sh-e') AD.emoji = t.value; else if (id === 'sh-hr') AD.hours = Math.max(0, +t.value || 0);
       else if (id === 'sh-hat') AD.hat = t.value; else if (id === 'sh-face') AD.face = t.value; else if (id === 'sh-neck') AD.neck = t.value; else if (id === 'sh-back') AD.back = t.value; else if (id === 'sh-slot') AD.slot = t.value; else if (id === 'sh-m') AD.m = t.value;
       if (pi0) pi0(ev);
     };
@@ -21443,9 +21572,22 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.9';
+const APP_VERSION = '2.11';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.11', date: '05.12.2026', title: ['Medical-Ansicht, Labor-Gas, Dr. Claude', 'Medical view, lab gas, Dr. Claude'], items: [
+    ['Medical-Ansicht: Skelett und Organe bleiben jetzt immer innerhalb der Haut und ragen nirgends heraus', 'Medical view: skeleton and organs now always stay inside the skin and never poke out'],
+    ['Labor: Gaskammern mit realistischen Düsen, Reglern und Symptomen (Husten, Zucken, Bewusstlosigkeit)', 'Lab: gas chambers with realistic vents, controls and symptoms (coughing, twitching, unconsciousness)'],
+    ['Krankenhaus: Dr. Claude mit Gesprächen, Narkose und Operation', 'Hospital: Dr. Claude with dialogue, anesthesia and surgery']
+  ] },
+  { v: '2.10', date: '05.12.2026', title: ['Ketten, Fluchtreflex, zwei Welten, Profil, Hoodie', 'Chains, flee reflex, two worlds, profile, hoodie'], items: [
+    ['Neue Waffe „Ketten“: Handgelenk oder Knöchel an eine Wand fesseln – die Kette hält ihn straff an der Stelle', 'New weapon “Chains”: shackle a wrist or ankle to a wall – the chain holds him at that spot'],
+    ['Angst-Reflex: nach einem Beinahe-Treffer oder einer Explosion rennt er vom Schuss weg und kann hüpfen (Einstellung „Weglaufen bei Angst“)', 'Fear reflex: after a near miss or blast he sprints away and may jump (setting “Run away when scared”)'],
+    ['Zwei neue Welten im Shop (Tab „Welten“): Blockwelt (Würfel-Stil mit Hügeln, Holzhaus, Turm, Mine) und Metropole (Großstadt mit Palmen, Neon, Rampe); im Kartenmenü gesperrt, bis gekauft', 'Two new worlds in the shop (tab “Worlds”): Block World (cube style with hills, wooden house, tower, mine) and Metropolis (big city with palms, neon, ramp); locked in the map menu until bought'],
+    ['Profil im Shop: Erfolge (z. B. 100 Kills → Sensenmann-Skin), Anhänger an einer Kette um den Hals, Statistik', 'Profile in the shop: achievements (e.g. 100 kills → Reaper skin), pendants on a chain around the neck, stats'],
+    ['Neue Skins: Kapuzenpulli (Kapuze und Kordeln flattern), Frauen-Dummy, Sensenmann (nur als Belohnung)', 'New skins: Hoodie (hood and strings flutter), Female Dummy, Reaper (reward only)'],
+    ['Zeitlich begrenzte Items zeigen einen Countdown und verschwinden danach; Entwickler stellen die Dauer in Stunden ein', 'Time-limited items show a countdown and disappear afterwards; developers set the duration in hours'],
+    ['Entwickler: Galerie-Bilder als Sticker gratis nutzen und als Shop-Item für alle anlegen', 'Developers: use gallery images as stickers for free and publish them as shop items for everyone'] ] },
   { v: '2.9', date: '04.12.2026', title: ['Sprachen, Einstellungen-Reset, Fahrzeuge, Kamera', 'Languages, settings reset, vehicles, camera'], items: [
     ['4 Sprachen: Deutsch, English, Français, Español – Menüs, Einstellungen, Waffen, Shop, Dialoge und die Saison-Texte folgen der gewählten Sprache (einzelne dynamische Meldungen können noch englisch sein)', '4 languages: Deutsch, English, Français, Español – menus, settings, weapons, shop, dialogues and season texts follow the chosen language (a few dynamic messages may still be English)'],
     ['Einstellungen: bei jedem geänderten Regler steht der Standardwert mit ↺-Knopf (z. B. Schwerkraft), plus „Alle Einstellungen zurücksetzen“ ganz oben', 'Settings: every changed control shows its default value with a ↺ button (e.g. gravity), plus “Reset ALL settings” at the top'],
@@ -23118,10 +23260,23 @@ function xrColor(o) {
 const XR_VS = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in float aId; layout(location=3) in float aTag;
 uniform mat4 uVP, uView, uModel; uniform sampler2D uSt, uCen; uniform float uSkin, uPleural;
+uniform vec4 uPA[2], uPB[2]; uniform int uPN;
 out vec3 vN; out vec3 vVP; out vec3 vW; out vec3 vLoc; out vec3 vNL; flat out float vId; flat out float vTag;
+/* Haut-Huelle je Koerper: Kapseln (A=(cx,y0,cz,rx) B=(y1,rz,ry,0)) oder Quader (A=(cx,cy,cz,hx) B=(0,hz,hy,1)); s <= 1 heisst innerhalb */
+float xrS(vec3 p, vec4 A, vec4 B, out vec3 cen){
+  if (B.w > 0.5) { cen = A.xyz; vec3 q = abs(p - cen) / vec3(A.w, B.z, B.y); return max(q.x, max(q.y, q.z)); }
+  float yy = clamp(p.y, A.y, B.x); cen = vec3(A.x, yy, A.z);
+  vec3 q = vec3((p.x - A.x) / A.w, (p.y - yy) / B.z, (p.z - A.z) / B.y); return length(q);
+}
+vec3 xrClamp(vec3 p){
+  float bs = 1e9; vec3 bc = p;
+  for (int i = 0; i < 2; i++) { if (i >= uPN) break; vec3 c; float s = xrS(p, uPA[i], uPB[i], c); if (s < bs) { bs = s; bc = c; } }
+  const float K = 0.80; if (bs > K) p = bc + (p - bc) * (K / bs);
+  return p;
+}
 void main(){
   int id = int(aId + 0.5); vec3 p = aPos; vLoc = aPos; vNL = aNrm; vTag = aTag;
-  if (uSkin < 0.5 && uPleural < 0.5) { vec3 c = texelFetch(uCen, ivec2(id,0), 0).xyz; float sc = texelFetch(uSt, ivec2(id,1), 0).r * 255.0 / 128.0; p = c + (p - c) * sc; }
+  if (uSkin < 0.5 && uPleural < 0.5) { vec3 c = texelFetch(uCen, ivec2(id,0), 0).xyz; float sc = texelFetch(uSt, ivec2(id,1), 0).r * 255.0 / 128.0; p = c + (p - c) * sc; if (uPN > 0) p = xrClamp(p); }
   vec4 w = uModel * vec4(p, 1.0); vW = w.xyz; vVP = (uView * w).xyz; vN = mat3(uModel) * aNrm; vId = float(id);
   gl_Position = uVP * w;
 }`;
@@ -23346,6 +23501,19 @@ class XRay {
     const m = this.vp, x = p[0], y = p[1], z = p[2], w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= 0.001) return null;
     out[0] = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * 0.5 + 0.5) * this.canvas.clientWidth; out[1] = (1 - ((m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5 + 0.5)) * this.canvas.clientHeight; return out;
   }
+  /* ---------- Haut-Huelle: Skelett und Organe werden in der Vertex-Stufe in die Haut-Formen der Puppe gedrueckt ---------- */
+  clampOf(bn) {
+    const C = this._clamp || (this._clamp = {}); if (C[bn]) return C[bn];
+    const nm = bn.replace(/[LR]$/, ''), sg = /R$/.test(bn) && ['uarm', 'farm', 'hand', 'thigh', 'shank', 'foot'].indexOf(nm) >= 0 ? -1 : 1, com = BODY_SPEC[nm].com;
+    const PL = { head: [[0, 1.572, 1.807, .016, .1015, .098, .080]], neck: [[0, 1.455, 1.600, .014, .0675, .058, .030]], chest: [[0, 1.315, 1.545, -.012, .235, .104, .110], [0, 1.155, 1.445, .0225, .181, .1295, .105]],
+      abdomen: [[0, 1.047, 1.277, .0225, .188, .1295, .092]], pelvis: [[0, .932, 1.162, .0225, .180, .1295, .081], [0, .835, 1.010, .014, .193, .131, .087]], uarm: [[.19, 1.106, 1.465, 0, .056, .056, .056]],
+      farm: [[.19, .853, 1.150, 0, .041, .041, .041]], thigh: [[.10, .490, .952, 0, .0825, .0775, .045]], shank: [[.10, .062, .560, -.014, .060, .057, .040]] };
+    const BX = { hand: [[.19, .776, .004, .032, .090, .054]], foot: [[.10, .041, .040, .0545, .039, .140]] };
+    const A = new Float32Array(8), B = new Float32Array(8); let n = 0;
+    for (const p of PL[nm] || []) { if (n >= 2) break; const hh = (p[2] - p[1]) / 2, cap = Math.min(p[6], hh); A.set([sg * (p[0] - com[0]), p[1] + cap - com[1], p[3] - com[2], p[4]], n * 4); B.set([p[2] - cap - com[1], p[5], cap, 0], n * 4); n++; }
+    for (const b of BX[nm] || []) { if (n >= 2) break; A.set([sg * (b[0] - com[0]), b[1] - com[1], b[2] - com[2], b[3]], n * 4); B.set([0, b[5], b[4], 1], n * 4); n++; }
+    return C[bn] = { A, B, n };
+  }
   /* ---------- poses ---------- */
   setPoses(fn) {      // fn(name, outP, outQ)
     for (const bn of this.bodies) { const ps = this.pose[bn]; fn(bn, ps.p, ps.q); M4.trs(this.models[bn], ps.p, ps.q, 1, 1, 1); }
@@ -23424,7 +23592,7 @@ class XRay {
       gl.uniform1f(this.u(prog, 'uPleural'), pleural ? 1 : 0);
       for (const bn of this.bodies) {
         gl.uniformMatrix4fv(this.u(prog, 'uModel'), false, this.models[bn]);
-        const om = this.org[bn]; if (om && !skinOnly) { gl.uniform1f(this.u(prog, 'uSkin'), 0); gl.bindVertexArray(om.vao); gl.drawElements(gl.TRIANGLES, om.count, om.type, 0); }
+        const om = this.org[bn]; if (om && !skinOnly) { const cd = this.clampOf(bn); gl.uniform1i(this.u(prog, 'uPN'), cd.n); if (cd.n) { gl.uniform4fv(this.u(prog, 'uPA'), cd.A); gl.uniform4fv(this.u(prog, 'uPB'), cd.B); } gl.uniform1f(this.u(prog, 'uSkin'), 0); gl.bindVertexArray(om.vao); gl.drawElements(gl.TRIANGLES, om.count, om.type, 0); }
         if (pleural) continue;
         const sm = this.skin[bn]; if (sm && skinToo) { gl.uniform1f(this.u(prog, 'uSkin'), 1); gl.bindVertexArray(sm.vao); gl.drawElements(gl.TRIANGLES, sm.count, sm.type, 0); }
       }
@@ -24584,7 +24752,7 @@ Object.assign(Brain.prototype, {
     }
     const wander = o.wander | 0;
     if (wander && !W.has && W.hold <= 0) { W.idleT += dt; if (W.idleT > W.wanderT) this.walkPickWander(); } else W.idleT = 0;
-    const speedMax = (o.walkSpeed || WK.SPEED) * (1 - 0.8 * inj) * clamp(1.15 - 0.6 * this.pain, 0.4, 1);
+    const speedMax = (o.walkSpeed || WK.SPEED) * (this.fleeT > 0 ? (this.fleeMul || 1.9) : 1) * (1 - 0.8 * inj) * clamp(1.15 - 0.6 * this.pain, 0.4, 1);
     // desired heading and speed
     let goal = this.yawDes, tv = 0, intent = false;
     if (W.hold > 0) { W.hold -= dt; goal = Math.atan2(W.dx, W.dz); tv = speedMax * W.mag; intent = true; }
@@ -24799,7 +24967,7 @@ Object.assign(Brain.prototype, {
   };
   /* Einstellungen */
   const as0 = Game.prototype.applySettings;
-  Game.prototype.applySettings = function () { const r = as0.apply(this, arguments), br = this.brain, s = this.set; if (br) { br.opts.walkSpeed = s.walkSpeed || 1.3; br.opts.walkAssist = 1; br.opts.wander = s.wander ? 1 : 0; } return r; };
+  Game.prototype.applySettings = function () { const r = as0.apply(this, arguments), br = this.brain, s = this.set; if (br) { br.opts.walkSpeed = s.walkSpeed || 1.3; br.opts.flee = s.flee !== false; br.opts.walkAssist = 1; br.opts.wander = s.wander ? 1 : 0; } return r; };
   /* Zielring + geplanter Weg (Overlay-Zeichnung) */
   window.RLWalk = {
     draw(g, ctx, dt) {
@@ -25097,6 +25265,455 @@ Object.assign(TRX[2], {"Default":"Par défaut"}); Object.assign(TRX[3], {"Defaul
     try { for (const it of SET_UI) { if (Array.isArray(it) || !(it.k in DEFAULT_SETTINGS)) continue; const el = this.$('s_' + it.k); const ctl = el && el.closest('.ctl'); if (ctl) ctl.classList.toggle('chg', !same(this.g.set[it.k], DEFAULT_SETTINGS[it.k]) && it.k !== 'lang'); } } catch (e) { }
   };
 })();
+
+;
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+/* ---- chains.js: Ketten-Waffe (v2.9): erst eine Koerperstelle antippen, dann Wand oder Boden -> Kette fesselt die Stelle dort fest ---- */
+{
+  Object.assign(DE, {
+    'Chains': 'Ketten', 'Tap a body part, then a wall or the floor: the chain shackles it there · tap a chained part to free it': 'Körperstelle antippen, dann Wand oder Boden: die Kette fesselt sie dort · gefesselte Stelle antippen löst die Kette',
+    'now tap a wall or the floor': 'jetzt Wand oder Boden antippen', 'CHAINED': 'GEFESSELT', 'chain removed': 'Kette gelöst', 'Too many chains': 'Zu viele Ketten', 'Chain length': 'Kettenlänge', 'Clear chains': 'Ketten entfernen'
+  });
+  Object.assign(TRX[2], { 'Chains': 'Chaînes', 'Tap a body part, then a wall or the floor: the chain shackles it there · tap a chained part to free it': 'Touche une partie du corps, puis un mur ou le sol : la chaîne l\'y attache · toucher une partie enchaînée la libère', 'now tap a wall or the floor': 'touche maintenant un mur ou le sol', 'CHAINED': 'ENCHAÎNÉ', 'chain removed': 'chaîne retirée', 'Too many chains': 'Trop de chaînes', 'Chain length': 'Longueur de chaîne', 'Clear chains': 'Retirer les chaînes' });
+  Object.assign(TRX[3], { 'Chains': 'Cadenas', 'Tap a body part, then a wall or the floor: the chain shackles it there · tap a chained part to free it': 'Toca una parte del cuerpo y luego una pared o el suelo: la cadena la ata allí · tocar una parte encadenada la libera', 'now tap a wall or the floor': 'ahora toca una pared o el suelo', 'CHAINED': 'ENCADENADO', 'chain removed': 'cadena quitada', 'Too many chains': 'Demasiadas cadenas', 'Chain length': 'Longitud de cadena', 'Clear chains': 'Quitar cadenas' });
+  WEAPONS.chain = { name: 'Chains', key: '', rate: 0, auto: false, act: false, info: 'Tap a body part, then a wall or the floor: the chain shackles it there · tap a chained part to free it' };
+  Object.assign(ICON_P, { chain: '<ellipse cx="22" cy="24" rx="9" ry="5.5" transform="rotate(-35 22 24)"/><ellipse cx="32" cy="32" rx="9" ry="5.5" transform="rotate(35 32 32)"/><ellipse cx="42" cy="40" rx="9" ry="5.5" transform="rotate(-35 42 40)"/><circle cx="14" cy="15" r="3"/>' });
+  const MAXC = 6;
+  Object.assign(Game.prototype, {
+    chainList() { return this._chains || (this._chains = []); },
+    chainTap(sx, sy) {
+      const d = this.rayFromScreen(sx, sy, V3()), o = this.camPos, res = this.world.raycast(o, d, 80, this.rayOpt()); if (!res) return false;
+      this.sfx.unlock(); const L = this.chainList();
+      if (res.kind === 'body') {
+        const b = res.body; if (!(b.tag && b.tag.dummy)) return false;
+        const ex = L.findIndex(c => c.body === b);
+        if (ex >= 0) { this.chainFree(ex); this.popup('chain removed', [res.x, res.y, res.z], '#9ad1ff', 0.9); this.sfx.play('blipdn'); return true; }
+        this._chainSel = { body: b, local: b.w2l(V3(), V3(res.x, res.y, res.z)) }; b.flash = 0.8;
+        this.popup('now tap a wall or the floor', [res.x, res.y + 0.15, res.z], '#ffd36a', 1.4); this.sfx.play('blip'); return true;
+      }
+      const S = this._chainSel; if (!S) return false;
+      if (L.length >= MAXC) { this.popup('Too many chains', [res.x, res.y + 0.2, res.z], '#ff8a6a', 1); return true; }
+      const anchor = V3(res.x, res.y, res.z), len = this.set.chainLen || 0.6, pin = new Pin(S.body, S.local, anchor, 4e-6, 2600); pin.tag = 'chain';
+      this.world.addPin(pin); L.push({ body: S.body, local: S.local, anchor, nrm: V3(res.nx || 0, res.ny || 1, res.nz || 0), len, pin, mats: [] }); this._chainSel = null;
+      this.sfx.play('grab'); this.sfx.play('crunch', { vol: 0.35, pitch: 1.8 }); this.popup('CHAINED', [res.x, res.y + 0.25, res.z], '#c9d3e6', 1.2); this.fx.addShake(0.1);
+      this.brain.setThreat && this.brain.setThreat(V3(o[0], o[1], o[2]), 0.0); return true;
+    },
+    chainFree(i) { const L = this.chainList(), c = L[i]; if (!c) return; this.world.removePin(c.pin); L.splice(i, 1); },
+    chainClear() { const L = this.chainList(); while (L.length) this.chainFree(L.length - 1); this._chainSel = null; },
+    chainStep() {
+      const L = this._chains; if (!L || !L.length) return; const t = V3(), w = V3();
+      for (const c of L) {
+        c.body.d2w(t, c.local); w[0] = c.body.p[0] + t[0]; w[1] = c.body.p[1] + t[1]; w[2] = c.body.p[2] + t[2]; c.w = c.w || V3();
+        c.w[0] = w[0]; c.w[1] = w[1]; c.w[2] = w[2];
+        const dx = w[0] - c.anchor[0], dy = w[1] - c.anchor[1], dz = w[2] - c.anchor[2], d = Math.hypot(dx, dy, dz) || 1e-6;
+        if (d > c.len) { const k = c.len / d; c.pin.target[0] = c.anchor[0] + dx * k; c.pin.target[1] = c.anchor[1] + dy * k; c.pin.target[2] = c.anchor[2] + dz * k; }
+        else { c.pin.target[0] = w[0]; c.pin.target[1] = w[1]; c.pin.target[2] = w[2]; }
+      }
+    }
+  });
+  const f0 = Game.prototype.fire;
+  Game.prototype.fire = function (sx, sy) { if (this.weapon === 'chain') return this.chainTap(sx, sy); return f0.apply(this, arguments); };
+  const u0 = Game.prototype.update;
+  Game.prototype.update = function (dt) { try { this.chainStep(); } catch (e) { console.error(e); } return u0.apply(this, arguments); };
+  const r0 = Game.prototype.reset; Game.prototype.reset = function () { try { this._chains = []; this._chainSel = null; } catch (e) { } return r0.apply(this, arguments); };
+  if (Game.prototype.healDummy) { /* heilen loest die Ketten nicht */ }
+  const _P = V3(), _Q = Q4(), _D = V3(), _wq = Q4(), _tint = [0.62, 0.64, 0.68], _tint2 = [0.25, 0.26, 0.3];
+  const ac0 = Game.prototype.appendCostume;
+  Game.prototype.appendCostume = function (bd, a) {
+    const r = ac0.apply(this, arguments);
+    try {
+      const L = this._chains; if (!L || !L.length || !this.ballMesh) return r;
+      for (const c of L) {
+        this.lerpPose(c.body, a, _P, _Q); const lw = V3(); qrot(lw, _Q, c.local); const x0 = _P[0] + lw[0], y0 = _P[1] + lw[1], z0 = _P[2] + lw[2];
+        const dx = x0 - c.anchor[0], dy = y0 - c.anchor[1], dz = z0 - c.anchor[2], d = Math.hypot(dx, dy, dz), tot = Math.max(d, c.len), n = Math.max(3, Math.min(34, Math.ceil(tot / 0.052))), sag = d < c.len ? 0.55 * Math.sqrt(c.len * c.len - d * d) : 0;
+        let px = c.anchor[0], py = c.anchor[1], pz = c.anchor[2];
+        for (let i = 1; i <= n; i++) {
+          const s = i / n, nx = c.anchor[0] + (x0 - c.anchor[0]) * s, ny = c.anchor[1] + (y0 - c.anchor[1]) * s - sag * 4 * s * (1 - s), nz = c.anchor[2] + (z0 - c.anchor[2]) * s;
+          _D[0] = nx - px; _D[1] = ny - py; _D[2] = nz - pz; const l = Math.hypot(_D[0], _D[1], _D[2]) || 1e-6; _D[0] /= l; _D[1] /= l; _D[2] /= l;
+          qFromTo(_wq, _sY, _D); const m = c.mats[i] || (c.mats[i] = M4.id()), odd = i & 1;
+          M4.trs(m, [(px + nx) / 2, (py + ny) / 2, (pz + nz) / 2], _wq, odd ? 0.011 : 0.019, l * 0.62 + 0.012, odd ? 0.019 : 0.011); bd.push({ mesh: this.ballMesh, model: m, tint: _tint });
+          px = nx; py = ny; pz = nz;
+        }
+        const ma = c.mats[0] || (c.mats[0] = M4.id()); qFromTo(_wq, _sY, c.nrm); M4.trs(ma, c.anchor, _wq, 0.06, 0.012, 0.06); bd.push({ mesh: this.ballMesh, model: ma, tint: _tint2 });
+        const mc = c.mats[40] || (c.mats[40] = M4.id()); M4.trs(mc, [x0, y0, z0], _wq, 0.05, 0.05, 0.05); bd.push({ mesh: this.ballMesh, model: mc, tint: _tint2 });
+      }
+    } catch (e) { if (!this._chErr) { this._chErr = 1; console.error(e); } }
+    return r;
+  };
+}
+
+;
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+/* ---- flee.js: Angst -> er rennt weg und springt (v2.9). Schreck durch Schuss/Explosion/Feuer nahebei; nutzt das Laufen (Walk) mit hoeherem Tempo ---- */
+{
+  Object.assign(DE, { 'Run away when scared': 'Rennt bei Angst weg', 'After a close shot or blast he sprints away from it and may jump': 'Nach einem nahen Schuss oder einer Explosion rennt er weg und springt manchmal' });
+  Object.assign(TRX[2], { 'Run away when scared': 'Fuit quand il a peur', 'After a close shot or blast he sprints away from it and may jump': 'Après un tir ou une explosion proche, il s\'enfuit en courant et saute parfois' });
+  Object.assign(TRX[3], { 'Run away when scared': 'Huye cuando tiene miedo', 'After a close shot or blast he sprints away from it and may jump': 'Tras un disparo o explosión cercanos, sale corriendo y a veces salta' });
+  Object.assign(Brain.prototype, {
+    fleeFrom(from, k) {
+      if (!this.walkTo || !this.alive || this.state !== 'stand' || this.stag || this.fleeT > 0.5) return false;
+      const G = window.__game; if (G && G._chains && G._chains.length) return false;
+      if (Math.max(this.inj.legL, this.inj.legR) > 0.45) return false;
+      const c = this.com; let dx = c[0] - (from ? from[0] : c[0] - this.fwd[0]), dz = c[2] - (from ? from[2] : c[2] - this.fwd[2]); const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      const base = Math.atan2(dx, dz), R = 6 + 5 * k;
+      for (const rm of [1, 0.7, 0.45]) for (const da of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4]) {
+        const RR = R * rm, a = base + da, x = c[0] + Math.sin(a) * RR, z = c[2] + Math.cos(a) * RR;
+        if (this.walkReachable(x, z, RR * 1.8 + 1)) {
+          this._fleeAway = [Math.sin(a), Math.cos(a)]; this.walkTo(x, z); this.fleeT = 6.5 + 3 * k; this.fleeMul = 1.9; this.fleeJump = (this.opts.fleeJump !== false && (k > 0.45 || Math.random() < 0.35)) ? 0.05 : -1;
+          this.events.push({ type: 'flee', k }); return true;
+        }
+      }
+      return false;
+    }
+  });
+  const s0 = Brain.prototype.startle;
+  Brain.prototype.startle = function (from, k) {
+    const r = s0.apply(this, arguments);
+    try { const kk = clamp(k, 0, 1) * (this.opts.react === undefined ? 1 : this.opts.react); if (kk >= 0.3 && this.opts.flee !== false && this.opts.walkAssist && this.alive && this.state === 'stand') this.fleePend = { from: from ? [from[0], from[1], from[2]] : null, k: kk, t: 0.25 }; } catch (e) { console.error(e); }
+    return r;
+  };
+  const re0 = Brain.prototype.react;
+  Brain.prototype.react = function (dt) {
+    if (this.fleePend) {
+      const F = this.fleePend; F.t -= dt;
+      if (!this.alive || (this.state !== 'stand' && this.state !== 'fall') || F.t < -2.5) this.fleePend = null;
+      else if (F.t <= 0 && this.state === 'stand' && !this.stag) { this.fleePend = null; this.fleeFrom(F.from, F.k); }
+    }
+    if (this.fleeT > 0) {
+      this.fleeT -= dt; const W = this.wk;
+      if (this.state !== 'stand' || !this.alive || this.stag || (W && !W.has && !W.gait)) this.fleeT = 0;
+      else if (this.fleeJump >= 0) {      // Schreck-Sprung: erst hochspringen (noch vor dem Loslaufen), dann rennen
+        this.fleeJump -= dt;
+        if (this.fleeJump < 0) { const A = this._fleeAway || [0, 0]; for (const bd of this.d.list) { bd.v[1] += 1.7; bd.v[0] += A[0] * 0.4; bd.v[2] += A[1] * 0.4; } this.events.push({ type: 'hop' }); this.fleeJump = -1; }
+      }
+      if (this.fleeT <= 0) { this.fleeT = 0; this.fleeJump = -1; }
+    }
+    return re0.apply(this, arguments);
+  };
+}
+
+;
+/* ---- maps5.js: zwei Shop-Welten – Blockwelt (Voxel-Stil) und Metropole (Grossstadt-Stil) (v2.9) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Eigene Baustoffe: Material 15 = Block-Material (Pixel-Textur, Farbe je Variante). Beide Welten sind eigene, frei gebaute Karten – keine Inhalte aus fremden Spielen. */
+MAP_ORDER.push('blockworld', 'metropolis');
+Object.assign(MAP_INFO, {
+  blockworld: { name: 'Block World', desc: 'A world made of cubes: grass hills, cube trees, a wooden house, a stone tower and a mine. Buy it in the shop.', icon: 'blockworld' },
+  metropolis: { name: 'Metropolis', desc: 'A sunny boulevard with palms, neon towers, parked cars, a fountain and a ramp. Buy it in the shop.', icon: 'metropolis' }
+});
+Object.assign(MAP_SVG, {
+  blockworld: '<path d="M6 60h108"/><path d="M14 60V46h14v14M28 46V34h14v26M70 60V26h16v34M70 26l8-8 8 8" stroke-width="2"/><path d="M46 60V44h10M96 60V40h10v20" /><rect x="94" y="22" width="12" height="10"/><rect x="48" y="12" width="14" height="8"/>',
+  metropolis: '<path d="M4 60h112"/><path d="M12 60V22h16v38M34 60V10h14v50M54 60V30h14v50M74 60V18h16v42M96 60V34h14v26" stroke-width="2"/><path d="M18 30h4M18 38h4M40 18h4M40 26h4M80 26h4M80 34h4"/><path d="M52 60c0-8 2-14 6-18M58 42l-8-2M58 42l8-2" />'
+});
+Object.assign(MAP_TAGS, { blockworld: ['Cubes', 'Tower', 'Mine'], metropolis: ['Palms', 'Neon', 'Ramp'] });
+Object.assign(DE, {
+  'Block World': 'Blockwelt', 'Metropolis': 'Metropole', 'Cubes': 'Würfel', 'Tower': 'Turm', 'Mine': 'Mine', 'Palms': 'Palmen', 'Neon': 'Neon', 'Ramp': 'Rampe',
+  'A world made of cubes: grass hills, cube trees, a wooden house, a stone tower and a mine. Buy it in the shop.': 'Eine Welt aus Würfeln: Grashügel, Würfel-Bäume, ein Holzhaus, ein Steinturm und eine Mine. Gibt es im Shop.',
+  'A sunny boulevard with palms, neon towers, parked cars, a fountain and a ramp. Buy it in the shop.': 'Eine sonnige Promenade mit Palmen, Neon-Türmen, geparkten Autos, Brunnen und Rampe. Gibt es im Shop.'
+});
+DE[MAP_ORDER.length + ' maps'] = MAP_ORDER.length + ' Karten';
+const MAPS5 = ['blockworld', 'metropolis'];
+/* Block-Varianten (Material 15, Variante = vMat.y) */
+const BLK = { grass: 0, dirt: 1, stone: 2, plank: 3, log: 4, leaf: 5, sand: 6, water: 7, brick: 8, glass: 9, snow: 10, wool: 11, coal: 12, pink: 13, cyan: 14, cream: 15, teal: 16, asph: 17, gold: 18, white: 19 };
+
+function buildMaps5(key, world, env, sp, add, deco, edge) {
+  const B = (x0, y0, z0, x1, y1, z1, v, solid) => { if (solid === false) deco([x0, y0, z0], [x1, y1, z1], 15, v); else add([x0, y0, z0], [x1, y1, z1], 15, 0.9, v); };
+  let sd = key === 'blockworld' ? 777 : 4711; const R = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
+  if (key === 'blockworld') {
+    env.groundMat = 15; env.fogK = 0.35; env.bmap = { x0: -14, z0: -14, size: 28 };
+    /* Huegel aus Block-Schichten (jede Schicht ein Rechteck) */
+    const hill = (cx, cz, r, h) => { for (let k = 0; k < h; k++) { const rr = r - k * 1.2; if (rr < 1) break; B(cx - rr, k, cz - rr, cx + rr, k + 1, cz + rr, k === h - 1 || rr - 1.2 < 1 ? BLK.grass : BLK.dirt); } };
+    hill(-14, -12, 6, 4); hill(15, -16, 7, 5); hill(-20, 14, 5, 3);
+    /* Baeume (Stamm + Laubkrone aus Wuerfeln) */
+    const tree = (x, z, h) => { B(x - 0.5, 0, z - 0.5, x + 0.5, h, z + 0.5, BLK.log); B(x - 1.5, h - 1.2, z - 1.5, x + 1.5, h + 0.8, z + 1.5, BLK.leaf); B(x - 0.5, h + 0.8, z - 0.5, x + 0.5, h + 1.8, z + 0.5, BLK.leaf); };
+    for (const [x, z, h] of [[-9, 5, 4], [8, 8, 5], [-4, -17, 4], [20, 6, 4], [-22, -2, 5], [3, 20, 4], [-13, 20, 4], [24, -4, 5]]) tree(Math.round(x) + 0.5, Math.round(z) + 0.5, h);
+    /* Holzhaus mit Tuer, Fenstern und Treppendach */
+    { const x0 = 4, z0 = -6, X = 9, Z = 7, H = 4; B(x0, 0, z0, x0 + X, 0.25, z0 + Z, BLK.stone, false);
+      B(x0, 0, z0, x0 + X, H, z0 + 0.5, BLK.plank); B(x0, 0, z0 + Z - 0.5, x0 + X, H, z0 + Z, BLK.plank); B(x0, 0, z0, x0 + 0.5, H, z0 + Z, BLK.plank);
+      B(x0 + X - 0.5, 0, z0, x0 + X, H, z0 + 3, BLK.plank); B(x0 + X - 0.5, 0, z0 + 4.4, x0 + X, H, z0 + Z, BLK.plank); B(x0 + X - 0.5, 2.4, z0 + 3, x0 + X, H, z0 + 4.4, BLK.plank);     /* Tuer in der +X-Wand */
+      B(x0 + 1, 1.2, z0 - 0.02, x0 + 3, 2.6, z0 + 0.52, BLK.glass, false); B(x0 + 5, 1.2, z0 - 0.02, x0 + 7, 2.6, z0 + 0.52, BLK.glass, false);
+      for (let k = 0; k < 4; k++) B(x0 - 0.5 + k * 0.9, H + k * 0.9, z0 - 0.5, x0 + X + 0.5 - k * 0.9, H + (k + 1) * 0.9, z0 + Z + 0.5, k % 2 ? BLK.brick : BLK.wool);
+      B(x0 + 1, 0.9, z0 + 4.5, x0 + 2.4, 1.3, z0 + 6.5, BLK.plank, false); B(x0 + 6, 0, z0 + 5, x0 + 7, 0.9, z0 + 6, BLK.coal); }
+    /* Steinturm mit Zinnen und Treppe aussen */
+    { const cx = -8, cz = 8, r = 2.2, H = 11; B(cx - r, 0, cz - r, cx + r, H, cz + r, BLK.stone); for (let i = 0; i < 4; i++) { const a = i * 1.5708; B(cx + Math.cos(a) * (r - 0.4) - 0.4, H, cz + Math.sin(a) * (r - 0.4) - 0.4, cx + Math.cos(a) * (r - 0.4) + 0.4, H + 0.9, cz + Math.sin(a) * (r - 0.4) + 0.4, BLK.stone); }
+      for (let k = 0; k < 11; k++) add([cx + r, k, cz - r + k * 0.4], [cx + r + 1.2, k + 1, cz - r + 0.4 + k * 0.4 + 0.4], 15, 0.9, BLK.stone);
+      edge(cx - r, cz - r, cx + r, cz - r, 0, -1, H); }
+    /* Mine: Stein-Wand mit dunklem Eingang und Loren-Schienen */
+    { B(-24, 0, -8, -12, 6, -6, BLK.stone); B(-20, 0, -8.02, -16, 3.6, -5.98, BLK.coal, false); for (let x = -19; x <= -17; x += 1) B(x, 0, -7.9, x + 0.2, 0.05, -5, BLK.plank, false); B(-24.5, 6, -8.5, -11.5, 7, -5.5, BLK.dirt); }
+    /* Teich aus Wasserwuerfeln (flach, begehbar) und Sandstrand */
+    B(-6, 0, -4, 3, 0.05, 4, BLK.water, false); B(-7, 0, -5, 4, 0.04, 5, BLK.sand, false);
+    /* Treppen-Pyramide aus Wuerfeln und Gold-Block */
+    for (let k = 0; k < 5; k++) B(10 - k * 1.2, k * 0.6, 14 - k * 1.2, 18 + k * 1.2 - 2.4, (k + 1) * 0.6, 22 - k * 1.2 - 2.4 + 0, BLK.sand);
+    B(13.2, 3, 17.2, 14.6, 4.2, 18.6, BLK.gold);
+    /* Wuerfel-Wolken (nur Optik) */
+    for (let i = 0; i < 14; i++) { const x = -70 + R() * 140, z = -70 + R() * 140, y = 34 + R() * 12; B(x, y, z, x + 6 + R() * 8, y + 2, z + 4 + R() * 5, BLK.white, false); }
+    sp.blockworld = { x: 2, z: 14, yaw: 0, y: 0, cam: { yaw: 0.5, pitch: 0.17, dist: 5.6, tx: 2, ty: 1.0, tz: 14 } };
+  } else if (key === 'metropolis') {
+    env.groundMat = 5; env.fogK = 0.25; env.bmap = { x0: -14, z0: -14, size: 28 };
+    const XX = 40;
+    /* Gehwege, Bordstein, Promenaden-Platten */
+    for (const [x0, z0, x1, z1] of [[-XX, -XX, -8, -8], [8, -XX, XX, -8], [-XX, 8, -8, XX], [8, 8, XX, XX]]) { add([x0, 0, z0], [x1, 0.16, z1], 0, 0.9); }
+    /* Hochhaeuser (Fassade, Neonfarben-Sockel, Daecher) */
+    const tower = (x0, z0, x1, z1, h, v) => { add([x0, 0.16, z0], [x1, h, z1], 6, 0.9, v); deco([x0 - 0.2, 0.16, z0 - 0.2], [x1 + 0.2, 4.2, z1 + 0.2], 15, [BLK.pink, BLK.cyan, BLK.cream, BLK.teal][v & 3]); deco([x0 - 0.15, h - 0.4, z0 - 0.15], [x1 + 0.15, h + 0.3, z1 + 0.15], 15, BLK.white); };
+    tower(-38, -38, -20, -14, 42, 0); tower(-18, -38, -9, -20, 26, 1); tower(9, -38, 24, -18, 54, 2); tower(26, -38, 39, -16, 30, 3);
+    tower(-38, 12, -22, 36, 34, 1); tower(10, 12, 28, 38, 22, 0); tower(30, 14, 39, 38, 40, 2);
+    /* Palmen (Stamm + Wedel) */
+    const palm = (x, z, h) => { add([x - 0.18, 0.16, z - 0.18], [x + 0.18, h, z + 0.18], 13, 0.9); for (let i = 0; i < 6; i++) { const a = i * 1.047; deco([x + Math.cos(a) * 0.3 - 0.12, h - 0.15 - 0.06 * (i % 2), z + Math.sin(a) * 0.3 - 0.12], [x + Math.cos(a) * 1.7 + 0.12, h + 0.05, z + Math.sin(a) * 1.7 + 0.12], 11); } };
+    for (const [x, z, h] of [[-10, -12, 5], [-10, -2, 4.6], [-10, 6, 5.4], [10.5, -12, 5.2], [10.5, -2, 4.8], [10.5, 6, 5], [-10, 14, 5], [10.5, 14, 5.4]]) palm(x, z, h);
+    /* Brunnen in der Mitte der Kreuzung */
+    { const cx = 0, cz = 20; add([cx - 3, 0, cz - 3], [cx + 3, 0.5, cz + 3], 0, 0.9); deco([cx - 2.5, 0.5, cz - 2.5], [cx + 2.5, 0.62, cz + 2.5], 15, BLK.cyan); add([cx - 0.3, 0.5, cz - 0.3], [cx + 0.3, 1.8, cz + 0.3], 0, 0.9); deco([cx - 1.0, 1.8, cz - 1.0], [cx + 1.0, 1.9, cz + 1.0], 15, BLK.cyan); }
+    /* geparkte Autos entlang der Strasse (bunt) */
+    const car = (cx, cz, yaw, v) => { const lx = yaw ? 1.9 : 4.4, lz = yaw ? 4.4 : 1.9, cl = yaw ? 1.6 : 2.4, cw = yaw ? 2.4 : 1.6; add([cx - lx / 2, 0.28, cz - lz / 2], [cx + lx / 2, 0.95, cz + lz / 2], 8, 0.9, v); add([cx - cl / 2 + (yaw ? 0 : -0.2), 0.95, cz - cw / 2 + (yaw ? -0.2 : 0)], [cx + cl / 2 + (yaw ? 0 : -0.2), 1.5, cz + cw / 2 + (yaw ? -0.2 : 0)], 8, 0.9, v); for (const sx of [-1.4, 1.4]) for (const sz of [-0.95, 0.95]) { if (yaw) deco([cx + sz - 0.125, 0, cz + sx - 0.3], [cx + sz + 0.125, 0.6, cz + sx + 0.3], 1); else deco([cx + sx - 0.3, 0, cz + sz - 0.125], [cx + sx + 0.3, 0.6, cz + sz + 0.125], 1); } };
+    car(-6.2, -22, 1, 0); car(6.2, -26, 1, 1); car(-6.2, -34, 1, 3); car(6.2, 30, 1, 2); car(-6.2, 33, 1, 4); car(-24, 5.5, 0, 1); car(26, -5.5, 0, 0);
+    /* Rampe (Stunt) und Plattform mit Absprungkante */
+    for (let k = 0; k < 8; k++) add([-4 + 0, 0, -6 + k * 0.5 - 0.0], [4, 0.18 + k * 0.18, -5.5 + k * 0.5], 7, 0.9); add([-4, 0, -2], [4, 1.62, 1], 7, 0.9); edge(-4, -2, 4, -2, 0, -1, 1.62);
+    /* Werbetafeln, Ampeln, Laternen (Optik + Kollision) */
+    for (const [x, z] of [[-7.5, -6], [7.5, 6], [-7.5, 18], [7.5, -18]]) { add([x - 0.08, 0, z - 0.08], [x + 0.08, 4.4, z + 0.08], 7); deco([x - 0.4, 4.0, z - 0.2], [x + 0.4, 4.7, z + 0.2], 15, BLK.gold); }
+    add([-30, 0.16, -2], [-12, 5, -1], 6, 0.9, 1); deco([-29, 1.2, -1.02], [-13, 4.2, -0.98], 15, BLK.pink); deco([-26, 1.5, -1.05], [-16, 3.5, -1.0], 15, BLK.cyan);
+    cityBlocks(deco, 44, 1.0, 9191);
+    sp.metropolis = { x: 0, z: 12, yaw: 0, y: 0, cam: { yaw: 0.5, pitch: 0.16, dist: 5.8, tx: 0, ty: 1.0, tz: 12 } };
+  }
+}
+
+;
+/* ---- lang_shop.js: Texte fuer Welten, Profil, Anhaenger, Hoodie, Frauen-Dummy, Blockwelt/Metropole (v2.10) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+Object.assign(DE, {
+  'Hoodie': 'Kapuzenpulli', 'Hooded sweater – the hood and strings flutter': 'Kapuzenpulli – Kapuze und Kordeln flattern', 'Female Dummy': 'Frauen-Dummy', 'Hair, figure and lips – same body and organs inside': 'Haare, Figur und Lippen – innen derselbe Körper mit allen Organen',
+  'Reaper': 'Sensenmann', 'Reward: 100 kills. Black robe with a fluttering hood': 'Belohnung für 100 Kills. Schwarzes Gewand mit flatternder Kapuze',
+  'Heart pendant': 'Herz-Anhänger', 'Star pendant': 'Stern-Anhänger', 'Skull pendant': 'Totenkopf-Anhänger', 'Golden key': 'Goldener Schlüssel', 'Diamond pendant': 'Diamant-Anhänger', 'Trophy pendant': 'Pokal-Anhänger', 'Lucky coin': 'Glücksmünze',
+  'Reward: 500 kills': 'Belohnung für 500 Kills', 'Reward: earn 1000 KP in total': 'Belohnung: insgesamt 1000 KP verdienen'
+});
+Object.assign(TRX[2], {
+  'Block World': 'Monde de blocs', 'Metropolis': 'Métropole', 'Cubes': 'Cubes', 'Tower': 'Tour', 'Mine': 'Mine', 'Palms': 'Palmiers', 'Neon': 'Néon', 'Ramp': 'Rampe',
+  'A world made of cubes: grass hills, cube trees, a wooden house, a stone tower and a mine. Buy it in the shop.': 'Un monde de cubes : collines, arbres cubiques, une maison en bois, une tour de pierre et une mine. En vente dans la boutique.',
+  'A sunny boulevard with palms, neon towers, parked cars, a fountain and a ramp. Buy it in the shop.': 'Un boulevard ensoleillé avec palmiers, tours néon, voitures garées, fontaine et rampe. En vente dans la boutique.',
+  'Hoodie': 'Sweat à capuche', 'Hooded sweater – the hood and strings flutter': 'Sweat à capuche – la capuche et les cordons flottent', 'Female Dummy': 'Mannequin féminin', 'Hair, figure and lips – same body and organs inside': 'Cheveux, silhouette et lèvres – même corps et mêmes organes à l’intérieur',
+  'Reaper': 'Faucheuse', 'Reward: 100 kills. Black robe with a fluttering hood': 'Récompense : 100 kills. Robe noire à capuche flottante',
+  'Heart pendant': 'Pendentif cœur', 'Star pendant': 'Pendentif étoile', 'Skull pendant': 'Pendentif tête de mort', 'Golden key': 'Clé dorée', 'Diamond pendant': 'Pendentif diamant', 'Trophy pendant': 'Pendentif trophée', 'Lucky coin': 'Pièce porte-bonheur',
+  'Reward: 500 kills': 'Récompense : 500 kills', 'Reward: earn 1000 KP in total': 'Récompense : gagner 1000 KP au total'
+});
+Object.assign(TRX[3], {
+  'Block World': 'Mundo de bloques', 'Metropolis': 'Metrópolis', 'Cubes': 'Cubos', 'Tower': 'Torre', 'Mine': 'Mina', 'Palms': 'Palmeras', 'Neon': 'Neón', 'Ramp': 'Rampa',
+  'A world made of cubes: grass hills, cube trees, a wooden house, a stone tower and a mine. Buy it in the shop.': 'Un mundo de cubos: colinas, árboles cúbicos, una casa de madera, una torre de piedra y una mina. A la venta en la tienda.',
+  'A sunny boulevard with palms, neon towers, parked cars, a fountain and a ramp. Buy it in the shop.': 'Un bulevar soleado con palmeras, torres de neón, coches aparcados, fuente y rampa. A la venta en la tienda.',
+  'Hoodie': 'Sudadera con capucha', 'Hooded sweater – the hood and strings flutter': 'Sudadera con capucha – la capucha y los cordones ondean', 'Female Dummy': 'Maniquí femenino', 'Hair, figure and lips – same body and organs inside': 'Pelo, figura y labios – por dentro el mismo cuerpo con todos los órganos',
+  'Reaper': 'Parca', 'Reward: 100 kills. Black robe with a fluttering hood': 'Recompensa: 100 kills. Túnica negra con capucha ondeante',
+  'Heart pendant': 'Colgante de corazón', 'Star pendant': 'Colgante de estrella', 'Skull pendant': 'Colgante de calavera', 'Golden key': 'Llave dorada', 'Diamond pendant': 'Colgante de diamante', 'Trophy pendant': 'Colgante de trofeo', 'Lucky coin': 'Moneda de la suerte',
+  'Reward: 500 kills': 'Recompensa: 500 kills', 'Reward: earn 1000 KP in total': 'Recompensa: ganar 1000 KP en total'
+});
+Object.assign(TRX[2], {
+  'Worlds': 'Mondes', 'Profile': 'Profil', 'Go there': 'Y aller', 'Achievement': 'Succès', 'Reward': 'Récompense', 'Achievements': 'Succès', 'Pendants': 'Pendentifs', 'Guest': 'Invité', 'kills': 'kills', 'min played': 'min jouées', 'KP earned': 'KP gagnés',
+  'First steps': 'Premiers pas', 'Hundred knockouts': 'Cent K.O.', 'Legend': 'Légende', 'Regular': 'Habitué', 'Weapon expert': 'Expert en armes', 'Shopper': 'Acheteur', 'Rich': 'Riche',
+  '10 kills in total': '10 kills au total', '100 kills in total': '100 kills au total', '500 kills in total': '500 kills au total', 'Play 60 minutes in total': 'Jouer 60 minutes au total', 'Use 10 different weapons': 'Utiliser 10 armes différentes', 'Own 5 things from the shop': 'Posséder 5 articles de la boutique', 'Earn 1000 KP in total': 'Gagner 1000 KP au total',
+  'Unlocked: ': 'Débloqué : ', 'World unlocked: ': 'Monde débloqué : ', 'Only as an achievement reward – see Profile.': 'Uniquement comme récompense de succès – voir Profil.',
+  'This world is sold in the shop (tab “Worlds”).': 'Ce monde est vendu dans la boutique (onglet « Mondes »).', 'This world is sold in the shop.': 'Ce monde est vendu dans la boutique.',
+  'Bought worlds appear in the map menu and are playable right away.': 'Les mondes achetés apparaissent dans le menu des cartes et sont jouables tout de suite.',
+  'Pendants hang on a chain in front of the chest. Some are only given as rewards.': 'Les pendentifs pendent à une chaîne devant la poitrine. Certains ne sont donnés qu’en récompense.',
+  'Only for': 'Seulement pendant', 'hours (0 = unlimited)': 'heures (0 = illimité)', 'Image picked ✓': 'Image choisie ✓', '(else emoji)': '(sinon emoji)', ' d ': ' j ',
+  'A sunny boulevard': 'Un boulevard ensoleillé'
+});
+Object.assign(TRX[3], {
+  'Worlds': 'Mundos', 'Profile': 'Perfil', 'Go there': 'Ir allí', 'Achievement': 'Logro', 'Reward': 'Recompensa', 'Achievements': 'Logros', 'Pendants': 'Colgantes', 'Guest': 'Invitado', 'kills': 'kills', 'min played': 'min jugados', 'KP earned': 'KP ganados',
+  'First steps': 'Primeros pasos', 'Hundred knockouts': 'Cien K.O.', 'Legend': 'Leyenda', 'Regular': 'Habitual', 'Weapon expert': 'Experto en armas', 'Shopper': 'Comprador', 'Rich': 'Rico',
+  '10 kills in total': '10 kills en total', '100 kills in total': '100 kills en total', '500 kills in total': '500 kills en total', 'Play 60 minutes in total': 'Jugar 60 minutos en total', 'Use 10 different weapons': 'Usar 10 armas distintas', 'Own 5 things from the shop': 'Tener 5 cosas de la tienda', 'Earn 1000 KP in total': 'Ganar 1000 KP en total',
+  'Unlocked: ': 'Desbloqueado: ', 'World unlocked: ': 'Mundo desbloqueado: ', 'Only as an achievement reward – see Profile.': 'Solo como recompensa de un logro – ver Perfil.',
+  'This world is sold in the shop (tab “Worlds”).': 'Este mundo se vende en la tienda (pestaña «Mundos»).', 'This world is sold in the shop.': 'Este mundo se vende en la tienda.',
+  'Bought worlds appear in the map menu and are playable right away.': 'Los mundos comprados aparecen en el menú de mapas y se pueden jugar enseguida.',
+  'Pendants hang on a chain in front of the chest. Some are only given as rewards.': 'Los colgantes cuelgan de una cadena delante del pecho. Algunos solo se dan como recompensa.',
+  'Only for': 'Solo durante', 'hours (0 = unlimited)': 'horas (0 = ilimitado)', 'Image picked ✓': 'Imagen elegida ✓', '(else emoji)': '(si no, emoji)', ' d ': ' d ',
+  'A sunny boulevard': 'Un bulevar soleado'
+});
+
+;
+/* ---- labgas.js: Labor-Gas (v2.10): Gas muss erst eingeschaltet werden, Menge waehlbar, sichtbare Duesen, Husten, Symptomliste ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+{
+  Object.assign(DE, {
+    'Gas supply': 'Gaszufuhr', 'Switch on': 'Einschalten', 'Switch off': 'Ausschalten', 'Amount': 'Menge', 'Concentration': 'Konzentration', 'Symptoms': 'Symptome', 'OFF': 'AUS', 'ON': 'AN', 'COUGH': 'HUSTEN', 'Gas is off – switch it on first': 'Gas ist aus – erst einschalten',
+    'Eyes burn': 'Augen brennen', 'Coughing': 'Husten', 'Burning lungs': 'Brennende Lunge', 'Dizziness': 'Schwindel', 'Collapse': 'Zusammenbruch', 'Pinpoint pupils': 'Stecknadel-Pupillen', 'Drooling & sweating': 'Speichelfluss & Schwitzen', 'Twitching': 'Muskelzucken', 'Convulsions': 'Krämpfe', 'Paralysis': 'Lähmung', 'Respiratory arrest': 'Atemstillstand',
+    'Faster breathing': 'Schnellere Atmung', 'Headache': 'Kopfschmerz', 'Drowsiness': 'Schläfrigkeit', 'Loss of consciousness': 'Bewusstlosigkeit', 'High voice': 'Hohe Stimme', 'Giggly': 'Kichern', 'Faint': 'Ohnmacht', 'Irritated skin': 'Gereizte Haut', 'Nothing yet': 'Noch nichts'
+  });
+  Object.assign(TRX[2], {
+    'Gas supply': 'Arrivée de gaz', 'Switch on': 'Allumer', 'Switch off': 'Éteindre', 'Amount': 'Quantité', 'Concentration': 'Concentration', 'Symptoms': 'Symptômes', 'OFF': 'ARRÊT', 'ON': 'MARCHE', 'COUGH': 'TOUX', 'Gas is off – switch it on first': 'Le gaz est coupé – allume-le d’abord',
+    'Eyes burn': 'Yeux qui brûlent', 'Coughing': 'Toux', 'Burning lungs': 'Poumons en feu', 'Dizziness': 'Vertiges', 'Collapse': 'Effondrement', 'Pinpoint pupils': 'Pupilles minuscules', 'Drooling & sweating': 'Salivation et sueurs', 'Twitching': 'Secousses musculaires', 'Convulsions': 'Convulsions', 'Paralysis': 'Paralysie', 'Respiratory arrest': 'Arrêt respiratoire',
+    'Faster breathing': 'Respiration plus rapide', 'Headache': 'Mal de tête', 'Drowsiness': 'Somnolence', 'Loss of consciousness': 'Perte de connaissance', 'High voice': 'Voix aiguë', 'Giggly': 'Fou rire', 'Faint': 'Évanouissement', 'Irritated skin': 'Peau irritée', 'Nothing yet': 'Rien pour l’instant'
+  });
+  Object.assign(TRX[3], {
+    'Gas supply': 'Suministro de gas', 'Switch on': 'Encender', 'Switch off': 'Apagar', 'Amount': 'Cantidad', 'Concentration': 'Concentración', 'Symptoms': 'Síntomas', 'OFF': 'APAGADO', 'ON': 'ENCENDIDO', 'COUGH': 'TOS', 'Gas is off – switch it on first': 'El gas está apagado: enciéndelo primero',
+    'Eyes burn': 'Ojos que arden', 'Coughing': 'Tos', 'Burning lungs': 'Pulmones ardiendo', 'Dizziness': 'Mareo', 'Collapse': 'Colapso', 'Pinpoint pupils': 'Pupilas diminutas', 'Drooling & sweating': 'Salivación y sudor', 'Twitching': 'Espasmos musculares', 'Convulsions': 'Convulsiones', 'Paralysis': 'Parálisis', 'Respiratory arrest': 'Paro respiratorio',
+    'Faster breathing': 'Respiración más rápida', 'Headache': 'Dolor de cabeza', 'Drowsiness': 'Somnolencia', 'Loss of consciousness': 'Pérdida de conciencia', 'High voice': 'Voz aguda', 'Giggly': 'Risitas', 'Faint': 'Desmayo', 'Irritated skin': 'Piel irritada', 'Nothing yet': 'Nada todavía'
+  });
+  const GASTYPES = { gas: 1, co2: 1, helium: 1 }, GAS = CH.filter(c => GASTYPES[c.t]);
+  for (const c of GAS) { c._o = { t: c.t, rgb: c.rgb, dps: c.dps, pain: c.pain, conv: c.conv, down: c.down }; c.gOn = false; c.gAmt = 0.6; c.gLvl = 0; }
+  const SYM = {
+    'Toxic gas': [['Eyes burn', 2], ['Coughing', 4], ['Burning lungs', 9], ['Dizziness', 15], ['Collapse', 30]],
+    'Chlorine': [['Eyes burn', 1.5], ['Coughing', 3], ['Burning lungs', 7], ['Dizziness', 13], ['Collapse', 26]],
+    'Spray lab': [['Irritated skin', 2], ['Eyes burn', 4], ['Coughing', 6], ['Dizziness', 14], ['Collapse', 30]],
+    'Nerve gas': [['Pinpoint pupils', 1.5], ['Drooling & sweating', 3], ['Twitching', 5], ['Convulsions', 8], ['Paralysis', 14], ['Respiratory arrest', 22]],
+    'CO2 chamber': [['Faster breathing', 2], ['Headache', 5], ['Dizziness', 9], ['Drowsiness', 14], ['Loss of consciousness', 20]],
+    'Helium': [['High voice', 0.5], ['Giggly', 4], ['Dizziness', 10], ['Faint', 22]]
+  };
+  const SLEEPERS = { 'Collapse': 1, 'Paralysis': 1, 'Loss of consciousness': 1, 'Faint': 1, 'Respiratory arrest': 1 };
+  const css = document.createElement('style'); css.textContent = '#chgas{pointer-events:auto;display:none;flex-direction:column;gap:6px;padding:8px 12px;border-radius:14px;background:rgba(10,14,24,.88);border:1px solid rgba(255,255,255,.18);min-width:min(92vw,330px)}#chgas .gr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#chgas button{min-height:32px;padding:4px 12px;font-weight:800;border-radius:9px}#chgas button.on{background:#2ee6a8;color:#04241a;border-color:transparent}#chgas input{flex:1;min-width:90px}#chgas ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}#chgas li{font-size:11.5px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:#7f8da6}#chgas li.hit{background:rgba(255,110,80,.25);color:#ffd0c2}#chgas .lv{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}#chgas .lv i{display:block;height:100%;background:linear-gradient(90deg,#7dffa0,#ffd24a,#ff5a3a);width:0}';
+  document.head.appendChild(css);
+  const host = () => { const bar = document.getElementById('chbar'); if (!bar) return null; let p = document.getElementById('chgas'); if (p) return p; p = document.createElement('div'); p.id = 'chgas'; bar.appendChild(p); return p; };
+  const g0 = () => window.__game;
+  document.addEventListener('click', (e) => {
+    const g = g0(); if (!g || g.spawnKey !== 'chambers') return; const t = e.target.closest && e.target.closest('#chgas [data-a]'); if (!t) return; const c = CH[g.chI || 0]; if (!c || !GASTYPES[c._o ? c._o.t : c.t]) return;
+    if (t.dataset.a === 'tg') { c.gOn = !c.gOn; g.sfx.unlock(); g.sfx.play('rattle', { vol: 0.6, pitch: 0.8 }); g.sfx.play(c.gOn ? 'ding' : 'click', { vol: 0.4, pitch: c.gOn ? 0.8 : 0.7 }); if (c.gOn) { g._gx = null; } }
+    paint(g);
+  }, true);
+  document.addEventListener('input', (e) => { const g = g0(); if (!g || e.target.id !== 'chamt') return; const c = CH[g.chI || 0]; if (c && c._o) { c.gAmt = Math.max(0.1, Math.min(1, +e.target.value / 100)); } });
+  function paint(g) {
+    const c = CH[g.chI || 0], p = host(); if (!p) return; const gas = !!(c && c._o);
+    if (!gas) { p.style.display = 'none'; return; } p.style.display = 'flex';
+    const E = g._gx && g._gx.E || 0, list = SYM[c.en] || [];
+    p.innerHTML = '<div class="gr"><b>⛽ ' + T('Gas supply') + '</b><button data-a="tg" class="' + (c.gOn ? 'on' : '') + '">' + T(c.gOn ? 'Switch off' : 'Switch on') + ' · ' + T(c.gOn ? 'ON' : 'OFF') + '</button></div>'
+      + '<div class="gr"><span>' + T('Amount') + '</span><input id="chamt" type="range" min="10" max="100" value="' + Math.round(c.gAmt * 100) + '"><span>' + Math.round(c.gAmt * 100) + ' %</span></div>'
+      + '<div class="gr"><span>' + T('Concentration') + '</span><div class="lv" style="flex:1"><i id="chlv" style="width:' + Math.round(c.gLvl * 100) + '%"></i></div></div>'
+      + '<div><small style="opacity:.7">' + T('Symptoms') + '</small><ul id="chsym">' + list.map(s => '<li class="' + (E >= s[1] ? 'hit' : '') + '">' + T(s[0]) + '</li>').join('') + '</ul></div>';
+  }
+  const tk0 = Game.prototype.chTick;
+  Game.prototype.chTick = function (dt) {
+    const inLab = this.spawnKey === 'chambers' && this.world && this.dummy;
+    if (inLab) for (const c of GAS) { const tgt = c.gOn ? c.gAmt : 0; c.gLvl += (tgt - c.gLvl) * Math.min(1, dt * (tgt > c.gLvl ? 0.35 : 0.14)); if (Math.abs(c.gLvl - tgt) < 0.004) c.gLvl = tgt; }
+    for (const c of GAS) { const o = c._o, L = c.gLvl; c.t = o.t; c.rgb = o.rgb; c.dps = o.dps; c.pain = o.pain; c.conv = o.conv; c.down = o.down;
+      if (L < 0.03) { c.t = 'x_' + o.t; c.rgb = null; c.dps = 0; c.pain = 0; c.conv = 0; c.down = 0; }
+      else { c.dps = (o.dps || 0) * L; c.pain = (o.pain || 0) * L; c.conv = (o.conv || 0) * L; if (Math.random() > Math.min(1, L * 1.4)) c.rgb = null; if ((o.t === 'co2' || o.t === 'helium') && Math.random() > L) c.t = 'x_' + o.t; } }
+    let r; try { r = tk0.apply(this, arguments); } finally { for (const c of GAS) { const o = c._o; c.t = o.t; c.rgb = o.rgb; c.dps = o.dps; c.pain = o.pain; c.conv = o.conv; c.down = o.down; } }
+    if (!inLab) { const p = document.getElementById('chgas'); if (p) p.style.display = 'none'; return r; }
+    try { this.labGasStep(dt); } catch (e) { if (!this._lgE) { this._lgE = 1; console.error('labgas', e); } }
+    return r;
+  };
+  Object.assign(Game.prototype, {
+    labGasStep(dt) {
+      const cur = CH[this.chI || 0], P = this.dummy.b.pelvis.p, at = chAt(P[0], P[2], P[1]), br = this.brain, X = this._gx || (this._gx = { E: 0, cough: 2, hit: {}, tw: 0 });
+      if (cur && cur._o) {
+        const L = cur.gLvl, x = cur.cx, z = cur.cz, rg = cur._o.rgb || [1, 1, 1];
+        if (cur.gOn && L > 0.02) for (let k = -4; k <= 4; k += 2) if (Math.random() < dt * 34 * (0.3 + L)) this.fx.emit(x + k + (Math.random() - 0.5) * 0.4, 2.55, z - 5.5, (Math.random() - 0.5) * 0.5, cur._o.t === 'co2' ? -1.2 : -0.5 - Math.random() * 0.6, 0.9 + Math.random() * 1.6, 1.3 + Math.random(), 0.28, 0.4, rg[0], rg[1], rg[2], 0.32 * (0.4 + L), 0.7, cur._o.t === 'helium' ? -0.6 : 0.12, false, 0);
+        const pn = document.getElementById('chgas'); if (!pn || pn.dataset.i !== String(this.chI) || pn.dataset.on !== String(!!cur.gOn) || !pn.firstChild) { paint(this); const q = document.getElementById('chgas'); if (q) { q.dataset.i = String(this.chI); q.dataset.on = String(!!cur.gOn); } }
+        const lv = document.getElementById('chlv'); if (lv) lv.style.width = Math.round(L * 100) + '%';
+      } else { const pn = document.getElementById('chgas'); if (pn) pn.style.display = 'none'; }
+      if (!(at && at._o && at.gLvl > 0.03 && br.alive)) { X.E = Math.max(0, X.E - dt * 0.3); return; }
+      const L = at.gLvl, list = SYM[at.en] || [], hp = this.dummy.b.head.p; X.E += L * dt;
+      for (const s of list) if (X.E >= s[1] && !X.hit[s[0]]) {
+        X.hit[s[0]] = 1; this.popup(T(s[0]), [hp[0], hp[1] + 0.3, hp[2]], '#ffb36a', 1.5); const pn = document.getElementById('chgas'); if (pn) { const lis = pn.querySelectorAll('#chsym li'); const i = list.indexOf(s); if (lis[i]) lis[i].classList.add('hit'); }
+        if (SLEEPERS[s[0]] && br.sleep) br.sleep(true); else if (s[0] === 'Dizziness') br.dazeT = Math.max(br.dazeT || 0, 3);
+      }
+      const coughing = (X.hit['Coughing'] || X.hit['Burning lungs']) && (at._o.t === 'gas') && !br.asleep;
+      if (coughing) { X.cough -= dt; if (X.cough <= 0) { X.cough = 0.9 + Math.random() * 1.8 - L; this.popup(tx2('HUSTEN', 'COUGH'), [hp[0], hp[1] + 0.35, hp[2]], '#ffe27a', 0.8); try { this.sfx.play('gasp', { vol: 0.6, pitch: 0.85 }); this.sfx.play('grunt', { vol: 0.4, pitch: 1.2 }); } catch (e) { } const ch = this.dummy.b.chest, hd = this.dummy.b.head; ch.v[2] += 0.5; ch.v[1] -= 0.5; hd.v[1] -= 0.7; hd.v[2] += 0.6; br.pain = Math.min(1, br.pain + 0.05); } }
+      if (X.hit['Convulsions'] && !br.asleep) { X.tw -= dt; if (X.tw <= 0) { X.tw = 0.18; for (const b of this.dummy.list) { b.v[0] += (Math.random() - 0.5) * 2.2; b.v[1] += Math.random() * 1.2; b.v[2] += (Math.random() - 0.5) * 2.2; } } }
+      else if (X.hit['Twitching'] && !br.asleep) { X.tw -= dt; if (X.tw <= 0) { X.tw = 0.5; for (const b of this.dummy.list) { b.v[0] += (Math.random() - 0.5) * 0.7; b.v[2] += (Math.random() - 0.5) * 0.7; } } }
+    }
+  });
+  const cg0 = Game.prototype.chGo; Game.prototype.chGo = function () { const r = cg0.apply(this, arguments); this._gx = null; const p = document.getElementById('chgas'); if (p) p.dataset.i = ''; return r; };
+}
+
+;
+/* ---- doctor.js: Narkose + "Dr. Claude" (v2.10): Gespraech mit dem Arzt, Vertrauen, Einschlafen, Aufwachen, Operation ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+{
+  const Q = (de, en, fr, es) => [de, en, fr, es], pick = (a) => a[LANG] || a[1];
+  Object.assign(DE, { 'Anaesthesia': 'Narkose', 'Put the patient to sleep, or wake him again. Asleep he never moves.': 'Patient einschlafen lassen oder wecken. Im Schlaf bewegt er sich nie.', 'Dr. Claude': 'Dr. Claude', 'Talk to the doctor: he calms the patient, can put him to sleep and start the operation.': 'Mit dem Arzt sprechen: er beruhigt den Patienten, kann ihn einschlafen lassen und die Operation starten.', 'ASLEEP': 'SCHLÄFT', 'AWAKE': 'WACH', 'Talk to Dr. Claude': 'Mit Dr. Claude sprechen', 'Close': 'Schließen' });
+  Object.assign(TRX[2], { 'Anaesthesia': 'Anesthésie', 'Put the patient to sleep, or wake him again. Asleep he never moves.': 'Endormir le patient ou le réveiller. Endormi, il ne bouge jamais.', 'Dr. Claude': 'Dr Claude', 'Talk to the doctor: he calms the patient, can put him to sleep and start the operation.': 'Parler au médecin : il calme le patient, peut l’endormir et lancer l’opération.', 'ASLEEP': 'ENDORMI', 'AWAKE': 'ÉVEILLÉ', 'Talk to Dr. Claude': 'Parler au Dr Claude', 'Close': 'Fermer' });
+  Object.assign(TRX[3], { 'Anaesthesia': 'Anestesia', 'Put the patient to sleep, or wake him again. Asleep he never moves.': 'Dormir al paciente o despertarlo. Dormido nunca se mueve.', 'Dr. Claude': 'Dr. Claude', 'Talk to the doctor: he calms the patient, can put him to sleep and start the operation.': 'Hablar con el médico: calma al paciente, puede dormirlo y empezar la operación.', 'ASLEEP': 'DORMIDO', 'AWAKE': 'DESPIERTO', 'Talk to Dr. Claude': 'Hablar con el Dr. Claude', 'Close': 'Cerrar' });
+  WEAPONS.sleep = { name: 'Anaesthesia', key: '', rate: 1, act: true, info: 'Put the patient to sleep, or wake him again. Asleep he never moves.' };
+  WEAPONS.doctor = { name: 'Dr. Claude', key: '', rate: 1, act: true, info: 'Talk to the doctor: he calms the patient, can put him to sleep and start the operation.' };
+  Object.assign(ICON_P, { sleep: '<path d="M44 14a18 18 0 1 0 8 30A22 22 0 0 1 44 14z"/><path d="M14 14h10l-10 12h10M28 6h7l-7 8h7" />', doctor: '<circle cx="32" cy="16" r="9"/><path d="M14 56c0-12 8-20 18-20s18 8 18 20z"/><path d="M32 40v12M26 46h12" stroke-width="3"/>' });
+  SBX_ITEMS.tools.push('sleep', 'doctor');
+
+  /* ---- Schlaf: der Koerper ist schlaff wie bei einem Toten, aber der Patient lebt (Augen zu, keine Bewegung) ---- */
+  Brain.prototype.sleep = function (on) {
+    if (!this.alive) return false;
+    if (on) { if (this.asleep) return true; this.asleep = true; this.stag = null; this.fleeT = 0; try { this.releaseGrabs && this.releaseGrabs(); } catch (e) { } this.state = 'dead'; this.stateT = 0; this.deadT = 1; this.pain = 0; this.panic = 0; this.events.push({ type: 'sleep' }); return true; }
+    if (!this.asleep) return false; this.asleep = false; this.state = 'ground'; this.stateT = 0; this.stun = Math.max(this.stun || 0, 1.0); this.events.push({ type: 'wake' }); return true;
+  };
+  { const bu = Brain.prototype.update; Brain.prototype.update = function (dt) { if (this.asleep) { if (!this.alive) this.asleep = false; else { if (this.state !== 'dead') { this.state = 'dead'; this.deadT = Math.max(this.deadT, 1); } this.stag = null; this.fleeT = 0; } } return bu.apply(this, arguments); }; }
+  { const rs = Game.prototype.reset; Game.prototype.reset = function () { try { if (this.brain) this.brain.asleep = false; } catch (e) { } return rs.apply(this, arguments); }; }
+
+  /* ---- Gespraechsbaum ---- */
+  const TREE = {
+    start: { say: Q('Guten Tag, ich bin Dr. Claude. Ich kümmere mich um Sie. Wie fühlen Sie sich?', 'Hello, I am Dr. Claude. I will take care of you. How do you feel?', 'Bonjour, je suis le Dr Claude. Je m’occupe de vous. Comment vous sentez-vous ?', 'Hola, soy el Dr. Claude. Yo me ocupo de usted. ¿Cómo se siente?'), opts: [
+      { t: Q('Ich habe große Angst.', 'I am very scared.', 'J’ai très peur.', 'Tengo mucho miedo.'), to: 'fear' },
+      { t: Q('Was ist mit mir passiert?', 'What happened to me?', 'Que m’est-il arrivé ?', '¿Qué me ha pasado?'), to: 'what' },
+      { t: Q('Können Sie mir helfen?', 'Can you help me?', 'Pouvez-vous m’aider ?', '¿Puede ayudarme?'), to: 'help' },
+      { t: Q('Ich vertraue Ihnen.', 'I trust you.', 'Je vous fais confiance.', 'Confío en usted.'), to: 'trust', tr: 2 }] },
+    fear: { say: Q('Das ist völlig normal, und Sie sind nicht allein. Ich erkläre Ihnen alles, bevor ich etwas tue. Nichts passiert ohne Ihr Einverständnis.', 'That is completely normal, and you are not alone. I will explain everything before I do anything. Nothing happens without your consent.', 'C’est tout à fait normal et vous n’êtes pas seul. Je vous explique tout avant d’agir. Rien ne se fait sans votre accord.', 'Es totalmente normal y no está solo. Le explicaré todo antes de hacer nada. No pasa nada sin su consentimiento.'), calm: 0.3, opts: [
+      { t: Q('Okay, erklären Sie.', 'Okay, explain it.', 'D’accord, expliquez.', 'De acuerdo, explíquemelo.'), to: 'explain', tr: 1 },
+      { t: Q('Lassen Sie mich bitte einschlafen.', 'Please let me sleep.', 'Endormez-moi, s’il vous plaît.', 'Por favor, déjeme dormir.'), to: 'sleepq' },
+      { t: Q('Ich will gehen.', 'I want to leave.', 'Je veux partir.', 'Quiero irme.'), to: 'leave' }] },
+    what: { say: Q('Sie wurden verletzt eingeliefert. Ich sehe mir gleich genau an, was passiert ist – mit Röntgen und Ultraschall.', 'You were brought in injured. I will look closely at what happened – with X-ray and ultrasound.', 'Vous avez été amené blessé. Je vais examiner de près ce qui s’est passé – radio et échographie.', 'Le trajeron herido. Voy a revisar con detalle qué pasó, con rayos X y ecografía.'), opts: [
+      { t: Q('Wie schlimm ist es?', 'How bad is it?', 'C’est grave ?', '¿Qué gravedad tiene?'), to: 'bad' },
+      { t: Q('Und jetzt?', 'And now?', 'Et maintenant ?', '¿Y ahora?'), to: 'explain' }] },
+    bad: { say: Q('Ich will ehrlich sein: ernst genug, dass wir sorgfältig vorgehen. Aber Sie sind hier in guten Händen. Ich sage Ihnen sofort, wenn sich etwas ändert.', 'I want to be honest: serious enough that we proceed carefully. But you are in good hands here. I will tell you at once if anything changes.', 'Je serai honnête : assez sérieux pour agir avec soin. Mais vous êtes entre de bonnes mains. Je vous préviens dès que quelque chose change.', 'Seré sincero: lo bastante serio como para ir con cuidado. Pero está en buenas manos. Le avisaré enseguida si algo cambia.'), opts: [
+      { t: Q('Danke, dass Sie ehrlich sind.', 'Thank you for being honest.', 'Merci d’être honnête.', 'Gracias por ser sincero.'), to: 'explain', tr: 1 },
+      { t: Q('Dann schlafen Sie mich ein.', 'Then put me to sleep.', 'Alors endormez-moi.', 'Entonces duérmame.'), to: 'sleepq' }] },
+    help: { say: Q('Ja. Ich untersuche Sie, versorge die Wunden und stoppe Blutungen. Wollen Sie wach bleiben oder lieber schlafen, während ich arbeite?', 'Yes. I will examine you, treat the wounds and stop the bleeding. Do you want to stay awake or sleep while I work?', 'Oui. Je vous examine, soigne les plaies et arrête les saignements. Voulez-vous rester éveillé ou dormir pendant que je travaille ?', 'Sí. Le examinaré, trataré las heridas y detendré las hemorragias. ¿Quiere seguir despierto o dormir mientras trabajo?'), opts: [
+      { t: Q('Ich bleibe wach.', 'I stay awake.', 'Je reste éveillé.', 'Me quedo despierto.'), to: 'awake' },
+      { t: Q('Lieber schlafen.', 'I would rather sleep.', 'Plutôt dormir.', 'Prefiero dormir.'), to: 'sleepq' }] },
+    explain: { say: Q('Schritt eins: Untersuchung. Schritt zwei: Schmerzmittel. Schritt drei: Behandlung. Vor jedem Schritt frage ich Sie. Bereit?', 'Step one: examination. Step two: pain relief. Step three: treatment. I ask you before every step. Ready?', 'Étape un : examen. Étape deux : antidouleur. Étape trois : traitement. Je vous demande avant chaque étape. Prêt ?', 'Paso uno: exploración. Paso dos: analgésicos. Paso tres: tratamiento. Le pregunto antes de cada paso. ¿Listo?'), calm: 0.3, opts: [
+      { t: Q('Ja, ich bin bereit.', 'Yes, I am ready.', 'Oui, je suis prêt.', 'Sí, estoy listo.'), to: 'ready', tr: 1 },
+      { t: Q('Noch eine Frage …', 'One more question …', 'Encore une question…', 'Una pregunta más…'), to: 'start' }] },
+    trust: { say: Q('Danke, das bedeutet mir viel. Ich enttäusche Ihr Vertrauen nicht.', 'Thank you, that means a lot to me. I will not let your trust down.', 'Merci, cela compte beaucoup. Je ne décevrai pas votre confiance.', 'Gracias, significa mucho para mí. No defraudaré su confianza.'), calm: 0.5, to: 'ready' },
+    ready: { say: Q('Gut. Möchten Sie eine Narkose, oder reicht Ihnen ein Schmerzmittel, damit Sie wach bleiben?', 'Good. Would you like anaesthesia, or is a painkiller enough so that you stay awake?', 'Bien. Voulez-vous une anesthésie, ou un antidouleur suffit-il pour rester éveillé ?', 'Bien. ¿Quiere anestesia o le basta un analgésico para seguir despierto?'), opts: [
+      { t: Q('Bitte Narkose.', 'Anaesthesia, please.', 'Anesthésie, s’il vous plaît.', 'Anestesia, por favor.'), to: 'sleepq' },
+      { t: Q('Nur Schmerzmittel.', 'Just a painkiller.', 'Juste un antidouleur.', 'Solo un analgésico.'), to: 'awake' }] },
+    sleepq: { say: Q('Ich lege Ihnen jetzt die Narkose. Zählen Sie rückwärts von zehn … zehn … neun … acht …', 'I am starting the anaesthesia now. Count backwards from ten … ten … nine … eight …', 'Je lance l’anesthésie. Comptez à rebours depuis dix… dix… neuf… huit…', 'Empiezo la anestesia. Cuente hacia atrás desde diez… diez… nueve… ocho…'), fx: 'sleep', to: 'asleep' },
+    asleep: { say: Q('(Der Patient schläft tief. Augen geschlossen, keine Bewegung.)', '(The patient is deeply asleep. Eyes closed, no movement.)', '(Le patient dort profondément. Yeux fermés, aucun mouvement.)', '(El paciente duerme profundamente. Ojos cerrados, sin moverse.)'), opts: [
+      { t: Q('Operation starten', 'Start the operation', 'Lancer l’opération', 'Empezar la operación'), to: 'surgery' },
+      { t: Q('Patient aufwecken', 'Wake the patient', 'Réveiller le patient', 'Despertar al paciente'), to: 'wake' },
+      { t: Q('Gespräch beenden', 'End conversation', 'Terminer', 'Terminar'), fx: 'close' }] },
+    surgery: { say: Q('Wir beginnen. Skalpell, bitte.', 'We begin. Scalpel, please.', 'Nous commençons. Bistouri, s’il vous plaît.', 'Empezamos. Bisturí, por favor.'), fx: 'surgery' },
+    awake: { say: Q('Gut, dann bleiben Sie wach. Ich bin ganz ruhig bei Ihnen. Sagen Sie Bescheid, wenn es wehtut.', 'Good, then you stay awake. I am right here, calm. Tell me if it hurts.', 'Bien, vous restez éveillé. Je suis là, calme. Dites-moi si ça fait mal.', 'Bien, entonces siga despierto. Estoy aquí, tranquilo. Avíseme si le duele.'), calm: 0.6, opts: [
+      { t: Q('Danke, Doktor.', 'Thank you, doctor.', 'Merci, docteur.', 'Gracias, doctor.'), fx: 'close' },
+      { t: Q('Doch lieber einschlafen.', 'Actually, let me sleep.', 'Finalement, endormez-moi.', 'Mejor déjeme dormir.'), to: 'sleepq' }] },
+    wake: { say: Q('Aufwachen … ganz ruhig. Sie haben alles gut überstanden.', 'Waking up … nice and calm. You came through well.', 'Réveil… tout doucement. Tout s’est bien passé.', 'Despertando… con calma. Todo ha salido bien.'), fx: 'wake', opts: [{ t: Q('Danke.', 'Thanks.', 'Merci.', 'Gracias.'), fx: 'close' }] },
+    leave: { say: Q('Ich verstehe. Ich zwinge Sie zu nichts. Aber ich bleibe hier, falls Sie es sich anders überlegen.', 'I understand. I will not force you to do anything. But I will stay here in case you change your mind.', 'Je comprends. Je ne vous force à rien. Mais je reste ici si vous changez d’avis.', 'Lo entiendo. No le obligo a nada. Pero me quedo aquí por si cambia de opinión.'), opts: [{ t: Q('Okay, ich bleibe.', 'Okay, I will stay.', 'D’accord, je reste.', 'Vale, me quedo.'), to: 'start', tr: 1 }, { t: Q('Gespräch beenden', 'End conversation', 'Terminer', 'Terminar'), fx: 'close' }] }
+  };
+  const css = document.createElement('style'); css.textContent = '#drc{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:44;width:min(94vw,560px);display:none;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(14,26,34,.97),rgba(8,14,22,.98));border:1px solid rgba(120,220,200,.45);box-shadow:0 14px 50px rgba(0,0,0,.55);color:#e8f6f2;font:500 14px system-ui,sans-serif}#drc.on{display:flex}#drc .hd{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.04em}#drc .hd i{font-style:normal;font-size:20px}#drc .hd span{margin-left:auto;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.1)}#drc .say{line-height:1.45;min-height:44px}#drc .op{display:flex;flex-direction:column;gap:6px}#drc .op button{text-align:left;padding:8px 12px;border-radius:11px;min-height:36px;font-weight:600}#drc .tr{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}#drc .tr i{display:block;height:100%;background:#2ee6a8}#drcbtn{position:fixed;left:14px;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:30;display:none;padding:10px 16px;border-radius:99px;border:1px solid rgba(120,220,200,.6);background:rgba(10,60,56,.92);color:#bff7ea;font-weight:800}';
+  document.head.appendChild(css);
+  let el = null, key = 'start', trust = 0;
+  const mk = () => { if (el) return el; el = document.createElement('div'); el.id = 'drc'; document.body.appendChild(el); el.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) pickOpt(+b.dataset.i); else if (e.target.closest('[data-x]')) Game.prototype.drClose.call(window.__game); }); if (window.RLAccount && RLAccount.u && RLAccount.u.noKeys) RLAccount.u.noKeys(el); return el; };
+  const say = (g, line, col) => { try { const hp = g.dummy.b.head.p; g.popup(line, [hp[0], hp[1] + 0.35, hp[2]], col || '#9fe7d6', 2.4); } catch (e) { } };
+  function fx(g, f) {
+    const br = g.brain;
+    if (f === 'sleep') { br.sleep(true); g.sfx.play('ding', { vol: 0.35, pitch: 0.8 }); g._drSlept = true; }
+    else if (f === 'wake') { br.sleep(false); g._drSlept = false; }
+    else if (f === 'close') g.drClose();
+    else if (f === 'surgery') { const narc = !!br.asleep; br.sleep(false); g.drClose(); if (g.surgStart) { g.surgStart('op'); try { if (g.surg && g.surg.V && narc) g.surg.V.narc = 1.1; } catch (e) { } } }
+  }
+  function show(g, k) {
+    const n = TREE[k]; if (!n) return; key = k; const box = mk();
+    if (n.calm) { br_calm(g, n.calm); }
+    let h = '<div class="hd"><i>🩺</i>' + T('Dr. Claude') + '<span>' + T(g.brain.asleep ? 'ASLEEP' : 'AWAKE') + '</span><button data-x="1" style="margin-left:8px;min-height:28px;padding:2px 10px;border-radius:9px">✕</button></div><div class="tr"><i style="width:' + Math.min(100, trust * 25) + '%"></i></div><div class="say">' + pick(n.say).replace(/</g, '&lt;') + '</div>';
+    if (n.opts) h += '<div class="op">' + n.opts.map((o, i) => '<button data-i="' + i + '">' + pick(o.t).replace(/</g, '&lt;') + '</button>').join('') + '</div>';
+    box.innerHTML = h; box.classList.add('on');
+    if (n.fx) fx(g, n.fx); if (n.to && !n.opts) { setTimeout(() => { if (box.classList.contains('on') && key === k) show(g, n.to); }, n.fx === 'sleep' ? 2200 : 1600); }
+    if (k !== 'asleep' && !g.brain.asleep) say(g, pick(n.say).split(/[.!?…]/)[0] + '…', '#9fe7d6');
+  }
+  const br_calm = (g, k) => { const br = g.brain; if (!br.alive) return; br.pain = Math.max(0, br.pain * (1 - 0.6 * k)); br.shock = Math.max(0, (br.shock || 0) * (1 - 0.5 * k)); if (br.panic) br.panic *= 1 - k; };
+  function pickOpt(i) {
+    const g = window.__game, n = TREE[key], o = n && n.opts && n.opts[i]; if (!g || !o) return; g.sfx.unlock(); g.sfx.play('click', { vol: 0.35 });
+    if (o.tr) trust = Math.min(4, trust + o.tr);
+    if (g.brain.alive && !g.brain.asleep) { const t = pick(o.t); try { const hp = g.dummy.b.head.p; g.popup(t, [hp[0], hp[1] + 0.15, hp[2]], '#ffe9a8', 1.6); } catch (e) { } }
+    if (o.fx) fx(g, o.fx); if (o.to) show(g, o.to);
+  }
+  Object.assign(Game.prototype, {
+    drOpen() { const g = this; if (!g.dummy) return; if (!g.brain.alive) { g.popup(tx2('Für Dr. Claude zu spät …', 'Too late for Dr. Claude …'), g.dummy.b.head.p, '#ff8a7a', 1.6); return; } trust = 0; g.sfx.unlock(); show(g, g.brain.asleep ? 'asleep' : 'start'); },
+    drClose() { if (el) el.classList.remove('on'); },
+    sleepToggle() { const g = this, br = g.brain; if (!br.alive) return; const on = !br.asleep; br.sleep(on); g.popup(T(on ? 'ASLEEP' : 'AWAKE'), g.dummy.b.head.p, on ? '#9fd0ff' : '#7dff9a', 1.1); g.sfx.play(on ? 'blipdn' : 'blip'); }
+  });
+  { const ta = Game.prototype.triggerAction; Game.prototype.triggerAction = function (id) { if (id === 'sleep') { this.sfx.unlock(); this.sleepToggle(); if (this.ui && this.ui.flashAction) this.ui.flashAction(id); return; } if (id === 'doctor') { this.drOpen(); if (this.ui && this.ui.flashAction) this.ui.flashAction(id); return; } return ta.apply(this, arguments); }; }
+  { const rs = Game.prototype.reset; Game.prototype.reset = function () { try { this.drClose && this.drClose(); } catch (e) { } return rs.apply(this, arguments); }; }
+  /* Knopf im Krankenhaus */
+  const bt = document.createElement('button'); bt.id = 'drcbtn'; bt.type = 'button'; document.body.appendChild(bt); bt.addEventListener('click', () => { const g = window.__game; if (g) { g.sfx.unlock(); g.drOpen(); } });
+  setInterval(() => { const g = window.__game; if (!g || !g.brain) return; const on = g.spawnKey === 'hospital' && !g.cine && !g.menuOn && g.brain.alive && !(el && el.classList.contains('on')); bt.style.display = on ? 'block' : 'none'; if (on) bt.textContent = '🩺 ' + T('Talk to Dr. Claude'); }, 600);
+}
 
 ;
 /* ---- 20_main.js ---- */
