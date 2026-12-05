@@ -21579,8 +21579,9 @@ const APP_LOG = [
   { v: '2.12', date: '05.12.2026', title: ['Mods, Karten-Bauer, Ketten am Boden', 'Mods, map builder, floor chains'], items: [
     ['Mod-Zentrale im Startmenü: Idee eingeben, KI-Prompt kopieren, JavaScript einfügen, testen, speichern und veröffentlichen', 'Mod centre in the main menu: enter an idea, copy the AI prompt, paste JavaScript, test, save and publish'],
     ['Mods laufen isoliert in einer Sandbox und können Karten, Waffen und Animationen liefern', 'Mods run isolated in a sandbox and can provide maps, weapons and animations'],
+    ['Heruntergeladene Mods sind erst AUS: Aktivieren als „Einmal“ (nur dieser Beitritt) oder „Immer an“; Welt frei wählbar und mit der Mod beitreten', 'Downloaded mods start OFF: enable as "Once" (this join only) or "Always on"; pick any world and join with the mod'],
     ['Mod-Karten starten nur über die Mod-Zentrale; Admins können Community-Mods entfernen', 'Mod maps only start from the mod centre; admins can remove community mods'],
-    ['Karten-Bauer mit Blöcken, Mauern, Treppen, Bäumen, Gras, Blumen und Wasser; Waffen- und Animations-Bauer', 'Map builder with blocks, walls, stairs, trees, grass, flowers and water; weapon and animation builders'],
+    ['Einfacher Karten-Bauer mit Vorlagen (Wiese, Dorf, Burg, Parcours), Blöcken, Mauern, Treppen per Ziehen, Bäumen, Gras und Wasser; Waffen- und Animations-Bauer', 'Map builder with blocks, walls, stairs, trees, grass, flowers and water; weapon and animation builders'],
     ['Ketten: Am Boden liegt die Kette als Bügel über der gefesselten Stelle', 'Chains: on the floor the chain lies as a strap over the shackled part'],
     ['Operation: Wird ein Organ entfernt, ist der Dummy sofort tot und bewegt sich nicht mehr', 'Surgery: removing an organ kills the dummy instantly and he stops moving']
   ] },
@@ -25760,6 +25761,8 @@ const RLMods = (() => {
   let ST = { list: [] };
   try { const s = JSON.parse(localStorage.getItem(LSK) || 'null'); if (s && Array.isArray(s.list)) ST = s; } catch (e) { }
   const save = () => { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) { } };
+  /* Modus je Mod: 'off' = aus, 'once' = nur fuer diesen Beitritt (danach wieder aus), 'on' = immer an bis zum Ausschalten */
+  for (const m of ST.list) { if (!m.mode) m.mode = m.on ? 'on' : 'off'; if (m.mode === 'once') m.mode = 'off'; delete m.on; }
   const MF = {};           // mid -> Manifest (vom Worker)
   let draft = null;        // {mid:'draft', code, name}
   let worker = null, wUrl = '', calls = {}, bad = {}, seq = 0, onChange = [];
@@ -25781,7 +25784,7 @@ const RLMods = (() => {
       w.postMessage(msg);
     });
   }
-  const activeMods = () => { const a = ST.list.filter(m => m.on && !bad[m.id]).map(m => ({ mid: m.id, code: m.code })); if (draft) a.push({ mid: 'draft', code: draft.code }); return a; };
+  const activeMods = () => { const a = ST.list.filter(m => m.mode !== 'off' && !bad[m.id]).map(m => ({ mid: m.id, code: m.code })); if (draft) a.push({ mid: 'draft', code: draft.code }); return a; };
   let reloadP = Promise.resolve();
   function reload() {
     reloadP = reloadP.then(async () => {
@@ -25926,8 +25929,9 @@ const RLMods = (() => {
   MAP_INFO.modmap = { name: 'Mod map', desc: '', icon: 'blockworld' };
   const bm0 = buildMaps5; buildMaps5 = function (key, world, env, sp, add, deco, edge) { if (key === 'modmap') return buildModMap(world, env, sp, add, deco, edge); return bm0.apply(this, arguments); };
 
-  function playMap(map) {
+  async function playMap(map, mid) {
     const g = gm(); if (!g || !g.menu) return false;
+    const mm = mid && ST.list.find(x => x.id === mid); if (mm && mm.mode === 'off') { mm.mode = 'once'; save(); await reload(); }
     CUR = clean(map); MAP_INFO.modmap = { name: '🧩 ' + CUR.name, desc: CUR.desc || L('Eine Mod-Karte.', 'A mod map.'), icon: 'blockworld' };
     try { g.menu.sel = 'modmap'; g.menu.play(); } catch (e) { console.warn(e); return false; }
     return true;
@@ -25943,10 +25947,21 @@ const RLMods = (() => {
   function clearDraft() { if (draft) { draft = null; reload(); } }
   function addMod(code, name, extra) {
     code = extractCode(code); if (!code) return null;
-    const m = Object.assign({ id: rid(), name: String(name || 'Mod').slice(0, 40), code, on: true, src: 'mine', ts: Date.now() }, extra || {});
+    const m = Object.assign({ id: rid(), name: String(name || 'Mod').slice(0, 40), code, mode: 'on', src: 'mine', ts: Date.now() }, extra || {});
     ST.list.push(m); save(); draft = null; reload(); return m;
   }
-  function setOn(id, on) { const m = ST.list.find(x => x.id === id); if (m) { m.on = !!on; delete bad[id]; save(); reload(); } }
+  function setMode(id, mode) { const m = ST.list.find(x => x.id === id); if (m) { m.mode = mode === 'on' || mode === 'once' ? mode : 'off'; delete bad[id]; save(); reload(); } }
+  const modeOf = (m) => m.mode || 'off';
+  /* Beitreten: die gewaehlten Mods gelten fuer diesen Beitritt (aus -> 'once'), danach startet die gewaehlte Welt */
+  async function join(key, ids) {
+    const g = gm(); if (!g || !g.menu) return false;
+    let ch = false; for (const id of ids || []) { const m = ST.list.find(x => x.id === id); if (m && m.mode === 'off') { m.mode = 'once'; delete bad[id]; ch = true; } }
+    if (ch) { save(); await reload(); }
+    try { g.menu.sel = key; g.menu.play(); } catch (e) { console.warn(e); return false; } return true;
+  }
+  /* Zurueck im Menue: 'einmal'-Mods werden wieder ausgeschaltet */
+  function endOnce() { let ch = false; for (const m of ST.list) if (m.mode === 'once') { m.mode = 'off'; ch = true; } if (ch) { save(); reload(); } }
+  const sh0 = Menu.prototype.show; Menu.prototype.show = function (on) { const r = sh0.apply(this, arguments); if (on) { try { endOnce(); } catch (e) { } } return r; };
   function del(id) { const i = ST.list.findIndex(x => x.id === id); if (i >= 0) { ST.list.splice(i, 1); save(); reload(); } }
   function update(id, f) { const m = ST.list.find(x => x.id === id); if (m) { Object.assign(m, f); save(); } }
 
@@ -25964,12 +25979,12 @@ const RLMods = (() => {
   async function unpublish(m) { const FB = FB_(); if (!m.cid) return true; const ok = await FB.remove('modpub/' + m.cid); if (ok) update(m.id, { cid: '' }); return ok; }
   async function community() { const FB = FB_(); if (!FB) return []; try { return (await FB.top('modpub', 'ts', 40)) || []; } catch (e) { return []; } }
   async function removeCloud(id) { const FB = FB_(); return FB.remove('modpub/' + id); }
-  function install(c) { const ex = ST.list.find(m => m.cid === c.id); if (ex) { setOn(ex.id, true); return ex; } return addMod(c.code, c.name, { src: 'cloud', cid: c.id, by: c.by, desc: c.desc }); }
+  function install(c) { const ex = ST.list.find(m => m.cid === c.id); if (ex) return ex; return addMod(c.code, c.name, { src: 'cloud', cid: c.id, by: c.by, desc: c.desc, mode: 'off' }); }
 
   /* Start: aktive Mods laden, sobald das Spiel steht */
-  const boot = setInterval(() => { if (gm() && gm().dummy) { clearInterval(boot); if (ST.list.some(m => m.on)) reload(); } }, 1500);
+  const boot = setInterval(() => { if (gm() && gm().dummy) { clearInterval(boot); if (ST.list.some(m => m.mode === 'on')) reload(); } }, 1500);
 
-  return { ST, MF, MATS, SOUNDS, BONES, test, clearDraft, addMod, setOn, del, update, playMap, publish, unpublish, community, removeCloud, install, reload, extractCode, kindsOf, onChange: (f) => onChange.push(f), get draft() { return draft; }, isBad: (id) => !!bad[id] };
+  return { ST, MF, MATS, SOUNDS, BONES, test, clearDraft, addMod, setMode, modeOf, join, del, update, playMap, publish, unpublish, community, removeCloud, install, reload, extractCode, kindsOf, onChange: (f) => onChange.push(f), get draft() { return draft; }, isBad: (id) => !!bad[id] };
 })();
 window.RLMods = RLMods;
 
@@ -25984,9 +25999,10 @@ window.RLMods = RLMods;
   const gm = () => window.__game;
   const COL = { grass: '#4c9e2e', dirt: '#734c2e', stone: '#808084', plank: '#a8804a', log: '#614524', leaf: '#2b8024', sand: '#d6c785', water: '#2957cc', brick: '#9e4233', glass: '#9fd1eb', snow: '#f0f4f8', wool: '#d94a4a', coal: '#2d2d30', pink: '#e87fb0', cyan: '#3fc6d6', cream: '#f0e4c0', teal: '#2a8a86', asph: '#3a3a40', gold: '#e8b923', white: '#f5f5f5' };
   const MATN = Object.keys(M.MATS);
+  const MATDE = { grass: 'Gras', dirt: 'Erde', stone: 'Stein', plank: 'Holz', log: 'Stamm', leaf: 'Laub', sand: 'Sand', water: 'Wasser', brick: 'Ziegel', glass: 'Glas', snow: 'Schnee', wool: 'Rot', coal: 'Kohle', pink: 'Rosa', cyan: 'Türkis', cream: 'Creme', teal: 'Petrol', asph: 'Asphalt', gold: 'Gold', white: 'Weiß' };
   let open_ = false, panel = null, tab = 'mine', sub = 'map', msg = '';
-  const U = { idea: '', kind: 'map', code: '', name: '', res: null, prompt: '', busy: false, comm: null, commMsg: '' };
-  const BM = { name: '', items: [], spawn: { x: 0, z: 6, yaw: 0 }, tool: 'block', mat: 'stone', h: 2, dir: 'n', steps: 6, dens: 0.3 };
+  const U = { world: 'ground', idea: '', kind: 'map', code: '', name: '', res: null, prompt: '', busy: false, comm: null, commMsg: '' };
+  const BM = { name: '', items: [], spawn: { x: 0, z: 6, yaw: 0 }, tool: 'block', mat: 'stone', h: 2 };
   const WB = { name: '', icon: '💥', cd: 0.5, push: 12, dirm: 'aim', boom: 0, hurt: 0, kill: 0, blood: 0, scare: 0.5, snd: 'smack', pop: '' };
   const AB = { name: '', icon: '🕺', steps: [{ t: 0, a: 'jump', k: 8 }] };
 
@@ -26099,16 +26115,20 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
     return o.join('');
   };
   const mapBtns = (R, dr) => (R && !R.err ? R.maps.map((m, i) => '<button class="pri" data-a="play" data-mid="' + (dr ? 'draft' : R.mid) + '" data-i="' + i + '">▶ ' + h(m.name) + '</button>').join('') : '');
+  function worldOpts() { const ks = (typeof MAP_ORDER !== 'undefined' ? MAP_ORDER : ['ground']); return ks.map(k => '<option value="' + k + '"' + (U.world === k ? ' selected' : '') + '>' + h(typeof T === 'function' ? T((MAP_INFO[k] || {}).name || k) : k) + '</option>').join(''); }
   function rMine() {
     if (!M.ST.list.length) return '<div class="card"><h3>' + h(L('Noch keine Mods', 'No mods yet')) + '</h3>' + h(L('Hol dir welche aus der Community, baue sie im Builder oder lass eine KI eine schreiben („Neue Mod“).', 'Get some from the community, build them in the builder, or let an AI write one ("New mod").')) + '</div>';
-    return M.ST.list.map(m => {
-      const R0 = M.MF[m.id], ks = M.kindsOf(R0), bad = M.isBad(m.id);
+    const head = '<div class="card"><h3>🌍 ' + h(L('Welt wählen', 'Pick a world')) + '</h3><select id="u-world">' + worldOpts() + '</select><small>' + h(L('Mit „Beitreten“ startest du diese Welt mit der Mod. „Einmal“ gilt nur für diesen Beitritt, „Immer“ bleibt an, bis du die Mod ausschaltest.', 'With "Join" you start this world with the mod. "Once" only lasts for this join, "Always" stays on until you switch the mod off.')) + '</small></div>';
+    return head + M.ST.list.map(m => {
+      const R0 = M.MF[m.id], ks = M.kindsOf(R0), bad = M.isBad(m.id), md = M.modeOf(m), on = md !== 'off';
+      const mb = (v, t) => '<button data-a="mode" data-id="' + m.id + '" data-m="' + v + '" class="' + (md === v ? (v === 'off' ? 'dan' : 'pri') : '') + '">' + h(t) + '</button>';
       return '<div class="card"><div class="row"><b class="grow">' + h(m.name) + '</b><small>' + h(kindTxt(ks)) + (m.by ? ' · ' + h(m.by) : '') + '</small></div>' +
         (R0 && R0.err ? '<div class="bad">❌ ' + h(R0.err) + '</div>' : '') + (bad ? '<div class="bad">' + h(L('Wurde wegen Hängens gestoppt – aus- und wieder einschalten.', 'Stopped for hanging - switch off and on again.')) + '</div>' : '') +
-        '<div class="row"><button data-a="tog" data-id="' + m.id + '" class="' + (m.on ? 'pri' : '') + '">' + h(m.on ? L('Ein', 'On') : L('Aus', 'Off')) + '</button>' + (m.on ? mapBtns(R0, false) : '') +
-        '<button data-a="edit" data-id="' + m.id + '">' + h(L('Code', 'Code')) + '</button>' +
+        '<div class="row">' + mb('off', L('Aus', 'Off')) + mb('once', L('Einmal', 'Once')) + mb('on', L('Immer an', 'Always on')) + '<button class="pri" data-a="join" data-id="' + m.id + '">▶ ' + h(L('Beitreten', 'Join')) + '</button></div>' +
+        (on && R0 && !R0.err && R0.maps.length ? '<div class="row"><small>' + h(L('Mod-Karten:', 'Mod maps:')) + '</small>' + mapBtns(R0, false) + '</div>' : '') +
+        '<div class="row"><button data-a="edit" data-id="' + m.id + '">' + h(L('Code', 'Code')) + '</button>' +
         (m.src === 'mine' ? '<button data-a="pub" data-id="' + m.id + '">' + h(m.cid ? L('Aktualisieren', 'Update') : L('Veröffentlichen', 'Publish')) + '</button>' : '') + (m.cid && m.src === 'mine' ? '<button data-a="unpub" data-id="' + m.id + '">' + h(L('Zurückziehen', 'Withdraw')) + '</button>' : '') +
-        '<button class="dan" data-a="del" data-id="' + m.id + '">' + h(L('Löschen', 'Delete')) + '</button></div>' + (m.on && R0 && !R0.err && (R0.weapons.length || R0.anims.length) ? '<small>' + h(L('Waffen und Animationen findest du in der Werkzeug-Leiste (Sandbox-Auswahl).', 'Weapons and animations are in the tool bar picker.')) + '</small>' : '') + '</div>';
+        '<button class="dan" data-a="del" data-id="' + m.id + '">' + h(L('Löschen', 'Delete')) + '</button></div>' + (on && R0 && !R0.err && (R0.weapons.length || R0.anims.length) ? '<small>' + h(L('Waffen und Animationen findest du in der Werkzeug-Leiste (Sandbox-Auswahl).', 'Weapons and animations are in the tool bar picker.')) + '</small>' : '') + '</div>';
     }).join('');
   }
   function rNew() {
@@ -26126,14 +26146,18 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
     const st = ['map', 'weapon', 'anim'], lbl = { map: L('Karte', 'Map'), weapon: L('Waffe', 'Weapon'), anim: L('Animation', 'Animation') };
     let b = '<div class="row">' + st.map(s => '<button data-a="sub" data-s="' + s + '" class="' + (sub === s ? 'on' : '') + '">' + h(lbl[s]) + '</button>').join('') + '</div>';
     if (sub === 'map') {
-      const T = [['block', '🧱', 'Block', 'Block'], ['wall', '▬', 'Mauer', 'Wall'], ['stairs', '🪜', 'Treppe', 'Stairs'], ['tree', '🌳', 'Baum', 'Tree'], ['grass', '🌿', 'Gras', 'Grass'], ['flower', '🌸', 'Blume', 'Flower'], ['water', '💧', 'Wasser', 'Water'], ['spawn', '📍', 'Start', 'Start'], ['erase', '🧽', 'Radierer', 'Eraser']];
-      b += '<div class="card"><h3>' + h(L('Karten-Bauer', 'Map builder')) + '</h3><small>' + h(L('Ziehe mit dem Finger/der Maus Rechtecke (Block, Mauer, Gras, Wasser) oder tippe (Baum, Blume, Treppe, Start). Raster: 1 Feld = 1 Meter.', 'Drag rectangles (block, wall, grass, water) or tap (tree, flower, stairs, start). Grid: 1 cell = 1 metre.')) + '</small>' +
+      const T = [['block', '🧱', 'Block', 'Block', 'Ziehe ein Rechteck auf – es wird ein Block mit der gewählten Höhe.', 'Drag a rectangle – it becomes a block of the chosen height.'], ['wall', '▬', 'Mauer', 'Wall', 'Ziehe eine Linie – es wird eine dünne Mauer.', 'Drag a line – it becomes a thin wall.'], ['stairs', '🪜', 'Treppe', 'Stairs', 'Ziehe in die Richtung, in die sie nach oben führen soll. Je länger, desto höher.', 'Drag in the direction it should climb. The longer, the higher.'], ['tree', '🌳', 'Baum', 'Tree', 'Tippe auf ein Feld. Die Höhe stellst du oben ein.', 'Tap a cell. Set the height above.'], ['grass', '🌿', 'Gras', 'Grass', 'Ziehe ein Rechteck – Gras und Blumen wachsen darin.', 'Drag a rectangle – grass and flowers grow in it.'], ['water', '💧', 'Wasser', 'Water', 'Ziehe ein Rechteck – flaches Wasser.', 'Drag a rectangle – shallow water.'], ['spawn', '📍', 'Start', 'Start', 'Tippe, wo die Figur starten soll.', 'Tap where the dummy should start.'], ['erase', '🧽', 'Radierer', 'Eraser', 'Tippe auf etwas, um es zu löschen.', 'Tap something to delete it.']];
+      const cur = T.find(t => t.length && t[0] === BM.tool) || T[0], needMat = ['block', 'wall', 'stairs'].includes(BM.tool), needH = ['block', 'wall', 'tree'].includes(BM.tool);
+      b += '<div class="card"><h3>' + h(L('Karten-Bauer', 'Map builder')) + '</h3>' +
+        '<div class="row"><small>' + h(L('Vorlage:', 'Template:')) + '</small>' + [['meadow', L('Leere Wiese', 'Empty meadow')], ['village', L('Dorf', 'Village')], ['castle', L('Burg', 'Castle')], ['course', L('Parcours', 'Obstacle course')]].map(t => '<button data-a="tpl" data-t="' + t[0] + '">' + h(t[1]) + '</button>').join('') + '</div>' +
         '<div class="row">' + T.map(t => '<button data-a="tool" data-t="' + t[0] + '" class="' + (BM.tool === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + '</button>').join('') + '</div>' +
-        '<div class="row">' + MATN.map(m => '<button class="sw ' + (BM.mat === m ? 'on' : '') + '" data-a="mat" data-m="' + m + '" title="' + m + '" style="background:' + COL[m] + '"></button>').join('') + '</div>' +
-        '<div class="row"><label>' + h(L('Höhe', 'Height')) + ' <input type="number" id="b-h" min="0.5" max="40" step="0.5" value="' + BM.h + '" style="width:80px"></label><label>' + h(L('Stufen', 'Steps')) + ' <input type="number" id="b-st" min="1" max="40" value="' + BM.steps + '" style="width:80px"></label><label>' + h(L('Treppe steigt nach', 'Stairs climb to')) + ' <select id="b-dir" style="width:110px">' + [['n', '↑ N'], ['s', '↓ S'], ['e', '→ O/E'], ['w', '← W']].map(d => '<option value="' + d[0] + '"' + (BM.dir === d[0] ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select></label></div>' +
+        '<div class="mut">💡 ' + h(L(cur[4], cur[5])) + '</div>' +
+        (needH ? '<div class="row"><small>' + h(L('Höhe', 'Height')) + '</small><button data-a="hdn">−</button><b>' + BM.h + ' m</b><button data-a="hup">+</button></div>' : '') +
+        (needMat ? '<div class="row">' + MATN.map(m => '<button class="sw ' + (BM.mat === m ? 'on' : '') + '" data-a="mat" data-m="' + m + '" title="' + (MATDE[m] || m) + '" style="background:' + COL[m] + '"></button>').join('') + '<small>' + h(L(MATDE[BM.mat] || BM.mat, BM.mat)) + '</small></div>' : '') +
         '<canvas id="bmc" width="480" height="480"></canvas>' +
-        '<div class="row"><input class="grow" type="text" id="b-name" placeholder="' + h(L('Name der Karte', 'Map name')) + '" value="' + h(BM.name) + '" maxlength="40"><button data-a="bundo">↩ ' + h(L('Rückgängig', 'Undo')) + '</button><button class="dan" data-a="bclear">' + h(L('Leeren', 'Clear')) + '</button></div>' +
-        '<div class="row"><button class="pri" data-a="bplay">▶ ' + h(L('Probespielen', 'Test play')) + '</button><button data-a="bsave">💾 ' + h(L('Als Mod speichern', 'Save as mod')) + '</button><button data-a="bsavepub">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div><small>' + BM.items.length + ' ' + h(L('Objekte', 'objects')) + '</small></div>';
+        '<div class="row"><button data-a="bundo">↩ ' + h(L('Rückgängig', 'Undo')) + '</button><button class="dan" data-a="bclear">' + h(L('Leeren', 'Clear')) + '</button><small>' + BM.items.length + ' ' + h(L('Objekte', 'objects')) + ' · ' + h(L('1 Feld = 1 m', '1 cell = 1 m')) + '</small></div>' +
+        '<div class="row"><input class="grow" type="text" id="b-name" placeholder="' + h(L('Name der Karte', 'Map name')) + '" value="' + h(BM.name) + '" maxlength="40"></div>' +
+        '<div class="row"><button class="pri" data-a="bplay">▶ ' + h(L('Probespielen', 'Test play')) + '</button><button data-a="bsave">💾 ' + h(L('Speichern', 'Save')) + '</button><button data-a="bsavepub">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div></div>';
     } else if (sub === 'weapon') {
       b += '<div class="card"><h3>' + h(L('Waffen-Bauer', 'Weapon builder')) + '</h3>' +
         '<div class="row"><input class="grow" type="text" id="w-name" placeholder="' + h(L('Name', 'Name')) + '" value="' + h(WB.name) + '" maxlength="24"><input type="text" id="w-icon" value="' + h(WB.icon) + '" maxlength="4" style="width:70px;text-align:center"></div>' +
@@ -26156,16 +26180,14 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
     const A = R(), adm = A && (A.dev || A.mod);
     let b = '<div class="row"><button class="pri" data-a="cref">🔄 ' + h(L('Liste laden', 'Load list')) + '</button><small>' + h(L('Mods anderer Spieler laufen isoliert in einer Sandbox. Ein Admin kann Mods entfernen.', 'Mods from other players run isolated in a sandbox. An admin can remove mods.')) + '</small></div>';
     if (U.commMsg) b += '<div class="card">' + U.commMsg + '</div>';
-    if (A && A.dev) b += '<details class="card"><summary>🔧 ' + h(L('Admin: Firestore-Regel für Mods', 'Admin: Firestore rule for mods')) + '</summary><small>' + h(L('Einmalig in der Firebase-Konsole unter Firestore → Regeln einfügen, damit Veröffentlichen/Entfernen funktioniert:', 'Paste once in the Firebase console under Firestore → Rules so publishing/removing works:')) + '</small><pre>' + h(RULES) + '</pre></details>';
     if (U.comm === null) return b + '<div class="card mut">' + h(L('Tippe auf „Liste laden“.', 'Tap "Load list".')) + '</div>';
     if (!U.comm.length) return b + '<div class="card mut">' + h(L('Noch keine veröffentlichten Mods.', 'No published mods yet.')) + '</div>';
     return b + U.comm.map((c, i) => {
       const mine = A && A.uid && c.uid === A.uid, have = M.ST.list.find(m => m.cid === c.id);
       return '<div class="card"><div class="row"><b class="grow">' + h(c.name) + '</b><small>' + h(kindTxt(c.kinds || [])) + ' · ' + h(c.by || '?') + '</small></div>' + (c.desc ? '<div class="mut">' + h(c.desc) + '</div>' : '') +
-        '<div class="row"><button class="pri" data-a="inst" data-i="' + i + '">' + h(have ? L('Aktivieren', 'Enable') : L('Installieren', 'Install')) + '</button>' + (adm || mine ? '<button class="dan" data-a="crem" data-i="' + i + '">🗑 ' + h(L('Entfernen', 'Remove')) + '</button>' : '') + '</div></div>';
+        '<div class="row"><button class="pri" data-a="inst" data-i="' + i + '">' + h(have ? L('Schon installiert', 'Already installed') : L('Herunterladen', 'Download')) + '</button>' + (adm || mine ? '<button class="dan" data-a="crem" data-i="' + i + '">🗑 ' + h(L('Entfernen', 'Remove')) + '</button>' : '') + '</div></div>';
     }).join('');
   }
-  const RULES = "match /modpub/{id} {\n  allow read: if true;\n  allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.code.size() < 120000;\n  allow update, delete: if request.auth != null && (resource.data.uid == request.auth.uid\n    || exists(/databases/$(database)/documents/admins/$(request.auth.uid))\n    || exists(/databases/$(database)/documents/mods/$(request.auth.uid)));\n}";
 
   /* ---------- Karten-Canvas ---------- */
   let cv = null, drag = null; const N = 48, OFF = 24;
@@ -26190,6 +26212,7 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
       if (it.t === 'box' && it.a[4] > 0) { c.fillStyle = 'rgba(0,0,0,' + Math.max(0, 0.35 - it.a[4] * 0.04) + ')'; c.fillRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); }
     }
     c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(X(BM.spawn.x), X(BM.spawn.z), s * 0.8, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = (s * 0.9) + 'px sans-serif'; c.textAlign = 'center'; c.fillText('S', X(BM.spawn.x), X(BM.spawn.z) + s * 0.32);
+    if (drag && drag.cur && BM.tool === 'stairs') { const it = stairsOf(drag), b = bbox(it); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); }
     if (drag && drag.cur && (BM.tool === 'block' || BM.tool === 'wall' || BM.tool === 'grass' || BM.tool === 'water')) { const r = rect(drag); c.strokeStyle = '#fff'; c.setLineDash([4, 3]); c.strokeRect(X(r[0]), X(r[1]), (r[2] - r[0]) * s, (r[3] - r[1]) * s); c.setLineDash([]); }
   }
   const rect = (d) => [Math.min(d.s[0], d.cur[0]), Math.min(d.s[1], d.cur[1]), Math.max(d.s[0], d.cur[0]) + 1, Math.max(d.s[1], d.cur[1]) + 1].map((v, i) => v - OFF);
@@ -26199,25 +26222,38 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
     cv.onpointermove = (e) => { if (!drag) return; drag.cur = cellOf(e); drawMap(); };
     cv.onpointerup = (e) => { if (!drag) return; drag.cur = cellOf(e); const d = drag; drag = null; commit(d); drawMap(); const sm = panel.querySelector('small:last-child'); };
   }
+  function stairsOf(d) {
+    const dx = d.cur[0] - d.s[0], dz = d.cur[1] - d.s[1], cx = d.s[0] - OFF, cz = d.s[1] - OFF; let dir = 'n', len = 8;
+    if (Math.abs(dx) > 0 || Math.abs(dz) > 0) { if (Math.abs(dx) >= Math.abs(dz)) { dir = dx > 0 ? 'e' : 'w'; len = Math.abs(dx) + 1; } else { dir = dz > 0 ? 's' : 'n'; len = Math.abs(dz) + 1; } }
+    const n = Math.max(2, Math.min(40, Math.round(len / 0.6)));
+    const x = dir === 'w' ? cx + 1 : cx, z = dir === 'n' ? cz + 1 : cz;
+    return { t: 'stairs', x, z, d: dir, n, w: 2, m: BM.mat, r: 0.3, y: 0 };
+  }
   function commit(d) {
     const t = BM.tool, r = rect(d), cx = d.s[0] - OFF, cz = d.s[1] - OFF, m = BM.mat;
     if (t === 'block') BM.items.push({ t: 'box', a: [r[0], 0, r[1], r[2], BM.h, r[3]], m, s: 1 });
     else if (t === 'wall') { const horiz = (r[2] - r[0]) >= (r[3] - r[1]); const x0 = r[0], x1 = r[2], z0 = r[1], z1 = r[3]; BM.items.push({ t: 'wall', a: horiz ? [x0, (z0 + z1) / 2, x1, (z0 + z1) / 2] : [(x0 + x1) / 2, z0, (x0 + x1) / 2, z1], h: BM.h, m, w: 0.5 }); }
-    else if (t === 'grass') BM.items.push({ t: 'grass', a: [r[0], r[1], r[2], r[3]], k: BM.dens });
+    else if (t === 'grass') { BM.items.push({ t: 'grass', a: [r[0], r[1], r[2], r[3]], k: 0.5 }); const n = Math.min(12, Math.round((r[2] - r[0]) * (r[3] - r[1]) / 6)); for (let i = 0; i < n; i++) BM.items.push({ t: 'flower', x: r[0] + 0.3 + Math.random() * (r[2] - r[0] - 0.6), z: r[1] + 0.3 + Math.random() * (r[3] - r[1] - 0.6), m: ['pink', 'gold', 'white', 'wool'][i % 4] }); }
     else if (t === 'water') BM.items.push({ t: 'water', a: [r[0], r[1], r[2], r[3]] });
     else if (t === 'tree') BM.items.push({ t: 'tree', x: cx + 0.5, z: cz + 0.5, h: Math.max(2, BM.h), tr: 'log', lf: 'leaf' });
-    else if (t === 'flower') BM.items.push({ t: 'flower', x: cx + 0.5, z: cz + 0.5, m: ['pink', 'gold', 'white', 'wool'].includes(m) ? m : 'pink' });
-    else if (t === 'stairs') BM.items.push({ t: 'stairs', x: cx, z: cz, d: BM.dir, n: BM.steps, w: 2, m, r: 0.3, y: 0 });
+    else if (t === 'stairs') BM.items.push(stairsOf(d));
     else if (t === 'spawn') BM.spawn = { x: cx + 0.5, z: cz + 0.5, yaw: 0 };
     else if (t === 'erase') { const px = cx + 0.5, pz = cz + 0.5; for (let i = BM.items.length - 1; i >= 0; i--) { const b = bbox(BM.items[i]); if (px >= b[0] && px <= b[2] && pz >= b[1] && pz <= b[3]) { BM.items.splice(i, 1); break; } } }
-    const sm = panel.querySelectorAll('.card small'); if (sm.length) { const l = sm[sm.length - 1]; if (/\d+ /.test(l.textContent) && l.children.length === 0 && l.textContent.length < 30) l.textContent = BM.items.length + ' ' + L('Objekte', 'objects'); }
+    render();
   }
+  /* Vorlagen */
+  const TPL = {
+    meadow: () => ({ items: [{ t: 'grass', a: [-14, -14, 14, 14], k: 0.4 }], spawn: { x: 0, z: 10, yaw: 0 } }),
+    village: () => { const it = []; const house = (x, z, w, d, m) => { it.push({ t: 'box', a: [x, 0, z, x + w, 3, z + 0.5], m }, { t: 'box', a: [x, 0, z + d - 0.5, x + w, 3, z + d], m }, { t: 'box', a: [x, 0, z, x + 0.5, 3, z + d], m }, { t: 'box', a: [x + w - 0.5, 0, z, x + w, 3, z + d], m }, { t: 'box', a: [x - 0.3, 3, z - 0.3, x + w + 0.3, 3.4, z + d + 0.3], m: 'brick' }); }; house(-10, -8, 6, 5, 'plank'); house(4, -9, 7, 6, 'stone'); house(-8, 2, 5, 5, 'cream'); it.push({ t: 'water', a: [2, 3, 7, 8] }, { t: 'grass', a: [-14, -14, 14, 14], k: 0.25 }); for (const [x, z] of [[-12, 8], [10, 4], [12, 11], [-3, -12], [0, 12]]) it.push({ t: 'tree', x, z, h: 4, tr: 'log', lf: 'leaf' }); return { items: it, spawn: { x: 0, z: 6, yaw: 0 } }; },
+    castle: () => { const it = []; it.push({ t: 'wall', a: [-10, -10, 10, -10], h: 5, m: 'stone', w: 1 }, { t: 'wall', a: [-10, 10, 10, 10], h: 5, m: 'stone', w: 1 }, { t: 'wall', a: [-10, -10, -10, 10], h: 5, m: 'stone', w: 1 }, { t: 'wall', a: [10, -10, 10, -2], h: 5, m: 'stone', w: 1 }, { t: 'wall', a: [10, 2, 10, 10], h: 5, m: 'stone', w: 1 }); for (const [x, z] of [[-10, -10], [10, -10], [-10, 10], [10, 10]]) it.push({ t: 'box', a: [x - 1.5, 0, z - 1.5, x + 1.5, 9, z + 1.5], m: 'stone', s: 1 }); it.push({ t: 'stairs', x: -8, z: -8, d: 's', n: 14, w: 2, m: 'stone', r: 0.3, y: 0 }, { t: 'box', a: [-4, 0, -4, 4, 1, 4], m: 'gold', s: 1 }); return { items: it, spawn: { x: 14, z: 0, yaw: 1.57 } }; },
+    course: () => { const it = []; let x = -12; for (let k = 0; k < 6; k++) { it.push({ t: 'box', a: [x, 0, -2, x + 2.5, 0.8 + k * 0.6, 2], m: ['stone', 'brick', 'plank', 'gold', 'cyan', 'pink'][k], s: 1 }); x += 4.2; } it.push({ t: 'stairs', x: -14, z: 4, d: 'e', n: 12, w: 2, m: 'plank', r: 0.3, y: 0 }, { t: 'water', a: [-14, -8, 14, -5] }); return { items: it, spawn: { x: -13, z: 0, yaw: 1.57 } }; }
+  };
 
   /* ---------- Eingaben und Klicks ---------- */
   function onInput(e) {
     const t = e.target, id = t.id;
-    if (id === 'u-idea') U.idea = t.value; else if (id === 'u-code') { U.code = t.value; U.res = null; } else if (id === 'u-name') U.name = t.value;
-    else if (id === 'b-name') BM.name = t.value; else if (id === 'b-h') BM.h = Math.max(0.5, Math.min(40, +t.value || 2)); else if (id === 'b-st') BM.steps = Math.max(1, Math.min(40, Math.round(+t.value) || 6)); else if (id === 'b-dir') BM.dir = t.value;
+    if (id === 'u-idea') U.idea = t.value; else if (id === 'u-code') { U.code = t.value; U.res = null; } else if (id === 'u-name') U.name = t.value; else if (id === 'u-world') U.world = t.value;
+    else if (id === 'b-name') BM.name = t.value;
     else if (id && id.indexOf('w-') === 0) { const k = id.slice(2); if (k === 'kill') WB.kill = t.checked ? 1 : 0; else if (['name', 'icon', 'pop', 'snd', 'dirm'].includes(k)) WB[k] = t.value; else WB[k] = +t.value || 0; if (e.type === 'change') render(); }
     else if (id === 'a-name') AB.name = t.value; else if (id === 'a-icon') AB.icon = t.value;
     else if (t.dataset && t.dataset.ai != null) { const s = AB.steps[+t.dataset.ai]; if (s) { s[t.dataset.f] = t.dataset.f === 'a' ? t.value : (+t.value || 0); if (e.type === 'change') render(); } }
@@ -26226,7 +26262,7 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
   async function doPublish(m) {
     const r = await M.publish(m);
     if (r.ok) shortMsg('🌍 ' + h(L('Veröffentlicht! Andere Spieler sehen die Mod jetzt in der Community.', 'Published! Other players can now see the mod in the community.')), true);
-    else shortMsg('❌ ' + h(r.why === 'rules' ? L('Veröffentlichen nicht erlaubt: In Firebase fehlt noch die Regel für Mods (Admin: Tab Community → Regel kopieren).', 'Publishing not allowed: the Firebase rule for mods is missing (admin: Community tab → copy rule).') : r.why), false);
+    else shortMsg('❌ ' + h(r.why === 'rules' ? L('Veröffentlichen nicht erlaubt: In Firebase fehlt noch die Regel für Mods (Admin: Regel in der Firebase-Konsole eintragen).', 'Publishing not allowed: the Firebase rule for mods is missing (admin: add the rule in the Firebase console).') : r.why), false);
   }
   async function onClick(e) {
     const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, d = b.dataset;
@@ -26234,10 +26270,11 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
       case 'close': closeP(); break;
       case 'tab': tab = d.t; msg = ''; if (tab !== 'new') M.clearDraft(); render(); if (tab === 'comm' && U.comm === null) onClick({ target: { closest: () => ({ dataset: { a: 'cref' } }) } }); break;
       case 'sub': sub = d.s; render(); break;
-      case 'tog': { const m = M.ST.list.find(x => x.id === d.id); if (m) M.setOn(m.id, !m.on); render(); break; }
+      case 'mode': M.setMode(d.id, d.m); render(); break;
+      case 'join': { closeP(); setTimeout(() => M.join(U.world || 'ground', [d.id]), 50); break; }
       case 'del': if (confirm(L('Mod wirklich löschen?', 'Really delete this mod?'))) { M.del(d.id); render(); } break;
       case 'edit': { const m = M.ST.list.find(x => x.id === d.id); if (m) { U.code = m.code; U.name = m.name; U.res = null; tab = 'new'; render(); } break; }
-      case 'play': { let map = null; if (d.mid === 'draft') map = (U.res && U.res.maps[+d.i]) || (M.MF.draft && M.MF.draft.maps[+d.i]); else map = M.MF[d.mid] && M.MF[d.mid].maps[+d.i]; if (map) { closeP(); setTimeout(() => M.playMap(map), 50); } break; }
+      case 'play': { let map = null; if (d.mid === 'draft') map = (U.res && U.res.maps[+d.i]) || (M.MF.draft && M.MF.draft.maps[+d.i]); else map = M.MF[d.mid] && M.MF[d.mid].maps[+d.i]; if (map) { closeP(); setTimeout(() => M.playMap(map, d.mid === 'draft' ? '' : d.mid), 50); } break; }
       case 'pub': { const m = M.ST.list.find(x => x.id === d.id); if (m) await doPublish(m); break; }
       case 'unpub': { const m = M.ST.list.find(x => x.id === d.id); if (m) { const ok = await M.unpublish(m); shortMsg(ok ? h(L('Zurückgezogen.', 'Withdrawn.')) : '❌ ' + h(L('Fehlgeschlagen.', 'Failed.')), ok); } break; }
       case 'kind': U.kind = d.k; render(); break;
@@ -26245,6 +26282,9 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
       case 'test': { U.busy = true; const R0 = await M.test(U.code, U.name); U.res = R0; if (!U.name && R0.info && R0.info.name) U.name = R0.info.name; U.busy = false; render(); break; }
       case 'save': case 'savepub': { if (!U.res || U.res.err) break; const m = M.addMod(U.code, U.name || (U.res.info && U.res.info.name) || 'Mod'); U.code = ''; U.name = ''; U.res = null; tab = 'mine'; render(); if (a === 'savepub' && m) { await new Promise(r => setTimeout(r, 400)); await doPublish(m); } break; }
       case 'tool': BM.tool = d.t; render(); break;
+      case 'hup': BM.h = Math.min(30, BM.h + 1); render(); break;
+      case 'hdn': BM.h = Math.max(1, BM.h - 1); render(); break;
+      case 'tpl': { if (BM.items.length && !confirm(L('Die aktuelle Karte wird ersetzt. Fortfahren?', 'The current map will be replaced. Continue?'))) break; const t = TPL[d.t](); BM.items = t.items; BM.spawn = t.spawn; render(); break; }
       case 'mat': BM.mat = d.m; render(); break;
       case 'bundo': BM.items.pop(); render(); break;
       case 'bclear': if (confirm(L('Alles löschen?', 'Clear everything?'))) { BM.items = []; render(); } break;
@@ -26255,7 +26295,7 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
       case 'aadd': AB.steps.push({ t: (+AB.steps[AB.steps.length - 1].t || 0) + 0.5, a: 'jump', k: 8 }); render(); break;
       case 'adel': if (AB.steps.length > 1) { AB.steps.splice(+d.i, 1); render(); } break;
       case 'cref': { U.commMsg = h(L('Lade …', 'Loading …')); render(); U.comm = await M.community(); U.commMsg = ''; render(); break; }
-      case 'inst': { const c = U.comm && U.comm[+d.i]; if (c && confirm(L('Diese Mod stammt von einem anderen Spieler. Sie läuft isoliert in einer Sandbox. Installieren?', 'This mod is from another player. It runs isolated in a sandbox. Install?'))) { M.install(c); tab = 'mine'; render(); } break; }
+      case 'inst': { const c = U.comm && U.comm[+d.i]; if (c && confirm(L('Diese Mod stammt von einem anderen Spieler. Sie läuft isoliert in einer Sandbox. Installieren?', 'This mod is from another player. It runs isolated in a sandbox. Install?'))) { M.install(c); tab = 'mine'; shortMsg('📥 ' + h(L('Installiert, aber noch AUS. Schalte sie hier auf „Einmal“ oder „Immer an“.', 'Installed, but still OFF. Switch it to "Once" or "Always on" here.')), true); } break; }
       case 'crem': { const c = U.comm && U.comm[+d.i]; if (c && confirm(L('Diese Mod aus der Community entfernen?', 'Remove this mod from the community?'))) { const ok = await M.removeCloud(c.id); U.commMsg = ok ? '✅ ' + h(L('Entfernt.', 'Removed.')) : '❌ ' + h(L('Nicht erlaubt (Firebase-Regel fehlt?).', 'Not allowed (Firebase rule missing?).')); if (ok) U.comm = await M.community(); render(); } break; }
     }
   }
@@ -26268,6 +26308,27 @@ mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', r
       mb.addEventListener('click', () => openP()); (document.getElementById('m-shop') || ms).after(mb);
     }
   }, 500);
+
+  /* ---------- Admin-Panel: veroeffentlichte Mods kontrollieren ---------- */
+  const ML = { list: null, open: {}, busy: false };
+  const adminInit = setInterval(() => {
+    const RA = window.RLAccount; if (!RA || !RA.sections || !RA.u) return; clearInterval(adminInit);
+    const Lh = RA.u.h || h, dtf = (t) => { try { return new Date(+t).toLocaleString(); } catch (e) { return ''; } };
+    const sk = (b) => { b.innerHTML = '<div class="hero"><div class="hi">🧩</div><div class="tx"><b>' + Lh(L('Mods (online)', 'Mods (online)')) + '</b><small>' + Lh(L('Alle veröffentlichten Mods. Du kannst den Code ansehen und Mods entfernen, die zu schlimm sind.', 'All published mods. You can read the code and remove mods that go too far.')) + '</small></div><button class="bt sm" data-a="mdl-ref">🔄 ' + Lh(L('Neu laden', 'Reload')) + '</button></div><div id="mdl-l"></div>'; };
+    const fill = () => {
+      const el = document.getElementById('mdl-l'); if (!el) return;
+      if (ML.list === null) { el.innerHTML = '<div class="em"><i>⏳</i>' + Lh(L('Lade …', 'Loading …')) + '</div>'; if (!ML.busy) load(); return; }
+      el.innerHTML = ML.list.length ? ML.list.map((c, i) => '<div class="rw" style="flex-wrap:wrap"><div class="ib" style="min-width:200px"><b>' + Lh(c.name) + '</b> <span class="pl n">' + Lh(kindTxt(c.kinds || [])) + '</span><small>' + Lh(c.by || '?') + ' · ' + Lh(dtf(c.ts)) + ' · ' + Math.ceil((c.code || '').length / 1024) + ' KB · ' + Lh(String(c.uid || '').slice(0, 8)) + '…</small>' + (c.desc ? '<small>' + Lh(c.desc) + '</small>' : '') + '</div>' +
+        '<button class="bt sm" data-a="mdl-code" data-i="' + i + '">' + Lh(ML.open[c.id] ? L('Code verbergen', 'Hide code') : L('Code ansehen', 'View code')) + '</button><button class="bt sm" data-a="mdl-del" data-i="' + i + '">🗑 ' + Lh(L('Entfernen', 'Remove')) + '</button>' +
+        (ML.open[c.id] ? '<pre style="flex-basis:100%;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;background:#0d1117;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,monospace;margin:8px 0 0">' + Lh(String(c.code || '').slice(0, 20000)) + '</pre>' : '') + '</div>').join('') : '<div class="em"><i>🧩</i>' + Lh(L('Noch keine veröffentlichten Mods.', 'No published mods yet.')) + '</div>';
+    };
+    const load = async () => { ML.busy = true; ML.list = await M.community(); ML.busy = false; fill(); };
+    const A = RA.panelActions = RA.panelActions || {};
+    A['mdl-ref'] = () => { ML.list = null; fill(); };
+    A['mdl-code'] = (t) => { const c = ML.list && ML.list[+t.dataset.i]; if (c) { ML.open[c.id] = !ML.open[c.id]; fill(); } };
+    A['mdl-del'] = async (t) => { const c = ML.list && ML.list[+t.dataset.i]; if (!c || !confirm(L('Diese Mod entfernen: ', 'Remove this mod: ') + c.name + '?')) return; const ok = await M.removeCloud(c.id); RA.u.toast(ok ? L('Entfernt.', 'Removed.') : L('Nicht erlaubt (Firestore-Regel für modpub fehlt?).', 'Not allowed (Firestore rule for modpub missing?).')); if (ok) { ML.list = ML.list.filter(x => x.id !== c.id); fill(); } };
+    RA.sections.push({ id: 'mdl', icon: '🧩', de: 'Mods (online)', en: 'Mods (online)', sk, fill });
+  }, 700);
   window.RLModsUI = { open: openP, close: closeP, buildPrompt };
 })();
 
