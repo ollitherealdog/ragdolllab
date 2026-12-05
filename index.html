@@ -4183,7 +4183,7 @@ function cityBlocks(deco, minR, hs, seed) {
 }
 
 function buildEnv(world, key) {
-  key = MAP_ORDER.indexOf(key) >= 0 ? key : 'ground';
+  key = (MAP_ORDER.indexOf(key) >= 0 || key === 'modmap') ? key : 'ground';
   const env = { key, boxes: [], ledges: [], deco: [], spawns: {}, groundMat: 0, fogK: 1, bmap: { x0: -6.5, z0: -10, size: 13 } };
   /* add: Physik-Box + Zeichen-Box.  v = Farbvariante (nur Container) */
   const add = (min, max, mat, fric, v) => { const wb = world.addBox(min, max, fric || 0.9); wb.mat = mat || 0; env.boxes.push({ min: min.slice(), max: max.slice(), mat: mat || 0, v: v || 0 }); };
@@ -19518,6 +19518,7 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
     gut: ['Starke Blutung, Bauchfellentzündung (Sepsis) nach etwa 5 Minuten.', 'Heavy bleeding, sepsis after ~5 minutes.', 18],
     bladder: ['Überlebbar. Leichte Blutung.', 'Survivable. Light bleeding.', 6]
   };
+  for (const k in OINFO) if (k !== 'brain') { OINFO[k][0] = 'Sofortiger Tod, sobald es entnommen wird. Mit Spenderorgan lässt sich der Körper nicht mehr retten.'; OINFO[k][1] = 'Instant death as soon as it is removed. A donor organ cannot save the body.'; }
   const DROPK = { lungL: 'lung', lungR: 'lung', kidneyL: 'kidney', kidneyR: 'kidney', gut: 'link' }, DROPS = { gut: 2.4 };
   /* Wirkstoffe der Spritze (frei erfunden) */
   const AGENTS = {
@@ -19630,7 +19631,7 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
       V.bleed += OINFO[id][2] * (V.clamp ? 0.15 : 1); V.pain = Math.min(1.5, V.pain + 0.9 * (1 - V.narc));
       if (V.narc < 0.35) { this.sfx.play('scream', { vol: 0.9, pitch: 1.0 }); this.popup(L2('PATIENT WACH!', 'PATIENT AWAKE!'), this.dummy.b.head.p, '#ffcf33', 1.3); }
       logE(S, o.de + ' entnommen.', o.en + ' removed.');
-      if (id === 'brain') this.surgDie(S, 'Gehirn entnommen', 'Brain removed'); if (id === 'heart') { V.rhythm = 'asys'; logE(S, 'Herzstillstand.', 'Cardiac arrest.'); this.sfx.play('gasp', { vol: 0.8, pitch: 0.9 }); }
+      if (id === 'brain') this.surgDie(S, 'Gehirn entnommen', 'Brain removed'); else this.surgDie(S, o.de + ' entnommen – sofortiger Tod', o.en + ' removed – instant death'); if (id === 'heart') { V.rhythm = 'asys'; logE(S, 'Herzstillstand.', 'Cardiac arrest.'); this.sfx.play('gasp', { vol: 0.8, pitch: 0.9 }); }
       S.sel = id; this.surgUi();
     },
     surgInsert(id) {
@@ -21572,9 +21573,17 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.11';
+const APP_VERSION = '2.12';
 const APP_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAQAElEQVR4AYRZC5hcRZU+p+7t7nlkMs9MksmTIA95hIQ8CY8YEcHVT4UAifggAdkPcEFlESLuip+oq37rJ+KTdUEBEVB5C4IgQSAkPEMSCElmhlkC5DGTZDIzPd19+/ats/+puj0zUffbmu7//vXXqVN/1a263TNj6ho76pum1jdNG9c8A6+G1sMaWmeNb3sfXo0TjsSrqf3oxvajmyYe0zTx2OZJxzVNOq558my8WjrmtHSc0DplbkvH3NapJ7ZOObFt6rzWqfPaps332DZ1/oRpC4BQPKqOGBfZMmWu64skc5onn9Ay+YTmycfj5UY5tkmHe3/jhKMa248a33ZE44QjGloPH986q6HlsIaWmeOap+NV3wjbUwyzIWIGAoCEiyrkuEd2nJmJUbSVU0W5McY1OO50w04xhjQ85YiB7hWMqNxVEMLsIoHEbIyQaojhQxTViRk6qQ6q3BB5RowfYh5tI1TQSKow8oLjAoRjIMMY8ajOKVdnaIN7UslFBg4NBMMBBtJe2hhAYQSDs9EYh4bVK3TyuuiFCDWNwYUI4GKIDbOqzExEzIqUKmN1zx16Z8Ywwk1VYcaoqcIo0DFNIKwqot2lN6SNxnMmQi/PidCS6u4OgHuFkFob2St8KKcxqt479EGER8ZFo9UlqFYZRSm7Cvoya16HCqkCypggMSbhMzAK8gAZMZCB6GoICnQEAZUzKK4OscZoN45DP4SjAp0wgl6IXB2APszpHUQf5dqmo4J7pYoqGGZiBjIQkbAGBs6ExfVjGxcCNJCImI3qiFTOyr2iHcnBKKJVK9XIEc5OAZKBRi4LgTuZCBo7MESOMwp4FeEAlI2CImIM3gzdXRwY7QoFQUCVGOB86zVtBWWNTOcGzkijCjETAfyaplwF1RmFCK1smJiIqnXtWeVM+OG/U1I3Xh9FOHDhhtDf9YKCxM4xKwewUQWIGKNDwyyjmzHVXrgaIiA7gHvlOBWEXkSoEAprq+NOZUYd1RFk1l1EjB8iVBwYZaPxzDCABj82kBBoIDAa8IbikWDSEEM12qq60fkQMzQnsSKqEBCDiiHUfH42qKNGKIxAIigCoi9mVJhJGAUtxFABHjF7JgSowES4+FwemVXwXPG4oydfePZRP7jqhDWrj/3QkpkN9TVsAu2UZjAu3DhFu/KITswpZ9eqxiF5TkRVnrYSeUVRiDQjqAgD0URYe8iaEQITeWQ2iCRmKKxcQTnWEpvk65fN/s2ahu+sKHxq9s4rTtn961VDt/zrzNmzxiMSgUBiFGRArHEcVVadOEUd0Yk6olFg5Ceu6mMUr6domFNGRMy4G0D098goROA+BjrXZOmEacmKhXFNBrrB+8Zr5156+lB79iCV8hRXKCpycXBJw/Y7r2g5ZmYjs2HCWyO9V8zZpTREaKgigpghaAwTMytn16pca4QyyhlBRGMimJkI4qHIKNhLqk9vsWcel6xYUKnJ8OOvZ0sV7BBa/uGZn5g7RBGsx1RJMIEHnh86eLB897p88+Cb3zivJYdo3D34SseCJ0aNiFgVzU9EnHLG7SdyMcxExKwKaysq0IlTrmvtJY0g1mjUCcVzh8yqM5t5M+30VtnRa+5Yn3uxJxwswT1DXza/LRMPwPe/3dr7q8f7b3r4IKZx7Jp9r7xVBpnTsHfGlGYijQTo2jMx5oMKfLCWtNVdHBhCDDMRMacoUuVkRjkyEBmitA1XQnF9iJiImN0smT90TIJanHDvQEBM7Hoyc8O4mo7GCsXqdd9AfONDA9OacIbs9m+OXzDdYFa18dD7OzLGBOx7MQpGZMOGmBUJChPhYhTYc49QnC6McmgrM2HdtcEwq0vUiRDNRFWklJ87v1Io83FTbZSYYszMPi9awVkSS7HunCvPHLfpOxNmtfLHjwvGhfb849npCesaIRIzB+pw1Qwuj2GCPJpTa6TAhILVIK0QCqtPVARc3YNiDu6OgEJlv9tIe7LLSMwLZtmKNQ01cs+LmU3vBGw0CyIJbcxDw9GegyG2Cl7HTOTh4Xj/wfipN6LhfHoeIqrdtidhNsSs642euAJ1FyGHwRs1IlLEm6EQ44e0QqQXIofOIpHj7sGvlNgwM5GqGuBmhhqRKoZlWrNsfNs8sTUT6drDPaMQaSsR0Dzw7P5CZRyVK5t7ootvGdi8M978TnzRb6PX39E5PNvf8e7uQcQxwxnrHAgJMCIQilY0DasCQkSsd4yYofwjJHgg8q2kZSQLMX6ImJlQXNiKhfLk1mDnAf8UMqRT1LvGrL3IRa59ec9D29vJ5KaPt3evrv3SqcGXTjb3rOBp9XZ/07HffyKOYgvfSMq66pyi6wtdh1LOKODECAQwTiqR435NR3SYAIcTAtMQgzAX7evOuIs463i7vtsMlQwRQlwu6OCjyCgQrrul554d0xsaJ5CpoYqQBJRp6GuZ+8/3Bm/tKjBmizh1T849MTN6gcMGo1UrUIhZERenO+7cM3lXBJ/MDOfMQKiq67q6KjGjLrhgKgtnSd8gv73fr71GExqrI4ETEbPTiayVNb9675L7m3627Yj7BhbcuW/+Y3J8zZzx9/648bW7W3/+5dysSVgF5tSr55oOEhEBhVA0G7gyHuH6nCFyKIgEJXazIo+MpDi7gioyCmlPGVcjPfv51Z1+bkwo0IWYNYYZSBopNLElHFeHALzo6U0H//OBvmt+szfTXjzrLJraboloXI7OmMu3Xl5pqGV0YQxHxMxEYxDDkirEunO0UdBMCqi4Zcdt1VYijy4alDAhuPTzEy8Qcb7E+wZTl4L+BO5j0OjHgEIfObl2w51LNv/ulNvWjP/M6ZmWBkaZNSU4/4waGilJggfU1EZ77ollJoaMGHEXB5qNONWxRdjNgSCIAyFiHYtpBIXh2stoJSwJo03IIdqIHCXSCwkzNEW3BoQCQYg+cWrtL9YcHbR9IGhfuvTEKTesoJe/x3/4cnLpWdghiKq+8OUisZjDGUdGkNj5AxJSgJMfBBcI6SjaSoQGF4LRwX0rqXPfC/tHEAKF9A4oFQICSKOI8aNrn9ZAVUENrULnnFrz48vqeLiXkhIlEQ31URRTqTx3cvmcY4ZdVBWshXtKkjmTSrkQS6wuazJ09tLcHV9vfv6/Dv/4khyGgkHk96O4e67DsIJ3hBB3r3AlwgyFkAfZCDGGMCfXldJgYswPFWbSAnTRULRKnzuj9qZLahiOhw7QlpvptZ/SYC/cU1RWHCyQrSZC2uodyFIyd2LxlNnh9y/NvvTzuh9cnD3lw5/pmH3+Tdcuuuuq7NQ2+NNR4JkZO4IIrhTIF82osl4xQ4ZDQQgLuTvAjEYh9sGYmSjF8Min6LKjWeiSs2r+44IswX0pAj63cfDIK4snfYNvuJ83bLNJMaZiREOFNFHVPblddPPq6Ndf4nPm2zrcNHTXzIRPwCUz4rXXypVncKjPPB0dQ+ECDz4ESwfu0DsBFWdZMJDeAUQTOlXDtY0IAhEph471ELnqk7XfWJ6Bb13pKH7spfKFN6Mmuwf41ufDC24bd+IPmq9+qKGrs7qLnG91j6Oc2Lr8gE6vUFIcLtCmX9G2+6nnGSqUcnH0laWlv15ZXjTdYkQYJF1SdYk1VA4JCkHRVcd8nCk0ilH3EAizQYiithHa8HaNaBW57tyaq3FAq2v/4Avx5XeYGB9bCEQHh0MR37e19vr7s9oT70PvAA0O01CRClH+QPSH55JVN/Zf9r0tPTvdfNysptcU7105dNM/DbfUCeywWzWkURO4iDgjDlHVEYkYTyFl8E24kk5B2KHWq30uWpa9YpnBahNufRTfsy6+4m4T44Aykh8SjySvvlkux0Jo9XcABDMBxpWXX81fequZd0PNV/4QPr0jePSN4Iyf1f/wCVPJlwlzKETA5Yfln1vZe84RRex15wGArIpQ1BsJZgJJUQT7DnUY0QgS0ggRVISgExD8klN4xP1v11Wuvi/Apy90zYhM1sULPrlErI1iu3F7rDunUnGYjOC6jaU/vxlGFUTqzNG1XLE/XFf3wVvHP9dJcO92V6nJln560t7TpxQxBFx6Dwjm6j2RqkNiMowTDZ+YglcdajTe0AkXueMZPGEizOEXa5OvPBhaF5NmUQ7qPFVnsmGz/opT9Z24J6kFLm4dRKhLiXjQdOY9A+HKh9v+5YmmA/2xzgH3Oa4sbtOHgagH7HtEpifYCZoDbywDfkNDG4gw5kDCkNWTKo4KZvnTp5OLbrcrbuVv/jnEsF5HpPhVT+O9J0tC6zeXqu4tfI/wOU35jLG4Sz6Drg36YlwgyX1v1Z/84IzbOxsqwkOxuaenweXXqOpYyE3wA3OEor1wBlyjA3UvUNOMCKsqRI9s5Wd6/GwRUvWqycUBfI/qr74ZlUuJ8+13ETDBTHKBzG0a0ngcCU0vCnrf0FfHGijTtS+1z3tg+vwHp3UOhM4k8mvUCEfFccJM0N9oHY7d3JBGVcxBB9GMqniOGF1vhKcZESWqiABFC9qstWBR2R0DnF1/jkeQ6KQJQyKwLCgusV8LnxMcPmRvMTgY+SX1HlQnEt0jGItAxTcDDaoYGOgyahu4KurY5wWiEQhZc6GicciFFahWHEUr6oqvbi/rHXCfAFh75brqtLhtiDTU3TFMRBNpvCDbKPdjeZdoHR0XjjUS3iht9btCu7r5aU+E4z7oc1Bl6/romII1d4qCpP0hijoToAvCeDJxfPKJ42N8BVLfI/dBF4YWtBUnNiIQg2gkukEWzES0eD6rna9fntv47Yb1X6+f0abPSdUF3nyMnmbvgYiNezShDRmlyl0cZjm6Ktrq+mBU0vEIMeApWo0UwUyEjppo/3ildGSKVLHp2vs5kJaA7IbrzY8vrzvxfQE6VHMKCr5KfPQE8/svZNevyVx+kp2SKR1eF31hifZCmF4wBywnYVwdXleZbHoHRB04VQHzERT0qSL6iGCdkEkjwVERFBWggAGJFs1KHrgsac9G7utGdRdhYpgD0rlXsK//k7PtQ1eFj1yTXT7fZIx0NNGaj/Ar1/F/r7CndUQ0XNLP7HyR8oVaWxZ0d460N+aAi4hORKCSOwNuTuQckFPhB2GOg8I9KKLHcpJ0CkL4QV+RD7/f3n1hpd469/hWhxd8+xPs0mpOvIfVGeVLc1pKN50dv35Dw0tXJV9cVGrnEhwTfOProIv58+b4q4/rQos6xOjeA5BQQSagewo5xdeBWFTMT+BJw1yb44Ghn1/Zuuv2iZt+1Pr7q8d994Kai5cGpx3JkxstAlctTm5dEYVl776MT72HX0ncGagourweLBu4J7iE1/Y5DR/9Kp9+LZWE8gVd+3zh4P7Szevs4l/mPnV/djDS9UFH0SUAjPjBmMr1Dghi4FpEt73zKpKe3VRBhMjHFtYsnxcG5XhSTXzqYbJqkXzr43zPRfLKNbLz+vjbZze4D9Gy+75U/u7a8NIHax/dyuoe9wEW3Ov1/txpv6z/yZOVgf0lwgRmGf+QKQAACSVJREFUnUxY4nGtNOlYVF/tjq94NHvsLQ1fe7a2sx/eBIXUKryCAlHTHUECVFs4A2Akri4iyKaIsBFFUEGMGFvRnY3P+VI59YpNgt9jilE4byWd+TVafCHc47eCLzxcc9NLdTjZVz2SW/9OqHMgOlgObnyjefnaKV39/O21meN/UvfFhzNd995O3S/HLz5y22/Xn3ZX45kPNN21vSZKxvjB4OJX1iOcEDT4RBAIZglUtepb/Yq6R8Ah/C9bot8/k6dSTEUsM14ROfeKk49BVpo6u5SPL7iv/r7OGs0gMlCScx5smXznYZPvOvzoe2d+b3PLQAnD4fjYqEJ3b8ud/KMDp372tvdd8uTVzze+2e+/p6ArxsXocCUEJ4KCHQHEHEigAMTHCO6AMij/cN8L4nQbWQT0DyWX3V6Ycc3QGTeWLr8rvvEvyR9fq2x/rxIPl2ndXdSzMf/4rz92b+Nf38tZa9FR4JPwTkSLZrB4nhAqygU+RNC8fSBTKMOoiFeALsb5gTf/UkmnDj+4pM8PzJCM2qv20VXUCKTTNs2IjiOjgovNR/Lqu/Z3r8m3nuLV92VOuaVm+k0Ni6/bfPbnb1n0729s2Y9VRF8RWMMLfQUlnY8OXVWUIwA5rbeT9oIuI35EC0IkVXQy4hzConOLz4HqCfZ17Y+E7uLWwOet9kRv9FesriJJbG33gHlud9hXMtbCq77SUX2kViCKwD2JhRsRcRwIK6jogNBJUBzXESlVMBZVdeeHsJcggJOeAVDXR+vgf3NPJM2iGWHeGNw0GwaSCy3+htdQY5vrpKU+aW+QiQ1JR5PtaEqmNdupLcmMVjujTQ5ro+ktyUzw1mRGm53enOBfVR3NyZRmmTQ+wdeKtnrbUi+NtbahhupynA3IsOi3BQymtrwroKCMrnK11WANNKxa15kqFxlzH5hsNpS6rG1tyjXVxhPGSzvsNkpbfTJxvH7zwUfppMako9lOabLTWmRqczKjVdR3O8H0YW0yoy2Z2QalMqNNprXgv1XU0ZRMbaYO7YWZ2EmNyGnbG+zklmx7A7WOs831+Mukrc1wwHCvvpxPx9Ub7pxyc9Gy3OoPZPBatTR0GKxaGlx4WrBakVcvNRcvpUuW8UVLafWy8NOLSp89WT69xH56iaxcbD+1RFYsSs5fJOcuqJy3wC6fn5y7cAQr5y20582LVyxKViyqrFxkz19YOX+RLJ9f0Zh5DhcgXs5dmKxYLOcvtCtPIoStXBR95hTzuVPN506mVUvN6qX0+Q8GlywzFy8LVqmrzKql4UUfAGZWq/Os+dOm+LFNyZ82VR7bXFHcZFF9PEX500b72GZ57DX8o8A89Tr/5Q1Z+wb99U3z9FZ5dhvhta7TPL+DNnSa9V304ltmQyeQX+yml3r4hW56sSfY0MUbunlDF73QzS90QTdARAKhIH5DJ6/bIc938nPb7LM76OmtyTM7zNqt9NRWeXKLfWILPb4pgYdHNyaPb4a3ymMjbl+LYdjsG8r2DWX25YHZPmA+0zec61XM9ubDvuHs7oHMuwPZt/vrduyhrr1B9/5Md1/41v5sV1/YvS/b2Rt09WV27A129Ga37Q637c1s3RW+sTu75d3w9fey+K/UFsVw87uZze8GW3ZltrwXbt2tMdv2aPyO3sz2PWFnb3ZHb9jVl+3qDd/al9mx2/7PwXHgyN/dF+7sz+4aCHqH4SfTl0+xbyi7L5+Dc1OO8nF5OI7yFYdVXoij4Uq5CLESF60k5eJgOSoUS8XBfOHAYLG3v7DnQOmd3sLO3lLPnmJPb9S9q9i9p9S1u9S9N+pSDiy9tbfStTvq2hN17gLGnbtK3agiZg9ai117EV/s2YsMhbf3Fnf2FnbtL+7ZXzgwUDxwcKBUsaXicCUuwBKcxKXhShk+PebjaLgcDUExoydDz67W9J0+eXBKBL8zQLFJDJQRXVC01aKIxJUkTqRUtsVI8gU7VJKBYTtQlP7hpL9A/UP2YEHwOTgwLAeHk8GCDBWTQlmKJYu/IJUrNrFiq09VHcVaSWIRYTP6OwPjGLuzCx3PIlEnKhkR0brrT6pCUGfiuLVJmMlVyvgLh4hTxEUqFxQXCQXUt3qEglxWv9PgCk8WnBDk4kV1EauexDoZOq5AQVE/YpNyMcjkRHRyaANBHkVBQV9oGo9/tAVYYzaGmNmAH4LZ3LhKXIJExEyGhJkDh4aIOVX+juMLM1rZsCvk+N8i/sNLTOz6ekQ2YvbcYRKXstk6/jtX7Nwa1QMThNkwzAZhLgxrAgNeEwbAXGAyGdfZBAjKBGHWhJkgAwyCMINu/xhNiGZtDVLC6B+EXjHamlHUDEEQZAIoyhGcMWGY5syA61hsAjZhJlMbhLlAXdUAM/AZ5EIocJ7JmTjKl0s4E8ChuOww0mpcHrbWRoX+6unxp3y4EvlTVYij4eoJG8PjYXTElovLhTguVMpFrCJ4BdVyIY1Pz2VBIz33iBjkBJaGK2Wc1zwQBoRsDEvwFjmHKeYhlktDOAPYT7qr0h2GreX2ZZipRX8BV0XS/eq4A91/1VYcLlC3m9N41+pOAhqqme0ox852kdafh7+NFPGKQxjFXoBUzSPk+voYM8YZRiUfhxtnpWKrT540RsT3wSXNJfL/K0g5Op7VeEHBWA4BvhU4lqOXcy9iJakkNjYmIyMxmAI4YsQa4oANzm5gTEjsz3QYZmuTSpkNWnGo8JcZd9pYOY0gu1YgJDJEuAC1mYTQQQXowilHJDiQmD0SWhxnJcTMGJFYkb0TlYjZJmXsCGY4hFugYVbPUEyYqQnCXCaTC3Am9GTkcnWNmHQIjnMT+NMzBoNsgMMXZA3Qn+wqchAGesozKYZZDgITZvAKfEwma9DLo1c8BlnNGWYD454fGNePnqKeXbGVXG2j+kSrus3h+Y6XHmJsMpyGOBoqlwYx13JxoBwNlktDqkdVHD1DOD3pCYtL+Yp+IuppQ3CCk+cUcJwfJEziYgVnFzo+NaPRXji+1RjN4DieBPnYjxK5Z4nnHqN8VBqIo8FKJYoj9QmMIzjJ46aTL4JPNGZjMhhVbHWPun32f54B1+rgkPhUQUbNM2bfQ6nuXT1FaBVIyRg+Jk/a6p8NghisBe4kmDfs8X8BAAD//8bKDzsAAAAGSURBVAMAiGSaWUhIHYYAAAAASUVORK5CYII=';
 const APP_LOG = [
+  { v: '2.12', date: '05.12.2026', title: ['Mods, Karten-Bauer, Ketten am Boden', 'Mods, map builder, floor chains'], items: [
+    ['Mod-Zentrale im Startmenü: Idee eingeben, KI-Prompt kopieren, JavaScript einfügen, testen, speichern und veröffentlichen', 'Mod centre in the main menu: enter an idea, copy the AI prompt, paste JavaScript, test, save and publish'],
+    ['Mods laufen isoliert in einer Sandbox und können Karten, Waffen und Animationen liefern', 'Mods run isolated in a sandbox and can provide maps, weapons and animations'],
+    ['Mod-Karten starten nur über die Mod-Zentrale; Admins können Community-Mods entfernen', 'Mod maps only start from the mod centre; admins can remove community mods'],
+    ['Karten-Bauer mit Blöcken, Mauern, Treppen, Bäumen, Gras, Blumen und Wasser; Waffen- und Animations-Bauer', 'Map builder with blocks, walls, stairs, trees, grass, flowers and water; weapon and animation builders'],
+    ['Ketten: Am Boden liegt die Kette als Bügel über der gefesselten Stelle', 'Chains: on the floor the chain lies as a strap over the shackled part'],
+    ['Operation: Wird ein Organ entfernt, ist der Dummy sofort tot und bewegt sich nicht mehr', 'Surgery: removing an organ kills the dummy instantly and he stops moving']
+  ] },
   { v: '2.11', date: '05.12.2026', title: ['Medical-Ansicht, Labor-Gas, Dr. Claude', 'Medical view, lab gas, Dr. Claude'], items: [
     ['Medical-Ansicht: Skelett und Organe bleiben jetzt immer innerhalb der Haut und ragen nirgends heraus', 'Medical view: skeleton and organs now always stay inside the skin and never poke out'],
     ['Labor: Gaskammern mit realistischen Düsen, Reglern und Symptomen (Husten, Zucken, Bewusstlosigkeit)', 'Lab: gas chambers with realistic vents, controls and symptoms (coughing, twitching, unconsciousness)'],
@@ -25293,10 +25302,29 @@ Object.assign(TRX[2], {"Default":"Par défaut"}); Object.assign(TRX[3], {"Defaul
       }
       const S = this._chainSel; if (!S) return false;
       if (L.length >= MAXC) { this.popup('Too many chains', [res.x, res.y + 0.2, res.z], '#ff8a6a', 1); return true; }
-      const anchor = V3(res.x, res.y, res.z), len = this.set.chainLen || 0.6, pin = new Pin(S.body, S.local, anchor, 4e-6, 2600); pin.tag = 'chain';
-      this.world.addPin(pin); L.push({ body: S.body, local: S.local, anchor, nrm: V3(res.nx || 0, res.ny || 1, res.nz || 0), len, pin, mats: [] }); this._chainSel = null;
+      const flo = (res.ny || 0) > 0.7, anchor = V3(res.x, res.y, res.z), len = flo ? 0.09 : (this.set.chainLen || 0.6), pin = new Pin(S.body, S.local, anchor, 4e-6, 2600); pin.tag = 'chain';
+      this.world.addPin(pin); L.push({ floor: flo, body: S.body, local: S.local, anchor, nrm: V3(res.nx || 0, res.ny || 1, res.nz || 0), len, pin, mats: [] }); this._chainSel = null;
       this.sfx.play('grab'); this.sfx.play('crunch', { vol: 0.35, pitch: 1.8 }); this.popup('CHAINED', [res.x, res.y + 0.25, res.z], '#c9d3e6', 1.2); this.fx.addShake(0.1);
       this.brain.setThreat && this.brain.setThreat(V3(o[0], o[1], o[2]), 0.0); return true;
+    },
+    /* Bodenkette: liegt als Buegel quer ueber der gefesselten Stelle, an beiden Seiten im Boden verankert */
+    _chainDrape(bd, c, x0, y0, z0) {
+      const ax = qrot(V3(), c.body.q, V3(0, 1, 0)); let hx = ax[0], hz = ax[2]; const hl = Math.hypot(hx, hz);
+      if (hl < 0.3) { hx = 1; hz = 0; } else { hx /= hl; hz /= hl; }
+      const dx = -hz, dz = hx, fy = c.anchor[1] + 0.012, W = 0.42, A1 = [x0 + dx * W, fy, z0 + dz * W], T = [x0, y0 + 0.055, z0], A2 = [x0 - dx * W, fy, z0 - dz * W];
+      let k = 100; const seg = (P, Q) => {
+        const d = Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]), n = Math.max(2, Math.ceil(d / 0.05));
+        let px = P[0], py = P[1], pz = P[2];
+        for (let i = 1; i <= n; i++) {
+          const s = i / n, nx = P[0] + (Q[0] - P[0]) * s, ny = P[1] + (Q[1] - P[1]) * s, nz = P[2] + (Q[2] - P[2]) * s;
+          _D[0] = nx - px; _D[1] = ny - py; _D[2] = nz - pz; const l = Math.hypot(_D[0], _D[1], _D[2]) || 1e-6; _D[0] /= l; _D[1] /= l; _D[2] /= l;
+          qFromTo(_wq, _sY, _D); const m = c.mats[k] || (c.mats[k] = M4.id()), odd = k & 1; k++;
+          M4.trs(m, [(px + nx) / 2, (py + ny) / 2, (pz + nz) / 2], _wq, odd ? 0.011 : 0.019, l * 0.62 + 0.012, odd ? 0.019 : 0.011); bd.push({ mesh: this.ballMesh, model: m, tint: _tint });
+          px = nx; py = ny; pz = nz;
+        }
+      };
+      seg(A1, T); seg(T, A2);
+      for (const A of [A1, A2]) { const m = c.mats[k] || (c.mats[k] = M4.id()); k++; qFromTo(_wq, _sY, c.nrm); M4.trs(m, A, _wq, 0.06, 0.012, 0.06); bd.push({ mesh: this.ballMesh, model: m, tint: _tint2 }); }
     },
     chainFree(i) { const L = this.chainList(), c = L[i]; if (!c) return; this.world.removePin(c.pin); L.splice(i, 1); },
     chainClear() { const L = this.chainList(); while (L.length) this.chainFree(L.length - 1); this._chainSel = null; },
@@ -25326,6 +25354,7 @@ Object.assign(TRX[2], {"Default":"Par défaut"}); Object.assign(TRX[3], {"Defaul
       for (const c of L) {
         this.lerpPose(c.body, a, _P, _Q); const lw = V3(); qrot(lw, _Q, c.local); const x0 = _P[0] + lw[0], y0 = _P[1] + lw[1], z0 = _P[2] + lw[2];
         const dx = x0 - c.anchor[0], dy = y0 - c.anchor[1], dz = z0 - c.anchor[2], d = Math.hypot(dx, dy, dz), tot = Math.max(d, c.len), n = Math.max(3, Math.min(34, Math.ceil(tot / 0.052))), sag = d < c.len ? 0.55 * Math.sqrt(c.len * c.len - d * d) : 0;
+        if (c.floor) { this._chainDrape(bd, c, x0, y0, z0); continue; }
         let px = c.anchor[0], py = c.anchor[1], pz = c.anchor[2];
         for (let i = 1; i <= n; i++) {
           const s = i / n, nx = c.anchor[0] + (x0 - c.anchor[0]) * s, ny = c.anchor[1] + (y0 - c.anchor[1]) * s - sag * 4 * s * (1 - s), nz = c.anchor[2] + (z0 - c.anchor[2]) * s;
@@ -25714,6 +25743,533 @@ Object.assign(TRX[3], {
   const bt = document.createElement('button'); bt.id = 'drcbtn'; bt.type = 'button'; document.body.appendChild(bt); bt.addEventListener('click', () => { const g = window.__game; if (g) { g.sfx.unlock(); g.drOpen(); } });
   setInterval(() => { const g = window.__game; if (!g || !g.brain) return; const on = g.spawnKey === 'hospital' && !g.cine && !g.menuOn && g.brain.alive && !(el && el.classList.contains('on')); bt.style.display = on ? 'block' : 'none'; if (on) bt.textContent = '🩺 ' + T('Talk to Dr. Claude'); }, 600);
 }
+
+;
+/* ---- mods.js: Mod-System (Sandbox, Karten, Waffen, Animationen, Cloud) (v2.12) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {};\n  function mkCtx(d) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 300) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(30, T + N(sec, 0, 30, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '✨', 6), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) });\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '🎬', 6), info: S(o.info, 160) });\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [] };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
+const RLMods = (() => {
+  const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
+  const LSK = 'rl_mods_v1';
+  const MATS = { grass: 0, dirt: 1, stone: 2, plank: 3, log: 4, leaf: 5, sand: 6, water: 7, brick: 8, glass: 9, snow: 10, wool: 11, coal: 12, pink: 13, cyan: 14, cream: 15, teal: 16, asph: 17, gold: 18, white: 19 };
+  const SOUNDS = ['smack', 'scream', 'whoosh', 'crunch', 'blip', 'blipdn', 'gasp', 'grab', 'boom', 'taser', 'thud', 'slap', 'splat', 'groan', 'ugh', 'ding', 'clang', 'crack', 'rattle'];
+  const BONES = ['pelvis', 'abdomen', 'chest', 'neck', 'head', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR', 'thighL', 'thighR', 'shankL', 'shankR', 'footL', 'footR'];
+  const gm = () => window.__game;
+  const rid = () => Math.random().toString(36).slice(2, 7);
+  let ST = { list: [] };
+  try { const s = JSON.parse(localStorage.getItem(LSK) || 'null'); if (s && Array.isArray(s.list)) ST = s; } catch (e) { }
+  const save = () => { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) { } };
+  const MF = {};           // mid -> Manifest (vom Worker)
+  let draft = null;        // {mid:'draft', code, name}
+  let worker = null, wUrl = '', calls = {}, bad = {}, seq = 0, onChange = [];
+
+  /* ---------- Worker ---------- */
+  function killWorker() { if (worker) { try { worker.terminate(); } catch (e) { } worker = null; } for (const k in calls) { try { calls[k].rej(new Error('Worker beendet')); } catch (e) { } } calls = {}; }
+  function ensureWorker() {
+    if (worker) return worker;
+    if (!wUrl) wUrl = URL.createObjectURL(new Blob([MODWORKER_SRC], { type: 'text/javascript' }));
+    worker = new Worker(wUrl);
+    worker.onmessage = (e) => { const m = e.data || {}, c = calls[m.rid]; if (c) { delete calls[m.rid]; clearTimeout(c.to); c.res(m); } };
+    worker.onerror = (e) => { console.warn('[mods] worker', e.message); };
+    return worker;
+  }
+  function ask(msg, ms) {
+    return new Promise((res, rej) => {
+      const w = ensureWorker(), id = ++seq; msg.rid = id;
+      calls[id] = { res, rej, to: setTimeout(() => { delete calls[id]; rej(new Error('timeout')); }, ms || 1500) };
+      w.postMessage(msg);
+    });
+  }
+  const activeMods = () => { const a = ST.list.filter(m => m.on && !bad[m.id]).map(m => ({ mid: m.id, code: m.code })); if (draft) a.push({ mid: 'draft', code: draft.code }); return a; };
+  let reloadP = Promise.resolve();
+  function reload() {
+    reloadP = reloadP.then(async () => {
+      const mods = activeMods();
+      for (const k in MF) delete MF[k];
+      if (!mods.length) { killWorker(); regTools(); fire(); return; }
+      killWorker();
+      try {
+        const m = await ask({ t: 'load', mods }, 4000);
+        for (const r of m.list) MF[r.mid] = r;
+      } catch (e) {
+        killWorker();
+        for (const md of mods) MF[md.mid] = { mid: md.mid, err: L('Der Mod hängt (Endlosschleife?) und wurde gestoppt.', 'The mod hangs (endless loop?) and was stopped.'), info: {}, maps: [], weapons: [], anims: [], logs: [] };
+        for (const md of mods) if (md.mid !== 'draft') bad[md.mid] = 1;
+      }
+      regTools(); fire();
+    });
+    return reloadP;
+  }
+  const fire = () => { for (const f of onChange) try { f(); } catch (e) { console.warn(e); } };
+
+  /* ---------- Werkzeuge im Spiel anmelden ---------- */
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const regd = [];
+  function regTools() {
+    const g = gm();
+    for (const id of regd.splice(0)) {
+      delete WEAPONS[id]; delete ICON_P[id];
+      for (const c of ['weapons', 'tools']) { const i = SBX_ITEMS[c].indexOf(id); if (i >= 0) SBX_ITEMS[c].splice(i, 1); }
+      if (g && g.weapon === id) { try { g.setWeapon('pistol'); } catch (e) { } }
+    }
+    for (const mid in MF) {
+      const R = MF[mid]; if (R.err) continue;
+      for (const w of R.weapons) { const id = 'mod_' + mid + '_' + w.id; WEAPONS[id] = { name: w.name, key: '', rate: w.cooldown, auto: false, act: false, info: w.info || L('Mod-Waffe', 'Mod weapon'), mod: 1 }; ICON_P[id] = '<text x="32" y="45" font-size="34" text-anchor="middle" fill="currentColor" stroke="none">' + esc(w.icon) + '</text>'; SBX_ITEMS.weapons.push(id); regd.push(id); }
+      for (const a of R.anims) { const id = 'mod_' + mid + '_' + a.id; WEAPONS[id] = { name: a.name, key: '', rate: 1, act: true, info: a.info || L('Mod-Animation', 'Mod animation'), mod: 1 }; ICON_P[id] = '<text x="32" y="45" font-size="34" text-anchor="middle" fill="currentColor" stroke="none">' + esc(a.icon) + '</text>'; SBX_ITEMS.tools.push(id); regd.push(id); }
+    }
+    try { if (g && g.ui && g.ui.sbx && g.ui.sbx.render) g.ui.sbx.render(); } catch (e) { }
+  }
+
+  /* ---------- Aufrufe ins Spiel ---------- */
+  const VN = (v, m) => [Math.max(-m, Math.min(m, +v[0] || 0)), Math.max(-m, Math.min(m, +v[1] || 0)), Math.max(-m, Math.min(m, +v[2] || 0))];
+  function bonesOf(g) { const o = {}; for (const n of BONES) { const b = g.dummy.b[n]; if (b) o[n] = [+b.p[0].toFixed(3), +b.p[1].toFixed(3), +b.p[2].toFixed(3)]; } return o; }
+  async function callTool(g, wid, extra) {
+    const m = /^mod_([a-z0-9]+)_(.+)$/.exec(wid); if (!m) return; const mid = m[1], tid = m[2], R = MF[mid]; if (!R) return;
+    const kind = (R.weapons.find(w => w.id === tid) ? 'w' : 'a');
+    const data = Object.assign({ bones: bonesOf(g), health: g.brain.health, alive: !!g.brain.alive, time: +(g.time || performance.now() / 1000).toFixed(2) }, extra || {});
+    try {
+      const r = await ask({ t: 'call', mid, kind, id: tid, data }, 1200);
+      if (r.err) g.popup('Mod: ' + r.err, g.dummy.b.head.p, '#ff7a7a', 2);
+      g.modExec(r.cmds || []);
+    } catch (e) {
+      bad[mid] = 1; g.popup(L('Mod gestoppt (hängt)', 'Mod stopped (hung)'), g.dummy.b.head.p, '#ff7a7a', 2.2); killWorker(); reload();
+    }
+  }
+  Object.assign(Game.prototype, {
+    modFire(sx, sy) {
+      const W = WEAPONS[this.weapon]; if (!W || this.cool > 0) return false; this.sfx.unlock(); this.cool = W.rate;
+      const o = V3(this.camPos[0], this.camPos[1], this.camPos[2]), d = this.rayFromScreen(sx, sy, V3()), res = this.world.raycast(o, d, 80, this.rayOpt());
+      const hit = res ? { x: res.x, y: res.y, z: res.z, nx: res.nx || 0, ny: res.ny || 1, nz: res.nz || 0, body: !!(res.kind === 'body' && res.body && res.body.tag && res.body.tag.dummy), bone: (res.kind === 'body' && res.body && res.body.tag && res.body.tag.dummy) ? res.body.name : '' } : null;
+      if (hit) for (const k of ['x', 'y', 'z', 'nx', 'ny', 'nz']) hit[k] = +hit[k].toFixed(3);
+      callTool(this, this.weapon, { hit, origin: [o[0], o[1], o[2]], dir: [d[0], d[1], d[2]] });
+      this.sfx.play('whoosh', { vol: 0.5 }); return true;
+    },
+    modRunAnim(id) { callTool(this, id, {}); },
+    modExec(cmds) { const q = this._modQ || (this._modQ = []); for (const c of cmds.slice(0, 300)) { if (c.t > 0.02) q.push({ at: (this._modT || 0) + Math.min(30, c.t), c }); else this.modDo(c); } },
+    modDo(c) {
+      const d = this.dummy, br = this.brain; if (!d || !c) return;
+      try {
+        switch (c.c) {
+          case 'imp': { const v = VN(c.v || [0, 0, 0], 40); const arr = c.b === 'all' ? d.list : (d.b[c.b] ? [d.b[c.b]] : []); for (const b of arr) { b.v[0] += v[0]; b.v[1] += v[1]; b.v[2] += v[2]; b.flash = 0.5; } break; }
+          case 'boom': { const p = VN(c.p || [0, 0, 0], 150), si = this.set.impact, k = Math.max(0.2, Math.min(3, +c.k || 1)); this.set.impact = si * k; try { this.explode({ body: { p: V3(p[0], p[1], p[2]), invMass: 0, v: V3(), tag: {} } }); } finally { this.set.impact = si; } break; }
+          case 'hurt': if (br.alive) { const ch = d.b.chest; br.hit({ body: 'chest', point: V3(ch.p[0], ch.p[1], ch.p[2]), dir: V3(0, 1, 0), dmg: Math.max(0, Math.min(1, +c.n || 0.1)), kind: 'blast', from: V3(ch.p[0], ch.p[1] + 1, ch.p[2]) }); } break;
+          case 'kill': if (br.alive) br.die({ kind: 'mod' }); break;
+          case 'heal': this.healDummy(); break;
+          case 'blood': { const b = d.b[c.b] || d.b.chest; if (this.blood && this.blood.wound) this.blood.wound(b, V3(b.p[0], b.p[1], b.p[2]), V3(0, 1, 0), 0.6 * (+c.n || 1), true); break; }
+          case 'popup': { const col = /^#[0-9a-fA-F]{3,6}$/.test(c.col) ? c.col : '#ffd24a'; this.popup(String(c.x || '').slice(0, 24), d.b.head.p, col, 1.6); break; }
+          case 'sfx': if (SOUNDS.indexOf(c.n) >= 0) this.sfx.play(c.n, { vol: 0.9 }); break;
+          case 'shake': this.fx.addShake(Math.max(0, Math.min(1, +c.a || 0.3))); break;
+          case 'scare': br.startle(V3(this.camPos[0], this.camPos[1], this.camPos[2]), Math.max(0, Math.min(1, +c.s || 0.8))); break;
+          case 'launch': this.launchDummy(); break;
+          case 'tp': { const v = VN(c.v || [0, 0, 0], 30); for (const b of d.list) { b.p[0] += v[0]; b.p[1] += v[1]; b.p[2] += v[2]; b.pp[0] += v[0]; b.pp[1] += v[1]; b.pp[2] += v[2]; } break; }
+        }
+      } catch (e) { console.warn('[mods] cmd', c.c, e); }
+    }
+  });
+  const f0 = Game.prototype.fire;
+  Game.prototype.fire = function (sx, sy) { if (WEAPONS[this.weapon] && WEAPONS[this.weapon].mod && !WEAPONS[this.weapon].act) return this.modFire(sx, sy); return f0.apply(this, arguments); };
+  const ta0 = Game.prototype.triggerAction;
+  Game.prototype.triggerAction = function (id) { if (typeof id === 'string' && id.indexOf('mod_') === 0 && WEAPONS[id] && WEAPONS[id].act) { this.sfx.unlock(); this.modRunAnim(id); if (this.ui && this.ui.flashAction) this.ui.flashAction(id); return; } return ta0.apply(this, arguments); };
+  const u0 = Game.prototype.update;
+  Game.prototype.update = function (dt) {
+    const q = this._modQ; this._modT = (this._modT || 0) + dt;
+    if (q && q.length) { for (let i = q.length - 1; i >= 0; i--) if (q[i].at <= this._modT) { const c = q[i].c; q.splice(i, 1); this.modDo(c); } }
+    return u0.apply(this, arguments);
+  };
+  const r0 = Game.prototype.reset; Game.prototype.reset = function () { this._modQ = []; return r0.apply(this, arguments); };
+
+  /* ---------- Karten aus Daten bauen ---------- */
+  let CUR = null;
+  const clean = (m) => {
+    const n = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
+    const out = { name: String(m.name || 'Mod-Karte').slice(0, 40), desc: String(m.desc || '').slice(0, 160), spawn: { x: n(m.spawn && m.spawn.x, -120, 120, 0), z: n(m.spawn && m.spawn.z, -120, 120, 6), yaw: n(m.spawn && m.spawn.yaw, -7, 7, 0) }, items: [] };
+    for (const it of (m.items || []).slice(0, 4000)) { if (it && typeof it === 'object') out.items.push(it); }
+    return out;
+  };
+  const mv = (s) => (MATS[s] != null ? MATS[s] : 2);
+  function buildModMap(world, env, sp, add, deco, edge) {
+    const M = CUR || { name: 'Mod', spawn: { x: 0, z: 6, yaw: 0 }, items: [] };
+    env.groundMat = 15; env.fogK = 0.3; env.bmap = { x0: -14, z0: -14, size: 28 };
+    let nS = 0, nD = 0, sd = 12345; const R = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const n = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
+    const C = (v) => n(v, -150, 150, 0);
+    const B = (x0, y0, z0, x1, y1, z1, v, solid) => {
+      const lo = [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)], hi = [Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)];
+      for (let i = 0; i < 3; i++) if (hi[i] - lo[i] < 0.03) hi[i] = lo[i] + 0.03;
+      if (solid === false) { if (nD < 3000) { nD++; deco(lo, hi, 15, v); } } else if (nS < 900) { nS++; add(lo, hi, 15, 0.9, v); }
+    };
+    for (const it of M.items) {
+      try {
+        switch (it.t) {
+          case 'box': { const a = it.a || []; B(C(a[0]), n(a[1], -5, 80, 0), C(a[2]), C(a[3]), n(a[4], -5, 80, 1), C(a[5]), mv(it.m), it.s !== 0); break; }
+          case 'wall': { const a = it.a || [], x0 = C(a[0]), z0 = C(a[1]), x1 = C(a[2]), z1 = C(a[3]), h = n(it.h, 0.1, 40, 3), t = n(it.w, 0.1, 3, 0.5) / 2; if (Math.abs(x1 - x0) >= Math.abs(z1 - z0)) B(x0, 0, z0 - t, x1, h, z0 + t, mv(it.m)); else B(x0 - t, 0, z0, x0 + t, h, z1, mv(it.m)); break; }
+          case 'stairs': {
+            const x = C(it.x), z = C(it.z), st = Math.round(n(it.n, 1, 40, 6)), w = n(it.w, 0.6, 20, 2), rise = n(it.r, 0.1, 0.5, 0.3), run = 0.6, y0 = n(it.y, 0, 60, 0), d = String(it.d || 'n')[0], v = mv(it.m);
+            for (let k = 0; k < st; k++) {
+              const top = y0 + rise * (k + 1), a = k * run;
+              if (d === 'e') B(x + a, y0, z, x + a + run, top, z + w, v); else if (d === 'w') B(x - a - run, y0, z, x - a, top, z + w, v);
+              else if (d === 's') B(x, y0, z + a, x + w, top, z + a + run, v); else B(x, y0, z - a - run, x + w, top, z - a, v);
+            } break;
+          }
+          case 'tree': { const x = C(it.x), z = C(it.z), h = n(it.h, 1, 20, 4); B(x - 0.4, 0, z - 0.4, x + 0.4, h, z + 0.4, mv(it.tr || 'log')); const lf = mv(it.lf || 'leaf'); B(x - 1.5, h - 1.2, z - 1.5, x + 1.5, h + 0.7, z + 1.5, lf); B(x - 0.5, h + 0.7, z - 0.5, x + 0.5, h + 1.6, z + 0.5, lf); break; }
+          case 'grass': { const a = it.a || [], x0 = Math.min(C(a[0]), C(a[2])), x1 = Math.max(C(a[0]), C(a[2])), z0 = Math.min(C(a[1]), C(a[3])), z1 = Math.max(C(a[1]), C(a[3])); const cnt = Math.min(300, Math.floor((x1 - x0) * (z1 - z0) * n(it.k, 0.05, 2, 0.3))); for (let i = 0; i < cnt; i++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0), h = 0.25 + R() * 0.3; B(x, 0, z, x + 0.07, h, z + 0.07, R() < 0.5 ? 5 : 0, false); } break; }
+          case 'flower': { const x = C(it.x), z = C(it.z); B(x, 0, z, x + 0.05, 0.35, z + 0.05, 5, false); B(x - 0.06, 0.35, z - 0.06, x + 0.11, 0.48, z + 0.11, mv(it.m || 'pink'), false); break; }
+          case 'water': { const a = it.a || []; B(C(a[0]), 0, C(a[1]), C(a[2]), 0.05, C(a[3]), 7, false); break; }
+        }
+      } catch (e) { }
+    }
+    const s = M.spawn || {}; const x = n(s.x, -120, 120, 0), z = n(s.z, -120, 120, 6);
+    sp.modmap = { x, z, yaw: n(s.yaw, -7, 7, 0), y: 0, cam: { yaw: 0.5, pitch: 0.17, dist: 5.6, tx: x, ty: 1.0, tz: z } };
+  }
+  MAPS5.push('modmap');
+  MAP_INFO.modmap = { name: 'Mod map', desc: '', icon: 'blockworld' };
+  const bm0 = buildMaps5; buildMaps5 = function (key, world, env, sp, add, deco, edge) { if (key === 'modmap') return buildModMap(world, env, sp, add, deco, edge); return bm0.apply(this, arguments); };
+
+  function playMap(map) {
+    const g = gm(); if (!g || !g.menu) return false;
+    CUR = clean(map); MAP_INFO.modmap = { name: '🧩 ' + CUR.name, desc: CUR.desc || L('Eine Mod-Karte.', 'A mod map.'), icon: 'blockworld' };
+    try { g.menu.sel = 'modmap'; g.menu.play(); } catch (e) { console.warn(e); return false; }
+    return true;
+  }
+
+  /* ---------- Mods verwalten ---------- */
+  const kindsOf = (R) => { const k = []; if (R && R.maps && R.maps.length) k.push('map'); if (R && R.weapons && R.weapons.length) k.push('weapon'); if (R && R.anims && R.anims.length) k.push('anim'); return k; };
+  const extractCode = (t) => { t = String(t || ''); const m = /```(?:js|javascript)?\s*\n([\s\S]*?)```/i.exec(t); return (m ? m[1] : t).trim(); };
+  async function test(code, name) {
+    draft = { mid: 'draft', code: extractCode(code), name: name || '' };
+    await reload(); const R = MF.draft || { err: '?', maps: [], weapons: [], anims: [], info: {}, logs: [] }; return R;
+  }
+  function clearDraft() { if (draft) { draft = null; reload(); } }
+  function addMod(code, name, extra) {
+    code = extractCode(code); if (!code) return null;
+    const m = Object.assign({ id: rid(), name: String(name || 'Mod').slice(0, 40), code, on: true, src: 'mine', ts: Date.now() }, extra || {});
+    ST.list.push(m); save(); draft = null; reload(); return m;
+  }
+  function setOn(id, on) { const m = ST.list.find(x => x.id === id); if (m) { m.on = !!on; delete bad[id]; save(); reload(); } }
+  function del(id) { const i = ST.list.findIndex(x => x.id === id); if (i >= 0) { ST.list.splice(i, 1); save(); reload(); } }
+  function update(id, f) { const m = ST.list.find(x => x.id === id); if (m) { Object.assign(m, f); save(); } }
+
+  /* ---------- Cloud ---------- */
+  const R_ = () => window.RLAccount, FB_ = () => (R_() && R_().FB) || window.RLFirebase;
+  async function publish(m, desc) {
+    const FB = FB_(), A = R_(); if (!FB || !A || !A.uid) return { ok: false, why: L('Nicht angemeldet.', 'Not signed in.') };
+    if (m.code.length > 100000) return { ok: false, why: L('Mod zu groß (max. 100 KB).', 'Mod too big (max 100 KB).') };
+    const kinds = kindsOf(MF[m.id]); const doc = { name: m.name, desc: String(desc || m.desc || '').slice(0, 200), kinds, code: m.code, uid: A.uid, by: A.name || '?', ts: FB.TS, v: 1 };
+    let id = m.cid;
+    if (id) { const ok = await FB.set('modpub/' + id, doc); if (!ok) return { ok: false, why: 'rules' }; }
+    else { id = await FB.push('modpub', doc); if (!id) return { ok: false, why: 'rules' }; }
+    update(m.id, { cid: id, desc: doc.desc }); return { ok: true, id };
+  }
+  async function unpublish(m) { const FB = FB_(); if (!m.cid) return true; const ok = await FB.remove('modpub/' + m.cid); if (ok) update(m.id, { cid: '' }); return ok; }
+  async function community() { const FB = FB_(); if (!FB) return []; try { return (await FB.top('modpub', 'ts', 40)) || []; } catch (e) { return []; } }
+  async function removeCloud(id) { const FB = FB_(); return FB.remove('modpub/' + id); }
+  function install(c) { const ex = ST.list.find(m => m.cid === c.id); if (ex) { setOn(ex.id, true); return ex; } return addMod(c.code, c.name, { src: 'cloud', cid: c.id, by: c.by, desc: c.desc }); }
+
+  /* Start: aktive Mods laden, sobald das Spiel steht */
+  const boot = setInterval(() => { if (gm() && gm().dummy) { clearInterval(boot); if (ST.list.some(m => m.on)) reload(); } }, 1500);
+
+  return { ST, MF, MATS, SOUNDS, BONES, test, clearDraft, addMod, setOn, del, update, playMap, publish, unpublish, community, removeCloud, install, reload, extractCode, kindsOf, onChange: (f) => onChange.push(f), get draft() { return draft; }, isBad: (id) => !!bad[id] };
+})();
+window.RLMods = RLMods;
+
+;
+/* ---- modsui.js: Mod-Panel, KI-Prompt, Builder (Karte, Waffe, Animation), Community (v2.12) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+(() => {
+  const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
+  const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const M = window.RLMods, R = () => window.RLAccount;
+  const gm = () => window.__game;
+  const COL = { grass: '#4c9e2e', dirt: '#734c2e', stone: '#808084', plank: '#a8804a', log: '#614524', leaf: '#2b8024', sand: '#d6c785', water: '#2957cc', brick: '#9e4233', glass: '#9fd1eb', snow: '#f0f4f8', wool: '#d94a4a', coal: '#2d2d30', pink: '#e87fb0', cyan: '#3fc6d6', cream: '#f0e4c0', teal: '#2a8a86', asph: '#3a3a40', gold: '#e8b923', white: '#f5f5f5' };
+  const MATN = Object.keys(M.MATS);
+  let open_ = false, panel = null, tab = 'mine', sub = 'map', msg = '';
+  const U = { idea: '', kind: 'map', code: '', name: '', res: null, prompt: '', busy: false, comm: null, commMsg: '' };
+  const BM = { name: '', items: [], spawn: { x: 0, z: 6, yaw: 0 }, tool: 'block', mat: 'stone', h: 2, dir: 'n', steps: 6, dens: 0.3 };
+  const WB = { name: '', icon: '💥', cd: 0.5, push: 12, dirm: 'aim', boom: 0, hurt: 0, kill: 0, blood: 0, scare: 0.5, snd: 'smack', pop: '' };
+  const AB = { name: '', icon: '🕺', steps: [{ t: 0, a: 'jump', k: 8 }] };
+
+  /* ---------- KI-Prompt ---------- */
+  const REF = `GAME: "Ragdoll Lab" - a physics ragdoll sandbox (one dummy, XPBD physics). World units are metres, y is up, the ground is y=0, the dummy is ~1.8 m tall. Mods are plain JavaScript that run in a sandboxed Web Worker (no DOM, no fetch, no imports, no localStorage). The code gets ONE global object called "mod". Never use anything else from the browser.
+
+== API ==
+mod.info({name, author, desc})
+mod.random(seed) -> function returning 0..1 (seeded)
+MAPS: const m = mod.map({name, desc, spawn:{x,z,yaw}}); then chain calls (all numbers are metres, x/z in -120..120, max 900 solid objects, 3000 decorations, max 8 maps per mod):
+  m.box(x0,y0,z0,x1,y1,z1, material, solid=true)      // axis-aligned block; solid=false = decoration without collision
+  m.stairs(x,z,dir,steps,width,material,rise=0.3,y0=0)  // dir 'n'|'s'|'e'|'w' = direction it climbs (n=-z, s=+z, e=+x, w=-x); each step is 0.6 m deep
+  m.tree(x,z,height=4,trunkMaterial='log',leafMaterial='leaf')
+  m.grass(x0,z0,x1,z1,density=0.3)  m.flower(x,z,material)  m.water(x0,z0,x1,z1)  m.wall(x0,z0,x1,z1,height,material,thickness=0.5)  m.spawn(x,z,yaw)
+  Materials: ${MATN.join(', ')}.  The ground plane is grass. Use loops for repetition. Make maps rich: several areas, heights, stairs, trees, buildings, hiding places.
+WEAPONS: mod.weapon({id, name, icon:'emoji', cooldown:0.5, info:'one line', onFire(ctx){...}})  // the player taps/clicks, onFire runs once
+TOOLS/ANIMATIONS (a button that acts on the dummy): mod.anim({id, name, icon:'emoji', info, run(ctx){...}})
+ctx (read): ctx.hit = {x,y,z,nx,ny,nz,body:boolean,bone:string} or null (what the tap hit), ctx.origin, ctx.dir (camera ray), ctx.bones = {pelvis:[x,y,z],...}, ctx.health (0..1), ctx.alive
+ctx (do): ctx.impulse(bone,[vx,vy,vz])  ctx.push([vx,vy,vz]) (whole body)  ctx.explode(x,y,z,power 0.2..3)  ctx.hurt(0..1)  ctx.kill()  ctx.heal()  ctx.blood(bone,amount)  ctx.popup(text,'#rrggbb')  ctx.sound(name)  ctx.shake(0..1)  ctx.scare(0..1)  ctx.launch()  ctx.teleport(dx,dy,dz)
+ctx.after(seconds, ()=>{ ...commands... })  // delays the commands inside by that many seconds (up to 30 s, use it for sequences)
+Bones: ${M.BONES.join(', ')}.  Velocities in m/s (a hard shove is ~10, a launch ~15; max 40).  Sounds: ${M.SOUNDS.join(', ')}.
+Limits: max 10 weapons and 10 animations per mod, max 300 commands per call, code under 100 KB. An endless loop gets the mod killed.
+The game already has: pistol, rifle, shotgun, sniper, grenade, taser, shove, ball, axe, katana, knife, spear, chains, doctor, anesthesia - do not rebuild those; invent NEW things. Existing maps (do not copy): ground, harbor, church, subway, castle, junkyard, hospital, chambers (lab), block world, metropolis.
+
+== EXAMPLE (map + weapon + animation in one mod) ==
+mod.info({name:'Demo', author:'me'});
+const m = mod.map({name:'Stair Tower', spawn:{x:0,z:8,yaw:0}});
+m.box(-6,0,-6,6,0.5,6,'stone'); m.stairs(-2,-6,'s',12,3,'plank'); m.box(-3,3.6,-4,3,3.9,2,'gold'); m.tree(8,8,5);
+mod.weapon({id:'thump', name:'Thumper', icon:'🔨', cooldown:0.6, info:'Smashes the hit body part away', onFire(ctx){ if(ctx.hit&&ctx.hit.body){ ctx.impulse(ctx.hit.bone,[ctx.dir[0]*14,3,ctx.dir[2]*14]); ctx.sound('smack'); ctx.shake(0.4); ctx.popup('THUMP!','#ffd24a'); } }});
+mod.anim({id:'dance', name:'Dance', icon:'🕺', info:'Makes him jump around', run(ctx){ for(let i=0;i<6;i++) ctx.after(i*0.5,()=>{ ctx.impulse('pelvis',[(i%2?1:-1)*3,7,0]); ctx.sound('blip'); }); }});`;
+  function buildPrompt() {
+    const kinds = { map: L('eine neue KARTE', 'a new MAP'), weapon: L('eine neue WAFFE', 'a new WEAPON'), anim: L('eine neue ANIMATION', 'a new ANIMATION'), all: L('eine Mod (Karte, Waffen und/oder Animationen, wie es zur Idee passt)', 'a mod (map, weapons and/or animations - whatever fits the idea)') }[U.kind];
+    const de = M.ST && L('x', 'y') === 'x';
+    const intro = de
+      ? 'Du bist ein erfahrener JavaScript-Entwickler und Spiele-Designer. Bitte gib dir RICHTIG viel Mühe und mach etwas Detailliertes, Kreatives und Fehlerfreies. Schreibe mir ' + kinds + ' für mein Spiel. Meine Idee:\n\n"' + (U.idea.trim() || '(bitte eine Idee eintragen)') + '"\n\nAntworte NUR mit einem einzigen Code-Block (```js ... ```), ohne Erklärung davor oder danach. Der Code darf nur die unten beschriebene Funktion "mod" benutzen. Prüfe ihn gedanklich auf Syntaxfehler, bevor du antwortest.'
+      : 'You are an experienced JavaScript developer and game designer. Please put in REAL effort and make something detailed, creative and bug-free. Write ' + kinds + ' for my game. My idea:\n\n"' + (U.idea.trim() || '(please enter an idea)') + '"\n\nAnswer with ONE code block only (```js ... ```), no explanation before or after. The code may only use the "mod" object described below. Mentally check it for syntax errors before you answer.';
+    return intro + '\n\n' + REF;
+  }
+
+  /* ---------- Code-Generatoren ---------- */
+  const q = (s) => JSON.stringify(String(s));
+  function codeMap() { const o = { name: BM.name || 'Meine Karte', spawn: BM.spawn, items: BM.items }; return '// Mit dem Karten-Bauer erstellt\nmod.info({name:' + q(o.name) + '});\nmod.map(' + JSON.stringify(o) + ');'; }
+  function codeWeapon() {
+    const w = WB, L1 = []; const id = (w.name || 'waffe').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'waffe';
+    L1.push('  const hit = ctx.hit;');
+    if (w.push > 0) L1.push(w.dirm === 'up' ? '  if (hit && hit.body) ctx.impulse(hit.bone, [0, ' + w.push + ', 0]);' : '  if (hit && hit.body) ctx.impulse(hit.bone, [ctx.dir[0] * ' + w.push + ', ' + (w.push / 4).toFixed(1) + ', ctx.dir[2] * ' + w.push + ']);');
+    if (w.boom > 0) L1.push('  if (hit) ctx.explode(hit.x, hit.y + 0.1, hit.z, ' + w.boom + ');');
+    if (w.hurt > 0) L1.push('  if (hit && hit.body) ctx.hurt(' + w.hurt + ');');
+    if (w.blood > 0) L1.push('  if (hit && hit.body) ctx.blood(hit.bone, ' + w.blood + ');');
+    if (w.kill) L1.push('  if (hit && hit.body) ctx.kill();');
+    if (w.scare > 0) L1.push('  ctx.scare(' + w.scare + ');');
+    if (w.pop) L1.push('  ctx.popup(' + q(w.pop) + ', "#ffd24a");');
+    L1.push('  ctx.sound(' + q(w.snd) + '); ctx.shake(0.3);');
+    return 'mod.info({name:' + q(w.name || 'Meine Waffe') + '});\nmod.weapon({ id:' + q(id) + ', name:' + q(w.name || 'Meine Waffe') + ', icon:' + q(w.icon || '✨') + ', cooldown:' + w.cd + ', info:' + q(L('Selbstgebaute Waffe', 'Self-made weapon')) + ',\n  onFire(ctx) {\n' + L1.join('\n') + '\n  }\n});';
+  }
+  const ACTS = { jump: ['Hochspringen', 'Jump', k => 'ctx.impulse("pelvis",[0,' + k + ',0]);'], fwd: ['Nach vorn stoßen', 'Shove forward', k => 'ctx.push([0,2,' + k + ']);'], back: ['Nach hinten stoßen', 'Shove backward', k => 'ctx.push([0,2,-' + k + ']);'], left: ['Nach links', 'To the left', k => 'ctx.push([-' + k + ',2,0]);'], right: ['Nach rechts', 'To the right', k => 'ctx.push([' + k + ',2,0]);'], spin: ['Drehen / Schleudern', 'Spin', k => 'ctx.impulse("chest",[' + k + ',2,0]); ctx.impulse("pelvis",[-' + k + ',2,0]);'], shake: ['Zittern', 'Shake', k => 'ctx.impulse("head",[' + (k / 2) + ',1,' + (k / 2) + ']);'], arms: ['Arme hochreißen', 'Arms up', k => 'ctx.impulse("handL",[0,' + k + ',0]); ctx.impulse("handR",[0,' + k + ',0]);'], scare: ['Erschrecken', 'Scare', k => 'ctx.scare(' + Math.min(1, k / 10) + ');'], launch: ['Wegschleudern', 'Launch', k => 'ctx.launch();'], heal: ['Heilen', 'Heal', k => 'ctx.heal();'], pop: ['Text zeigen', 'Show text', k => 'ctx.popup("!","#ffd24a");'], snd: ['Ton', 'Sound', k => 'ctx.sound("blip");'] };
+  function codeAnim() {
+    const a = AB, id = (a.name || 'anim').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'anim';
+    const rows = a.steps.map(s => '    ctx.after(' + (+s.t || 0) + ', () => { ' + (ACTS[s.a] || ACTS.jump)[2](+s.k || 5) + ' });');
+    return 'mod.info({name:' + q(a.name || 'Meine Animation') + '});\nmod.anim({ id:' + q(id) + ', name:' + q(a.name || 'Meine Animation') + ', icon:' + q(a.icon || '🎬') + ', info:' + q(L('Selbstgebaute Animation', 'Self-made animation')) + ',\n  run(ctx) {\n' + rows.join('\n') + '\n  }\n});';
+  }
+
+  /* ---------- Panel ---------- */
+  const css = `#modp{position:fixed;inset:0;z-index:2600;background:rgba(8,10,14,.97);color:#e8eef6;font:14px/1.45 system-ui,sans-serif;display:none;flex-direction:column}
+#modp.on{display:flex}#modp *{box-sizing:border-box}
+#modp .mh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #2a3340}#modp .mh b{font-size:17px;flex:1}
+#modp button{background:#26303d;color:#e8eef6;border:1px solid #3a4658;border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer}#modp button:hover{background:#31405a}
+#modp button.pri{background:#2f7d4b;border-color:#3fa066}#modp button.dan{background:#7d2f2f;border-color:#a04040}#modp button.on{background:#3b5f9a;border-color:#5f8fd0}
+#modp .tabs{display:flex;gap:6px;padding:8px 14px;flex-wrap:wrap;border-bottom:1px solid #222b36}
+#modp .body{flex:1;overflow:auto;padding:14px;max-width:880px;width:100%;margin:0 auto}
+#modp textarea,#modp input[type=text],#modp input[type=number],#modp select{width:100%;background:#12171e;color:#e8eef6;border:1px solid #34404f;border-radius:8px;padding:8px;font:inherit}
+#modp textarea.code{font:12px/1.4 ui-monospace,monospace;min-height:170px}
+#modp .card{background:#161c25;border:1px solid #2a3340;border-radius:10px;padding:10px 12px;margin:0 0 10px}
+#modp .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}#modp .row>*{flex:0 0 auto}#modp .row .grow{flex:1 1 160px}
+#modp small,#modp .mut{color:#93a1b4}#modp .ok{color:#7ee09a}#modp .bad{color:#ff8a8a}#modp h3{margin:4px 0 8px;font-size:15px}
+#modp canvas{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;max-width:560px;aspect-ratio:1;background:#111;border-radius:8px;touch-action:none;display:block!important;z-index:auto!important;opacity:1!important;filter:none!important;pointer-events:auto!important}
+#modp button:not(.sw){flex:0 0 auto!important;width:auto!important;min-width:0!important;height:auto!important;position:static!important;text-transform:none!important;letter-spacing:normal!important}
+#modp button::before,#modp button::after{display:none!important}
+#modp .row{justify-content:flex-start!important}
+#modp .sw{width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;border-radius:5px;border:2px solid #0006;padding:0}#modp .sw.on{border-color:#fff}
+#modp pre{white-space:pre-wrap;word-break:break-word;background:#0d1117;border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace;max-height:220px;overflow:auto}
+#m-mods .ic{font-size:20px;line-height:1}`;
+  function mount() {
+    if (panel) return; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    panel = document.createElement('div'); panel.id = 'modp'; document.body.appendChild(panel);
+    panel.addEventListener('click', onClick); panel.addEventListener('input', onInput); panel.addEventListener('change', onInput);
+    M.onChange(() => { if (open_) render(); });
+  }
+  function openP(t) { mount(); if (t) tab = t; open_ = true; panel.classList.add('on'); render(); try { const g = gm(); if (g && g.sfx) g.sfx.unlock(); } catch (e) { } }
+  function closeP() { open_ = false; if (panel) panel.classList.remove('on'); M.clearDraft(); }
+  const TABS = [['mine', '📦', 'Meine Mods', 'My mods'], ['new', '✨', 'Neue Mod (KI)', 'New mod (AI)'], ['build', '🛠️', 'Builder', 'Builder'], ['comm', '🌍', 'Community', 'Community']];
+  const kindTxt = (ks) => ks.map(k => ({ map: L('Karte', 'Map'), weapon: L('Waffe', 'Weapon'), anim: L('Animation', 'Animation') }[k])).join(' · ') || '–';
+  function render() {
+    if (!panel) return; const keepY = panel.querySelector('.body') ? panel.querySelector('.body').scrollTop : 0;
+    let body = '';
+    if (tab === 'mine') body = rMine(); else if (tab === 'new') body = rNew(); else if (tab === 'build') body = rBuild(); else body = rComm();
+    panel.innerHTML = '<div class="mh"><b>🧩 ' + h(L('Mod-Zentrale', 'Mod centre')) + '</b><button data-a="close">✕ ' + h(L('Schließen', 'Close')) + '</button></div><div class="tabs">' + TABS.map(t => '<button data-a="tab" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + '</button>').join('') + '</div><div class="body">' + (msg ? '<div class="card">' + msg + '</div>' : '') + body + '</div>';
+    const b = panel.querySelector('.body'); if (b) b.scrollTop = keepY;
+    if (tab === 'build' && sub === 'map') { cv = panel.querySelector('#bmc'); drawMap(); bindMap(); }
+  }
+  const resHtml = (R) => {
+    if (!R) return '';
+    if (R.err) return '<div class="bad">❌ ' + h(L('Fehler im Code: ', 'Error in the code: ')) + h(R.err) + '</div><small>' + h(L('Kopiere diese Fehlermeldung zurück an die KI, sie repariert den Code.', 'Copy this error back to the AI so it can fix the code.')) + '</small>';
+    const o = ['<div class="ok">✅ ' + h(L('Der Code läuft ohne Fehler.', 'The code runs without errors.')) + '</div>'];
+    for (const m of R.maps) o.push('<div>🗺️ ' + h(L('Karte', 'Map')) + ' „' + h(m.name) + '“ – ' + m.items.length + ' ' + h(L('Objekte', 'objects')) + '</div>');
+    for (const w of R.weapons) o.push('<div>' + h(w.icon) + ' ' + h(L('Waffe', 'Weapon')) + ' „' + h(w.name) + '“</div>');
+    for (const a of R.anims) o.push('<div>' + h(a.icon) + ' ' + h(L('Animation', 'Animation')) + ' „' + h(a.name) + '“</div>');
+    if (!R.maps.length && !R.weapons.length && !R.anims.length) o.push('<div class="bad">' + h(L('Der Code enthält weder Karte, Waffe noch Animation.', 'The code contains no map, weapon or animation.')) + '</div>');
+    if (R.logs && R.logs.length) o.push('<small>' + h(R.logs.join(' | ')) + '</small>');
+    return o.join('');
+  };
+  const mapBtns = (R, dr) => (R && !R.err ? R.maps.map((m, i) => '<button class="pri" data-a="play" data-mid="' + (dr ? 'draft' : R.mid) + '" data-i="' + i + '">▶ ' + h(m.name) + '</button>').join('') : '');
+  function rMine() {
+    if (!M.ST.list.length) return '<div class="card"><h3>' + h(L('Noch keine Mods', 'No mods yet')) + '</h3>' + h(L('Hol dir welche aus der Community, baue sie im Builder oder lass eine KI eine schreiben („Neue Mod“).', 'Get some from the community, build them in the builder, or let an AI write one ("New mod").')) + '</div>';
+    return M.ST.list.map(m => {
+      const R0 = M.MF[m.id], ks = M.kindsOf(R0), bad = M.isBad(m.id);
+      return '<div class="card"><div class="row"><b class="grow">' + h(m.name) + '</b><small>' + h(kindTxt(ks)) + (m.by ? ' · ' + h(m.by) : '') + '</small></div>' +
+        (R0 && R0.err ? '<div class="bad">❌ ' + h(R0.err) + '</div>' : '') + (bad ? '<div class="bad">' + h(L('Wurde wegen Hängens gestoppt – aus- und wieder einschalten.', 'Stopped for hanging - switch off and on again.')) + '</div>' : '') +
+        '<div class="row"><button data-a="tog" data-id="' + m.id + '" class="' + (m.on ? 'pri' : '') + '">' + h(m.on ? L('Ein', 'On') : L('Aus', 'Off')) + '</button>' + (m.on ? mapBtns(R0, false) : '') +
+        '<button data-a="edit" data-id="' + m.id + '">' + h(L('Code', 'Code')) + '</button>' +
+        (m.src === 'mine' ? '<button data-a="pub" data-id="' + m.id + '">' + h(m.cid ? L('Aktualisieren', 'Update') : L('Veröffentlichen', 'Publish')) + '</button>' : '') + (m.cid && m.src === 'mine' ? '<button data-a="unpub" data-id="' + m.id + '">' + h(L('Zurückziehen', 'Withdraw')) + '</button>' : '') +
+        '<button class="dan" data-a="del" data-id="' + m.id + '">' + h(L('Löschen', 'Delete')) + '</button></div>' + (m.on && R0 && !R0.err && (R0.weapons.length || R0.anims.length) ? '<small>' + h(L('Waffen und Animationen findest du in der Werkzeug-Leiste (Sandbox-Auswahl).', 'Weapons and animations are in the tool bar picker.')) + '</small>' : '') + '</div>';
+    }).join('');
+  }
+  function rNew() {
+    const kinds = [['map', L('Karte', 'Map')], ['weapon', L('Waffe', 'Weapon')], ['anim', L('Animation', 'Animation')], ['all', L('Alles/egal', 'Anything')]];
+    return '<div class="card"><h3>1 · ' + h(L('Deine Idee', 'Your idea')) + '</h3><textarea id="u-idea" rows="3" placeholder="' + h(L('z. B. Eine Karte mit einem Vulkan und Brücken … oder eine Waffe, die Gegner einfriert …', 'e.g. a map with a volcano and bridges … or a weapon that freezes enemies …')) + '">' + h(U.idea) + '</textarea>' +
+      '<div class="row">' + kinds.map(k => '<button data-a="kind" data-k="' + k[0] + '" class="' + (U.kind === k[0] ? 'on' : '') + '">' + h(k[1]) + '</button>').join('') + '</div>' +
+      '<div class="row"><button class="pri" data-a="prompt">📋 ' + h(L('Prompt kopieren', 'Copy prompt')) + '</button></div>' +
+      (U.prompt ? '<small>' + h(L('Falls das Kopieren nicht klappt, kannst du den Text hier markieren und kopieren:', 'If copying fails, select and copy the text here:')) + '</small><textarea id="u-prompt" class="code" readonly>' + h(U.prompt) + '</textarea>' : '') +
+      '<p class="mut">' + h(L('Schick den Prompt an Claude oder eine andere KI. Sie schickt dir JavaScript zurück – das fügst du bei Schritt 2 ein.', 'Send the prompt to Claude or another AI. It sends you JavaScript back – paste that into step 2.')) + '</p></div>' +
+      '<div class="card"><h3>2 · ' + h(L('JavaScript einfügen', 'Paste the JavaScript')) + '</h3><input type="text" id="u-name" placeholder="' + h(L('Name der Mod', 'Name of the mod')) + '" value="' + h(U.name) + '" maxlength="40"><div style="height:6px"></div><textarea id="u-code" class="code" placeholder="mod.map({...})">' + h(U.code) + '</textarea>' +
+      '<div class="row"><button class="pri" data-a="test">🧪 ' + h(L('Testen', 'Test')) + '</button><button data-a="save" ' + (U.res && !U.res.err ? '' : 'disabled') + '>💾 ' + h(L('Speichern', 'Save')) + '</button><button data-a="savepub" ' + (U.res && !U.res.err ? '' : 'disabled') + '>🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div>' +
+      (U.res ? '<div class="card" style="background:#10151c">' + resHtml(U.res) + '<div class="row">' + mapBtns(U.res, true) + '</div>' + (!U.res.err && (U.res.weapons.length || U.res.anims.length) ? '<small>' + h(L('Zum Ausprobieren: Waffen/Animationen sind jetzt in der Werkzeug-Leiste (Sandbox-Auswahl) verfügbar.', 'To try: weapons/animations are now in the tool bar picker.')) + '</small>' : '') + '</div>' : '') + '</div>';
+  }
+  function rBuild() {
+    const st = ['map', 'weapon', 'anim'], lbl = { map: L('Karte', 'Map'), weapon: L('Waffe', 'Weapon'), anim: L('Animation', 'Animation') };
+    let b = '<div class="row">' + st.map(s => '<button data-a="sub" data-s="' + s + '" class="' + (sub === s ? 'on' : '') + '">' + h(lbl[s]) + '</button>').join('') + '</div>';
+    if (sub === 'map') {
+      const T = [['block', '🧱', 'Block', 'Block'], ['wall', '▬', 'Mauer', 'Wall'], ['stairs', '🪜', 'Treppe', 'Stairs'], ['tree', '🌳', 'Baum', 'Tree'], ['grass', '🌿', 'Gras', 'Grass'], ['flower', '🌸', 'Blume', 'Flower'], ['water', '💧', 'Wasser', 'Water'], ['spawn', '📍', 'Start', 'Start'], ['erase', '🧽', 'Radierer', 'Eraser']];
+      b += '<div class="card"><h3>' + h(L('Karten-Bauer', 'Map builder')) + '</h3><small>' + h(L('Ziehe mit dem Finger/der Maus Rechtecke (Block, Mauer, Gras, Wasser) oder tippe (Baum, Blume, Treppe, Start). Raster: 1 Feld = 1 Meter.', 'Drag rectangles (block, wall, grass, water) or tap (tree, flower, stairs, start). Grid: 1 cell = 1 metre.')) + '</small>' +
+        '<div class="row">' + T.map(t => '<button data-a="tool" data-t="' + t[0] + '" class="' + (BM.tool === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + '</button>').join('') + '</div>' +
+        '<div class="row">' + MATN.map(m => '<button class="sw ' + (BM.mat === m ? 'on' : '') + '" data-a="mat" data-m="' + m + '" title="' + m + '" style="background:' + COL[m] + '"></button>').join('') + '</div>' +
+        '<div class="row"><label>' + h(L('Höhe', 'Height')) + ' <input type="number" id="b-h" min="0.5" max="40" step="0.5" value="' + BM.h + '" style="width:80px"></label><label>' + h(L('Stufen', 'Steps')) + ' <input type="number" id="b-st" min="1" max="40" value="' + BM.steps + '" style="width:80px"></label><label>' + h(L('Treppe steigt nach', 'Stairs climb to')) + ' <select id="b-dir" style="width:110px">' + [['n', '↑ N'], ['s', '↓ S'], ['e', '→ O/E'], ['w', '← W']].map(d => '<option value="' + d[0] + '"' + (BM.dir === d[0] ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select></label></div>' +
+        '<canvas id="bmc" width="480" height="480"></canvas>' +
+        '<div class="row"><input class="grow" type="text" id="b-name" placeholder="' + h(L('Name der Karte', 'Map name')) + '" value="' + h(BM.name) + '" maxlength="40"><button data-a="bundo">↩ ' + h(L('Rückgängig', 'Undo')) + '</button><button class="dan" data-a="bclear">' + h(L('Leeren', 'Clear')) + '</button></div>' +
+        '<div class="row"><button class="pri" data-a="bplay">▶ ' + h(L('Probespielen', 'Test play')) + '</button><button data-a="bsave">💾 ' + h(L('Als Mod speichern', 'Save as mod')) + '</button><button data-a="bsavepub">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div><small>' + BM.items.length + ' ' + h(L('Objekte', 'objects')) + '</small></div>';
+    } else if (sub === 'weapon') {
+      b += '<div class="card"><h3>' + h(L('Waffen-Bauer', 'Weapon builder')) + '</h3>' +
+        '<div class="row"><input class="grow" type="text" id="w-name" placeholder="' + h(L('Name', 'Name')) + '" value="' + h(WB.name) + '" maxlength="24"><input type="text" id="w-icon" value="' + h(WB.icon) + '" maxlength="4" style="width:70px;text-align:center"></div>' +
+        wf('w-cd', L('Abklingzeit (s)', 'Cooldown (s)'), WB.cd, 0.1, 5, 0.1) + wf('w-push', L('Wucht (Stoß)', 'Force (shove)'), WB.push, 0, 40, 1) +
+        '<div class="row"><label>' + h(L('Richtung', 'Direction')) + ' <select id="w-dirm" style="width:150px"><option value="aim"' + (WB.dirm === 'aim' ? ' selected' : '') + '>' + h(L('Blickrichtung', 'Aim direction')) + '</option><option value="up"' + (WB.dirm === 'up' ? ' selected' : '') + '>' + h(L('Nach oben', 'Upwards')) + '</option></select></label></div>' +
+        wf('w-boom', L('Explosion (0 = keine)', 'Explosion (0 = none)'), WB.boom, 0, 3, 0.2) + wf('w-hurt', L('Schaden (0–1)', 'Damage (0-1)'), WB.hurt, 0, 1, 0.05) + wf('w-blood', L('Blut', 'Blood'), WB.blood, 0, 3, 0.5) + wf('w-scare', L('Schreck (0–1)', 'Fear (0-1)'), WB.scare, 0, 1, 0.1) +
+        '<div class="row"><label><input type="checkbox" id="w-kill"' + (WB.kill ? ' checked' : '') + '> ' + h(L('Tötet sofort', 'Kills instantly')) + '</label></div>' +
+        '<div class="row"><label>' + h(L('Ton', 'Sound')) + ' <select id="w-snd" style="width:130px">' + M.SOUNDS.map(s => '<option' + (WB.snd === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label><input class="grow" type="text" id="w-pop" placeholder="' + h(L('Text beim Treffer (optional)', 'Text on hit (optional)')) + '" value="' + h(WB.pop) + '" maxlength="24"></div>' +
+        '<div class="row"><button class="pri" data-a="wtest">🧪 ' + h(L('Testen (Werkzeug-Leiste)', 'Test (tool bar)')) + '</button><button data-a="wsave">💾 ' + h(L('Als Mod speichern', 'Save as mod')) + '</button><button data-a="wsavepub">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div><pre>' + h(codeWeapon()) + '</pre></div>';
+    } else {
+      b += '<div class="card"><h3>' + h(L('Animations-Bauer', 'Animation builder')) + '</h3><div class="row"><input class="grow" type="text" id="a-name" placeholder="' + h(L('Name', 'Name')) + '" value="' + h(AB.name) + '" maxlength="24"><input type="text" id="a-icon" value="' + h(AB.icon) + '" maxlength="4" style="width:70px;text-align:center"></div>' +
+        AB.steps.map((s, i) => '<div class="row"><label>' + h(L('nach', 'after')) + ' <input type="number" data-ai="' + i + '" data-f="t" min="0" max="30" step="0.1" value="' + s.t + '" style="width:80px"> s</label><select data-ai="' + i + '" data-f="a" style="width:190px">' + Object.keys(ACTS).map(k => '<option value="' + k + '"' + (s.a === k ? ' selected' : '') + '>' + h(L(ACTS[k][0], ACTS[k][1])) + '</option>').join('') + '</select><label>' + h(L('Stärke', 'Power')) + ' <input type="number" data-ai="' + i + '" data-f="k" min="1" max="30" value="' + s.k + '" style="width:70px"></label><button class="dan" data-a="adel" data-i="' + i + '">✕</button></div>').join('') +
+        '<div class="row"><button data-a="aadd">＋ ' + h(L('Schritt', 'Step')) + '</button></div>' +
+        '<div class="row"><button class="pri" data-a="atest">🧪 ' + h(L('Testen (Werkzeug-Leiste)', 'Test (tool bar)')) + '</button><button data-a="asave">💾 ' + h(L('Als Mod speichern', 'Save as mod')) + '</button><button data-a="asavepub">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div><pre>' + h(codeAnim()) + '</pre></div>';
+    }
+    return b;
+  }
+  const wf = (id, lbl, v, a, b2, s) => '<div class="row"><label>' + h(lbl) + ' <input type="number" id="' + id + '" min="' + a + '" max="' + b2 + '" step="' + s + '" value="' + v + '" style="width:90px"></label></div>';
+  function rComm() {
+    const A = R(), adm = A && (A.dev || A.mod);
+    let b = '<div class="row"><button class="pri" data-a="cref">🔄 ' + h(L('Liste laden', 'Load list')) + '</button><small>' + h(L('Mods anderer Spieler laufen isoliert in einer Sandbox. Ein Admin kann Mods entfernen.', 'Mods from other players run isolated in a sandbox. An admin can remove mods.')) + '</small></div>';
+    if (U.commMsg) b += '<div class="card">' + U.commMsg + '</div>';
+    if (A && A.dev) b += '<details class="card"><summary>🔧 ' + h(L('Admin: Firestore-Regel für Mods', 'Admin: Firestore rule for mods')) + '</summary><small>' + h(L('Einmalig in der Firebase-Konsole unter Firestore → Regeln einfügen, damit Veröffentlichen/Entfernen funktioniert:', 'Paste once in the Firebase console under Firestore → Rules so publishing/removing works:')) + '</small><pre>' + h(RULES) + '</pre></details>';
+    if (U.comm === null) return b + '<div class="card mut">' + h(L('Tippe auf „Liste laden“.', 'Tap "Load list".')) + '</div>';
+    if (!U.comm.length) return b + '<div class="card mut">' + h(L('Noch keine veröffentlichten Mods.', 'No published mods yet.')) + '</div>';
+    return b + U.comm.map((c, i) => {
+      const mine = A && A.uid && c.uid === A.uid, have = M.ST.list.find(m => m.cid === c.id);
+      return '<div class="card"><div class="row"><b class="grow">' + h(c.name) + '</b><small>' + h(kindTxt(c.kinds || [])) + ' · ' + h(c.by || '?') + '</small></div>' + (c.desc ? '<div class="mut">' + h(c.desc) + '</div>' : '') +
+        '<div class="row"><button class="pri" data-a="inst" data-i="' + i + '">' + h(have ? L('Aktivieren', 'Enable') : L('Installieren', 'Install')) + '</button>' + (adm || mine ? '<button class="dan" data-a="crem" data-i="' + i + '">🗑 ' + h(L('Entfernen', 'Remove')) + '</button>' : '') + '</div></div>';
+    }).join('');
+  }
+  const RULES = "match /modpub/{id} {\n  allow read: if true;\n  allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.code.size() < 120000;\n  allow update, delete: if request.auth != null && (resource.data.uid == request.auth.uid\n    || exists(/databases/$(database)/documents/admins/$(request.auth.uid))\n    || exists(/databases/$(database)/documents/mods/$(request.auth.uid)));\n}";
+
+  /* ---------- Karten-Canvas ---------- */
+  let cv = null, drag = null; const N = 48, OFF = 24;
+  const bbox = (it) => {
+    if (it.t === 'box') return [Math.min(it.a[0], it.a[3]), Math.min(it.a[2], it.a[5]), Math.max(it.a[0], it.a[3]), Math.max(it.a[2], it.a[5])];
+    if (it.t === 'wall') { const a = it.a, t = (it.w || 0.5) / 2; return Math.abs(a[2] - a[0]) >= Math.abs(a[3] - a[1]) ? [Math.min(a[0], a[2]), a[1] - t, Math.max(a[0], a[2]), a[1] + t] : [a[0] - t, Math.min(a[1], a[3]), a[0] + t, Math.max(a[1], a[3])]; }
+    if (it.t === 'grass' || it.t === 'water') return [Math.min(it.a[0], it.a[2]), Math.min(it.a[1], it.a[3]), Math.max(it.a[0], it.a[2]), Math.max(it.a[1], it.a[3])];
+    if (it.t === 'stairs') { const l = it.n * 0.6, w = it.w; return it.d === 'e' ? [it.x, it.z, it.x + l, it.z + w] : it.d === 'w' ? [it.x - l, it.z, it.x, it.z + w] : it.d === 's' ? [it.x, it.z, it.x + w, it.z + l] : [it.x, it.z - l, it.x + w, it.z]; }
+    if (it.t === 'tree') return [it.x - 1.5, it.z - 1.5, it.x + 1.5, it.z + 1.5];
+    return [it.x - 0.5, it.z - 0.5, it.x + 0.5, it.z + 0.5];
+  };
+  function drawMap() {
+    if (!cv) return; const c = cv.getContext('2d'), s = cv.width / N; c.fillStyle = '#25461f'; c.fillRect(0, 0, cv.width, cv.height);
+    c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; for (let i = 0; i <= N; i++) { c.strokeStyle = i % 8 === 0 ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.06)'; c.beginPath(); c.moveTo(i * s, 0); c.lineTo(i * s, cv.height); c.moveTo(0, i * s); c.lineTo(cv.width, i * s); c.stroke(); }
+    const X = (v) => (v + OFF) * s;
+    for (const it of BM.items) {
+      const b = bbox(it);
+      if (it.t === 'tree') { c.fillStyle = COL[it.lf] || COL.leaf; c.beginPath(); c.arc(X(it.x), X(it.z), 1.5 * s, 0, 7); c.fill(); c.fillStyle = COL[it.tr] || COL.log; c.fillRect(X(it.x) - s * 0.4, X(it.z) - s * 0.4, s * 0.8, s * 0.8); continue; }
+      if (it.t === 'flower') { c.fillStyle = COL[it.m] || COL.pink; c.beginPath(); c.arc(X(it.x), X(it.z), s * 0.35, 0, 7); c.fill(); continue; }
+      c.fillStyle = it.t === 'grass' ? 'rgba(80,200,60,.45)' : it.t === 'water' ? 'rgba(40,90,220,.8)' : (COL[it.m] || '#888'); c.fillRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s);
+      if (it.t === 'stairs') { c.strokeStyle = 'rgba(0,0,0,.45)'; const h2 = it.d === 'e' || it.d === 'w'; for (let k = 1; k < it.n; k++) { c.beginPath(); if (h2) { const x = X(b[0]) + k * 0.6 * s; c.moveTo(x, X(b[1])); c.lineTo(x, X(b[3])); } else { const y = X(b[1]) + k * 0.6 * s; c.moveTo(X(b[0]), y); c.lineTo(X(b[2]), y); } c.stroke(); } }
+      if (it.t === 'box' && it.a[4] > 0) { c.fillStyle = 'rgba(0,0,0,' + Math.max(0, 0.35 - it.a[4] * 0.04) + ')'; c.fillRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); }
+    }
+    c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(X(BM.spawn.x), X(BM.spawn.z), s * 0.8, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = (s * 0.9) + 'px sans-serif'; c.textAlign = 'center'; c.fillText('S', X(BM.spawn.x), X(BM.spawn.z) + s * 0.32);
+    if (drag && drag.cur && (BM.tool === 'block' || BM.tool === 'wall' || BM.tool === 'grass' || BM.tool === 'water')) { const r = rect(drag); c.strokeStyle = '#fff'; c.setLineDash([4, 3]); c.strokeRect(X(r[0]), X(r[1]), (r[2] - r[0]) * s, (r[3] - r[1]) * s); c.setLineDash([]); }
+  }
+  const rect = (d) => [Math.min(d.s[0], d.cur[0]), Math.min(d.s[1], d.cur[1]), Math.max(d.s[0], d.cur[0]) + 1, Math.max(d.s[1], d.cur[1]) + 1].map((v, i) => v - OFF);
+  const cellOf = (e) => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(N - 1, Math.floor((e.clientX - r.left) / r.width * N))), Math.max(0, Math.min(N - 1, Math.floor((e.clientY - r.top) / r.height * N)))]; };
+  function bindMap() {
+    cv.onpointerdown = (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { } const c = cellOf(e); drag = { s: c, cur: c }; drawMap(); };
+    cv.onpointermove = (e) => { if (!drag) return; drag.cur = cellOf(e); drawMap(); };
+    cv.onpointerup = (e) => { if (!drag) return; drag.cur = cellOf(e); const d = drag; drag = null; commit(d); drawMap(); const sm = panel.querySelector('small:last-child'); };
+  }
+  function commit(d) {
+    const t = BM.tool, r = rect(d), cx = d.s[0] - OFF, cz = d.s[1] - OFF, m = BM.mat;
+    if (t === 'block') BM.items.push({ t: 'box', a: [r[0], 0, r[1], r[2], BM.h, r[3]], m, s: 1 });
+    else if (t === 'wall') { const horiz = (r[2] - r[0]) >= (r[3] - r[1]); const x0 = r[0], x1 = r[2], z0 = r[1], z1 = r[3]; BM.items.push({ t: 'wall', a: horiz ? [x0, (z0 + z1) / 2, x1, (z0 + z1) / 2] : [(x0 + x1) / 2, z0, (x0 + x1) / 2, z1], h: BM.h, m, w: 0.5 }); }
+    else if (t === 'grass') BM.items.push({ t: 'grass', a: [r[0], r[1], r[2], r[3]], k: BM.dens });
+    else if (t === 'water') BM.items.push({ t: 'water', a: [r[0], r[1], r[2], r[3]] });
+    else if (t === 'tree') BM.items.push({ t: 'tree', x: cx + 0.5, z: cz + 0.5, h: Math.max(2, BM.h), tr: 'log', lf: 'leaf' });
+    else if (t === 'flower') BM.items.push({ t: 'flower', x: cx + 0.5, z: cz + 0.5, m: ['pink', 'gold', 'white', 'wool'].includes(m) ? m : 'pink' });
+    else if (t === 'stairs') BM.items.push({ t: 'stairs', x: cx, z: cz, d: BM.dir, n: BM.steps, w: 2, m, r: 0.3, y: 0 });
+    else if (t === 'spawn') BM.spawn = { x: cx + 0.5, z: cz + 0.5, yaw: 0 };
+    else if (t === 'erase') { const px = cx + 0.5, pz = cz + 0.5; for (let i = BM.items.length - 1; i >= 0; i--) { const b = bbox(BM.items[i]); if (px >= b[0] && px <= b[2] && pz >= b[1] && pz <= b[3]) { BM.items.splice(i, 1); break; } } }
+    const sm = panel.querySelectorAll('.card small'); if (sm.length) { const l = sm[sm.length - 1]; if (/\d+ /.test(l.textContent) && l.children.length === 0 && l.textContent.length < 30) l.textContent = BM.items.length + ' ' + L('Objekte', 'objects'); }
+  }
+
+  /* ---------- Eingaben und Klicks ---------- */
+  function onInput(e) {
+    const t = e.target, id = t.id;
+    if (id === 'u-idea') U.idea = t.value; else if (id === 'u-code') { U.code = t.value; U.res = null; } else if (id === 'u-name') U.name = t.value;
+    else if (id === 'b-name') BM.name = t.value; else if (id === 'b-h') BM.h = Math.max(0.5, Math.min(40, +t.value || 2)); else if (id === 'b-st') BM.steps = Math.max(1, Math.min(40, Math.round(+t.value) || 6)); else if (id === 'b-dir') BM.dir = t.value;
+    else if (id && id.indexOf('w-') === 0) { const k = id.slice(2); if (k === 'kill') WB.kill = t.checked ? 1 : 0; else if (['name', 'icon', 'pop', 'snd', 'dirm'].includes(k)) WB[k] = t.value; else WB[k] = +t.value || 0; if (e.type === 'change') render(); }
+    else if (id === 'a-name') AB.name = t.value; else if (id === 'a-icon') AB.icon = t.value;
+    else if (t.dataset && t.dataset.ai != null) { const s = AB.steps[+t.dataset.ai]; if (s) { s[t.dataset.f] = t.dataset.f === 'a' ? t.value : (+t.value || 0); if (e.type === 'change') render(); } }
+  }
+  const shortMsg = (s, ok) => { msg = '<span class="' + (ok ? 'ok' : 'bad') + '">' + s + '</span>'; render(); setTimeout(() => { if (msg && open_) { msg = ''; render(); } }, 6000); };
+  async function doPublish(m) {
+    const r = await M.publish(m);
+    if (r.ok) shortMsg('🌍 ' + h(L('Veröffentlicht! Andere Spieler sehen die Mod jetzt in der Community.', 'Published! Other players can now see the mod in the community.')), true);
+    else shortMsg('❌ ' + h(r.why === 'rules' ? L('Veröffentlichen nicht erlaubt: In Firebase fehlt noch die Regel für Mods (Admin: Tab Community → Regel kopieren).', 'Publishing not allowed: the Firebase rule for mods is missing (admin: Community tab → copy rule).') : r.why), false);
+  }
+  async function onClick(e) {
+    const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, d = b.dataset;
+    switch (a) {
+      case 'close': closeP(); break;
+      case 'tab': tab = d.t; msg = ''; if (tab !== 'new') M.clearDraft(); render(); if (tab === 'comm' && U.comm === null) onClick({ target: { closest: () => ({ dataset: { a: 'cref' } }) } }); break;
+      case 'sub': sub = d.s; render(); break;
+      case 'tog': { const m = M.ST.list.find(x => x.id === d.id); if (m) M.setOn(m.id, !m.on); render(); break; }
+      case 'del': if (confirm(L('Mod wirklich löschen?', 'Really delete this mod?'))) { M.del(d.id); render(); } break;
+      case 'edit': { const m = M.ST.list.find(x => x.id === d.id); if (m) { U.code = m.code; U.name = m.name; U.res = null; tab = 'new'; render(); } break; }
+      case 'play': { let map = null; if (d.mid === 'draft') map = (U.res && U.res.maps[+d.i]) || (M.MF.draft && M.MF.draft.maps[+d.i]); else map = M.MF[d.mid] && M.MF[d.mid].maps[+d.i]; if (map) { closeP(); setTimeout(() => M.playMap(map), 50); } break; }
+      case 'pub': { const m = M.ST.list.find(x => x.id === d.id); if (m) await doPublish(m); break; }
+      case 'unpub': { const m = M.ST.list.find(x => x.id === d.id); if (m) { const ok = await M.unpublish(m); shortMsg(ok ? h(L('Zurückgezogen.', 'Withdrawn.')) : '❌ ' + h(L('Fehlgeschlagen.', 'Failed.')), ok); } break; }
+      case 'kind': U.kind = d.k; render(); break;
+      case 'prompt': { U.prompt = buildPrompt(); let ok = false; try { await navigator.clipboard.writeText(U.prompt); ok = true; } catch (x) { } msg = ok ? '<span class="ok">📋 ' + h(L('Prompt kopiert! Schick ihn jetzt an Claude oder eine andere KI.', 'Prompt copied! Now send it to Claude or another AI.')) + '</span>' : '<span class="bad">' + h(L('Automatisches Kopieren ging nicht – kopiere den Text unten von Hand.', 'Automatic copy failed – copy the text below by hand.')) + '</span>'; render(); const ta = panel.querySelector('#u-prompt'); if (ta && !ok) { ta.focus(); ta.select(); } break; }
+      case 'test': { U.busy = true; const R0 = await M.test(U.code, U.name); U.res = R0; if (!U.name && R0.info && R0.info.name) U.name = R0.info.name; U.busy = false; render(); break; }
+      case 'save': case 'savepub': { if (!U.res || U.res.err) break; const m = M.addMod(U.code, U.name || (U.res.info && U.res.info.name) || 'Mod'); U.code = ''; U.name = ''; U.res = null; tab = 'mine'; render(); if (a === 'savepub' && m) { await new Promise(r => setTimeout(r, 400)); await doPublish(m); } break; }
+      case 'tool': BM.tool = d.t; render(); break;
+      case 'mat': BM.mat = d.m; render(); break;
+      case 'bundo': BM.items.pop(); render(); break;
+      case 'bclear': if (confirm(L('Alles löschen?', 'Clear everything?'))) { BM.items = []; render(); } break;
+      case 'bplay': { if (!BM.items.length) { shortMsg(h(L('Die Karte ist noch leer.', 'The map is still empty.')), false); break; } closeP(); setTimeout(() => M.playMap({ name: BM.name || L('Meine Karte', 'My map'), spawn: BM.spawn, items: BM.items }), 50); break; }
+      case 'bsave': case 'bsavepub': { if (!BM.items.length) { shortMsg(h(L('Die Karte ist noch leer.', 'The map is still empty.')), false); break; } const m = M.addMod(codeMap(), BM.name || L('Meine Karte', 'My map')); tab = 'mine'; render(); if (a === 'bsavepub' && m) { await new Promise(r => setTimeout(r, 400)); await doPublish(m); } else shortMsg('💾 ' + h(L('Gespeichert unter „Meine Mods“.', 'Saved under "My mods".')), true); break; }
+      case 'wtest': case 'atest': { const code = a === 'wtest' ? codeWeapon() : codeAnim(); const R0 = await M.test(code, ''); shortMsg(R0.err ? '❌ ' + h(R0.err) : '🧪 ' + h(L('Zum Ausprobieren in der Werkzeug-Leiste (Sandbox-Auswahl) auswählen. Geschlossen bleibt der Test nur bis zum Schließen dieses Fensters.', 'Pick it in the tool bar picker to try it. The test lasts until you close this window.')), !R0.err); break; }
+      case 'wsave': case 'wsavepub': case 'asave': case 'asavepub': { const w = a[0] === 'w', nm = (w ? WB.name : AB.name) || (w ? L('Meine Waffe', 'My weapon') : L('Meine Animation', 'My animation')); const m = M.addMod(w ? codeWeapon() : codeAnim(), nm); tab = 'mine'; render(); if (/pub$/.test(a) && m) { await new Promise(r => setTimeout(r, 400)); await doPublish(m); } else shortMsg('💾 ' + h(L('Gespeichert unter „Meine Mods“.', 'Saved under "My mods".')), true); break; }
+      case 'aadd': AB.steps.push({ t: (+AB.steps[AB.steps.length - 1].t || 0) + 0.5, a: 'jump', k: 8 }); render(); break;
+      case 'adel': if (AB.steps.length > 1) { AB.steps.splice(+d.i, 1); render(); } break;
+      case 'cref': { U.commMsg = h(L('Lade …', 'Loading …')); render(); U.comm = await M.community(); U.commMsg = ''; render(); break; }
+      case 'inst': { const c = U.comm && U.comm[+d.i]; if (c && confirm(L('Diese Mod stammt von einem anderen Spieler. Sie läuft isoliert in einer Sandbox. Installieren?', 'This mod is from another player. It runs isolated in a sandbox. Install?'))) { M.install(c); tab = 'mine'; render(); } break; }
+      case 'crem': { const c = U.comm && U.comm[+d.i]; if (c && confirm(L('Diese Mod aus der Community entfernen?', 'Remove this mod from the community?'))) { const ok = await M.removeCloud(c.id); U.commMsg = ok ? '✅ ' + h(L('Entfernt.', 'Removed.')) : '❌ ' + h(L('Nicht erlaubt (Firebase-Regel fehlt?).', 'Not allowed (Firebase rule missing?).')); if (ok) U.comm = await M.community(); render(); } break; }
+    }
+  }
+
+  /* ---------- Menü-Button ---------- */
+  const iv = setInterval(() => {
+    const ms = document.getElementById('m-set'); if (!ms) return; clearInterval(iv);
+    if (!document.getElementById('m-mods')) {
+      const mb = document.createElement('button'); mb.id = 'm-mods'; mb.innerHTML = '<span class="ic">🧩</span><span>' + L('Mods', 'Mods') + '</span>'; mb.title = L('Mod-Zentrale', 'Mod centre');
+      mb.addEventListener('click', () => openP()); (document.getElementById('m-shop') || ms).after(mb);
+    }
+  }, 500);
+  window.RLModsUI = { open: openP, close: closeP, buildPrompt };
+})();
 
 ;
 /* ---- 20_main.js ---- */
