@@ -5241,10 +5241,10 @@ vec3 shade(vec3 base, vec3 N, float rough, float metal, float ao){
   return gradeOut(col, ign(gl_FragCoord.xy+uTime*60.0));
 }`;
 
-const _CP0 = new Float32Array(16);
+const _CP0 = new Float32Array(16), _TN0 = new Float32Array(48);
 const GLSL_MESH_FS = `#version 300 es` + GLSL_COMMON + `
-uniform float uClipX, uGhost; uniform vec4 uCP[4];
-void main(){ if (uClipX*vO.x < 0.0) discard; for (int k = 0; k < 4; k++) { if (dot(uCP[k].xyz, uCP[k].xyz) > 0.5 && dot(uCP[k].xyz, vO) + uCP[k].w < 0.0) discard; } if (uGhost > 0.5 && (uGhost > 1.5 ? ((int(gl_FragCoord.x) & 3) != 0 || (int(gl_FragCoord.y) & 3) != 0) : (((int(gl_FragCoord.x) + int(gl_FragCoord.y)) & 1) == 0))) discard; vec3 N = normalize(vN); float ao = capAO(vW, N, uCapMask); float ro = vMat.x > 0.0 ? vMat.x : 0.5;
+uniform float uClipX, uGhost; uniform vec4 uCP[4]; uniform vec4 uTN[12];
+void main(){ if (uClipX*vO.x < 0.0) discard; for (int k = 0; k < 6; k++) { float tr = uTN[2*k].w; if (tr > 0.0) { vec3 ta = uTN[2*k].xyz, tab = uTN[2*k+1].xyz - ta; float tt = clamp(dot(vO - ta, tab) / max(dot(tab, tab), 1e-6), 0.0, 1.0); if (length(vO - (ta + tab*tt)) < tr) discard; } } for (int k = 0; k < 4; k++) { if (dot(uCP[k].xyz, uCP[k].xyz) > 0.5 && dot(uCP[k].xyz, vO) + uCP[k].w < 0.0) discard; } if (uGhost > 0.5 && (uGhost > 1.5 ? ((int(gl_FragCoord.x) & 3) != 0 || (int(gl_FragCoord.y) & 3) != 0) : (((int(gl_FragCoord.x) + int(gl_FragCoord.y)) & 1) == 0))) discard; vec3 N = normalize(vN); float ao = capAO(vW, N, uCapMask); float ro = vMat.x > 0.0 ? vMat.x : 0.5;
   /* object-space vinyl micro-variation + scuffs / dust that accumulate with ground contact (uDirt per part) */
   float dn = vnoise(vO.xy*38.0+vO.z*17.0)*0.6 + vnoise(vO.zy*71.0+vO.x*9.0)*0.4;
   vec3 base = vCol*uTint*(0.965+0.07*dn); float dirt = uDirt*smoothstep(0.38, 0.78, dn);
@@ -5413,7 +5413,7 @@ void main(){
     float rr = length(vW.xz); base = mix(base, vec3(0.45,0.34,0.20), smoothstep(0.35,0.0,abs(rr-8.0))*0.5 + smoothstep(0.25,0.0,abs(rr-8.4))*0.0);
     rough = 0.97; ao = 1.0;
   } else if (em==15){   // Block-Material: 16er-Pixeltextur, Palette je Variante (vMat.y)
-    int bv = int(vMat.y + 0.5); vec2 cell = floor(uv*8.0); float pn = h21(cell + float(bv)*7.31), pn2 = h21(cell*1.7 + float(bv)*3.1);
+    int bvf = int(vMat.y + 0.5); int bst = bvf / 32; int bv = bvf - bst*32; vec2 cell = floor(uv*8.0); float pn = h21(cell + float(bv)*7.31), pn2 = h21(cell*1.7 + float(bv)*3.1);
     vec3 pc = bv==0 ? vec3(0.30,0.62,0.18) : bv==1 ? vec3(0.45,0.30,0.18) : bv==2 ? vec3(0.50,0.50,0.52) : bv==3 ? vec3(0.66,0.50,0.28) : bv==4 ? vec3(0.38,0.27,0.14) : bv==5 ? vec3(0.17,0.50,0.14) : bv==6 ? vec3(0.84,0.78,0.52) : bv==7 ? vec3(0.16,0.34,0.80) : bv==8 ? vec3(0.62,0.26,0.20) : bv==9 ? vec3(0.62,0.82,0.92) : bv==10 ? vec3(0.94,0.96,0.98) : bv==11 ? vec3(0.90,0.90,0.88) : bv==12 ? vec3(0.13,0.13,0.15) : bv==13 ? vec3(0.95,0.35,0.62) : bv==14 ? vec3(0.20,0.82,0.90) : bv==15 ? vec3(0.93,0.88,0.74) : bv==16 ? vec3(0.14,0.62,0.58) : bv==17 ? vec3(0.17,0.17,0.19) : bv==18 ? vec3(0.96,0.78,0.20) : vec3(0.96);
     if (bv==0 && a.y<0.5) { pc = vW.y > floor(vW.y) + 0.74 ? vec3(0.30,0.62,0.18) : vec3(0.45,0.30,0.18); }
     base = pc*(0.80+0.34*pn)*(0.94+0.1*pn2);
@@ -5423,6 +5423,40 @@ void main(){
     if (bv==9) { base = mix(base, vec3(0.8,0.92,1.0), 0.25*step(0.9,pn)); }
     if (bv==17 && a.y>0.5) { base *= 1.0 + 0.9*step(0.995, fract(vW.x*0.25 + 0.5)) ; }
     rough = bv==7 ? 0.15 : bv==9 ? 0.2 : bv==18 ? 0.3 : 0.9; metal = bv==18 ? 0.8 : 0.0; if (bv==7) base *= 1.0 + 0.12*sin(uTime*1.5 + vW.x*3.0 + vW.z*2.0);
+    if (bst > 0) {
+      float n1 = fbm(uv*2.2 + float(bv)*5.1), n2 = fbm(uv*14.0 + float(bv)*2.3), n3 = fbm(uv*60.0 + float(bv));
+      float pl = fract((a.y>0.5 ? uv.x : uv.y)*5.0);
+      if (bst == 1) {   // Realistisch: weiche Naturtexturen
+        base = pc*(0.80+0.40*n1)*(0.90+0.20*n2); rough = 0.65; metal = 0.0;
+        if (bv==0) { base = pc*(0.72+0.5*n1)*(0.84+0.32*fbm(uv*55.0)); rough = 0.9; if (a.y<0.5) base = mix(vec3(0.40,0.28,0.17)*(0.8+0.4*n2), base, smoothstep(0.7, 0.8, fract(vW.y*1.0)+0.2)); }
+        if (bv==1) { base = pc*(0.7+0.5*n1)*(0.8+0.4*n3); rough = 0.95; }
+        if (bv==2 || bv==12 || bv==17) { float cr = abs(fbm(uv*5.5)-0.5); base *= 0.78 + 0.6*smoothstep(0.0, 0.05, cr); base *= 0.9+0.2*n3; rough = 0.72; }
+        if (bv==3 || bv==4) { float gr = fbm(vec2(a.y>0.5 ? uv.x*1.5 : uv.x*22.0, a.y>0.5 ? uv.y*22.0 : uv.y*1.5)); base = pc*(0.70+0.55*gr)*(0.92+0.1*n3); base *= 1.0 - 0.5*smoothstep(0.93, 1.0, pl); rough = 0.55; }
+        if (bv==8) { vec2 bq = vec2(uv.x*2.2 + step(0.5, fract(uv.y*2.2))*0.5, uv.y*4.4); base = pc*(0.72+0.5*h21(floor(bq)))*(0.9+0.2*n3); float mo = max(step(0.9, fract(bq.y)), step(0.94, fract(bq.x))); base = mix(base, vec3(0.74,0.71,0.66)*(0.9+0.15*n2), mo); rough = 0.85; }
+        if (bv==6) { base *= 0.94 + 0.08*sin(uv.x*9.0 + n1*7.0); rough = 0.95; }
+        if (bv==10 || bv==19 || bv==11) { base = pc*(0.93+0.07*n1); if (bv==10) base *= vec3(0.96,0.98,1.02); rough = 0.8; }
+        if (bv==7) { base = pc*(0.85+0.3*n1); base *= 1.0 + 0.12*sin(uTime*1.5 + vW.x*3.0 + vW.z*2.0); rough = 0.12; }
+        if (bv==9) { base = mix(pc, vec3(0.85,0.95,1.0), 0.3); rough = 0.12; }
+        if (bv==18) { base = pc*(0.8+0.4*n1); rough = 0.28; metal = 0.85; }
+        if (bv==5) { base = pc*(0.6+0.7*n1)*(0.85+0.3*n2); rough = 0.85; }
+      } else if (bst == 2) {   // Cartoon: kraeftige, flache Farben
+        float l = dot(pc, vec3(0.3,0.59,0.11)); vec3 sc = clamp(mix(vec3(l), pc, 1.5)*1.12, 0.0, 1.0);
+        base = sc*(0.96 + 0.07*step(0.5, n1)); rough = 0.55; metal = 0.0;
+        if (bv==8) { vec2 bq = vec2(uv.x*1.6 + step(0.5, fract(uv.y*1.6))*0.5, uv.y*3.2); float mo = max(step(0.93, fract(bq.y)), step(0.95, fract(bq.x))); base = mix(base, sc*0.55, mo); }
+        if (bv==3) base *= 1.0 - 0.3*smoothstep(0.95, 1.0, pl);
+        if (bv==7) { base *= 1.0 + 0.12*sin(uTime*1.5 + vW.x*3.0 + vW.z*2.0); rough = 0.2; }
+        if (bv==9) rough = 0.15;
+      } else if (bst == 3) {   // Neon / Sci-Fi: dunkle Platten mit Leuchtkanten
+        vec2 f = abs(fract(uv*0.8) - 0.5); float ln = smoothstep(0.455, 0.5, max(f.x, f.y));
+        vec3 gc = (bv & 1) == 0 ? vec3(0.1, 0.85, 1.0) : vec3(1.0, 0.2, 0.75);
+        base = pc*(0.7+0.5*n2) + gc*ln*1.5; rough = 0.25; metal = 0.6;
+        if (bv==7) { base = vec3(0.02,0.18,0.3) + vec3(0.1,0.5,0.8)*(0.5+0.5*sin(uTime*1.5 + vW.x*3.0)); rough = 0.1; }
+        if (bv==9) { base = vec3(0.1,0.3,0.4); rough = 0.08; }
+      } else {   // Knete / Pastell
+        base = mix(pc, vec3(1.0), 0.42)*(0.94 + 0.10*n1); rough = 0.93; metal = 0.0;
+        if (bv==7) { base = vec3(0.55,0.8,0.95)*(0.95+0.08*sin(uTime*1.2 + vW.x*2.0)); rough = 0.3; }
+      }
+    }
   } else if (em==12){   // Laub / Gras: Vertexfarben
     base = vCol*(0.93+0.14*fbm(vW.xz*4.0+vW.y)); rough = 0.8;
   } else {               // wooden crate
@@ -5859,8 +5893,8 @@ class Renderer {
       gl.uniform3fv(this.U(p, 'uEyeC'), [0.05, 0.06, 0.08]); gl.uniform1i(this.U(p, 'uLook'), 1); gl.uniform3fv(this.U(p, 'uPoly'), [0, 0, 0]); gl.uniform1f(this.U(p, 'uClipX'), 0);
       for (const n of sc.npcs) { gl.uniformMatrix4fv(this.U(p, 'uBones'), false, n.bones); gl.uniform3fv(this.U(p, 'uSkin'), n.skin); gl.uniform3fv(this.U(p, 'uShirt'), n.shirt); gl.uniform3fv(this.U(p, 'uPants'), n.pants); gl.uniform3fv(this.U(p, 'uHairC'), n.hair); this.drawSkinned(n.layers || sc.npcLayers); } }
     if (sc.dummyDraws.length || sc.ballDraws.length) { const p = this.prog.mesh; gl.useProgram(p); this.setFrame(p);
-      for (const d of sc.dummyDraws) { gl.uniform1f(this.U(p, 'uGhost'), (this.ghost && d.gh) ? 1 : 0); this.setDraw(p, d.tint || _W3, 1.0, d.mask, d.dirt); gl.uniform1f(this.U(p, 'uBS'), d.stain || 0); gl.uniform1f(this.U(p, 'uClipX'), d.clip || 0); gl.uniform4fv(this.U(p, 'uCP'), d.cp || _CP0); this.drawMesh(p, d.mesh, d.model); }
-      gl.uniform1f(this.U(p, 'uBS'), 0); gl.uniform1f(this.U(p, 'uClipX'), 0); gl.uniform4fv(this.U(p, 'uCP'), _CP0); gl.uniform1f(this.U(p, 'uGhost'), 0);
+      for (const d of sc.dummyDraws) { gl.uniform1f(this.U(p, 'uGhost'), (this.ghost && d.gh) ? 1 : 0); this.setDraw(p, d.tint || _W3, 1.0, d.mask, d.dirt); gl.uniform1f(this.U(p, 'uBS'), d.stain || 0); gl.uniform1f(this.U(p, 'uClipX'), d.clip || 0); gl.uniform4fv(this.U(p, 'uCP'), d.cp || _CP0); gl.uniform4fv(this.U(p, 'uTN'), d.tn || _TN0); this.drawMesh(p, d.mesh, d.model); }
+      gl.uniform1f(this.U(p, 'uBS'), 0); gl.uniform1f(this.U(p, 'uClipX'), 0); gl.uniform4fv(this.U(p, 'uCP'), _CP0); gl.uniform4fv(this.U(p, 'uTN'), _TN0); gl.uniform1f(this.U(p, 'uGhost'), 0);
       for (const d of sc.ballDraws) { this.setDraw(p, d.tint, 1.0, -1); this.drawMesh(p, d.mesh, d.model); } }
     { const p = this.prog.env; gl.useProgram(p); this.setFrame(p); this.setDraw(p, _W3, 0.6, -1);
       gl.uniform4fv(this.U(p, 'uBoxA'), this.boxA); gl.uniform1fv(this.U(p, 'uBoxH'), this.boxH); gl.uniform1i(this.U(p, 'uNBox'), this.nBox);
@@ -6852,7 +6886,7 @@ class Game {
       M4.trs(m, c, [0, 0, 0, 1], (max[0] - min[0]) / 2, (max[1] - min[1]) / 2, (max[2] - min[2]) / 2);
       this.envDraws.push({ model: m, mat, v, floor });
     };
-    addBox([-90, -0.5, -90], [90, 0, 90], this.env.groundMat, 0, true);
+    addBox([-90, -0.5, -90], [90, 0, 90], this.env.groundMat, this.env.groundV || 0, true);
     for (const b of this.env.boxes) addBox(b.min, b.max, b.mat, b.v, false);
     for (const b of this.env.deco) addBox(b.min, b.max, b.mat, b.v, false);
     this.gfx.setEnv(cubeMesh(), this.envDraws); this.gfx.setFoliage(this.env.foliage || null);   // wird bei jedem Kartenwechsel neu gebacken
@@ -7067,7 +7101,7 @@ class Game {
         qrot(cv, Qn, this.boneCom[i]); _gt[0] = P[0] - cv[0]; _gt[1] = P[1] - cv[1]; _gt[2] = P[2] - cv[2]; M4.trs(this.boneV[i], _gt, Qn, 1, 1, 1);
         this.bDirt[i] = b.dirt || 0; this.bFlash[i] = f; this.bMask[i] = this.capMask[i]; this.bStain[i] = bon ? stn[i] * STN_K[i] : 0;
       } else {
-        const it = { gh: 1, mesh: (this.set.mannequin ? this.dmeshM : this.dmesh)[b.name], model: m, tint, mask: this.capMask[i], dirt: b.dirt || 0, stain: bon ? stn[i] * STN_K[i] : 0, clip: 0, cp: this.cutPlanes ? this.cutPlanes(b) : null };
+        const it = { gh: 1, mesh: (this.set.mannequin ? this.dmeshM : this.dmesh)[b.name], model: m, tint, mask: this.capMask[i], dirt: b.dirt || 0, stain: bon ? stn[i] * STN_K[i] : 0, clip: 0, cp: this.cutPlanes ? this.cutPlanes(b) : null, tn: this.tunnelU ? this.tunnelU(b) : null };
         if (this.halves && i < 5) { it.clip = 1; dd.push(it); dd.push(this.halfDraw(i, a, it)); } else dd.push(it);
       }
       // AO capsule (first collision capsule; feet use a centred sole capsule) in world space
@@ -17712,7 +17746,30 @@ body.se-halloween #mload .rag{filter:hue-rotate(-12deg) drop-shadow(0 0 18px rgb
   const BLEED_DIV = 3600;          // ml Blutverlust (bei 'Normal'), die ungefaehr einem vollen Leben entsprechen
   const BP = Blood.prototype;
 
+  /* Punkt liegt in einem Quader (Bruecke, Kante, Wand)? Dann ans naechste Ende schieben - sonst "verschwindet" das Blut, wenn man haengt */
+  BP.escape = function (P) {
+    const B = this.boxes; if (!B) return;
+    for (let j = 0; j < B.length; j++) {
+      const b = B[j], mn = b.min, mx = b.max;
+      if (P[0] <= mn[0] || P[0] >= mx[0] || P[1] <= mn[1] || P[1] >= mx[1] || P[2] <= mn[2] || P[2] >= mx[2]) continue;
+      const dY = P[1] - mn[1];
+      if (dY < 0.35) { P[1] = mn[1] - 0.012; continue; }
+      const dx0 = P[0] - mn[0], dx1 = mx[0] - P[0], dz0 = P[2] - mn[2], dz1 = mx[2] - P[2], m = Math.min(dx0, dx1, dz0, dz1, mx[1] - P[1]);
+      if (m === dx0) P[0] = mn[0] - 0.012; else if (m === dx1) P[0] = mx[0] + 0.012; else if (m === dz0) P[2] = mn[2] - 0.012; else if (m === dz1) P[2] = mx[2] + 0.012; else P[1] = mx[1] + 0.012;
+    }
+  };
+  /* Spritzer an Waenden ("dots") haengen nur, solange noch eine Flaeche dahinter ist - sonst tropfen sie ab */
+  BP.checkDots = function (dt) {
+    this._dotT = (this._dotT || 0) - dt; if (this._dotT > 0 || !this.dots.length) return; this._dotT = 0.35;
+    const B = this.boxes || [], M = 0.07;
+    for (let i = this.dots.length - 1; i >= 0; i--) {
+      const d = this.dots[i]; if (d.y < 0.05) continue; let ok = false;
+      for (let j = 0; j < B.length; j++) { const b = B[j]; if (d.x > b.min[0] - M && d.x < b.max[0] + M && d.y > b.min[1] - M && d.y < b.max[1] + M && d.z > b.min[2] - M && d.z < b.max[2] + M) { ok = true; break; } }
+      if (!ok) { this.dots.splice(i, 1); this.drop(d.x, d.y, d.z, 0, 0, 0, Math.min(0.08, d.R * 4)); }
+    }
+  };
   BP.bleed = function (dt, lv) {
+    this.checkDots(dt);
     const br = this.brain, hold = (br.mods && br.mods.wound > 0.3) ? 0.55 : 1, P = this._p, N = this._n, press = this.pressure;
     const rf = clamp((1 - this.lost / (BLOOD_TOTAL * lv.rate)) / 0.45, 0.03, 1);
     let tot = 0;
@@ -17724,7 +17781,7 @@ body.se-halloween #mload .rag{filter:hue-rotate(-12deg) drop-shadow(0 0 18px rgb
       tot += flow; if (flow > 0.3) this.active = this.t;
       const pf = w.art ? 1 + (0.08 + 0.92 * this.pulseG - 1) * clamp(press * 2, 0, 1) : 1 + 0.25 * (this.pulseG - 1) * press;
       this.lost += flow * dt;
-      b.l2w(P, w.l); b.d2w(N, w.ln);
+      b.l2w(P, w.l); b.d2w(N, w.ln); if (!(b.groundContacts > 0 && b.supportContacts <= 0)) this.escape(P);
       const rt = 0.045 + 0.085 * clamp(w.rate0 / 45, 0, 1); if (w.rad < rt) w.rad = Math.min(rt, w.rad + dt * 0.012);
       w.acc += flow * pf * dt * VIS;
       const gy = this.surfaceAt(P[0], P[2], P[1] + 0.2), h = P[1] - gy;
@@ -17783,7 +17840,7 @@ body.se-halloween #mload .rag{filter:hue-rotate(-12deg) drop-shadow(0 0 18px rgb
         m++; const v = this.drip[i], thread = v > 0.25;
         this.dripT[i] += thread ? 0.016 : clamp(0.4 / (0.25 + v), 0.05, 0.7) * (0.8 + 0.4 * Math.random());
         const b = L[i], vol = thread ? Math.min(v, 0.08) : Math.min(v, clamp(v * 0.5, 0.06, 0.6)); this.drip[i] -= vol;
-        this.dripPoint(b, P);
+        this.dripPoint(b, P); this.escape(P);
         const gy = this.surfaceAt(P[0], P[2], P[1] + 0.3), h = P[1] - gy;
         if (h < 0.06 || ((b.groundContacts > 0 || b.supportContacts > 0) && h < 0.25)) this.addVolume(P[0], P[2], gy, vol);
         else this.drop(P[0] + (Math.random() - 0.5) * 0.006, P[1], P[2] + (Math.random() - 0.5) * 0.006, b.v[0] * 0.8, Math.min(0, b.v[1]), b.v[2] * 0.8, vol);
@@ -18838,17 +18895,40 @@ body.inmenu #pocard.on.open{display:block}#pochip{display:none;position:fixed;to
         for (const w of bl.wounds) {
           if (!w.b || !w.b.l2w) continue; if (!w._t0) { w._t0 = now; w._h = hs(String(w.i) + w.l[0].toFixed(3) + w.l[1].toFixed(3) + w.l[2].toFixed(3)); }
           const age = now - w._t0, k = Math.min(1, w.rate0 / 50), rmax = 0.032 + 0.1 * k * (lvl >= 3 ? 1.15 : 0.8), r = rmax * (1 - Math.exp(-age / 5)) + 0.008;
-          w.b.l2w(P, w.l); w.b.d2w(N, w.ln); const n = nrm(N), o = 0.011, c = [P[0] + n[0] * o, P[1] + n[1] * o, P[2] + n[2] * o];
+          const bd0 = w.b, cs = bd0.caps || [];
+          /* naechste Kapsel (Gliedmasse) zur Wunde: Flecken liegen auf ihrer Oberflaeche und ragen nie ueber den Arm hinaus */
+          let best = null, bdist = 1e9;
+          for (const c of cs) { const ax = c.b[0] - c.a[0], ay = c.b[1] - c.a[1], az = c.b[2] - c.a[2], L2 = ax * ax + ay * ay + az * az || 1e-9; let t = ((w.l[0] - c.a[0]) * ax + (w.l[1] - c.a[1]) * ay + (w.l[2] - c.a[2]) * az) / L2; t = Math.max(0, Math.min(1, t)); const qx = c.a[0] + ax * t, qy = c.a[1] + ay * t, qz = c.a[2] + az * t, d = Math.hypot(w.l[0] - qx, w.l[1] - qy, w.l[2] - qz) - (c.r0 + (c.r1 - c.r0) * t); if (d < bdist) { bdist = d; best = c; } }
+          const surf = (lp, out) => {                    // lokaler Punkt -> Punkt auf der Kapsel-Oberflaeche (lokal) + Normale (lokal)
+            const c = best, ax = c.b[0] - c.a[0], ay = c.b[1] - c.a[1], az = c.b[2] - c.a[2], L2 = ax * ax + ay * ay + az * az || 1e-9; let t = ((lp[0] - c.a[0]) * ax + (lp[1] - c.a[1]) * ay + (lp[2] - c.a[2]) * az) / L2; t = Math.max(0, Math.min(1, t));
+            const qx = c.a[0] + ax * t, qy = c.a[1] + ay * t, qz = c.a[2] + az * t, R = (c.r0 + (c.r1 - c.r0) * t) * 0.985; let rx = lp[0] - qx, ry = lp[1] - qy, rz = lp[2] - qz; const rl = Math.hypot(rx, ry, rz);
+            if (rl < 1e-5) { rx = w.ln[0]; ry = w.ln[1]; rz = w.ln[2]; } else { rx /= rl; ry /= rl; rz /= rl; }
+            out[0] = qx + rx * (R + 0.004); out[1] = qy + ry * (R + 0.004); out[2] = qz + rz * (R + 0.004); out[3] = rx; out[4] = ry; out[5] = rz; out[6] = R; return out;
+          };
+          const sp0 = [0, 0, 0, 0, 0, 0, 0], W0 = [0, 0, 0], WN = [0, 0, 0];
+          const lp0 = best ? surf(w.l, sp0) : null; if (best) { w.b.l2w(P, [lp0[0], lp0[1], lp0[2]]); w.b.d2w(N, [lp0[3], lp0[4], lp0[5]]); } else { w.b.l2w(P, w.l); w.b.d2w(N, w.ln); }
+          const Rl = best ? lp0[6] : 0.2, n = nrm(N), c = [P[0], P[1], P[2]];
+          const rl2 = Math.min(r, Rl * 0.9);
           let t1 = nrm(crs(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), t2 = crs(n, t1);
+          if (best) { const ad = [0, 0, 0]; w.b.d2w(ad, [best.b[0] - best.a[0], best.b[1] - best.a[1], best.b[2] - best.a[2]]); const dp0 = ad[0] * n[0] + ad[1] * n[1] + ad[2] * n[2]; t1 = nrm([ad[0] - n[0] * dp0, ad[1] - n[1] * dp0, ad[2] - n[2] * dp0]); t2 = crs(n, t1); }   // t1 = Laengsachse der Gliedmasse
           const dry = Math.min(1, age / 140), tint = [1.15 - 0.55 * dry, 1 - 0.55 * dry, 1 - 0.55 * dry];
-          const add = (ox, oz, s, sy) => { const q = [c[0] + t1[0] * ox + t2[0] * oz, c[1] + t1[1] * ox + t2[1] * oz, c[2] + t1[2] * ox + t2[2] * oz]; bd.push({ mesh: D, model: bas(q, t1, n, t2, s, sy || s, s), tint, gh: 0, mask: 0 }); };
+          const add = (ox, oz, sa, sb) => { const q = [c[0] + t1[0] * ox + t2[0] * oz, c[1] + t1[1] * ox + t2[1] * oz, c[2] + t1[2] * ox + t2[2] * oz]; bd.push({ mesh: D, model: bas(q, t1, n, t2, sa, Math.min(sa, sb), sb), tint, gh: 0, mask: 0 }); };
           const a1 = w._h * 6.28, a2 = a1 + 2.4;
-          add(0, 0, r); add(Math.cos(a1) * r * 0.55, Math.sin(a1) * r * 0.55, r * 0.62); add(Math.cos(a2) * r * 0.6, Math.sin(a2) * r * 0.6, r * 0.5);
-          // Rinnsal nach unten (Schwerkraft entlang der Oberflaeche)
+          const wide = best ? Math.min(r, Rl * 0.82) : r;                  // quer zur Achse nie breiter als der Arm
+          add(0, 0, r, best ? wide : r); add(Math.cos(a1) * r * 0.55, Math.sin(a1) * wide * 0.55, r * 0.62, best ? wide * 0.62 : r * 0.62); add(Math.cos(a2) * r * 0.6, Math.sin(a2) * wide * 0.6, r * 0.5, best ? wide * 0.5 : r * 0.5);
+          // Rinnsal: folgt der Oberflaeche nach unten (Schwerkraft), bleibt auf der Kapsel
           const g1 = [0, -1, 0], dp = n[0] * g1[0] + n[1] * g1[1] + n[2] * g1[2], dd = [g1[0] - n[0] * dp, g1[1] - n[1] * dp, g1[2] - n[2] * dp], dl = Math.hypot(dd[0], dd[1], dd[2]);
-          if (dl > 0.35) {
-            const dn = [dd[0] / dl, dd[1] / dl, dd[2] / dl], tx = crs(dn, n), L = Math.min(0.42, age * 0.01 * (0.5 + k * 1.4)) * Math.min(1, dl * 1.4) + r * 0.4;
-            if (L > r * 0.7) { const q = [c[0] + dn[0] * L * 0.5, c[1] + dn[1] * L * 0.5, c[2] + dn[2] * L * 0.5]; bd.push({ mesh: D, model: bas(q, tx, n, dn, 0.0085 + 0.012 * k, 1, L * 0.5), tint, gh: 0, mask: 0 }); }
+          if (dl > 0.3) {
+            const L = Math.min(0.42, age * 0.01 * (0.5 + k * 1.4)) * Math.min(1, dl * 1.4) + r * 0.4;
+            if (best) {
+              const K = 6, st = L / K; let pw = [c[0], c[1], c[2]], nw = n, lw = [0, 0, 0], sl = [0, 0, 0, 0, 0, 0, 0];
+              for (let i = 0; i < K; i++) {
+                const dpp = nw[0] * g1[0] + nw[1] * g1[1] + nw[2] * g1[2], d2 = [g1[0] - nw[0] * dpp, g1[1] - nw[1] * dpp, g1[2] - nw[2] * dpp], l2 = Math.hypot(d2[0], d2[1], d2[2]); if (l2 < 0.25) break;
+                const dn = [d2[0] / l2, d2[1] / l2, d2[2] / l2], q2 = [pw[0] + dn[0] * st, pw[1] + dn[1] * st, pw[2] + dn[2] * st];
+                w.b.w2l(lw, q2); surf(lw, sl); w.b.l2w(W0, [sl[0], sl[1], sl[2]]); w.b.d2w(WN, [sl[3], sl[4], sl[5]]); const nn = nrm(WN), mid = [(pw[0] + W0[0]) / 2, (pw[1] + W0[1]) / 2, (pw[2] + W0[2]) / 2], tx = crs(dn, nn), dir2 = nrm([W0[0] - pw[0], W0[1] - pw[1], W0[2] - pw[2]]), tw = Math.min(0.0085 + 0.012 * k, sl[6] * 0.5);
+                bd.push({ mesh: D, model: bas(mid, tx, nn, dir2, tw, 1, st * 0.62), tint, gh: 0, mask: 0 }); pw = [W0[0], W0[1], W0[2]]; nw = nn;
+              }
+            } else { const dn = [dd[0] / dl, dd[1] / dl, dd[2] / dl], tx = crs(dn, n), q = [c[0] + dn[0] * L * 0.5, c[1] + dn[1] * L * 0.5, c[2] + dn[2] * L * 0.5]; if (L > r * 0.7) bd.push({ mesh: D, model: bas(q, tx, n, dn, 0.0085 + 0.012 * k, 1, L * 0.5), tint, gh: 0, mask: 0 }); }
           }
         }
       }
@@ -21582,7 +21662,11 @@ const APP_LOG = [
     ['Durchgeschnittener Körper (Crash-Test-Dummy): Die Schnittfläche zeigt das Innere – Rippen, Lunge, Herz, Leber, Wirbelsäule, Muskeln und Knochen im Querschnitt, als wäre er offen', 'Cut-through body (crash-test dummy): the cut face shows the inside – ribs, lungs, heart, liver, spine, muscle and bone in cross-section'],
     ['Herausgefallene Organe hängen an einem echten Seil (Gefäßstrang): schwingt, hängt durch, liegt am Boden. Mit Schneiden, Schuss oder geworfener Klinge durchtrennbar, bei heftigem Ruck reißt es ab. Stummel bluten', 'Dropped organs hang on a real rope (vessel cord): swings, sags, rests on the floor. Cut it with the slice tool, a shot or a thrown blade; a hard jerk tears it off. Stumps bleed'],
     ['Abgetrennte Organe fehlen im Röntgenbild im Körper (hängende bleiben sichtbar, weil sie noch dran sind)', 'Detached organs are gone from the X-ray view inside the body (hanging ones stay because they are still attached)'],
-    ['Schönere Wunden: gezackter Rand, dunkle Höhle, Fetzen; bei Durchschüssen bleiben manchmal Fäden am Ausschuss hängen', 'Better wounds: jagged rim, dark cavity, flaps; through-shots sometimes leave hanging threads at the exit']
+    ['Echte Löcher: Durchschüsse (und aufgerissene Wunden) gehen jetzt als Loch durch den Körper – man sieht hindurch, innen ist dunkelrotes Fleisch. Keine herausstehenden Fäden mehr', 'Real holes: through-shots (and torn-open wounds) now go through the body as an actual hole - you can see through, the inside is dark red flesh. No more sticking-out threads'],
+    ['Körperteile können nach dem Abtrennen noch an einem Fleischstrang hängen bleiben (baumeln, bluten, reißen bei starkem Ruck ab)', 'Severed parts can stay attached by a strand of flesh (they dangle, bleed, and tear off on a hard jerk)'],
+    ['Blut: Flecken an Armen und Beinen bleiben jetzt auf der Haut und laufen an der Gliedmaße entlang nach unten; Blut hängt nicht mehr in der Luft; beim Hängen (z. B. an einer Brücke) fließt es wieder nach unten', 'Blood: stains on arms and legs now stay on the skin and run down along the limb; blood no longer floats in the air; when hanging (e.g. from a bridge) it flows down again'],
+    ['Karten per KI: Stile wählbar (Realistisch, Cartoon, Neon, Knete, Blöcke) und echte runde Formen (Zylinder, Kugel, Kuppel, Kegel, Giebeldach) – nicht mehr nur Minecraft-Würfel. Auch im Karten-Bauer einstellbar', 'AI maps: choose a style (realistic, cartoon, neon, clay, blocks) and real round shapes (cylinder, sphere, dome, cone, gable roof) - no longer only Minecraft cubes. Also in the map builder'],
+    ['Mod-Menü: Start-Animation und fließende Animationen beim Wechseln, Karten und Knöpfen', 'Mod menu: intro animation and smooth animations when switching pages, cards and buttons']
   ] },
   { v: '2.14', date: '06.12.2026', title: ['Medical-Körper im Spiel, großer Karten-Bauer, Mod-Panel', 'Medical body in game, big map builder, mod panel'], items: [
     ['Röntgen & Anatomie: Der Dummy bekommt jetzt den Körper aus dem Medical-Modus (Skelett, Organe, Gesicht passen in den Kopf, Hände bleiben im Körper)', 'X-ray & anatomy: the dummy now uses the body from Medical mode (skeleton, organs, face fits the head, hands stay inside)'],
@@ -25828,7 +25912,7 @@ Object.assign(TRX[3], {
 /* ---- mods.js: Mod-System (Sandbox, Karten, Waffen, Animationen, Cloud) (v2.12) ---- */
 // (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
 'use strict';
-const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {};\n  function mkCtx(d) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 300) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(30, T + N(sec, 0, 30, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), ground: S(o.ground || 'grass', 12), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        { const c = {}; if (o.time != null) c.time = N(o.time, 0, 24, 14); if (o.fog != null) c.fog = N(o.fog, 0, 2.5, 1); if (o.clouds != null) c.clouds = N(o.clouds, 0, 1, 0.7); if (o.gravity != null) c.gravity = N(o.gravity, 0.2, 3, 1); if (Object.keys(c).length) M.cfg = c; }\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const P = (t, o) => { o.t = t; return push(o); };\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          house(x0, z0, x1, z1, h, wall, roof, door) { return push({ t: 'house', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(wall || 'plank', 12), r: S(roof || 'brick', 12), d: S(door || 's', 1) }); },\n          fence(x0, z0, x1, z1, mat) { return push({ t: 'fence', a: num([x0, z0, x1, z1]), m: S(mat || 'plank', 12) }); },\n          lamp(x, z, h) { return push({ t: 'lamp', x: +x, z: +z, h: +h || 3.4 }); },\n          path(x0, z0, x1, z1, mat) { return push({ t: 'path', a: num([x0, z0, x1, z1]), m: S(mat || 'sand', 12) }); },\n          rock(x, z, size) { return push({ t: 'rock', x: +x, z: +z, s: +size || 1 }); },\n          bush(x, z) { return push({ t: 'bush', x: +x, z: +z }); },\n          bridge(x0, z0, x1, z1, height, mat) { return push({ t: 'bridge', a: num([x0, z0, x1, z1]), y: +height || 1.2, m: S(mat || 'plank', 12) }); },\n          tower(x, z, width, h, mat) { return push({ t: 'tower', x: +x, z: +z, w: +width || 4, h: +h || 8, m: S(mat || 'stone', 12) }); },\n          pillar(x, z, h, mat) { return push({ t: 'pillar', x: +x, z: +z, h: +h || 4, m: S(mat || 'stone', 12) }); },\n          pool(x0, z0, x1, z1, depth) { return P('pool', { a: num([x0, z0, x1, z1]), d: +depth || 1.4 }); },\n          crate(x, z, size, stack) { return P('crate', { x: +x, z: +z, s: +size || 1, n: +stack || 1 }); },\n          barrel(x, z) { return P('barrel', { x: +x, z: +z }); },\n          container(x, z, color, rot, len) { return P('container', { x: +x, z: +z, m: S(color || 'brick', 12), r: +rot ? 1 : 0, l: +len || 6 }); },\n          car(x, z, color, rot) { return P('car', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          bench(x, z, rot) { return P('bench', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          table(x, z, rot) { return P('table', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          bed(x, z, rot) { return P('bed', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sofa(x, z, color, rot) { return P('sofa', { x: +x, z: +z, m: S(color || 'teal', 12), r: +rot ? 1 : 0 }); },\n          shelf(x, z, rot) { return P('shelf', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sign(x, z, height, rot) { return P('sign', { x: +x, z: +z, h: +height || 2.6, r: +rot ? 1 : 0 }); },\n          campfire(x, z) { return P('campfire', { x: +x, z: +z }); },\n          tent(x, z, color, rot) { return P('tent', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          ramp(x, z, dir, length, width, height, mat) { return P('ramp', { x: +x, z: +z, d: S(dir || 'n', 1), l: +length || 6, w: +width || 3, h: +height || 1.5, m: S(mat || 'plank', 12) }); },\n          fountain(x, z) { return P('fountain', { x: +x, z: +z }); },\n          statue(x, z, height) { return P('statue', { x: +x, z: +z, h: +height || 2.2 }); },\n          well(x, z) { return P('well', { x: +x, z: +z }); },\n          haystack(x, z) { return P('haystack', { x: +x, z: +z }); },\n          trafficlight(x, z) { return P('trafficlight', { x: +x, z: +z }); },\n          palm(x, z, height) { return P('palm', { x: +x, z: +z, h: +height || 5 }); },\n          fir(x, z, height) { return P('fir', { x: +x, z: +z, h: +height || 6 }); },\n          cactus(x, z, height) { return P('cactus', { x: +x, z: +z, h: +height || 2.2 }); },\n          gate(x, z, width, height, rot, mat) { return P('gate', { x: +x, z: +z, w: +width || 6, h: +height || 4, r: +rot ? 1 : 0, m: S(mat || 'stone', 12) }); },\n          dock(x0, z0, x1, z1) { return P('dock', { a: num([x0, z0, x1, z1]) }); },\n          boat(x, z, rot) { return P('boat', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          building(x0, z0, x1, z1, height, color) { return P('building', { a: num([x0, z0, x1, z1]), h: +height || 12, m: S(color || 'cream', 12) }); },\n          hill(x0, z0, x1, z1, height, mat) { return P('hill', { a: num([x0, z0, x1, z1]), h: +height || 3, m: S(mat || 'grass', 12) }); },\n          snowman(x, z) { return P('snowman', { x: +x, z: +z }); },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '✨', 6), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) });\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '🎬', 6), info: S(o.info, 160) });\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [] };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
+const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {};\n  function mkCtx(d) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 300) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(30, T + N(sec, 0, 30, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(S(o.style, 10)) ? S(o.style, 10) : 'voxel', name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), ground: S(o.ground || 'grass', 12), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        { const c = {}; if (o.time != null) c.time = N(o.time, 0, 24, 14); if (o.fog != null) c.fog = N(o.fog, 0, 2.5, 1); if (o.clouds != null) c.clouds = N(o.clouds, 0, 1, 0.7); if (o.gravity != null) c.gravity = N(o.gravity, 0.2, 3, 1); if (Object.keys(c).length) M.cfg = c; }\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const P = (t, o) => { o.t = t; return push(o); };\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          house(x0, z0, x1, z1, h, wall, roof, door) { return push({ t: 'house', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(wall || 'plank', 12), r: S(roof || 'brick', 12), d: S(door || 's', 1) }); },\n          fence(x0, z0, x1, z1, mat) { return push({ t: 'fence', a: num([x0, z0, x1, z1]), m: S(mat || 'plank', 12) }); },\n          lamp(x, z, h) { return push({ t: 'lamp', x: +x, z: +z, h: +h || 3.4 }); },\n          path(x0, z0, x1, z1, mat) { return push({ t: 'path', a: num([x0, z0, x1, z1]), m: S(mat || 'sand', 12) }); },\n          rock(x, z, size) { return push({ t: 'rock', x: +x, z: +z, s: +size || 1 }); },\n          bush(x, z) { return push({ t: 'bush', x: +x, z: +z }); },\n          bridge(x0, z0, x1, z1, height, mat) { return push({ t: 'bridge', a: num([x0, z0, x1, z1]), y: +height || 1.2, m: S(mat || 'plank', 12) }); },\n          tower(x, z, width, h, mat) { return push({ t: 'tower', x: +x, z: +z, w: +width || 4, h: +h || 8, m: S(mat || 'stone', 12) }); },\n          pillar(x, z, h, mat) { return push({ t: 'pillar', x: +x, z: +z, h: +h || 4, m: S(mat || 'stone', 12) }); },\n          pool(x0, z0, x1, z1, depth) { return P('pool', { a: num([x0, z0, x1, z1]), d: +depth || 1.4 }); },\n          crate(x, z, size, stack) { return P('crate', { x: +x, z: +z, s: +size || 1, n: +stack || 1 }); },\n          barrel(x, z) { return P('barrel', { x: +x, z: +z }); },\n          container(x, z, color, rot, len) { return P('container', { x: +x, z: +z, m: S(color || 'brick', 12), r: +rot ? 1 : 0, l: +len || 6 }); },\n          car(x, z, color, rot) { return P('car', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          bench(x, z, rot) { return P('bench', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          table(x, z, rot) { return P('table', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          bed(x, z, rot) { return P('bed', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sofa(x, z, color, rot) { return P('sofa', { x: +x, z: +z, m: S(color || 'teal', 12), r: +rot ? 1 : 0 }); },\n          shelf(x, z, rot) { return P('shelf', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sign(x, z, height, rot) { return P('sign', { x: +x, z: +z, h: +height || 2.6, r: +rot ? 1 : 0 }); },\n          campfire(x, z) { return P('campfire', { x: +x, z: +z }); },\n          tent(x, z, color, rot) { return P('tent', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          ramp(x, z, dir, length, width, height, mat) { return P('ramp', { x: +x, z: +z, d: S(dir || 'n', 1), l: +length || 6, w: +width || 3, h: +height || 1.5, m: S(mat || 'plank', 12) }); },\n          fountain(x, z) { return P('fountain', { x: +x, z: +z }); },\n          statue(x, z, height) { return P('statue', { x: +x, z: +z, h: +height || 2.2 }); },\n          well(x, z) { return P('well', { x: +x, z: +z }); },\n          haystack(x, z) { return P('haystack', { x: +x, z: +z }); },\n          trafficlight(x, z) { return P('trafficlight', { x: +x, z: +z }); },\n          palm(x, z, height) { return P('palm', { x: +x, z: +z, h: +height || 5 }); },\n          fir(x, z, height) { return P('fir', { x: +x, z: +z, h: +height || 6 }); },\n          cactus(x, z, height) { return P('cactus', { x: +x, z: +z, h: +height || 2.2 }); },\n          gate(x, z, width, height, rot, mat) { return P('gate', { x: +x, z: +z, w: +width || 6, h: +height || 4, r: +rot ? 1 : 0, m: S(mat || 'stone', 12) }); },\n          dock(x0, z0, x1, z1) { return P('dock', { a: num([x0, z0, x1, z1]) }); },\n          boat(x, z, rot) { return P('boat', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          building(x0, z0, x1, z1, height, color) { return P('building', { a: num([x0, z0, x1, z1]), h: +height || 12, m: S(color || 'cream', 12) }); },\n          hill(x0, z0, x1, z1, height, mat) { return P('hill', { a: num([x0, z0, x1, z1]), h: +height || 3, m: S(mat || 'grass', 12) }); },\n          snowman(x, z) { return P('snowman', { x: +x, z: +z }); },\n          cyl(x, z, radius, height, mat, y0, solid, topRadius) { return P('cyl', { x: +x, z: +z, r: +radius || 1, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid === false ? 0 : 1, r2: topRadius == null ? null : +topRadius }); },\n          sphere(x, y, z, radius, mat, solid, squash) { return P('sphere', { x: +x, y: +y, z: +z, r: +radius || 1, m: S(mat || 'stone', 12), s: solid ? 1 : 0, sy: +squash || 1 }); },\n          dome(x, z, radius, mat, y0, solid) { return P('dome', { x: +x, z: +z, r: +radius || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          cone(x, z, radius, height, mat, y0, solid) { return P('cone', { x: +x, z: +z, r: +radius || 1.5, h: +height || 3, m: S(mat || 'leaf', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          pyramid(x, z, size, height, mat, y0) { return P('pyramid', { x: +x, z: +z, w: +size || 3, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0 }); },\n          roof(x0, z0, x1, z1, y, height, mat, overhang) { return P('roof', { a: num([x0, z0, x1, z1]), y: +y || 3, h: +height || 1.5, m: S(mat || 'brick', 12), ov: overhang == null ? 0.4 : +overhang }); },\n          style(name) { M.style = S(name, 10); return B; },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '✨', 6), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) });\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '🎬', 6), info: S(o.info, 160) });\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [] };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
 const RLMods = (() => {
   const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
   const LSK = 'rl_mods_v1';
@@ -25982,11 +26066,81 @@ const RLMods = (() => {
   };
   const r0 = Game.prototype.reset; Game.prototype.reset = function () { this._modQ = []; return r0.apply(this, arguments); };
 
+  /* ---------- Glatte Formen: echte Meshes (Kugel, Zylinder, Kegel, Kuppel, Giebeldach) statt Wuerfel ---------- */
+  const PAL = [[.30, .55, .20], [.45, .30, .18], [.52, .52, .54], [.66, .50, .28], [.38, .27, .14], [.17, .50, .14], [.84, .78, .52], [.16, .34, .80], [.62, .26, .20], [.62, .82, .92], [.94, .96, .98], [.90, .90, .88], [.13, .13, .15], [.95, .55, .70], [.20, .75, .80], [.93, .88, .74], [.12, .55, .55], [.22, .22, .24], [.95, .75, .20], [.97, .97, .97]];
+  const styC = (c, st) => {
+    if (st === 2) { const l = c[0] * .3 + c[1] * .59 + c[2] * .11; return c.map(x => Math.min(1, (l + (x - l) * 1.5) * 1.1)); }
+    if (st === 3) return c.map((x, i) => x * 0.42 + [0.02, 0.05, 0.09][i]);
+    if (st === 4) return c.map(x => x * 0.62 + 0.38);
+    return c;
+  };
+  function makeSG(st) {
+    const P = [], N = [], C = [], M = [], I = []; let sd = 4242;
+    const R = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const vtx = (x, y, z, nx, ny, nz, c, sw) => { P.push(x, y, z); N.push(nx, ny, nz); C.push(c[0], c[1], c[2]); M.push(12, sw ? R() * 0.4 + 0.04 : 0, sw || 0); return P.length / 3 - 1; };
+    const col = (mi) => styC(PAL[mi] || PAL[2], st);
+    /* Drehkoerper: strips = Listen von [radius,y]-Punkten, innerhalb eines Strips weiche Normalen, zwischen Strips harte Kanten */
+    const lathe = (cx, cz, strips, mi, seg, o) => {
+      o = o || {}; const base = col(mi), sx = o.sx || 1, sz = o.sz || 1, rot = o.rot || 0, wob = o.wob || 0;
+      let y0 = 1e9, y1 = -1e9; for (const s of strips) for (const p of s) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      const wf = []; for (let j = 0; j < seg * 24; j++) wf.push(1 + (R() - 0.5) * 2 * wob);
+      for (const s of strips) {
+        const m = s.length, sn = [];
+        for (let i = 0; i < m - 1; i++) { const tr = s[i + 1][0] - s[i][0], ty = s[i + 1][1] - s[i][1], l = Math.hypot(tr, ty) || 1; sn.push([ty / l, -tr / l]); }
+        const vn = []; for (let i = 0; i < m; i++) { const a = sn[Math.max(0, i - 1)], b = sn[Math.min(m - 2, i)], nr = a[0] + b[0], ny = a[1] + b[1], l = Math.hypot(nr, ny) || 1; vn.push([nr / l, ny / l]); }
+        const ids = [];
+        for (let i = 0; i < m; i++) {
+          const row = []; for (let j = 0; j <= seg; j++) {
+            const a = rot + (j % seg) / seg * 6.2832, ca = Math.cos(a), sa = Math.sin(a), w = wf[((j % seg) * 24 + Math.min(23, Math.round(i * 23 / Math.max(1, m - 1)))) % wf.length], r = s[i][0] * w, yy = s[i][1], t = (yy - y0) / ((y1 - y0) || 1);
+            const k = (o.grad ? (0.74 + 0.26 * t) : 1) * (1 + (R() - 0.5) * 0.1);
+            row.push(vtx(cx + ca * r * sx, yy, cz + sa * r * sz, vn[i][0] * ca, vn[i][1], vn[i][0] * sa, [base[0] * k, base[1] * k, base[2] * k], o.sway ? o.sway * t : 0));
+          } ids.push(row);
+        }
+        for (let i = 0; i < m - 1; i++) for (let j = 0; j < seg; j++) {
+          const a = ids[i][j], b = ids[i][j + 1], c = ids[i + 1][j + 1], d = ids[i + 1][j];
+          for (const [p, q, r] of [[a, b, c], [a, c, d]]) {
+            const ux = P[q * 3] - P[p * 3], uy = P[q * 3 + 1] - P[p * 3 + 1], uz = P[q * 3 + 2] - P[p * 3 + 2], vx = P[r * 3] - P[p * 3], vy = P[r * 3 + 1] - P[p * 3 + 1], vz = P[r * 3 + 2] - P[p * 3 + 2];
+            const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, dt = nx * (N[p * 3] + N[q * 3] + N[r * 3]) + ny * (N[p * 3 + 1] + N[q * 3 + 1] + N[r * 3 + 1]) + nz * (N[p * 3 + 2] + N[q * 3 + 2] + N[r * 3 + 2]);
+            if (Math.abs(nx) + Math.abs(ny) + Math.abs(nz) < 1e-12) continue;
+            if (dt >= 0) I.push(p, q, r); else I.push(p, r, q);
+          }
+        }
+      }
+    };
+    const T = {
+      sphere(cx, cy, cz, r, mi, o) { o = o || {}; const S = r > 2 ? 12 : 9, pr = []; for (let k = 0; k <= S; k++) { const a = -1.5708 + 3.1416 * k / S; pr.push([r * Math.cos(a), cy + r * (o.sy || 1) * Math.sin(a)]); } lathe(cx, cz, [pr], mi, r > 2 ? 18 : 12, o); },
+      cyl(cx, cz, r, y0, y1, mi, o, r2) { const rt = r2 == null ? r : r2; lathe(cx, cz, [[[0, y0], [r, y0]], [[r, y0], [rt, y1]], [[rt, y1], [0, y1]]], mi, r > 2 ? 20 : 14, o); },
+      cone(cx, cz, r, y0, y1, mi, o) { lathe(cx, cz, [[[0, y0], [r, y0]], [[r, y0], [0, y1]]], mi, (o && o.seg) || (r > 2 ? 20 : 14), o); },
+      dome(cx, cz, r, y0, mi, o) { const S = 8, pr = []; for (let k = 0; k <= S; k++) { const a = 1.5708 * k / S; pr.push([r * Math.cos(a), y0 + r * Math.sin(a)]); } lathe(cx, cz, [[[0, y0], [r, y0]], pr], mi, r > 2 ? 20 : 14, o); },
+      /* Giebeldach ueber x0..x1 / z0..z1, Grat entlang der laengeren Seite, mit Ueberstand */
+      gable(x0, z0, x1, z1, y, h, mi, ov) {
+        ov = ov == null ? 0.4 : ov; const ax = (x1 - x0) >= (z1 - z0), X0 = x0 - ov, X1 = x1 + ov, Z0 = z0 - ov, Z1 = z1 + ov, base = col(mi), cm = (x0 + x1) / 2, cz2 = (z0 + z1) / 2;
+        const quad = (a, b, c, d, nrm, k) => { const ids = [a, b, c, d].map(p => vtx(p[0], p[1], p[2], nrm[0], nrm[1], nrm[2], [base[0] * k, base[1] * k, base[2] * k])); const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx; if (cx * nrm[0] + cy * nrm[1] + cz * nrm[2] >= 0) I.push(ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]); else I.push(ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]); };
+        const tr = (a, b, c, nrm, k) => { const ids = [a, b, c].map(p => vtx(p[0], p[1], p[2], nrm[0], nrm[1], nrm[2], [base[0] * k, base[1] * k, base[2] * k])); const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx; if (cx * nrm[0] + cy * nrm[1] + cz * nrm[2] >= 0) I.push(ids[0], ids[1], ids[2]); else I.push(ids[0], ids[2], ids[1]); };
+        if (ax) { const sl = h / ((Z1 - Z0) / 2), nl = Math.hypot(sl, 1), n1 = [0, 1 / nl, -sl / nl], n2 = [0, 1 / nl, sl / nl];
+          quad([X0, y, Z0], [X1, y, Z0], [X1, y + h, cz2], [X0, y + h, cz2], n1, 1); quad([X0, y, Z1], [X1, y, Z1], [X1, y + h, cz2], [X0, y + h, cz2], n2, 0.92);
+          quad([X0, y - 0.05, Z0], [X1, y - 0.05, Z0], [X1, y - 0.05, Z1], [X0, y - 0.05, Z1], [0, -1, 0], 0.6);
+          tr([x0, y, Z0 + ov], [x0, y, Z1 - ov], [x0, y + h * (1 - ov / ((Z1 - Z0) / 2)), cz2], [-1, 0, 0], 0.85); tr([x1, y, Z0 + ov], [x1, y, Z1 - ov], [x1, y + h * (1 - ov / ((Z1 - Z0) / 2)), cz2], [1, 0, 0], 0.85);
+        } else { const sl = h / ((X1 - X0) / 2), nl = Math.hypot(sl, 1), n1 = [-sl / nl, 1 / nl, 0], n2 = [sl / nl, 1 / nl, 0];
+          quad([X0, y, Z0], [X0, y, Z1], [cm, y + h, Z1], [cm, y + h, Z0], n1, 1); quad([X1, y, Z0], [X1, y, Z1], [cm, y + h, Z1], [cm, y + h, Z0], n2, 0.92);
+          quad([X0, y - 0.05, Z0], [X1, y - 0.05, Z0], [X1, y - 0.05, Z1], [X0, y - 0.05, Z1], [0, -1, 0], 0.6);
+          tr([X0 + ov, y, z0], [X1 - ov, y, z0], [cm, y + h * (1 - ov / ((X1 - X0) / 2)), z0], [0, 0, -1], 0.85); tr([X0 + ov, y, z1], [X1 - ov, y, z1], [cm, y + h * (1 - ov / ((X1 - X0) / 2)), z1], [0, 0, 1], 0.85);
+        }
+      },
+      empty() { return P.length === 0; },
+      finish() {
+        const fin = (p, n, c, m, i) => ({ pos: new Float32Array(p), nrm: new Float32Array(n), col: new Float32Array(c), mat: new Float32Array(m), idx: new Uint32Array(i), n32: true });
+        return { fol: fin(P, N, C, M, I), grass: fin([0, -50, 0, 0.01, -50, 0, 0, -50, 0.01], [0, 1, 0, 0, 1, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [12, 0, 0, 12, 0, 0, 12, 0, 0], [0, 1, 2]) };
+      }
+    };
+    return T;
+  }
+
   /* ---------- Karten aus Daten bauen ---------- */
   const MM = {};   // Schluessel -> bereinigte Karte (mm_<mod>_<nr> fuer installierte Mods, 'modmap' fuer Probespiele)
   const clean = (m) => {
     const n = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
-    const out = { name: String(m.name || 'Mod-Karte').slice(0, 40), desc: String(m.desc || '').slice(0, 160), ground: MATS[m.ground] != null ? m.ground : 'grass', spawn: { x: n(m.spawn && m.spawn.x, -120, 120, 0), z: n(m.spawn && m.spawn.z, -120, 120, 6), yaw: n(m.spawn && m.spawn.yaw, -7, 7, 0) }, items: [] };
+    const out = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(m.style) ? m.style : 'voxel', name: String(m.name || 'Mod-Karte').slice(0, 40), desc: String(m.desc || '').slice(0, 160), ground: MATS[m.ground] != null ? m.ground : 'grass', spawn: { x: n(m.spawn && m.spawn.x, -120, 120, 0), z: n(m.spawn && m.spawn.z, -120, 120, 6), yaw: n(m.spawn && m.spawn.yaw, -7, 7, 0) }, items: [] };
     if (m.cfg && typeof m.cfg === 'object') { const c = {}; if (m.cfg.time != null) c.time = n(m.cfg.time, 0, 24, 14); if (m.cfg.fog != null) c.fog = n(m.cfg.fog, 0, 2.5, 1); if (m.cfg.clouds != null) c.clouds = n(m.cfg.clouds, 0, 1, 0.7); if (m.cfg.gravity != null) c.gravity = n(m.cfg.gravity, 0.2, 3, 1); if (Object.keys(c).length) out.cfg = c; }
     for (const it of (m.items || []).slice(0, 4000)) { if (it && typeof it === 'object' && typeof it.t === 'string') out.items.push(it); }
     return out;
@@ -25995,13 +26149,14 @@ const RLMods = (() => {
   function buildModMap(world, env, sp, add, deco, edge, key) {
     const M = MM[key] || { name: 'Mod', spawn: { x: 0, z: 6, yaw: 0 }, items: [] };
     env.groundMat = 15; env.fogK = 0.3; env.bmap = { x0: -14, z0: -14, size: 28 };
+    const ST = ({ voxel: 0, smooth: 1, cartoon: 2, neon: 3, clay: 4 })[M.style] || 0, VS = ST * 32; env.groundV = VS;
     let nS = 0, nD = 0, sd = 12345; const R = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
     const n = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
     const C = (v) => n(v, -150, 150, 0);
     const B = (x0, y0, z0, x1, y1, z1, v, solid) => {
       const lo = [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)], hi = [Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)];
       for (let i = 0; i < 3; i++) if (hi[i] - lo[i] < 0.03) hi[i] = lo[i] + 0.03;
-      if (solid === false) { if (nD < 4000) { nD++; deco(lo, hi, 15, v); } } else if (nS < 1200) { nS++; add(lo, hi, 15, 0.9, v); }
+      if (solid === false) { if (nD < 4000) { nD++; deco(lo, hi, 15, v + VS); } } else if (nS < 1200) { nS++; add(lo, hi, 15, 0.9, v + VS); }
     };
     if (M.ground && M.ground !== 'grass') B(-140, 0.005, -140, 140, 0.03, 140, mv(M.ground), false);
     /* Bauteile mit Mittelpunkt (cx,cz); r=1 dreht die lange Achse von x nach z */
@@ -26015,8 +26170,44 @@ const RLMods = (() => {
       else box(a, b, 0, h, v);
       for (let p = a + 1.4; p < b - 1.0; p += 3.2) { if (door && Math.abs(p - (a + b) / 2) < 1.6) continue; if (h >= 2.8) { if (horiz) B(p - 0.45, 1.2, fx - t - 0.03, p + 0.45, 2.2, fx + t + 0.03, 9, false); else B(fx - t - 0.03, 1.2, p - 0.45, fx + t + 0.03, 2.2, p + 0.45, 9, false); } }
     };
+    /* ---- glatte Bauteile (echte Rundungen); unsichtbare Quader sorgen fuer die Kollision ---- */
+    let SG = null; const sg = () => SG || (SG = makeSG(ST));
+    const hard = (x0, y0, z0, x1, y1, z1) => { if (nS < 1200) { nS++; world.addBox([x0, y0, z0], [x1, y1, z1], 0.9); } };
+    const cross = (x, z, r, y0, y1) => { const a = r * 0.92, b = r * 0.5; hard(x - a, y0, z - b, x + a, y1, z + b); hard(x - b, y0, z - a, x + b, y1, z + a); };
+    const MI = (m, d) => mv(m || d);
+    const smoothItem = (it) => {
+      const x = C(it.x), z = C(it.z), y0 = n(it.y, -2, 80, 0), sol = it.s !== 0;
+      switch (it.t) {
+        case 'cyl': { const r = n(it.r, 0.1, 20, 1), h = n(it.h, 0.1, 60, 3); sg().cyl(x, z, r, y0, y0 + h, MI(it.m, 'stone'), { grad: ST === 1 }, it.r2 != null ? n(it.r2, 0, 20, r) : null); if (sol) cross(x, z, r, y0, y0 + h); return true; }
+        case 'sphere': { const r = n(it.r, 0.1, 15, 1), cy = n(it.y, -2, 80, r); sg().sphere(x, cy, z, r, MI(it.m, 'stone'), { grad: ST === 1, sy: n(it.sy, 0.2, 3, 1) }); if (it.s === 1) hard(x - r * 0.6, cy - r * 0.6, z - r * 0.6, x + r * 0.6, cy + r * 0.6, z + r * 0.6); return true; }
+        case 'dome': { const r = n(it.r, 0.2, 20, 3); sg().dome(x, z, r, y0, MI(it.m, 'stone'), { grad: ST === 1 }); if (it.s === 1) cross(x, z, r * 0.8, y0, y0 + r * 0.55); return true; }
+        case 'cone': { const r = n(it.r, 0.1, 20, 1.5), h = n(it.h, 0.2, 60, 3); sg().cone(x, z, r, y0, y0 + h, MI(it.m, 'leaf'), { grad: ST === 1 }); if (it.s === 1) cross(x, z, r * 0.7, y0, y0 + h * 0.35); return true; }
+        case 'pyramid': { const w = n(it.w, 0.3, 30, 3), h = n(it.h, 0.2, 60, 3); sg().cone(x, z, w * 0.7071, y0, y0 + h, MI(it.m, 'stone'), { seg: 4, rot: 0.7854, grad: ST === 1 }); if (sol) { hard(x - w * 0.4, y0, z - w * 0.4, x + w * 0.4, y0 + h * 0.4, z + w * 0.4); } return true; }
+        case 'roof': { const a = it.a || [], h = n(it.h, 0.2, 20, 1.5); sg().gable(Math.min(C(a[0]), C(a[2])), Math.min(C(a[1]), C(a[3])), Math.max(C(a[0]), C(a[2])), Math.max(C(a[1]), C(a[3])), n(it.y, 0, 80, 3), h, MI(it.m, 'brick'), n(it.ov, 0, 2, 0.4)); return true; }
+      }
+      if (!ST) return false;
+      switch (it.t) {
+        case 'tree': {
+          const h = n(it.h, 1, 20, 4), tr = MI(it.tr, 'log'), lf = MI(it.lf, 'leaf'), g = { grad: true, wob: 0.1, sway: 0.05 };
+          sg().cyl(x, z, 0.3, 0, h * 0.72, tr, { grad: true }, 0.17); hard(x - 0.22, 0, z - 0.22, x + 0.22, h * 0.8, z + 0.22);
+          sg().sphere(x, h * 0.8, z, h * 0.3 + 0.35, lf, g); sg().sphere(x + h * 0.14, h * 0.64, z + h * 0.06, h * 0.2 + 0.2, lf, g); sg().sphere(x - h * 0.12, h * 0.66, z - h * 0.1, h * 0.19 + 0.2, lf, g); return true;
+        }
+        case 'fir': {
+          const h = n(it.h, 3, 16, 6), lf = MI('leaf'); sg().cyl(x, z, 0.24, 0, h * 0.3, MI('log'), { grad: true }, 0.16); hard(x - 0.2, 0, z - 0.2, x + 0.2, h * 0.5, z + 0.2);
+          for (let k = 0; k < 4; k++) { const f = k / 4; sg().cone(x, z, (1.9 - f * 1.1) * h / 6 + 0.2, h * (0.2 + f * 0.2), h * (0.52 + f * 0.2) + 0.2, lf, { grad: true, sway: 0.03 }); } sg().cone(x, z, 0.5, h * 0.9, h * 1.04, lf, { grad: true }); return true;
+        }
+        case 'bush': { const lf = MI('leaf'); sg().sphere(x, 0.45, z, 0.62, lf, { grad: true, wob: 0.12, sy: 0.8 }); sg().sphere(x + 0.35, 0.35, z + 0.2, 0.42, lf, { grad: true, wob: 0.12 }); hard(x - 0.4, 0, z - 0.4, x + 0.4, 0.7, z + 0.4); return true; }
+        case 'rock': { const s2 = n(it.s, 0.4, 5, 1), c = MI('stone'); sg().sphere(x, s2 * 0.5, z, s2 * 0.95, c, { grad: true, wob: 0.22, sy: 0.7 }); sg().sphere(x + s2 * 0.8, s2 * 0.28, z + s2 * 0.4, s2 * 0.5, c, { grad: true, wob: 0.2, sy: 0.7 }); hard(x - s2 * 0.7, 0, z - s2 * 0.7, x + s2 * 0.7, s2 * 0.8, z + s2 * 0.7); return true; }
+        case 'pillar': { const h = n(it.h, 1, 30, 4), c = MI(it.m, 'stone'); sg().cyl(x, z, 0.6, 0, 0.32, c, {}); sg().cyl(x, z, 0.38, 0.32, h - 0.32, c, { grad: true }, 0.34); sg().cyl(x, z, 0.62, h - 0.32, h, c, {}); hard(x - 0.4, 0, z - 0.4, x + 0.4, h, z + 0.4); return true; }
+        case 'lamp': { const h = n(it.h, 1.5, 10, 3.4); sg().cyl(x, z, 0.1, 0, 0.18, MI('coal'), {}); sg().cyl(x, z, 0.055, 0.18, h, MI('coal'), {}); sg().sphere(x, h + 0.2, z, 0.26, MI('gold'), {}); sg().cone(x, z, 0.34, h + 0.36, h + 0.55, MI('coal'), {}); hard(x - 0.08, 0, z - 0.08, x + 0.08, h, z + 0.08); return true; }
+        case 'snowman': { const c = MI('snow'); sg().sphere(x, 0.55, z, 0.6, c, {}); sg().sphere(x, 1.38, z, 0.44, c, {}); sg().sphere(x, 1.95, z, 0.32, c, {}); sg().cone(x + 0.05, z + 0.3, 0.05, 1.92, 2.18, MI('gold'), { seg: 6, rot: 0 }); sg().sphere(x - 0.1, 2.02, z + 0.27, 0.04, MI('coal'), {}); sg().sphere(x + 0.12, 2.02, z + 0.27, 0.04, MI('coal'), {}); hard(x - 0.45, 0, z - 0.45, x + 0.45, 2.1, z + 0.45); return true; }
+        case 'tower': { const w = n(it.w, 2, 16, 4), h = n(it.h, 3, 40, 8), c = MI(it.m, 'stone'), r = w / 2; sg().cyl(x, z, r, 0, h, c, { grad: true }); sg().cyl(x, z, r + 0.12, h, h + 0.4, c, {}); sg().cone(x, z, r + 0.45, h + 0.4, h + 0.4 + r * 1.5, MI('brick'), { grad: true }); cross(x, z, r, 0, h); return true; }
+      }
+      return false;
+    };
     for (const it of M.items) {
       try {
+        if (smoothItem(it)) continue;
         switch (it.t) {
           case 'box': { const a = it.a || []; B(C(a[0]), n(a[1], -5, 80, 0), C(a[2]), C(a[3]), n(a[4], -5, 80, 1), C(a[5]), mv(it.m), it.s !== 0); break; }
           case 'wall': { const a = it.a || [], x0 = C(a[0]), z0 = C(a[1]), x1 = C(a[2]), z1 = C(a[3]), h = n(it.h, 0.1, 40, 3), t = n(it.w, 0.1, 3, 0.5) / 2; if (Math.abs(x1 - x0) >= Math.abs(z1 - z0)) B(x0, 0, z0 - t, x1, h, z0 + t, mv(it.m)); else B(x0 - t, 0, z0, x0 + t, h, z1, mv(it.m)); break; }
@@ -26038,9 +26229,12 @@ const RLMods = (() => {
             if (x1 - x0 < 2 || z1 - z0 < 2) break;
             wallSeg(true, z0, x0, x1, h, v, d === 'n'); wallSeg(true, z1, x0, x1, h, v, d === 's'); wallSeg(false, x0, z0, z1, h, v, d === 'w'); wallSeg(false, x1, z0, z1, h, v, d === 'e');
             B(x0 + 0.3, 0.012, z0 + 0.3, x1 - 0.3, 0.04, z1 - 0.3, 3, false);
+            if (ST > 0) { B(x0 - 0.05, h, z0 - 0.05, x1 + 0.05, h + 0.12, z1 + 0.05, rv); sg().gable(x0, z0, x1, z1, h + 0.1, Math.min(x1 - x0, z1 - z0) * 0.32 + 0.4, mv(it.r || 'brick'), 0.45); }
+            else {
             B(x0 - 0.45, h, z0 - 0.45, x1 + 0.45, h + 0.3, z1 + 0.45, rv);
-            if (x1 - x0 > 4 && z1 - z0 > 4) B(x0 + 0.6, h + 0.3, z0 + 0.6, x1 - 0.6, h + 0.65, z1 - 0.6, rv);
-            if (x1 - x0 > 7 && z1 - z0 > 7) B(x0 + 1.8, h + 0.65, z0 + 1.8, x1 - 1.8, h + 1.0, z1 - 1.8, rv);
+              if (x1 - x0 > 4 && z1 - z0 > 4) B(x0 + 0.6, h + 0.3, z0 + 0.6, x1 - 0.6, h + 0.65, z1 - 0.6, rv);
+              if (x1 - x0 > 7 && z1 - z0 > 7) B(x0 + 1.8, h + 0.65, z0 + 1.8, x1 - 1.8, h + 1.0, z1 - 1.8, rv);
+            }
             break;
           }
           case 'fence': {
@@ -26122,6 +26316,7 @@ const RLMods = (() => {
         }
       } catch (e) { }
     }
+    if (SG && !SG.empty()) env.foliage = SG.finish();
     const s = M.spawn || {}; const x = n(s.x, -120, 120, 0), z = n(s.z, -120, 120, 6);
     sp[key] = { x, z, yaw: n(s.yaw, -7, 7, 0), y: 0, cam: { yaw: 0.5, pitch: 0.17, dist: 5.6, tx: x, ty: 1.0, tz: z } };
   }
@@ -26241,8 +26436,9 @@ window.RLMods = RLMods;
   /* ---------- Zustand ---------- */
   let panel = null, open_ = false, msg = '';
   const V = { view: 'home', kind: 'map', how: null, tut: 0 };
-  const U = { idea: '', code: '', name: '', res: null, prompt: '', busy: false, comm: null, commMsg: '' };
-  const BM = { name: '', items: [], spawn: { x: 0, z: 6, yaw: 0 }, tool: 'block', cat: 'build', mat: 'stone', h: 3, rot: 0, ground: 'grass', size: 48, cfg: {}, setOpen: false };
+  let lastView = '', animT = 0;
+  const U = { style: 'auto', idea: '', code: '', name: '', res: null, prompt: '', busy: false, comm: null, commMsg: '' };
+  const BM = { name: '', items: [], spawn: { x: 0, z: 6, yaw: 0 }, tool: 'block', cat: 'build', mat: 'stone', h: 3, rot: 0, ground: 'grass', style: 'smooth', size: 48, cfg: {}, setOpen: false };
   const WB = { name: '', icon: '💥', cd: 0.5, lv: { push: 2, boom: 0, hurt: 0, blood: 0, scare: 1 }, kill: 0, dirm: 'aim', snd: 'smack', pop: '' };
   const AB = { name: '', icon: '🕺', steps: [{ t: 0, a: 'jump', k: 8 }] };
   const q = (s) => JSON.stringify(String(s));
@@ -26266,6 +26462,8 @@ window.RLMods = RLMods;
     '  m.stairs(x,z,dir,steps,width,material,rise=0.3,y0=0) // dir "n"|"s"|"e"|"w" = direction it climbs (n=-z, s=+z, e=+x, w=-x); each step is 0.6 m deep',
     '  m.tree(x,z,height=4,trunkMaterial="log",leafMaterial="leaf")   m.grass(x0,z0,x1,z1,density=0.3)   m.flower(x,z,material)   m.water(x0,z0,x1,z1)',
     '  m.wall(x0,z0,x1,z1,height,material,thickness=0.5)   m.spawn(x,z,yaw)',
+    '  SHAPES (real smooth geometry, not blocks): m.cyl(x,z,radius,height,material,y0=0,solid=true,topRadius)  m.sphere(x,y,z,radius,material,solid=false,squash=1)  m.dome(x,z,radius,material,y0=0)  m.cone(x,z,radius,height,material,y0=0)  m.pyramid(x,z,size,height,material,y0=0)  m.roof(x0,z0,x1,z1,y,height,material,overhang=0.4)  // pitched gable roof, ridge along the longer side',
+    '  STYLE: mod.map({... style:"smooth"}) with style = "smooth" (realistic, natural textures, round trees/bushes/rocks/towers, pitched roofs) | "cartoon" (bright saturated comic colours, round shapes) | "neon" (dark sci-fi / cyberpunk panels with glowing edges) | "clay" (soft pastel plasticine / fairy-tale) | "voxel" (pixel cubes like Minecraft - ONLY when I explicitly ask for blocks/Minecraft/pixel). In every style except voxel the helpers m.tree/m.bush/m.rock/m.pillar/m.lamp/m.fir/m.tower/m.snowman/m.house automatically become round, smooth models.',
     '  Materials: ' + MATN.join(', ') + '.',
     'WEAPONS: mod.weapon({id, name, icon:"emoji", cooldown:0.5, info:"one line", onFire(ctx){...}})  // the player taps/clicks, onFire runs once',
     'ANIMATIONS (a button that acts on the dummy): mod.anim({id, name, icon:"emoji", info, run(ctx){...}})',
@@ -26287,20 +26485,22 @@ window.RLMods = RLMods;
     '6. PATHS AND DETAIL: connect the zones with m.path strips, line them with lamps or fences, add flowers (m.flower) and m.grass patches, rocks near water, bushes along walls, interior furniture in houses (tables, beds, shelves from small boxes).',
     '7. COLOURS: keep the palette harmonious (max 5-6 materials) and choose the ground to match the theme (sand for desert, snow for winter, dirt for canyon, stone for ruins, asph for city). Contrast: light roofs on dark walls etc.',
     '8. PLAYABILITY: everything must be reachable (no sealed areas, gaps >= 2 m wide, step height <= 0.35), no solid object may cover the spawn point, nothing floats unless it is a bridge or a deliberate platform. Water is only decoration at y=0..0.05.',
-    '9. OUTPUT: ONE code block. Use helper functions and loops to keep it short and tidy, run the numbers in your head so that coordinates stay inside the area, double check syntax.'
+    '9. STYLE (very important): do NOT build everything from cubes. Choose the style key that fits my idea (see STYLE above) and put it into mod.map. Default to "smooth" if I name no style. Use m.cyl / m.dome / m.cone / m.sphere / m.roof for towers, domes, columns, silos, barrels, trees, roofs and statues so the map has real curves; use boxes only for walls, floors, platforms and terrain terraces. Match the colours and props to the style (neon: dark materials coal/asph/teal/cyan/pink; clay: pastel; cartoon: bright; smooth: natural).',
+    '10. OUTPUT: ONE code block. Use helper functions and loops to keep it short and tidy, run the numbers in your head so that coordinates stay inside the area, double check syntax.'
   ].join('\n');
   const MAP_EXAMPLE = [
     '== EXAMPLE MAP (shows the expected level of detail - make yours richer and different) ==',
     'mod.info({name:"Riverside Village", author:"me"});',
     '// THEME: sleepy village around a river. ZONES: houses (-20..-4, -18..-4), river (x -2..3), market square (6..22, -6..10), hill with tower (10..24, 14..30). ROUTE: spawn -> bridge -> market -> hill. PALETTE: plank, stone, brick, cream, leaf, sand.',
-    'const rnd = mod.random(7); const m = mod.map({name:"Riverside Village", desc:"Houses, a bridge and a tower on a hill", ground:"grass", spawn:{x:-14,z:20,yaw:0}});',
+    'const rnd = mod.random(7); const m = mod.map({name:"Riverside Village", desc:"Houses, a bridge and a tower on a hill", ground:"grass", style:"smooth", spawn:{x:-14,z:20,yaw:0}});',
     'm.wall(-40,-30,40,-30,4,"stone",1); m.wall(-40,34,40,34,4,"stone",1); m.wall(-40,-30,-40,34,4,"stone",1); m.wall(40,-30,40,34,4,"stone",1);',
     'm.water(-2,-30,3,34); m.bridge(-4,6,5,8,1.2,"plank"); m.stairs(-8,6.2,"e",4,1.6,"plank",0.3); m.stairs(9,6.2,"w",4,1.6,"plank",0.3,0);',
     'm.house(-20,-18,-10,-8,3.2,"cream","brick","e"); m.house(-9,-18,-4,-12,3,"plank","brick","s"); m.house(-22,2,-12,12,3.6,"plank","stone","e");',
     'm.path(-15,14,-4,15,"sand"); m.path(5,6,22,8,"sand"); m.fence(-23,0,-23,14,"plank"); for(let z=-6;z<=14;z+=5){ m.lamp(-5.6,z,3.4); }',
     'for(let k=0;k<4;k++){ m.box(10+k*2,0,14+k*2,26-k*2,0.6*(k+1),30-k*2,k<2?"dirt":"stone"); } m.stairs(14,12.6,"s",6,2.4,"stone",0.35); m.tower(18,22,4,9,"stone");',
     'for(let i=0;i<26;i++){ const x=8+rnd()*30, z=-26+rnd()*30; if(x>5) m.tree(x,z,3.5+rnd()*2.5); } for(let i=0;i<10;i++) m.rock(-34+rnd()*8,-26+rnd()*50,0.6+rnd()); for(let i=0;i<14;i++) m.flower(-30+rnd()*10,rnd()*30,["pink","gold","white"][i%3]);',
-    'm.box(8,0,-4,12,1,-1,"plank"); m.box(14,0,-4,18,1,-1,"plank"); m.box(8,1,-4,12,1.15,-1,"wool",false);'
+    'm.box(8,0,-4,12,1,-1,"plank"); m.box(14,0,-4,18,1,-1,"plank"); m.box(8,1,-4,12,1.15,-1,"wool",false);',
+    'm.cyl(-6,26,2,5,"stone"); m.cone(-6,26,2.6,2.4,"brick",5); m.dome(30,-20,3,"gold"); m.sphere(26,1,-22,1,"pink"); // round shapes'
   ].join('\n');
   const WEAPON_RULES = [
     '== WEAPON QUALITY RULES ==',
@@ -26347,7 +26547,14 @@ window.RLMods = RLMods;
       ? 'Du bist ein erfahrener JavaScript-Entwickler und Spiele-Designer. Bitte gib dir RICHTIG viel Mühe - ' + EXTRA[kind][0] + ' Schreibe mir ' + what + ' für mein Spiel. Meine Idee:\n\n"' + (idea.trim() || '(bitte eine Idee eintragen)') + '"\n\nAntworte NUR mit einem einzigen Code-Block (```js ... ```), ohne Erklärung davor oder danach. Der Code darf nur das unten beschriebene Objekt "mod" benutzen. Prüfe ihn gedanklich auf Syntaxfehler, bevor du antwortest. (Namen und Texte im Spiel bitte auf Deutsch.)'
       : 'You are an experienced JavaScript developer and game designer. Please put in REAL effort - ' + EXTRA[kind][1] + ' Write ' + what + ' for my game. My idea:\n\n"' + (idea.trim() || '(please enter an idea)') + '"\n\nAnswer with ONE code block only (```js ... ```), no explanation before or after. The code may only use the "mod" object described below. Mentally check it for syntax errors before you answer.';
     const rules = { map: MAP_RULES + '\n\n' + MAP_EXAMPLE, weapon: WEAPON_RULES + '\n\n' + WEAPON_EXAMPLE, anim: ANIM_RULES + '\n\n' + ANIM_EXAMPLE }[kind];
-    return intro + '\n\n' + API_REF + '\n\n' + rules;
+    let sty = '';
+    if (kind === 'map') {
+      const ST = { smooth: ['Realistisch / Natur', 'realistic / natural'], cartoon: ['Cartoon / bunt', 'cartoon / colourful'], neon: ['Neon / Sci-Fi', 'neon / sci-fi'], clay: ['Knete / Pastell', 'clay / pastel'], voxel: ['Blöcke (Minecraft-Stil)', 'blocks (Minecraft style)'] };
+      const st = U.style, low = (idea || '').toLowerCase(), wantsVoxel = /minecraft|voxel|pixel|würfel|wuerfel|blockwelt|cube/.test(low);
+      if (st !== 'auto' && ST[st]) sty = '\n\nSTYLE REQUEST: I want the style "' + st + '" (' + ST[st][1] + '). Set style:"' + st + '" in mod.map and design everything for it' + (st === 'voxel' ? '' : '. Do NOT make it blocky or Minecraft-like') + '.';
+      else sty = '\n\nSTYLE REQUEST: ' + (wantsVoxel ? 'my idea asks for blocks, so use style:"voxel".' : 'I named no block style, so do NOT build a Minecraft-like cube world. Pick the style that fits my idea best (default "smooth") and set it in mod.map. Use real round shapes (m.cyl, m.dome, m.cone, m.sphere, m.roof) wherever something is round.');
+    }
+    return intro + sty + '\n\n' + API_REF + '\n\n' + rules;
   }
   const IDEAS = {
     map: [['🏰 Burg am See', 'Eine große Burg auf einem Hügel, mit Wassergraben, Brücke, vier Türmen, Burghof und einem Dorf davor'], ['🏙️ Kleine Stadt', 'Eine Kleinstadt mit Straßen, Häusern mit Gärten, einem Marktplatz, einem Park mit Teich und einem Hochhaus'], ['🏜️ Wüsten-Ruinen', 'Alte Tempelruinen in der Wüste mit Säulen, Treppen, versteckten Plattformen und einer Oase'], ['⛄ Schneedorf', 'Ein verschneites Bergdorf mit Holzhäusern, Laternen, einem zugefrorenen Teich und einer Rodelhügel-Rampe']],
@@ -26357,7 +26564,7 @@ window.RLMods = RLMods;
 
   /* ---------- Code-Generatoren (Builder) ---------- */
   function codeMap() {
-    const o = Object.assign({ name: BM.name || L('Meine Karte', 'My map'), ground: BM.ground, spawn: BM.spawn, items: BM.items }, BM.cfg || {});
+    const o = Object.assign({ name: BM.name || L('Meine Karte', 'My map'), ground: BM.ground, style: BM.style || 'voxel', spawn: BM.spawn, items: BM.items }, BM.cfg || {});
     return '// Mit dem Karten-Bauer erstellt\nmod.info({name:' + q(o.name) + '});\nmod.map(' + JSON.stringify(o) + ');';
   }
   const LV = { push: [0, 6, 12, 22], boom: [0, 0.6, 1.2, 2.2], hurt: [0, 0.1, 0.25, 0.5], blood: [0, 0.5, 1, 2], scare: [0, 0.3, 0.6, 1] };
@@ -26435,14 +26642,65 @@ window.RLMods = RLMods;
 #modp .tag{display:inline-block;border-radius:999px;background:#2a3a52;padding:1px 9px;font-size:12px;margin-right:4px}
 #modp .hint{background:#1b2c44;border:1px solid #35557f;border-radius:10px;padding:10px 12px;margin:0 0 12px}
 #modp .dots{display:flex;gap:6px;justify-content:center;margin:8px 0}#modp .dots i{width:9px;height:9px;border-radius:50%;background:#3a4658}#modp .dots i.on{background:#6fa0e8}
-#m-mods .ic{font-size:20px;line-height:1}`;
+#m-mods .ic{font-size:20px;line-height:1}
+#modp.on{animation:mBg .4s ease-out}#modp .mh{animation:mDown .5s cubic-bezier(.2,.9,.3,1) both}
+#modp .body.anim>*{animation:mIn .5s cubic-bezier(.2,.8,.2,1) both}
+#modp .body.anim>*:nth-child(2){animation-delay:.06s}#modp .body.anim>*:nth-child(3){animation-delay:.12s}#modp .body.anim>*:nth-child(4){animation-delay:.18s}#modp .body.anim>*:nth-child(5){animation-delay:.24s}#modp .body.anim>*:nth-child(n+6){animation-delay:.3s}
+#modp .body.anim .kc{animation:mPop .6s cubic-bezier(.3,1.6,.5,1) both}#modp .body.anim .kc:nth-child(2){animation-delay:.1s}#modp .body.anim .kc:nth-child(3){animation-delay:.2s}
+#modp .kc{transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s,box-shadow .25s}#modp .kc:hover{transform:translateY(-5px) scale(1.03);box-shadow:0 10px 26px #4a86e033,0 0 0 1px #6fa0e866}
+#modp .kc .big{transition:transform .3s cubic-bezier(.3,1.8,.5,1);display:inline-block}#modp .kc:hover .big{transform:scale(1.2) rotate(-8deg)}#modp .kc:active{transform:scale(.97)}
+#modp button{transition:background .15s,transform .12s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,border-color .15s}#modp button:hover{transform:translateY(-1px)}#modp button:active{transform:scale(.94)}
+#modp button.pri:hover{box-shadow:0 0 16px #3fa066aa}#modp button.on{animation:mTap .35s ease-out}
+#modp .chips button{transition:transform .15s cubic-bezier(.3,1.6,.5,1),background .15s}#modp .chips button:hover{transform:translateY(-2px) scale(1.05)}
+#modp .card{transition:border-color .2s,box-shadow .25s}#modp .card:hover{border-color:#3d5170;box-shadow:0 4px 18px #0006}
+#modp .hint{animation:mGlow 2.8s ease-in-out infinite}
+#modp .ok{animation:mTap .4s ease-out}
+@keyframes mBg{from{background:rgba(8,10,14,0)}to{background:rgba(8,10,14,.97)}}
+@keyframes mDown{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes mIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes mPop{0%{opacity:0;transform:translateY(24px) scale(.82)}100%{opacity:1;transform:none}}
+@keyframes mTap{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes mGlow{0%,100%{box-shadow:0 0 0 0 #4a86e000}50%{box-shadow:0 0 18px 0 #4a86e055}}
+#modintro{position:fixed;inset:0;z-index:2700;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#16213a 0%,#080b12 70%);overflow:hidden;cursor:pointer;animation:mIntroOut .55s ease-in 1.75s forwards}
+#modintro .ring{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:2px solid #6fa0e8;opacity:0;animation:mRing 1.6s cubic-bezier(.2,.6,.3,1) forwards}
+#modintro .ring:nth-child(2){animation-delay:.18s;border-color:#7ee09a}#modintro .ring:nth-child(3){animation-delay:.36s;border-color:#ffd24a}
+#modintro .ico{font-size:96px;line-height:1;filter:drop-shadow(0 0 22px #6fa0e8);opacity:0;animation:mIco 1.05s cubic-bezier(.2,1.5,.4,1) .15s forwards,mFloat 2.4s ease-in-out 1.2s infinite}
+#modintro h1{margin:18px 0 4px;font:800 34px/1.1 system-ui,sans-serif;letter-spacing:6px;color:#fff;display:flex;gap:2px}
+#modintro h1 span{display:inline-block;opacity:0;animation:mLet .55s cubic-bezier(.2,.9,.3,1) forwards}
+#modintro p{margin:0;color:#9fb6d8;letter-spacing:3px;font-size:13px;opacity:0;animation:mFade .6s ease-out 1s forwards}
+#modintro .scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#6fa0e8,#7ee09a,transparent);box-shadow:0 0 22px 4px #6fa0e888;top:0;animation:mScan 1.5s ease-in-out .1s forwards;opacity:0}
+#modintro .pt{position:absolute;bottom:-40px;font-size:26px;opacity:0;animation:mRise 1.9s ease-out forwards}
+@keyframes mRing{0%{transform:scale(.2);opacity:.9}100%{transform:scale(5);opacity:0}}
+@keyframes mIco{0%{opacity:0;transform:scale(0) rotate(-200deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes mLet{0%{opacity:0;transform:translateY(26px) scale(.7);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes mFade{to{opacity:1}}
+@keyframes mScan{0%{top:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes mRise{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-110vh) rotate(var(--r))}}
+@keyframes mIntroOut{to{opacity:0;transform:scale(1.08);visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#modp *,#modintro{animation:none!important;transition:none!important}#modintro{display:none}}
+`;
   function mount() {
     if (panel) return; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     panel = document.createElement('div'); panel.id = 'modp'; document.body.appendChild(panel);
     panel.addEventListener('click', onClick); panel.addEventListener('input', onInput); panel.addEventListener('change', onInput);
     M.onChange(() => { if (open_) render(); });
   }
-  function openP(view) { mount(); if (view) V.view = view; open_ = true; panel.classList.add('on'); render(); try { const g = gm(); if (g && g.sfx) g.sfx.unlock(); } catch (e) { } }
+  function intro() {
+    try {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      const old = document.getElementById('modintro'); if (old) old.remove();
+      const el = document.createElement('div'); el.id = 'modintro';
+      const title = L('MOD-ZENTRALE', 'MOD CENTRE'), pts = ['🗺️', '🔫', '🎬', '🧩', '💥', '✨', '🏰', '🚀'];
+      el.innerHTML = '<div class="scan"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ico">🧩</div><h1>' + [...title].map((c, i) => '<span style="animation-delay:' + (0.55 + i * 0.045).toFixed(2) + 's">' + (c === ' ' ? '&nbsp;' : h(c)) + '</span>').join('') + '</h1><p>' + h(L('KARTEN · WAFFEN · ANIMATIONEN', 'MAPS · WEAPONS · ANIMATIONS')) + '</p>' +
+        pts.map((e, i) => '<span class="pt" style="left:' + (8 + i * 12) + '%;animation-delay:' + (0.2 + (i % 4) * 0.22).toFixed(2) + 's;--r:' + ((i % 2 ? 1 : -1) * (120 + i * 20)) + 'deg">' + e + '</span>').join('');
+      const done = () => { try { el.remove(); } catch (e) { } };
+      el.addEventListener('click', done); el.addEventListener('animationend', (ev) => { if (ev.animationName === 'mIntroOut') done(); });
+      document.body.appendChild(el); setTimeout(done, 2600);
+      const g = gm(); if (g && g.sfx) { try { g.sfx.play('whoosh', { vol: 0.5 }); setTimeout(() => { try { g.sfx.play('ding', { vol: 0.5 }); } catch (e) { } }, 650); } catch (e) { } }
+    } catch (e) { }
+  }
+  function openP(view) { mount(); if (view) V.view = view; open_ = true; lastView = ''; panel.classList.add('on'); intro(); render(); try { const g = gm(); if (g && g.sfx) g.sfx.unlock(); } catch (e) { } }
   function closeP() { open_ = false; if (panel) panel.classList.remove('on'); M.clearDraft(); }
   const kindTxt = (ks) => (ks || []).map(k => ({ map: L('Karte', 'Map'), weapon: L('Waffe', 'Weapon'), anim: L('Animation', 'Animation') }[k])).join(' · ') || '–';
 
@@ -26456,7 +26714,7 @@ window.RLMods = RLMods;
     const ttl = (V.view === 'make' || V.view === 'ai' || V.view === 'build') ? kd.ic + ' ' + L('Neue ' + kd.de, 'New ' + kd.en) + (V.view === 'ai' ? ' · 🤖' : V.view === 'build' ? ' · 🧱' : '') : '🧩 ' + L(t[0], t[1]);
     const back = V.view === 'home' ? '' : '<button data-a="back">← ' + h(L('Zurück', 'Back')) + '</button>';
     panel.innerHTML = '<div class="mh">' + back + '<b>' + h(ttl) + '</b><button data-a="close">✕ ' + h(L('Schließen', 'Close')) + '</button></div><div class="body">' + (msg ? '<div class="card">' + msg + '</div>' : '') + body + '</div>';
-    const b = panel.querySelector('.body'); if (b) b.scrollTop = keepY;
+    const b = panel.querySelector('.body'); if (b) { b.scrollTop = keepY; if (lastView !== V.view) { b.classList.add('anim'); lastView = V.view; clearTimeout(animT); animT = setTimeout(() => { const bb = panel && panel.querySelector('.body'); if (bb) bb.classList.remove('anim'); }, 1000); } }
     if (V.view === 'build' && V.kind === 'map') { cv = panel.querySelector('#bmc'); drawMap(); bindMap(); }
   }
   function rHome() {
@@ -26495,7 +26753,7 @@ window.RLMods = RLMods;
   const saveRow = (nameId, nameVal, ph, ids) => '<div class="row"><input type="text" id="' + nameId + '" class="grow" placeholder="' + h(ph) + '" value="' + h(nameVal) + '" maxlength="40"></div><div class="row"><button class="pri" data-a="' + ids[0] + '">💾 ' + h(L('Speichern', 'Save')) + '</button><button data-a="' + ids[1] + '">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div>';
   function rAI() {
     const k = KINDS[V.kind], ex = IDEAS[V.kind], R = U.res, can = R && !R.err && (R.maps.length || R.weapons.length || R.anims.length);
-    return '<div class="card"><div class="step"><i>1</i><div><h3>' + h(L('Deine Idee', 'Your idea')) + '</h3><textarea id="u-idea" rows="3" placeholder="' + h(L('Beschreibe in ein paar Sätzen, was du dir wünschst …', 'Describe in a few sentences what you want …')) + '">' + h(U.idea) + '</textarea><div class="chips">' + ex.map((e, i) => '<button data-a="idea" data-i="' + i + '">' + h(e[0]) + '</button>').join('') + '</div></div></div></div>' +
+    return '<div class="card"><div class="step"><i>1</i><div><h3>' + h(L('Deine Idee', 'Your idea')) + '</h3><textarea id="u-idea" rows="3" placeholder="' + h(L('Beschreibe in ein paar Sätzen, was du dir wünschst …', 'Describe in a few sentences what you want …')) + '">' + h(U.idea) + '</textarea>' + (V.kind === 'map' ? '<div class="mut" style="margin:8px 0 4px">' + h(L('Stil der Karte', 'Map style')) + '</div><span class="seg">' + [['auto', L('🤖 Passend', '🤖 Fitting')], ['smooth', L('🌿 Realistisch', '🌿 Realistic')], ['cartoon', '🎨 Cartoon'], ['neon', '🌃 Neon'], ['clay', L('🧸 Knete', '🧸 Clay')], ['voxel', L('🧱 Blöcke', '🧱 Blocks')]].map(x => '<button class="' + (U.style === x[0] ? 'on' : '') + '" data-a="mstyle" data-v="' + x[0] + '">' + h(x[1]) + '</button>').join('') + '</span>' : '') + '<div class="chips">' + ex.map((e, i) => '<button data-a="idea" data-i="' + i + '">' + h(e[0]) + '</button>').join('') + '</div></div></div></div>' +
       '<div class="card"><div class="step"><i>2</i><div><h3>' + h(L('Anweisung kopieren', 'Copy the instruction')) + '</h3><div class="row"><button class="pri" data-a="prompt">📋 ' + h(L('Anweisung für die KI kopieren', 'Copy instruction for the AI')) + '</button></div><small>' + h(L('Füge sie dann bei Claude, ChatGPT oder einer anderen KI ein und schicke sie ab. Die Anweisung ist schon extra für diese Art gemacht, damit das Ergebnis richtig gut wird.', 'Then paste it into Claude, ChatGPT or another AI and send it. The instruction is already made for this kind, so the result turns out really good.')) + '</small>' + (U.prompt ? '<details><summary class="mut">' + h(L('Anweisung ansehen', 'View instruction')) + '</summary><textarea id="u-prompt" class="code" readonly>' + h(U.prompt) + '</textarea></details>' : '') + '</div></div></div>' +
       '<div class="card"><div class="step"><i>3</i><div><h3>' + h(L('Antwort der KI einfügen', 'Paste the AI’s answer')) + '</h3><textarea id="u-code" class="code" placeholder="' + h(L('Hier den Code einfügen, den die KI geschrieben hat …', 'Paste the code the AI wrote here …')) + '">' + h(U.code) + '</textarea></div></div></div>' +
       '<div class="card"><div class="step"><i>4</i><div><h3>' + h(L('Testen & speichern', 'Test & save')) + '</h3><div class="row"><button class="pri" data-a="test"' + (U.busy ? ' disabled' : '') + '>🧪 ' + h(U.busy ? L('Teste …', 'Testing …') : L('Testen', 'Test')) + '</button></div>' + resHtml(R) + (can ? saveRow('u-name', U.name, L('Name der Mod', 'Name of the mod'), ['save', 'savepub']) + '<small>' + h(L(k.where[0], k.where[1])) + '</small>' : '') + '</div></div></div>';
@@ -26592,6 +26850,7 @@ window.RLMods = RLMods;
       '<div class="row"><input type="text" id="b-name" class="grow" placeholder="' + h(L('Name der Karte', 'Map name')) + '" value="' + h(BM.name) + '" maxlength="40"><button data-a="bset">⚙️ ' + h(L('Karten-Einstellungen', 'Map settings')) + (BM.setOpen ? ' ▴' : ' ▾') + '</button></div>' +
       (BM.setOpen ? '<div class="card"><div class="row"><span style="min-width:120px">🧭 ' + h(L('Größe', 'Size')) + '</span>' + '<span class="seg">' + SIZES.map(z => '<button class="' + (BM.size === z[0] ? 'on' : '') + '" data-a="bsize" data-v="' + z[0] + '">' + h(L(z[1], z[2])) + '</button>').join('') + '</span></div>' +
         '<div class="row"><span style="min-width:120px">🟩 ' + h(L('Boden', 'Ground')) + '</span><span class="seg">' + GROUNDS.map(g2 => '<button class="' + (BM.ground === g2[0] ? 'on' : '') + '" data-a="bground" data-v="' + g2[0] + '">' + h(L(g2[1], g2[2])) + '</button>').join('') + '</span></div>' +
+        '<div class="row"><span style="min-width:120px">🎨 ' + h(L('Stil', 'Style')) + '</span><span class="seg">' + [['smooth', L('Realistisch', 'Realistic')], ['cartoon', 'Cartoon'], ['neon', 'Neon'], ['clay', L('Knete', 'Clay')], ['voxel', L('Blöcke', 'Blocks')]].map(x => '<button class="' + (BM.style === x[0] ? 'on' : '') + '" data-a="bstyle" data-v="' + x[0] + '">' + h(x[1]) + '</button>').join('') + '</span></div>' +
         ['time', 'fog', 'clouds', 'gravity'].map(k => '<div class="row"><span style="min-width:120px">' + h(L(CFGN[k][0], CFGN[k][1])) + '</span>' + cfgSeg(k) + '</div>').join('') +
         '<div class="row"><button data-a="bborder">🧱 ' + h(L('Rand-Mauer um die Karte', 'Border wall around the map')) + '</button></div></div>' : '') +
       '<div class="chips">' + CATS.map(c => '<button class="' + (BM.cat === c[0] ? 'on' : '') + '" data-a="cat" data-c="' + c[0] + '">' + c[1] + ' ' + h(L(c[2], c[3])) + '</button>').join('') + '</div>' +
@@ -26773,6 +27032,7 @@ window.RLMods = RLMods;
       case 'tdone': go('home'); break;
       case 'kind': V.kind = d.k; go('make'); break;
       case 'how': V.how = d.h; go(d.h === 'ai' ? 'ai' : 'build'); break;
+      case 'mstyle': U.style = d.v || 'auto'; render(); break;
       case 'idea': { const e2 = IDEAS[V.kind][+d.i]; if (e2) { U.idea = e2[1]; render(); } break; }
       case 'mode': M.setMode(d.id, d.m); render(); break;
       case 'del': if (confirm(L('Mod wirklich löschen? Ihre Karten verschwinden dann auch aus der Karten-Liste.', 'Really delete this mod? Its maps also disappear from the maps list.'))) { M.del(d.id); render(); } break;
@@ -26793,6 +27053,7 @@ window.RLMods = RLMods;
       case 'bset': BM.setOpen = !BM.setOpen; render(); break;
       case 'bsize': BM.size = +d.v; render(); break;
       case 'bground': BM.ground = d.v; render(); break;
+      case 'bstyle': BM.style = d.v; render(); break;
       case 'bcfg': if (d.v === '') delete BM.cfg[d.k]; else BM.cfg[d.k] = +d.v; render(); break;
       case 'bborder': { const e2 = OFS() - 1, W = (a) => BM.items.push({ t: 'wall', a, h: 4, m: BM.mat === 'grass' ? 'stone' : BM.mat, w: 1 }); W([-e2, -e2, e2, -e2]); W([-e2, e2, e2, e2]); W([-e2, -e2, -e2, e2]); W([e2, -e2, e2, e2]); render(); break; }
       case 'hup': BM.h = Math.min(30, BM.h + 1); render(); break;
@@ -26801,7 +27062,7 @@ window.RLMods = RLMods;
       case 'mat': BM.mat = d.m; render(); break;
       case 'bundo': BM.items.pop(); render(); break;
       case 'bclear': if (confirm(L('Alles löschen?', 'Clear everything?'))) { BM.items = []; render(); } break;
-      case 'bplay': { if (!BM.items.length) { shortMsg(h(L('Die Karte ist noch leer.', 'The map is still empty.')), false); break; } closeP(); setTimeout(() => M.playMap({ name: BM.name || L('Meine Karte', 'My map'), ground: BM.ground, spawn: BM.spawn, items: BM.items, cfg: BM.cfg }), 60); break; }
+      case 'bplay': { if (!BM.items.length) { shortMsg(h(L('Die Karte ist noch leer.', 'The map is still empty.')), false); break; } closeP(); setTimeout(() => M.playMap({ name: BM.name || L('Meine Karte', 'My map'), ground: BM.ground, style: BM.style, spawn: BM.spawn, items: BM.items, cfg: BM.cfg }), 60); break; }
       case 'bsave': case 'bsavepub': { if (!BM.items.length) { shortMsg(h(L('Die Karte ist noch leer.', 'The map is still empty.')), false); break; } const m = M.addMod(codeMap(), BM.name || L('Meine Karte', 'My map')); await afterSave(m, 'map', a === 'bsavepub'); break; }
       case 'wpre': { const p = WPRE[d.k]; Object.assign(WB, { name: p.n, icon: p.i, cd: p.cd, lv: Object.assign({}, p.lv), kill: p.kill, dirm: p.dirm, snd: p.snd, pop: p.pop }); render(); break; }
       case 'wemo': WB.icon = d.e; render(); break;
@@ -27575,6 +27836,7 @@ class XrwUI {
    das Organ faellt mit einem kurzen Reststueck zu Boden. Ein abgetrenntes Organ gilt dann als "draussen" (im Roentgenbild nicht mehr im Koerper). */
 Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT OFF': 'ABGESCHOSSEN' });
 {
+  { const _d = Blood.prototype.drop; Blood.prototype.drop = function (...a) { if (!BLOOD_LV[this.level]) return; return _d.apply(this, a); }; } /* Blut aus (Stufe 0): kein Absturz */
   const NN = 7, MAXS = 44;
   const _dn = V3();
   const mk = (A, B, n) => { const a = []; for (let i = 0; i < n; i++) { const f = n > 1 ? i / (n - 1) : 0, p = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; a.push({ p, o: [p[0], p[1], p[2]] }); } return a; };
@@ -27692,6 +27954,7 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
         chain(nd, sl, dt2, true, true, fy);
       }
     }
+    this.fleshNodes(dtc);
     /* Stummel (am Koerper) und Reststuecke (am Organ) */
     const R = this.ropeG;
     if (R && R.length) for (let k = R.length - 1; k >= 0; k--) {
@@ -27707,7 +27970,7 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
   };
 
   const gc = Game.prototype.goreClear;
-  Game.prototype.goreClear = function () { this.ropeG = null; return gc.apply(this, arguments); };
+  Game.prototype.goreClear = function () { this.ropeG = null; this.flesh = null; if (this.dummy) for (const b of this.dummy.list) { b._tn = null; b._tnU = null; } return gc.apply(this, arguments); };
 
   /* Zeichnen: Kette aus gestreckten Kugeln; Arterie (rot) + Vene (violett) leicht verdrillt */
   function drawChain(g, bd, nodes, r0, r1, cut, th) {
@@ -27731,16 +27994,58 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
   const wbp = Game.prototype.woundBody;
   Game.prototype.woundBody = function (B, b, T0, dirIn, P0, P1, cap, r) {
     const out = wbp.apply(this, arguments);
-    try {
-      if (r && this.goreOk(false) && this.set.holes !== false && b.tag) {
-        const many = B.shot && B.shot.pellets > 1, dmg = r.dmg || 0;
-        if (!r.stopped && P1 && Math.random() < (many ? 0.12 : 0.5)) { const nE = capNormalAt(cap, P1, _dn2), lp = b.w2l(V3(), P1); addThread(this, b, lp, [nE[0], nE[1], nE[2]], 0.07 + Math.random() * 0.09 + Math.min(0.05, dmg), THC[(Math.random() * 4) | 0]); if (Math.random() < 0.4) addThread(this, b, lp, [nE[0] + (Math.random() - 0.5) * 0.6, nE[1], nE[2] + (Math.random() - 0.5) * 0.6], 0.05 + Math.random() * 0.06, THC[(Math.random() * 4) | 0]); }
-        else if (Math.random() < (many ? 0.03 : 0.12)) { const nI = capNormalAt(cap, P0, _dn2), lp = b.w2l(V3(), P0); addThread(this, b, lp, [nI[0], nI[1], nI[2]], 0.04 + Math.random() * 0.05, THC[(Math.random() * 4) | 0]); }
-      }
-    } catch (e) { console.error(e); }
+    try { if (r && !r.stopped && P1 && this.set.look === 0 && this.goreOk(false) && this.set.holes !== false) addTunnel(this, b, P0, P1, r, B && B.shot && B.shot.pellets > 1); } catch (e) { console.error(e); }
     return out;
   };
-  const _dn2 = [0, 0, 0];
+  /* Durchschuss: ein echtes Loch durch das Koerperteil (Tunnel). Der Mesh-Shader schneidet es heraus, innen sieht man eine dunkelrote Roehre. */
+  const MAXT = 6;
+  function addTunnel(g, b, P0, P1, r, many) {
+    const a = b.w2l(V3(), P0), e = b.w2l(V3(), P1), dx = e[0] - a[0], dy = e[1] - a[1], dz = e[2] - a[2], L = Math.hypot(dx, dy, dz); if (L < 0.015) return;
+    let rc = 0.05; for (const c of (b.caps || [])) rc = Math.max(rc, c.r0, c.r1);
+    const rad = Math.min(many ? 0.011 : 0.016 + Math.min(0.02, (r.dmg || 0) * 0.08), rc * 0.38), ux = dx / L, uy = dy / L, uz = dz / L, ext = 0.04;
+    const T = b._tn || (b._tn = []); T.push({ pa: [a[0], a[1], a[2]], pb: [e[0], e[1], e[2]], a: [a[0] - ux * ext, a[1] - uy * ext, a[2] - uz * ext], b: [e[0] + ux * ext, e[1] + uy * ext, e[2] + uz * ext], r: rad, seed: Math.random() });
+    while (T.length > MAXT) T.shift(); b._tnU = null;
+  }
+  Game.prototype.tunnelU = function (b) {
+    const T = b._tn; if (!T || !T.length || this.set.look !== 0 || !this.cutGoreOk()) return null;
+    if (b._tnU && b._tnN === T.length) return b._tnU; const U = new Float32Array(48);
+    for (let i = 0; i < T.length && i < MAXT; i++) { const t = T[i]; U[i * 8] = t.a[0]; U[i * 8 + 1] = t.a[1]; U[i * 8 + 2] = t.a[2]; U[i * 8 + 3] = t.r; U[i * 8 + 4] = t.b[0]; U[i * 8 + 5] = t.b[1]; U[i * 8 + 6] = t.b[2]; }
+    b._tnN = T.length; return (b._tnU = U);
+  };
+  /* Roehre (innen sichtbar): unregelmaessig, dunkelrotes Fleisch mit helleren Streifen */
+  let _tube = null, _tubeG = null;
+  function tubeMesh(g) {
+    if (_tube && _tubeG === g.gfx) return _tube; _tubeG = g.gfx;
+    const mb = new MB(), SEG = 14, RG2 = 4;
+    for (const flip of [0, 1]) {
+      const base = mb.nv || 0, ids = [];
+      for (let i = 0; i <= RG2; i++) for (let j = 0; j < SEG; j++) {
+        const f = i / RG2, a = j / SEG * 6.2832, ca = Math.cos(a), sa = Math.sin(a), wob = 1 + 0.05 * Math.sin(j * 2.3 + i * 1.7), k = 0.85 + 0.5 * Math.abs(Math.sin(j * 1.9 + i * 0.8)) * 0.4;
+        ids.push(mb.v(ca * wob, f - 0.5, sa * wob, [0.34 * k * (0.8 + 0.5 * (1 - Math.abs(f - 0.5) * 2)), 0.035 * k, 0.05 * k]));
+      }
+      for (let i = 0; i < RG2; i++) for (let j = 0; j < SEG; j++) { const a0 = ids[i * SEG + j], b0 = ids[i * SEG + (j + 1) % SEG], c0 = ids[(i + 1) * SEG + (j + 1) % SEG], d0 = ids[(i + 1) * SEG + j]; if (flip) { mb.tri(a0, c0, b0); mb.tri(a0, d0, c0); } else { mb.tri(a0, b0, c0); mb.tri(a0, c0, d0); } }
+    }
+    const mesh = orgFin(mb, 0.55, 1.2); return (_tube = g.gfx.upload(mesh));
+  }
+  /* Roehren mitzeichnen (zusammen mit den Schnittflaechen) */
+  const ac1 = Game.prototype.appendCaps;
+  Game.prototype.appendCaps = function (bd, a) {
+    const r = ac1.apply(this, arguments);
+    try {
+      if (this.set.look === 0 && this.dummy && this.cutGoreOk()) {
+        const Pp = V3(), Q = Q4(), ql = Q4(), wq = Q4(), wp = V3(), ml = V3();
+        for (const b of this.dummy.list) {
+          const T = b._tn; if (!T || !T.length) continue; this.lerpPose(b, a, Pp, Q);
+          for (const t of T) {
+            const dx = t.pb[0] - t.pa[0], dy = t.pb[1] - t.pa[1], dz = t.pb[2] - t.pa[2], L = Math.hypot(dx, dy, dz) || 0.01;
+            ml[0] = (t.pa[0] + t.pb[0]) / 2; ml[1] = (t.pa[1] + t.pb[1]) / 2; ml[2] = (t.pa[2] + t.pb[2]) / 2; qrot(wp, Q, ml); wp[0] += Pp[0]; wp[1] += Pp[1]; wp[2] += Pp[2];
+            gAlignY(ql, dx, dy, dz); qmul(wq, Q, ql); const m = M4.id(); M4.trs(m, wp, wq, t.r * 1.02, L, t.r * 1.02); bd.push({ mesh: tubeMesh(this), model: m, tint: [1, 1, 1] });
+          }
+        }
+      }
+    } catch (e) { if (!this._tbErr) { this._tbErr = 1; console.error('tunnel', e); } }
+    return r;
+  };
   /* Offene Wunden (aufgerissener Koerper): zackiger Rand, dunkle Hoehle, Bluterguss-Ring, Fetzen */
   function drawHole(g, bd, h) {
     if (!h.seed) h.seed = Math.random() * 900 + 1;
@@ -27751,8 +28056,13 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
     const rnd = (i) => { const x = Math.sin(h.seed * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
     const lm = g.organMesh('link'), put = (off, sx, sy, sz, col, quat, pos, ball) => { const m = M4.id(), P = pos || pw; M4.trs(m, [P[0] + nw[0] * off, P[1] + nw[1] * off, P[2] + nw[2] * off], quat || q, sx, sy, sz); bd.push({ mesh: ball ? g.ballMesh : lm, model: m, tint: col }); };
     put(0.0026, r * 1.45, 0.008, r * 1.45, [0.3, 0.02, 0.035], null, null, true);          // gerissene Haut
-    put(0.0075, r * 1.16, 0.014, r * 1.16, [0.3, 0.02, 0.035], null, null, true);         // Wundwand
-    put(0.012, r * 0.88, 0.02, r * 0.88, [0.04, 0, 0.008], null, null, true);             // dunkle Hoehle
+    if (g.set.look === 0 && h.b.caps) {                                                       // echtes Loch: Tunnel in den Koerper
+      if (!h.tn) { h.tn = 1; let rc = 0.05; for (const c of h.b.caps) rc = Math.max(rc, c.r0, c.r1); const tr = Math.min(h.r * 0.8, rc * 0.55), dp = Math.min(0.13, rc * 1.1), a = h.lp, nl = h.nl, T = h.b._tn || (h.b._tn = []); T.push({ pa: [a[0], a[1], a[2]], pb: [a[0] - nl[0] * dp, a[1] - nl[1] * dp, a[2] - nl[2] * dp], a: [a[0] + nl[0] * 0.05, a[1] + nl[1] * 0.05, a[2] + nl[2] * 0.05], b: [a[0] - nl[0] * dp, a[1] - nl[1] * dp, a[2] - nl[2] * dp], r: tr, seed: Math.random(), cap: 1 }); while (T.length > 6) T.shift(); h.b._tnU = null; h.tr = tr; h.dp = dp; }
+      if (h.tr) put(-h.dp, h.tr * 1.0, 0.02, h.tr * 1.0, [0.07, 0.005, 0.012], null, null, true);   // dunkler Boden der Hoehle
+    } else {
+      put(0.0075, r * 1.16, 0.014, r * 1.16, [0.3, 0.02, 0.035], null, null, true);         // Wundwand
+      put(0.012, r * 0.88, 0.02, r * 0.88, [0.04, 0, 0.008], null, null, true);             // dunkle Hoehle
+    }
     const NL = 30, cols = [[0.66, 0.2, 0.22], [0.8, 0.6, 0.35], [0.42, 0.04, 0.06], [0.58, 0.12, 0.14]];
     for (let i = 0; i < NL; i++) {
       const a = i / NL * 6.2832 + (rnd(i) - 0.5) * 0.2, rho = r * (1.02 + 0.3 * rnd(i + 20)), s = r * (0.07 + 0.1 * rnd(i + 40)), ca = Math.cos(a), sa = Math.sin(a), c = ca * rho, d = sa * rho;
@@ -27761,9 +28071,68 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
     }
     if (!h.th && g.goreOk(false)) {                                      // 2-3 Fetzen am Rand haengen lassen
       h.th = 1; const nth = 2 + ((rnd(99) * 2) | 0);
-      for (let k = 0; k < nth; k++) { const a = rnd(100 + k) * 6.2832, rho = r * 1.05, c = Math.cos(a) * rho, d = Math.sin(a) * rho, W = [pw[0] + t1[0] * c + t2[0] * d, pw[1] + t1[1] * c + t2[1] * d, pw[2] + t1[2] * c + t2[2] * d], lp = h.b.w2l(V3(), V3(W[0], W[1], W[2])); addThread(g, h.b, lp, [nw[0] * 0.7 + t1[0] * Math.cos(a) * 0.5 + t2[0] * Math.sin(a) * 0.5, nw[1] * 0.7 + t1[1] * Math.cos(a) * 0.5 + t2[1] * Math.sin(a) * 0.5, nw[2] * 0.7 + t1[2] * Math.cos(a) * 0.5 + t2[2] * Math.sin(a) * 0.5], 0.08 + rnd(110 + k) * 0.1, THC[(rnd(120 + k) * 4) | 0]); }
+      for (let k = 0; k < nth; k++) { const a = rnd(100 + k) * 6.2832, rho = r * 1.05, c = Math.cos(a) * rho, d = Math.sin(a) * rho, W = [pw[0] + t1[0] * c + t2[0] * d, pw[1] + t1[1] * c + t2[1] * d, pw[2] + t1[2] * c + t2[2] * d], lp = h.b.w2l(V3(), V3(W[0], W[1], W[2])); addThread(g, h.b, lp, [nw[0] * 0.7 + t1[0] * Math.cos(a) * 0.5 + t2[0] * Math.sin(a) * 0.5, nw[1] * 0.7 + t1[1] * Math.cos(a) * 0.5 + t2[1] * Math.sin(a) * 0.5, nw[2] * 0.7 + t1[2] * Math.cos(a) * 0.5 + t2[2] * Math.sin(a) * 0.5], 0.04 + rnd(110 + k) * 0.05, THC[(rnd(120 + k) * 4) | 0]); }
     }
   }
+  /* ---- Haengenbleiben: manche abgetrennten Teile haengen noch an einem Fleisch-/Sehnenstrang ---- */
+  const HANGP = { lumbar: 0.25, thoracic: 0.25, neck: 0.14 }, HNN = 5;
+  const sjh = Game.prototype.severJoint;
+  Game.prototype.severJoint = function (j) {
+    const was = j.enabled, out = sjh.apply(this, arguments);
+    try {
+      if (was && this.set.look !== undefined && this.goreOk(false) && Math.random() < (HANGP[j.name] != null ? HANGP[j.name] : 0.45)) {
+        const F = this.flesh || (this.flesh = []), A = j.A, B = j.B, wa = A.l2w(V3(), V3(j.aA[0], j.aA[1], j.aA[2])), wb = B.l2w(V3(), V3(j.aB[0], j.aB[1], j.aB[2])), len = 0.1 + Math.random() * 0.14 + (HANGP[j.name] != null ? 0.05 : 0);
+        F.push({ j, A, B, aA: [j.aA[0], j.aA[1], j.aA[2]], aB: [j.aB[0], j.aB[1], j.aB[2]], len, sl: len / (HNN - 1), nodes: mk([wa[0], wa[1], wa[2]], [wb[0], wb[1], wb[2]], HNN), age: 0, bl: 0.2 });
+        while (F.length > 12) F.shift();
+      }
+    } catch (e) { console.error(e); }
+    return out;
+  };
+  const upf = Game.prototype.update;
+  Game.prototype.update = function (dt) {
+    const F = this.flesh;
+    if (F && F.length && dt > 0) { try { this.fleshStep(Math.min(dt, 1 / 30), F); } catch (e) { console.error(e); } }
+    return upf.apply(this, arguments);
+  };
+  Game.prototype.fleshStep = function (dt, F) {
+    const _wa = V3(), _wb = V3(), _va = V3(), _vb = V3(), n = [0, 0, 0];
+    for (let k = F.length - 1; k >= 0; k--) {
+      const f = F[k], A = f.A, B = f.B; f.age += dt;
+      if (f.j.enabled) { F.splice(k, 1); continue; }                // Gelenk wieder heil (Heilen)
+      A.l2w(_wa, V3(f.aA[0], f.aA[1], f.aA[2])); B.l2w(_wb, V3(f.aB[0], f.aB[1], f.aB[2]));
+      const dx = _wb[0] - _wa[0], dy = _wb[1] - _wa[1], dz = _wb[2] - _wa[2], d = Math.hypot(dx, dy, dz) || 1e-6, C = d - f.len;
+      f.d = d;
+      if (C > 0) {
+        n[0] = dx / d; n[1] = dy / d; n[2] = dz / d;
+        A.pointVel(_va, _wa[0] - A.p[0], _wa[1] - A.p[1], _wa[2] - A.p[2]); B.pointVel(_vb, _wb[0] - B.p[0], _wb[1] - B.p[1], _wb[2] - B.p[2]);
+        const vr = (_vb[0] - _va[0]) * n[0] + (_vb[1] - _va[1]) * n[1] + (_vb[2] - _va[2]) * n[2];
+        if (C > 0.45 + f.len || (vr > 11 && C > 0.12)) {              // zu stark gezerrt: reisst ab
+          F.splice(k, 1);
+          if (this.blood && this.goreOk(false)) for (let q = 0; q < 6; q++) this.blood.drop(_wa[0], _wa[1], _wa[2], (Math.random() - 0.5) * 1.6, 0.3 + Math.random() * 1.2, (Math.random() - 0.5) * 1.6, 0.6 + Math.random() * 0.7);
+          try { this.popup(T('TORN OFF'), [_wa[0], _wa[1] + 0.15, _wa[2]], '#ff7a5a', 0.9); this.sfx.play('crunch', { vol: 0.4, pitch: 1.3 }); } catch (e) { }
+          continue;
+        }
+        const mu = 1 / ((A.invMass || 0) + (B.invMass || 0) + 1e-6), Jv = Math.min(mu * 22, Math.max(0, mu * 0.55 * (vr + C * 7)));
+        if (Jv > 0) {
+          _va[0] = n[0] * Jv; _va[1] = n[1] * Jv; _va[2] = n[2] * Jv; _vb[0] = -n[0] * Jv; _vb[1] = -n[1] * Jv; _vb[2] = -n[2] * Jv;
+          this.world.impulseAtPoint(A, _wa, _va); this.world.impulseAtPoint(B, _wb, _vb);
+        }
+      }
+    }
+  };
+  /* Strang mitsimulieren und zeichnen (aus goreStep / goreDraw heraus) */
+  Game.prototype.fleshNodes = function (dtc) {
+    const F = this.flesh; if (!F) return; const dt2 = dtc / 2;
+    for (const f of F) {
+      const A = f.A.l2w(V3(), V3(f.aA[0], f.aA[1], f.aA[2])), B = f.B.l2w(V3(), V3(f.aB[0], f.aB[1], f.aB[2])), nd = f.nodes, fy = floorAt(this, f, A);
+      const sl = Math.max(f.sl, (f.d || 0) / (HNN - 1) * 1.0);
+      for (let q = 0; q < 2; q++) {
+        nd[0].p[0] = A[0]; nd[0].p[1] = A[1]; nd[0].p[2] = A[2]; nd[HNN - 1].p[0] = B[0]; nd[HNN - 1].p[1] = B[1]; nd[HNN - 1].p[2] = B[2];
+        chain(nd, sl, dt2, true, true, fy);
+      }
+      if (f.age < 40 && this.blood && this.goreOk(false)) { f.bl -= dtc; if (f.bl <= 0) { f.bl = 0.18 + f.age * 0.03 + Math.random() * 0.25; const m = nd[2].p; this.blood.drop(m[0], m[1] - 0.01, m[2], (Math.random() - 0.5) * 0.1, -0.1, (Math.random() - 0.5) * 0.1, 0.4 + Math.random() * 0.5); } }
+    }
+  };
   const gd = Game.prototype.goreDraw;
   Game.prototype.goreDraw = function (bd) {
     const G = this.gorel, hid = [];
@@ -27773,6 +28142,7 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
     if (G && H && this.ballMesh) for (const h of H) { try { drawHole(this, bd, h); } catch (e) { if (!this._hErr) { this._hErr = 1; console.error(e); } } }
     if (G && this.ballMesh) {
       for (const o of G.org) { const t = o.tether; if (t && t.nodes) drawChain(this, bd, t.nodes, 0.0075, 0.0075, false); }
+      if (this.flesh) for (const f of this.flesh) { drawChain(this, bd, f.nodes, 0.011, 0.009, false, [0.58, 0.07, 0.1]); drawChain(this, bd, f.nodes.map(n => ({ p: [n.p[0] + 0.006, n.p[1], n.p[2] + 0.004] })), 0.005, 0.004, false, [0.85, 0.72, 0.62]); }
       const R = this.ropeG; if (R) for (const s of R) { if (s.th) drawChain(this, bd, s.nodes, 0.0036, 0.0022, false, s.th); else drawChain(this, bd, s.nodes, 0.0078, 0.0055, true); }
     }
     return r;
