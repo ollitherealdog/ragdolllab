@@ -5241,9 +5241,10 @@ vec3 shade(vec3 base, vec3 N, float rough, float metal, float ao){
   return gradeOut(col, ign(gl_FragCoord.xy+uTime*60.0));
 }`;
 
+const _CP0 = new Float32Array(16);
 const GLSL_MESH_FS = `#version 300 es` + GLSL_COMMON + `
-uniform float uClipX, uGhost;
-void main(){ if (uClipX*vO.x < 0.0) discard; if (uGhost > 0.5 && (uGhost > 1.5 ? ((int(gl_FragCoord.x) & 3) != 0 || (int(gl_FragCoord.y) & 3) != 0) : (((int(gl_FragCoord.x) + int(gl_FragCoord.y)) & 1) == 0))) discard; vec3 N = normalize(vN); float ao = capAO(vW, N, uCapMask); float ro = vMat.x > 0.0 ? vMat.x : 0.5;
+uniform float uClipX, uGhost; uniform vec4 uCP[4];
+void main(){ if (uClipX*vO.x < 0.0) discard; for (int k = 0; k < 4; k++) { if (dot(uCP[k].xyz, uCP[k].xyz) > 0.5 && dot(uCP[k].xyz, vO) + uCP[k].w < 0.0) discard; } if (uGhost > 0.5 && (uGhost > 1.5 ? ((int(gl_FragCoord.x) & 3) != 0 || (int(gl_FragCoord.y) & 3) != 0) : (((int(gl_FragCoord.x) + int(gl_FragCoord.y)) & 1) == 0))) discard; vec3 N = normalize(vN); float ao = capAO(vW, N, uCapMask); float ro = vMat.x > 0.0 ? vMat.x : 0.5;
   /* object-space vinyl micro-variation + scuffs / dust that accumulate with ground contact (uDirt per part) */
   float dn = vnoise(vO.xy*38.0+vO.z*17.0)*0.6 + vnoise(vO.zy*71.0+vO.x*9.0)*0.4;
   vec3 base = vCol*uTint*(0.965+0.07*dn); float dirt = uDirt*smoothstep(0.38, 0.78, dn);
@@ -5858,8 +5859,8 @@ class Renderer {
       gl.uniform3fv(this.U(p, 'uEyeC'), [0.05, 0.06, 0.08]); gl.uniform1i(this.U(p, 'uLook'), 1); gl.uniform3fv(this.U(p, 'uPoly'), [0, 0, 0]); gl.uniform1f(this.U(p, 'uClipX'), 0);
       for (const n of sc.npcs) { gl.uniformMatrix4fv(this.U(p, 'uBones'), false, n.bones); gl.uniform3fv(this.U(p, 'uSkin'), n.skin); gl.uniform3fv(this.U(p, 'uShirt'), n.shirt); gl.uniform3fv(this.U(p, 'uPants'), n.pants); gl.uniform3fv(this.U(p, 'uHairC'), n.hair); this.drawSkinned(n.layers || sc.npcLayers); } }
     if (sc.dummyDraws.length || sc.ballDraws.length) { const p = this.prog.mesh; gl.useProgram(p); this.setFrame(p);
-      for (const d of sc.dummyDraws) { gl.uniform1f(this.U(p, 'uGhost'), (this.ghost && d.gh) ? 1 : 0); this.setDraw(p, d.tint || _W3, 1.0, d.mask, d.dirt); gl.uniform1f(this.U(p, 'uBS'), d.stain || 0); gl.uniform1f(this.U(p, 'uClipX'), d.clip || 0); this.drawMesh(p, d.mesh, d.model); }
-      gl.uniform1f(this.U(p, 'uBS'), 0); gl.uniform1f(this.U(p, 'uClipX'), 0); gl.uniform1f(this.U(p, 'uGhost'), 0);
+      for (const d of sc.dummyDraws) { gl.uniform1f(this.U(p, 'uGhost'), (this.ghost && d.gh) ? 1 : 0); this.setDraw(p, d.tint || _W3, 1.0, d.mask, d.dirt); gl.uniform1f(this.U(p, 'uBS'), d.stain || 0); gl.uniform1f(this.U(p, 'uClipX'), d.clip || 0); gl.uniform4fv(this.U(p, 'uCP'), d.cp || _CP0); this.drawMesh(p, d.mesh, d.model); }
+      gl.uniform1f(this.U(p, 'uBS'), 0); gl.uniform1f(this.U(p, 'uClipX'), 0); gl.uniform4fv(this.U(p, 'uCP'), _CP0); gl.uniform1f(this.U(p, 'uGhost'), 0);
       for (const d of sc.ballDraws) { this.setDraw(p, d.tint, 1.0, -1); this.drawMesh(p, d.mesh, d.model); } }
     { const p = this.prog.env; gl.useProgram(p); this.setFrame(p); this.setDraw(p, _W3, 0.6, -1);
       gl.uniform4fv(this.U(p, 'uBoxA'), this.boxA); gl.uniform1fv(this.U(p, 'uBoxH'), this.boxH); gl.uniform1i(this.U(p, 'uNBox'), this.nBox);
@@ -7066,7 +7067,7 @@ class Game {
         qrot(cv, Qn, this.boneCom[i]); _gt[0] = P[0] - cv[0]; _gt[1] = P[1] - cv[1]; _gt[2] = P[2] - cv[2]; M4.trs(this.boneV[i], _gt, Qn, 1, 1, 1);
         this.bDirt[i] = b.dirt || 0; this.bFlash[i] = f; this.bMask[i] = this.capMask[i]; this.bStain[i] = bon ? stn[i] * STN_K[i] : 0;
       } else {
-        const it = { gh: 1, mesh: (this.set.mannequin ? this.dmeshM : this.dmesh)[b.name], model: m, tint, mask: this.capMask[i], dirt: b.dirt || 0, stain: bon ? stn[i] * STN_K[i] : 0, clip: 0 };
+        const it = { gh: 1, mesh: (this.set.mannequin ? this.dmeshM : this.dmesh)[b.name], model: m, tint, mask: this.capMask[i], dirt: b.dirt || 0, stain: bon ? stn[i] * STN_K[i] : 0, clip: 0, cp: this.cutPlanes ? this.cutPlanes(b) : null };
         if (this.halves && i < 5) { it.clip = 1; dd.push(it); dd.push(this.halfDraw(i, a, it)); } else dd.push(it);
       }
       // AO capsule (first collision capsule; feet use a centred sole capsule) in world space
@@ -14260,7 +14261,7 @@ Object.assign(Game.prototype, {
   bt.style.cssText = 'position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:none;padding:12px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(20,120,100,.88);color:#fff;font:700 14px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.4)';
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(bt)); if (document.body) document.body.appendChild(bt);
   bt.addEventListener('click', () => { const g = window.__game; if (g && g.prev) g.returnFromPrison(); });
-  setInterval(() => { const g = window.__game; if (!g) return; const on = g.spawnKey === 'hospital' && !!g.prev && !g.cine && !g._ret && !g.menuOn; bt.style.display = on ? 'block' : 'none'; if (on) bt.textContent = (typeof L2 === 'function' ? tx2('Entlassen ▸', 'Discharge ▸') : 'Entlassen ▸'); }, 400);
+  setInterval(() => { const g = window.__game; if (!g) return; const on = g.spawnKey === 'hospital' && !!g.prev && !g.cine && !g._ret && !g.menuOn && !(g.surg && g.surg.on); bt.style.display = on ? 'block' : 'none'; if (on) bt.textContent = (typeof L2 === 'function' ? tx2('Entlassen ▸', 'Discharge ▸') : 'Entlassen ▸'); }, 400);
 }
 
 ;
@@ -19595,16 +19596,16 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
       if (S && S.on) { S.tab = tab || S.tab; this.surgUi(); return; }
       if (this._chair) this.chairDone && this.chairDone();
       const p = d.b.pelvis.p, fy = Math.min(d.b.footL.p[1], d.b.footR.p[1]) - 0.075, c = { x: p[0], z: p[2], y: Math.max(-0.05, fy), s: 1 };
-      d.spawn(c.x, c.z, -Math.PI / 2, null, 0.5 + Math.max(0, c.y)); this.snapshot(true);
-      const b = d.b; c.s = Math.sign(b.uarmL.p[2] - b.pelvis.p[2]) || 1;
+      if (this.opLie) this.opLay(c); else d.spawn(c.x, c.z, -Math.PI / 2, null, 0.5 + Math.max(0, c.y)); this.snapshot(true);
+      const b = d.b; c.s = c.lie ? 1 : (Math.sign(b.uarmL.p[2] - b.pelvis.p[2]) || 1);
       if (!this._sBoxes) { this._sBoxes = [this.world.addBox([1e5, 0, 1e5], [1e5 + 1, 1, 1e5 + 1], 0.8), this.world.addBox([1e5, 0, 1e5], [1e5 + 1, 1, 1e5 + 1], 0.8)]; }
-      const [b1, b2] = this._sBoxes; b1.min = V3(c.x - 0.5, c.y, c.z - 0.42); b1.max = V3(c.x + 0.35, c.y + 0.5, c.z + 0.42); b2.min = V3(c.x + 0.3, c.y + 0.5, c.z - 0.42); b2.max = V3(c.x + 0.56, c.y + 1.78, c.z + 0.42);
+      const [b1, b2] = this._sBoxes; if (c.lie) { b1.min = V3(-0.68, 0.9, -9.75); b1.max = V3(-0.5, 1.5, -6.75); b2.min = V3(0.5, 0.9, -9.75); b2.max = V3(0.68, 1.5, -6.75); } else { b1.min = V3(c.x - 0.5, c.y, c.z - 0.42); b1.max = V3(c.x + 0.35, c.y + 0.5, c.z + 0.42); b2.min = V3(c.x + 0.3, c.y + 0.5, c.z - 0.42); b2.max = V3(c.x + 0.56, c.y + 1.78, c.z + 0.42); }
       this._sMesh = null;
       S = this.surg = { on: true, c, rem: S && S.rem && false ? S.rem : {}, sel: null, tab: tab || 'op', V: newV(), ramp: 0, T: 0, cam: true, report: null };
-      const cm = this.cam; cm.free = false; cm.yaw = -0.9; cm.dist = 3.6; cm.pitch = 0.1; cm.tx = c.x - 0.2; cm.ty = c.y + 1.1; cm.tz = c.z;
+      const cm = this.cam; cm.free = false; if (c.lie) { cm.free = true; cm.yaw = 1.3; cm.dist = 3.0; cm.pitch = 0.65; cm.tx = c.x; cm.ty = c.y + 0.25; cm.tz = c.z - 0.75; } else { cm.yaw = -0.9; cm.dist = 3.6; cm.pitch = 0.1; cm.tx = c.x - 0.2; cm.ty = c.y + 1.1; cm.tz = c.z; }
       this.surgPanel(); this.surgUi(); this.setXr3(tab !== 'inj');
-      this.sfx.unlock(); this.sfx.play('clang', { vol: 0.5, pitch: 0.8 }); this.popup(L2('FESTGESCHNALLT', 'STRAPPED IN'), d.b.head.p, '#9fd0ff', 1.1);
-      logE(S, 'Patient festgeschnallt.', 'Patient strapped in.');
+      this.sfx.unlock(); this.sfx.play('clang', { vol: 0.5, pitch: 0.8 }); this.popup(c.lie ? L2('AUF DER LIEGE', 'ON THE TABLE') : L2('FESTGESCHNALLT', 'STRAPPED IN'), d.b.head.p, '#9fd0ff', 1.1);
+      logE(S, c.lie ? 'Patient im OP-Saal auf die Liege gelegt.' : 'Patient festgeschnallt.', c.lie ? 'Patient placed on the operating table.' : 'Patient strapped in.');
     },
     surgDone() {
       const S = this.surg; if (!S) return; S.on = false; this.surg = null;
@@ -19681,7 +19682,7 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
     /* Spielmodell, ein Schritt */
     surgTick(dt) {
       const S = this.surg, d = this.dummy, br = this.brain, B = d.b, V = S.V; if (!S || !d) return; S.ramp = Math.min(1, S.ramp + dt / 1.0); S.T += dt; V.t += dt; V.phase += dt;
-      const c = S.c, T = SEATP(c, c.s), alive = br.alive, conscious = alive && V.narc < 0.3 && !V.dead;
+      const c = S.c, T = c.lie ? c.T : SEATP(c, c.s), alive = br.alive, conscious = alive && V.narc < 0.3 && !V.dead;
       // --- Federn halten die Sitzhaltung
       const lim = V.ag.nerve > 0.25 ? 1 + 3 * V.ag.nerve : 1, wob = conscious ? V.pain * 0.02 : 0;
       for (const n in T) {
@@ -19881,7 +19882,7 @@ const AN_PARTS = [['head', 'head'], ['neck', 'neck'], ['chest', 'chest'], ['abdo
     const S = this.surg; if (S && S.on && !this.thumbMode && this.dummy && this.boneV) {
       try {
         const c = S.c; if (!this._sMesh || this._sMesh.s !== c.s) { this._sMesh = { s: c.s, m: this.gfx.upload(chairMesh(c.s)), syr: this.gfx.upload(syrMesh(false)), pl: this.gfx.upload(syrMesh(true)) }; }
-        const m = M4.id(); M4.trs(m, [c.x, c.y, c.z], [0, 0, 0, 1], 1, 1, 1); bd.push({ mesh: this._sMesh.m, model: m, tint: [1, 1, 1], gh: 0, mask: 0 });
+        const m = M4.id(); M4.trs(m, [c.x, c.y, c.z], [0, 0, 0, 1], 1, 1, 1); if (!c.lie) bd.push({ mesh: this._sMesh.m, model: m, tint: [1, 1, 1], gh: 0, mask: 0 });
         const V = S.V, I = V.inject; if (I || V.protocol) {
           const a = this.dummy.b.farmL.p, ang = c.s > 0 ? 0 : Math.PI, q = [0, Math.sin(ang / 2 + 0.7), 0, Math.cos(ang / 2 + 0.7)], pos = [a[0] - 0.02, a[1] + 0.06, a[2] + c.s * 0.04], m2 = M4.id(), m3 = M4.id(), pr = I ? I.t / I.dur : 1;
           const loc = [a[0] + 0.0, a[1] + 0.07, a[2] + c.s * 0.02]; M4.trs(m2, loc, [0, 0, Math.sin(-0.5), Math.cos(-0.5)], 1, 1, 1); bd.push({ mesh: this._sMesh.syr, model: m2, tint: [1, 1, 1], gh: 0, mask: 0 });
@@ -21573,9 +21574,16 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.14';
+const APP_VERSION = '2.15';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.15', date: '07.12.2026', title: ['Operation auf der Liege, Schnittflächen mit Innenleben, Organ-Seile', 'Surgery on the table, cut faces with insides, organ ropes'], items: [
+    ['Operation: Die OP findet jetzt im Krankenhaus auf einer Liege statt. Dr. Claude gibt es nicht mehr', 'Surgery now happens in the hospital on a table. Dr. Claude is gone'],
+    ['Durchgeschnittener Körper (Crash-Test-Dummy): Die Schnittfläche zeigt das Innere – Rippen, Lunge, Herz, Leber, Wirbelsäule, Muskeln und Knochen im Querschnitt, als wäre er offen', 'Cut-through body (crash-test dummy): the cut face shows the inside – ribs, lungs, heart, liver, spine, muscle and bone in cross-section'],
+    ['Herausgefallene Organe hängen an einem echten Seil (Gefäßstrang): schwingt, hängt durch, liegt am Boden. Mit Schneiden, Schuss oder geworfener Klinge durchtrennbar, bei heftigem Ruck reißt es ab. Stummel bluten', 'Dropped organs hang on a real rope (vessel cord): swings, sags, rests on the floor. Cut it with the slice tool, a shot or a thrown blade; a hard jerk tears it off. Stumps bleed'],
+    ['Abgetrennte Organe fehlen im Röntgenbild im Körper (hängende bleiben sichtbar, weil sie noch dran sind)', 'Detached organs are gone from the X-ray view inside the body (hanging ones stay because they are still attached)'],
+    ['Schönere Wunden: gezackter Rand, dunkle Höhle, Fetzen; bei Durchschüssen bleiben manchmal Fäden am Ausschuss hängen', 'Better wounds: jagged rim, dark cavity, flaps; through-shots sometimes leave hanging threads at the exit']
+  ] },
   { v: '2.14', date: '06.12.2026', title: ['Medical-Körper im Spiel, großer Karten-Bauer, Mod-Panel', 'Medical body in game, big map builder, mod panel'], items: [
     ['Röntgen & Anatomie: Der Dummy bekommt jetzt den Körper aus dem Medical-Modus (Skelett, Organe, Gesicht passen in den Kopf, Hände bleiben im Körper)', 'X-ray & anatomy: the dummy now uses the body from Medical mode (skeleton, organs, face fits the head, hands stay inside)'],
     ['Karten-Bauer: über 45 Teile (Häuser, Hochhäuser, Autos, Pool, Boot, Zelt, Lagerfeuer, Palmen, Rampen, Hügel …), Drehen, Rückgängig, Rand-Mauer', 'Map builder: over 45 parts (houses, tower blocks, cars, pool, boat, tent, campfire, palms, ramps, hills …), rotate, undo, border wall'],
@@ -25727,9 +25735,8 @@ Object.assign(TRX[3], {
   Object.assign(TRX[2], { 'Anaesthesia': 'Anesthésie', 'Put the patient to sleep, or wake him again. Asleep he never moves.': 'Endormir le patient ou le réveiller. Endormi, il ne bouge jamais.', 'Dr. Claude': 'Dr Claude', 'Talk to the doctor: he calms the patient, can put him to sleep and start the operation.': 'Parler au médecin : il calme le patient, peut l’endormir et lancer l’opération.', 'ASLEEP': 'ENDORMI', 'AWAKE': 'ÉVEILLÉ', 'Talk to Dr. Claude': 'Parler au Dr Claude', 'Close': 'Fermer' });
   Object.assign(TRX[3], { 'Anaesthesia': 'Anestesia', 'Put the patient to sleep, or wake him again. Asleep he never moves.': 'Dormir al paciente o despertarlo. Dormido nunca se mueve.', 'Dr. Claude': 'Dr. Claude', 'Talk to the doctor: he calms the patient, can put him to sleep and start the operation.': 'Hablar con el médico: calma al paciente, puede dormirlo y empezar la operación.', 'ASLEEP': 'DORMIDO', 'AWAKE': 'DESPIERTO', 'Talk to Dr. Claude': 'Hablar con el Dr. Claude', 'Close': 'Cerrar' });
   WEAPONS.sleep = { name: 'Anaesthesia', key: '', rate: 1, act: true, info: 'Put the patient to sleep, or wake him again. Asleep he never moves.' };
-  WEAPONS.doctor = { name: 'Dr. Claude', key: '', rate: 1, act: true, info: 'Talk to the doctor: he calms the patient, can put him to sleep and start the operation.' };
   Object.assign(ICON_P, { sleep: '<path d="M44 14a18 18 0 1 0 8 30A22 22 0 0 1 44 14z"/><path d="M14 14h10l-10 12h10M28 6h7l-7 8h7" />', doctor: '<circle cx="32" cy="16" r="9"/><path d="M14 56c0-12 8-20 18-20s18 8 18 20z"/><path d="M32 40v12M26 46h12" stroke-width="3"/>' });
-  SBX_ITEMS.tools.push('sleep', 'doctor');
+  SBX_ITEMS.tools.push('sleep');
 
   /* ---- Schlaf: der Koerper ist schlaff wie bei einem Toten, aber der Patient lebt (Augen zu, keine Bewegung) ---- */
   Brain.prototype.sleep = function (on) {
@@ -25808,15 +25815,13 @@ Object.assign(TRX[3], {
     if (o.fx) fx(g, o.fx); if (o.to) show(g, o.to);
   }
   Object.assign(Game.prototype, {
-    drOpen() { const g = this; if (!g.dummy) return; if (!g.brain.alive) { g.popup(tx2('Für Dr. Claude zu spät …', 'Too late for Dr. Claude …'), g.dummy.b.head.p, '#ff8a7a', 1.6); return; } trust = 0; g.sfx.unlock(); show(g, g.brain.asleep ? 'asleep' : 'start'); },
+    drOpen() { return; const g = this; if (!g.dummy) return; if (!g.brain.alive) { g.popup(tx2('Für Dr. Claude zu spät …', 'Too late for Dr. Claude …'), g.dummy.b.head.p, '#ff8a7a', 1.6); return; } trust = 0; g.sfx.unlock(); show(g, g.brain.asleep ? 'asleep' : 'start'); },
     drClose() { if (el) el.classList.remove('on'); },
     sleepToggle() { const g = this, br = g.brain; if (!br.alive) return; const on = !br.asleep; br.sleep(on); g.popup(T(on ? 'ASLEEP' : 'AWAKE'), g.dummy.b.head.p, on ? '#9fd0ff' : '#7dff9a', 1.1); g.sfx.play(on ? 'blipdn' : 'blip'); }
   });
   { const ta = Game.prototype.triggerAction; Game.prototype.triggerAction = function (id) { if (id === 'sleep') { this.sfx.unlock(); this.sleepToggle(); if (this.ui && this.ui.flashAction) this.ui.flashAction(id); return; } if (id === 'doctor') { this.drOpen(); if (this.ui && this.ui.flashAction) this.ui.flashAction(id); return; } return ta.apply(this, arguments); }; }
   { const rs = Game.prototype.reset; Game.prototype.reset = function () { try { this.drClose && this.drClose(); } catch (e) { } return rs.apply(this, arguments); }; }
-  /* Knopf im Krankenhaus */
-  const bt = document.createElement('button'); bt.id = 'drcbtn'; bt.type = 'button'; document.body.appendChild(bt); bt.addEventListener('click', () => { const g = window.__game; if (g) { g.sfx.unlock(); g.drOpen(); } });
-  setInterval(() => { const g = window.__game; if (!g || !g.brain) return; const on = g.spawnKey === 'hospital' && !g.cine && !g.menuOn && g.brain.alive && !(el && el.classList.contains('on')); bt.style.display = on ? 'block' : 'none'; if (on) bt.textContent = '🩺 ' + T('Talk to Dr. Claude'); }, 600);
+  /* (v2.15) Dr. Claude gibt es nicht mehr: kein Arzt-Knopf, kein Werkzeug. Narkose bleibt. */
 }
 
 ;
@@ -27301,14 +27306,23 @@ class XrwUI {
   /* alte Knochen/Organe nicht mehr zeichnen, wenn der neue Koerper laeuft */
   const ad = Game.prototype.anatDraw;
   Game.prototype.anatDraw = function (bd) { if (this.xr3 && ready(this)) return; return ad.apply(this, arguments); };
+  /* herausgefallene / abgerissene Organe fehlen im Koerper (haengende bleiben sichtbar, weil sie noch dran sind) */
+  const OXM = { brain: 'brain', heart: 'heart', lungL: 'lungL', lungR: 'lungR', liver: 'liver', stomach: 'stomach', spleen: 'spleen', kidL: 'kidneyL', kidR: 'kidneyR', bladder: 'bladder', pancreas: 'pancreas', trachea: 'trachea' };
+  function goneOrgans(g) {
+    const o = {}, S = g.orgS, G = g.gorel;
+    if (S) for (const id in OXM) { const e = S[id]; if (e && e.st === 2) o[OXM[id]] = 1; }
+    if (G && G.guts && G.guts.length) { let n = 0; for (const q of G.guts) if (q.free) n++; if (n >= G.guts.length * 0.5) o.gut = 1; }
+    return o;
+  }
   /* entnommene Organe verschwinden (Skalierung 0 im Zustands-Bild) */
   const ss = WorldXRay.prototype.setState;
   WorldXRay.prototype.setState = function (phys, hl) {
     const g = G(), S = g && g.surg; let h2 = hl;
     if (S && S.sel) { h2 = Object.assign({}, hl || {}); for (const o of idsOf(S.sel)) h2[o.id] = 1; }
     ss.call(this, phys, h2);
-    if (S && S.rem) {
-      let any = false; for (const sid in S.rem) if (S.rem[sid]) for (const o of idsOf(sid)) { this.stData[(this.TW + o.id) * 4] = 0; any = true; }
+    const GR = goneOrgans(g), RM = S && S.rem ? Object.assign({}, S.rem, GR) : GR;
+    if (RM) {
+      let any = false; for (const sid in RM) if (RM[sid]) for (const o of idsOf(sid)) { this.stData[(this.TW + o.id) * 4] = 0; any = true; }
       if (any) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.stTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.TW, 2, gl.RGBA, gl.UNSIGNED_BYTE, this.stData); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); }
     }
   };
@@ -27335,7 +27349,9 @@ class XrwUI {
     }
     return r;
   };
+  let _surgWas = false;
   function frame(g, r) {
+    { const on = !!(g.surg && g.surg.on); if (on !== _surgWas) { _surgWas = on; const el = document.getElementById('xrw'); if (el) el.classList.toggle('min', on); } }
     const xw = g.xw, s = g.xrs, P = g.brain.phys, now = performance.now();
     xw.setPoses((bn, p, q) => g.lerpPose(g.dummy.b[bn], g.alpha, p, q));
     if (now - stT > 80) { stT = now; xw.setState(P, null); }
@@ -27345,6 +27361,423 @@ class XrwUI {
   }
   window.RLXrayWorld = { ensure, MAP };
 })();
+
+;
+/* ---- cutsect.js: Schnittflaechen mit Innenleben (v2.15) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Wird der Dummy durchgeschnitten (Gelenkschnitt: Rumpf, Hals, Kopf, Arme, Beine), sieht man an beiden Schnittenden das Innere:
+   Haut, Fett, Muskeln, Rippen, Wirbelsaeule, Lunge, Herz, Leber, Magen, Darm, Becken, Knochen mit Mark ... wie bei einem offenen Koerper.
+   Der Querschnitt ist ein Mesh aus eingefaerbten Polygonen (leicht erhaben, damit es plastisch wirkt) auf der Schnittebene.
+   Alles bezieht sich auf die fiktive Testpuppe. Nur sichtbar, wenn "Organe und Innereien" (set.gore) und Blut an sind. */
+{
+  const R_ = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const K = SC;      // Farbpalette aus organs.js
+  const shade = (c, f) => [Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)];
+  /* Querschnitt bauen. Koordinaten: u = seitlich (-1..1), v = vorne(+)/hinten(-) (-1..1), y = nach aussen (m) */
+  function buildAxial(kind) {
+    const mb = new MB(), R = R_(kind.length * 313 + 7); let Y = 0.0004;
+    const lay = () => (Y += 0.00022);
+    const cyls = [];
+    function fan(pts, col, y, rim, raw) {
+      let cu = 0, cv = 0; for (const p of pts) { cu += p[0]; cv += p[1]; } cu /= pts.length; cv /= pts.length;
+      if (!raw) for (const q of cyls) { const du = (cu - q.u) / q.ru, dv = (cv - q.v) / q.rv; if (du * du + dv * dv < 0.9) y = Math.max(y, q.y1 + 0.00018 * (++q.n)); }
+      const c0 = mb.v(cu, y, cv, col), ia = pts.map(p => mb.v(p[0], y, p[1], rim || col)), n = pts.length;
+      for (let i = 0; i < n; i++) { mb.tri(c0, ia[i], ia[(i + 1) % n]); mb.tri(c0, ia[(i + 1) % n], ia[i]); }
+    }
+    function ellPts(u, v, ru, rv, o) { o = o || {}; const n = o.n || 26, pts = [], cr = Math.cos(o.rot || 0), sr = Math.sin(o.rot || 0); for (let i = 0; i < n; i++) { const t = i / n * 6.2832; let k = 1; if (o.w) k += o.w * Math.sin((o.f || 7) * t + (o.p || 0)) + (o.w2 || 0) * Math.sin((o.f2 || 13) * t + 1.3); const a = Math.cos(t) * ru * k, b = Math.sin(t) * rv * k; pts.push([u + a * cr - b * sr, v + a * sr + b * cr]); } return pts; }
+    function E(u, v, ru, rv, col, rim, o) { fan(ellPts(u, v, ru, rv, o), col, lay(), rim); }
+    /* Zylinder: Deckflaeche + Seitenwand (h = Hoehe ueber der Ebene, m) */
+    function C(u, v, ru, rv, col, h, o) {
+      const pts = ellPts(u, v, ru, rv, o), y0 = lay(), y1 = y0 + h, n = pts.length, sc = shade(col, 0.62);
+      for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], i0 = mb.v(a[0], y0, a[1], sc), i1 = mb.v(b[0], y0, b[1], sc), i2 = mb.v(b[0], y1, b[1], sc), i3 = mb.v(a[0], y1, a[1], sc); mb.tri(i0, i1, i2); mb.tri(i0, i2, i3); mb.tri(i0, i2, i1); mb.tri(i0, i3, i2); }
+      fan(pts, col, y1, shade(col, 0.9), true); cyls.push({ u, v, ru, rv, y1, n: 0 });
+    }
+    function P(pp, w, col, h) { for (let i = 0; i < pp.length - 1; i++) { const a = pp[i], b = pp[i + 1], du = b[0] - a[0], dv = b[1] - a[1], l = Math.hypot(du, dv) || 1, nu = -dv / l * w / 2, nv = du / l * w / 2; fan([[a[0] + nu, a[1] + nv], [b[0] + nu, b[1] + nv], [b[0] - nu, b[1] - nv], [a[0] - nu, a[1] - nv]], col, lay()); if (i > 0) E(a[0], a[1], w / 2, w / 2, col, null, { n: 8 }); } }
+    const dots = (u, v, ru, rv, n, sz, c1, c2) => { const y = lay(); for (let i = 0; i < n; i++) { const a = R() * 6.2832, r = Math.sqrt(R()), s = sz * (0.6 + R() * 0.9); fan(ellPts(u + Math.cos(a) * ru * r, v + Math.sin(a) * rv * r, s, s * (0.7 + R() * 0.6), { n: 7, rot: R() * 3 }), R() < 0.5 ? c1 : (c2 || c1), y); } };
+    /* Rippe im Querschnitt: kleines Oval entlang des Umfangs, mit Mark; leicht herausstehend */
+    const rib = (ang, rad, rx, rz, sz) => { const u = Math.sin(ang) * rad * rx, v = Math.cos(ang) * rad * rz; C(u, v, sz * 1.5, sz * 0.8, K.bone, 0.014, { n: 10, rot: -ang }); E(u, v, sz * 0.8, sz * 0.4, K.marrow, K.marrow, { n: 8, rot: -ang }); };
+    const wall = (inner) => {
+      E(0, 0, 1.0, 1.0, K.skin); E(0, 0, 0.965, 0.965, K.fat, K.fat); E(0, 0, 0.9, 0.9, K.musc, K.musc2); dots(0, 0, 0.82, 0.82, 34, 0.04, K.musc2, K.musc3);
+      if (inner !== false) E(0, 0, 0.78, 0.78, [0.5, 0.1, 0.1], [0.4, 0.06, 0.07]);
+    };
+    /* Wirbel mit Rueckenmarkskanal und Dornfortsatz (u,v = Lage) */
+    const vert = (u, v, s) => { C(u, v, 0.2 * s, 0.17 * s, K.bone, 0.02, { n: 18 }); E(u, v, 0.14 * s, 0.11 * s, K.marrow, K.marrow, { n: 12 }); P([[u, v - 0.17 * s], [u, v - 0.4 * s]], 0.07 * s, K.bone, 0.012); P([[u - 0.3 * s, v - 0.13 * s], [u + 0.3 * s, v - 0.13 * s]], 0.06 * s, K.bone, 0.01); E(u, v - 0.2 * s, 0.1 * s, 0.07 * s, K.air, K.lumen, { n: 10 }); E(u, v - 0.2 * s, 0.05 * s, 0.04 * s, K.cord, K.cord, { n: 8 }); };
+    const coil = (u, v, r) => { E(u, v, r, r * (0.9 + R() * 0.2), K.gut2, K.gut2, { n: 18, w: 0.05, f: 5, p: R() * 6 }); E(u, v, r * 0.84, r * 0.8, K.gut, K.gut2, { n: 18, w: 0.04, f: 7, p: R() * 6 }); E(u, v, r * 0.46, r * 0.42, R() < 0.5 ? K.lumen : K.food, K.gut2, { n: 14, w: 0.16, f: 6, p: R() * 6 }); };
+    const lungs = (sx, sz, up) => { for (const s of [-1, 1]) { E(s * 0.4 * sx, -0.06 + 0.04, 0.4 * sx * up, 0.52 * sz * up, K.lung2, K.lung2, { n: 32, w: 0.04, f: 6, p: s }); E(s * 0.4 * sx, -0.06 + 0.04, 0.35 * sx * up, 0.46 * sz * up, K.lung, K.lung2, { n: 32, w: 0.05, f: 7, p: s + 1 }); dots(s * 0.4 * sx, -0.06, 0.3 * sx * up, 0.4 * sz * up, 9, 0.022, K.lung2, [0.98, 0.78, 0.8]); P([[s * 0.16 * sx, 0.06], [s * 0.3 * sx, -0.08], [s * 0.42 * sx, -0.18]], 0.06, K.air); } };
+    const ribs = (n, rad, rx, rz, arc, sz) => { for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const a = (0.22 + (arc - 0.22) * (i / (n - 1))) * s * Math.PI; rib(Math.PI + a, rad, rx, rz, sz); } };
+    switch (kind) {
+      case 'chestLow': case 'chestTop': {
+        const top = kind === 'chestTop';
+        wall(); ribs(top ? 5 : 7, 0.8, 1, 0.84, 0.95, top ? 0.052 : 0.06); P([[-0.2, 0.84], [0.2, 0.84]], 0.07, K.bone, 0.014); E(0, 0.84, 0.12, 0.04, K.marrow, K.marrow, { n: 8 });
+        lungs(top ? 1.05 : 0.92, top ? 0.8 : 0.62, top ? 1 : 0.8);
+        if (top) { E(0, 0.42, 0.1, 0.1, K.cart, K.white, { n: 14 }); E(0, 0.42, 0.06, 0.06, K.air, K.lumen, { n: 10 }); E(0, 0.22, 0.07, 0.06, K.gut, K.gut2, { n: 10 }); E(0.12, 0.1, 0.07, 0.07, K.aorta, K.musc2, { n: 10 }); E(0.12, 0.1, 0.035, 0.035, K.lumen); E(-0.12, 0.1, 0.06, 0.06, K.vein, K.vein, { n: 10 }); }
+        else { C(0.22, 0.28, 0.3, 0.26, K.heart, 0.014, { n: 28, w: 0.03, f: 5 }); E(0.22, 0.28, 0.2, 0.17, K.heart2, K.heart2, { n: 24 }); E(0.28, 0.28, 0.07, 0.1, K.lumen, K.lumen, { n: 10 }); E(0.14, 0.26, 0.06, 0.08, K.lumen, K.lumen, { n: 10 });
+          C(-0.55, 0.2, 0.34, 0.4, K.liver, 0.012, { n: 28, w: 0.03, f: 4 }); dots(-0.55, 0.2, 0.26, 0.3, 8, 0.02, K.liver2, K.liver2); E(0.55, 0.0, 0.26, 0.3, K.stom, K.stom2, { n: 22, w: 0.05, f: 6 }); E(0.55, 0.0, 0.14, 0.17, K.lumen, K.stom2, { n: 14, w: 0.1, f: 5 }); E(0.1, -0.52, 0.07, 0.07, K.aorta, K.musc2, { n: 12 }); E(0.1, -0.52, 0.035, 0.035, K.lumen); }
+        vert(0, -0.7, 1.15); break;
+      }
+      case 'abdTop': {
+        wall(); C(-0.4, 0.22, 0.46, 0.42, K.liver, 0.014, { n: 30, w: 0.03, f: 4 }); dots(-0.4, 0.22, 0.34, 0.3, 10, 0.02, K.liver2, K.liver2); E(-0.28, -0.04, 0.07, 0.09, K.vein, K.vein, { n: 10 });
+        C(0.4, 0.3, 0.3, 0.26, K.stom, 0.014, { n: 24, w: 0.06, f: 6 }); E(0.4, 0.3, 0.17, 0.14, K.lumen, K.stom2, { n: 14, w: 0.14, f: 5 }); E(0.55, -0.28, 0.14, 0.2, K.kid2, K.kid2, { n: 18 }); E(0.55, -0.28, 0.07, 0.1, K.kid, K.kid, { n: 12 }); E(-0.6, -0.36, 0.13, 0.19, K.kid2, K.kid2, { n: 18 }); E(-0.6, -0.36, 0.07, 0.1, K.kid, K.kid, { n: 12 });
+        C(0.62, -0.02, 0.12, 0.2, K.liver2, 0.012, { n: 12 }); P([[-0.05, 0.12], [0.3, 0.08]], 0.12, K.panc, 0.01); E(0.1, -0.44, 0.06, 0.06, K.aorta, K.musc2, { n: 10 }); E(0.1, -0.44, 0.03, 0.03, K.lumen); E(-0.08, -0.46, 0.07, 0.06, K.vein, K.vein, { n: 10 });
+        for (let i = 0; i < 3; i++) coil(0.05 + i * 0.1, 0.6 - i * 0.04, 0.1); vert(0, -0.7, 1.2); E(0.34, -0.62, 0.14, 0.12, K.musc3, K.musc2, { n: 12 }); E(-0.34, -0.62, 0.14, 0.12, K.musc3, K.musc2, { n: 12 }); break;
+      }
+      case 'abdLow': {
+        wall(); for (let i = 0; i < 17; i++) { const a = R() * 6.2832, r = Math.sqrt(R()) * 0.58; coil(Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.5 + 0.12, 0.13 + R() * 0.07); }
+        E(0, 0.15, 0.7, 0.48, K.colon, K.colon, { n: 30, w: 0.04, f: 9 }); for (let i = 0; i < 7; i++) coil(-0.55 + i * 0.18, 0.3 + (i % 2) * 0.02 - Math.abs(i - 3) * 0.04, 0.09); E(0, 0.1, 0.1, 0.1, K.stool, K.stool, { n: 10 });
+        E(0.34, -0.5, 0.14, 0.13, K.musc3, K.musc2, { n: 12 }); E(-0.34, -0.5, 0.14, 0.13, K.musc3, K.musc2, { n: 12 }); E(0.1, -0.4, 0.05, 0.05, K.aorta, K.musc2, { n: 10 }); E(-0.08, -0.4, 0.06, 0.05, K.vein, K.vein, { n: 10 }); vert(0, -0.66, 1.15); break;
+      }
+      case 'pelvisTop': {
+        wall(); for (const s of [-1, 1]) { C(s * 0.62, -0.1, 0.2, 0.46, K.bone, 0.018, { n: 18, rot: -0.3 * s }); E(s * 0.62, -0.1, 0.1, 0.34, K.marrow, K.marrow, { n: 12, rot: -0.3 * s }); C(s * 0.36, -0.62, 0.22, 0.2, K.bone, 0.016, { n: 14 }); }
+        for (let i = 0; i < 6; i++) coil(-0.3 + (i % 3) * 0.3, 0.3 - (i >> 1) * 0.14, 0.12); E(0, 0.55, 0.2, 0.14, K.urine, K.stom2, { n: 16 }); E(0, -0.28, 0.1, 0.09, K.stool, K.colon, { n: 12 }); C(0, -0.7, 0.3, 0.2, K.bone, 0.02, { n: 16 }); E(0, -0.7, 0.14, 0.09, K.marrow, K.marrow, { n: 10 }); break;
+      }
+      case 'neckSect': {
+        wall(false); E(0, 0, 0.78, 0.78, [0.55, 0.12, 0.11]); C(0, -0.4, 0.34, 0.3, K.bone, 0.02, { n: 20 }); E(0, -0.4, 0.22, 0.18, K.marrow, K.marrow, { n: 14 }); E(0, -0.62, 0.12, 0.08, K.air, K.lumen, { n: 10 }); E(0, -0.62, 0.06, 0.04, K.cord, K.cord, { n: 8 }); P([[0, -0.66], [0, -0.82]], 0.1, K.bone, 0.012);
+        C(0, 0.3, 0.2, 0.18, K.cart, 0.014, { n: 16 }); E(0, 0.3, 0.12, 0.1, K.air, K.lumen, { n: 12 }); E(0, 0.0, 0.11, 0.07, K.gut, K.gut2, { n: 12 }); for (const s of [-1, 1]) { E(s * 0.4, 0.18, 0.09, 0.09, K.aorta, K.musc2, { n: 10 }); E(s * 0.4, 0.18, 0.045, 0.045, K.lumen); E(s * 0.52, 0.12, 0.09, 0.09, K.vein, K.vein, { n: 10 }); } break;
+      }
+      case 'headSect': {
+        E(0, 0, 1.0, 1.0, K.skin); E(0, 0, 0.95, 0.95, K.fat, K.fat); C(0, 0, 0.9, 0.9, [0.8, 0.76, 0.64], 0.016, { n: 40 }); E(0, 0, 0.85, 0.85, [0.88, 0.58, 0.5]); E(0, 0, 0.8, 0.8, [0.8, 0.76, 0.64], [0.7, 0.66, 0.55]);
+        E(0, 0.04, 0.74, 0.76, K.brain2, K.brain2, { n: 60, w: 0.04, f: 11, w2: 0.03, f2: 21 }); C(0, 0.04, 0.68, 0.7, K.brain, 0.012, { n: 60, w: 0.05, f: 11, p: 0.8, w2: 0.03, f2: 21 }); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.2832 + R() * 0.1, rc = 0.46 + R() * 0.2; P([[Math.sin(a) * rc, Math.cos(a) * rc + 0.04], [Math.sin(a + 0.1) * (rc - 0.12), Math.cos(a + 0.1) * (rc - 0.12) + 0.04]], 0.015, [0.6, 0.3, 0.36]); }
+        P([[0, 0.54], [0, -0.5]], 0.025, K.white); E(0, -0.08, 0.1, 0.18, K.air, K.lumen, { n: 14 }); break;
+      }
+      default: {     // Gliedmasse: Haut, Fett, Muskel (Buendel), Knochen mit Mark, Gefaesse
+        E(0, 0, 1.0, 1.0, K.skin); E(0, 0, 0.94, 0.94, K.fat, K.fat); E(0, 0, 0.86, 0.86, K.musc, K.musc2); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.2832; E(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.26, 0.24, i % 2 ? K.musc3 : K.musc, K.musc2, { n: 14, w: 0.06, f: 5, p: i }); }
+        dots(0, 0, 0.8, 0.8, 30, 0.04, K.musc2, K.musc3); C(0, 0, 0.36, 0.34, K.bone, 0.02, { n: 20, w: 0.03, f: 5 }); E(0, 0, 0.22, 0.2, K.marrow, K.marrow, { n: 16 }); dots(0, 0, 0.16, 0.14, 8, 0.03, [0.95, 0.74, 0.62], [0.8, 0.4, 0.34]);
+        E(0.5, 0.2, 0.07, 0.07, K.aorta, K.musc2, { n: 10 }); E(0.5, 0.2, 0.035, 0.035, K.lumen); E(0.6, 0.0, 0.07, 0.07, K.vein, K.vein, { n: 10 }); P([[-0.6, 0.25], [-0.5, 0.45]], 0.04, K.cord);
+      }
+    }
+    const mesh = orgFin(mb, 0.4, 1.45); if (mesh && mesh.nrm) { mesh.nrm.fill(0); for (let i = 1; i < mesh.nrm.length; i += 3) mesh.nrm[i] = 1; }
+    return mesh;
+  }
+  /* welcher Querschnitt gehoert zu welchem Gelenk-Ende (side 0 = Teil A, 1 = Teil B) */
+  const SECT = {
+    lumbar: ['pelvisTop', 'abdLow'], thoracic: ['abdTop', 'chestLow'], neck: ['chestTop', 'neckSect'], head: ['neckSect', 'headSect']
+  };
+  const sectOf = (j, side) => (SECT[j.name] && SECT[j.name][side]) || 'limb';
+  const TORSO = { pelvis: 1, abdomen: 1, chest: 1, neck: 1, head: 1 };
+
+  /* Normale der Schnittebene (koerper-lokal, ins Teil hinein): meist genau entlang einer Achse */
+  function cutNormal(loc, out) {
+    const l = Math.hypot(loc[0], loc[1], loc[2]) || 1; let x = -loc[0] / l, y = -loc[1] / l, z = -loc[2] / l;
+    const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
+    if (m > 0.84) { if (Math.abs(x) === m) { x = Math.sign(x); y = 0; z = 0; } else if (Math.abs(y) === m) { y = Math.sign(y); x = 0; z = 0; } else { z = Math.sign(z); x = 0; y = 0; } }
+    out[0] = x; out[1] = y; out[2] = z; return out;
+  }
+  Object.assign(Game.prototype, {
+    /* Schnittebenen fuer den Mesh-Shader des Crash-Test-Dummys (nur mit Innereien an) */
+    cutPlanes(b) {
+      if (!this.cuts || !this.cuts.length || this.set.look !== 0 || !this.cutGoreOk()) return null;
+      if (b._cpN === this.cuts.length && b._cpG === this.cuts) return b._cp;
+      const a = new Float32Array(16), n = V3(); let k = 0;
+      for (const c of this.cuts) for (let s = 0; s < 2 && k < 4; s++) {
+        if ((s ? c.B : c.A) !== b) continue; const loc = s ? c.j.aB : c.j.aA; cutNormal(loc, n);
+        a[k * 4] = n[0]; a[k * 4 + 1] = n[1]; a[k * 4 + 2] = n[2]; a[k * 4 + 3] = -(n[0] * loc[0] + n[1] * loc[1] + n[2] * loc[2]); k++;
+      }
+      b._cpN = this.cuts.length; b._cpG = this.cuts; b._cp = k ? a : null; return b._cp;
+    },
+    cutMesh(kind) { const M = this._cutM || (this._cutM = {}); return M[kind] || (M[kind] = this.gfx.upload(buildAxial(kind))); },
+    cutGoreOk() { return this.set.gore !== false && this.set.blood !== 0 && !this.thumbMode; },
+    /* Ausdehnung (Mitte + Halbachsen) des Koerperteils an der Schnittebene (alles koerper-lokal): [cu, cv, ru, rv] in der Ebenenbasis (X, Z) */
+    cutExtent(b, loc, n, X, Z) {
+      let raw = this._rawDm; if (raw === undefined) { try { raw = this._rawDm = buildDummyMeshes(); } catch (e) { raw = this._rawDm = null; } }
+      const m = raw && raw[b.name]; if (!m || !m.pos) return null;
+      for (const tol of [0.012, 0.025, 0.045]) {
+        let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9, k = 0; const P = m.pos;
+        for (let i = 0; i < P.length; i += 3) {
+          const dx = P[i] - loc[0], dy = P[i + 1] - loc[1], dz = P[i + 2] - loc[2];
+          if (Math.abs(dx * n[0] + dy * n[1] + dz * n[2]) > tol) continue;
+          const u = dx * X[0] + dy * X[1] + dz * X[2], v = dx * Z[0] + dy * Z[1] + dz * Z[2]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); k++;
+        }
+        if (k > 6 && u1 - u0 > 0.04) return [(u0 + u1) / 2, (v0 + v1) / 2, (u1 - u0) / 2, (v1 - v0) / 2];
+      }
+      return null;
+    }
+  });
+  /* Schnittflaechen zeichnen (ersetzt die flachen roten Scheiben, sobald Innereien an sind) */
+  const ac0 = Game.prototype.appendCaps;
+  Game.prototype.appendCaps = function (bd, a) {
+    if (!this.cuts || !this.cuts.length || !this.cutGoreOk()) return ac0.apply(this, arguments);
+    const Pp = V3(), Q = Q4(), wp = V3(), wq = Q4(), ox = V3(), nz = V3(), nx = V3(), ny = V3(), ol = V3(), nl = V3();
+    for (const c of this.cuts) {
+      for (let s = 0; s < 2; s++) {
+        const b = s ? c.B : c.A, loc = s ? c.j.aB : c.j.aA, r = (s ? c.rB : c.rA) || 0.08, kind = sectOf(c.j, s);
+        cutNormal(loc, nl);      // ins Teil hinein
+        let st = c['s' + s];
+        if (!st) {                                  // Ebenenbasis einmal berechnen
+          const out = [-nl[0], -nl[1], -nl[2]], f = Math.abs(out[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], dd = f[0] * out[0] + f[1] * out[1] + f[2] * out[2];
+          const Z = V3(f[0] - out[0] * dd, f[1] - out[1] * dd, f[2] - out[2] * dd); vnorm(Z, Z); const X = V3(out[1] * Z[2] - out[2] * Z[1], out[2] * Z[0] - out[0] * Z[2], out[0] * Z[1] - out[1] * Z[0]);
+          let ex = TORSO[b.name] || kind !== 'limb' ? this.cutExtent(b, loc, nl, X, Z) : null;
+          if (!ex) ex = [0, 0, r, r]; else { ex[2] = Math.max(0.04, ex[2] * 1.05); ex[3] = Math.max(0.04, ex[3] * 1.05); }
+          st = c['s' + s] = { out, X, Z, ex, m: M4.id(), q: Q4() }; qfromBasis(st.q, X, out, Z);
+        }
+        this.lerpPose(b, a, Pp, Q);
+        ol[0] = loc[0] + nl[0] * 0.006 + st.X[0] * st.ex[0] + st.Z[0] * st.ex[1]; ol[1] = loc[1] + nl[1] * 0.006 + st.X[1] * st.ex[0] + st.Z[1] * st.ex[1]; ol[2] = loc[2] + nl[2] * 0.006 + st.X[2] * st.ex[0] + st.Z[2] * st.ex[1];
+        qrot(wp, Q, ol); wp[0] += Pp[0]; wp[1] += Pp[1]; wp[2] += Pp[2]; qmul(wq, Q, st.q);
+        M4.trs(st.m, wp, wq, st.ex[2], 1, st.ex[3]);
+        bd.push({ mesh: this.cutMesh(kind), model: st.m, tint: [1, 1, 1] });
+      }
+    }
+  };
+}
+
+;
+/* ---- oproom.js: Operation im Krankenhaus auf der Liege (v2.15) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Operation, Spritzen und Notfall laufen jetzt im Operationssaal der Karte "Krankenhaus": der Patient liegt auf dem OP-Tisch (Liege),
+   nicht mehr im Stuhl. Wer woanders startet, wird ins Krankenhaus gebracht; "Entlassen" bringt ihn zurueck. Dr. Claude gibt es nicht mehr. */
+{
+  const OR = { x: 0, zPelvis: -8.68, top: 0.92 };
+  Object.assign(Game.prototype, {
+    /* Dummy flach auf den Rücken auf den OP-Tisch legen (Kopf Richtung Norden) und die Haltepunkte fuer die Federn merken */
+    opLay(c) {
+      const d = this.dummy, b = d.b; d.spawn(OR.x, OR.zPelvis, 0, null, 0);
+      const P0 = V3(b.pelvis.p[0], b.pelvis.p[1], b.pelvis.p[2]), T0 = [OR.x, OR.top + 0.17, OR.zPelvis], S = Math.SQRT1_2, Rq = Q4(); Rq[0] = -S; Rq[1] = 0; Rq[2] = 0; Rq[3] = S;
+      c.x = OR.x; c.z = OR.zPelvis; c.y = OR.top; c.s = 1; c.lie = true; c.T = {};
+      for (const n in b) {
+        const q = b[n], rx = q.p[0] - P0[0], ry = q.p[1] - P0[1], rz = q.p[2] - P0[2];
+        q.p[0] = T0[0] + rx; q.p[1] = T0[1] + rz; q.p[2] = T0[2] - ry; qmul(q.q, Rq, q.q);
+        q.v[0] = q.v[1] = q.v[2] = 0; q.w[0] = q.w[1] = q.w[2] = 0; vcopy(q.pp, q.p); qcopy(q.pq, q.q); q.updateRot();
+        c.T[n] = [q.p[0], q.p[1], q.p[2]];
+      }
+    }
+  });
+  const ss0 = Game.prototype.surgStart;
+  Game.prototype.surgStart = function (tab) {
+    if (this.surg && this.surg.on) return ss0.apply(this, arguments);
+    if (!this.dummy) return;
+    if (this.spawnKey !== 'hospital') {
+      try { this.rememberPlace(); } catch (e) { }
+      try { if (this.cine) this.cineEnd(true); } catch (e) { }
+      this.reset('hospital'); this.hideDummy = false;
+      try { this.popup(tx2('Ab in den OP-Saal …', 'To the operating room …'), this.dummy.b.head.p, '#9fd0ff', 1.2); } catch (e) { }
+    }
+    this.opLie = true;
+    try { return ss0.apply(this, arguments); } finally { this.opLie = false; }
+  };
+  /* Der Patient schlaeft waehrend der Operation (liegt ruhig auf dem Tisch); danach wacht er auf */
+  const ss1 = Game.prototype.surgStart;
+  Game.prototype.surgStart = function (tab) {
+    const was = !!(this.surg && this.surg.on), r = ss1.apply(this, arguments);
+    if (!was && this.surg && this.surg.on && this.surg.c.lie) { try { this.brain.sleep(true); } catch (e) { } }
+    return r;
+  };
+  const sd0 = Game.prototype.surgDone;
+  Game.prototype.surgDone = function () { const lie = !!(this.surg && this.surg.c && this.surg.c.lie); const r = sd0.apply(this, arguments); if (lie) { try { this.brain.sleep(false); } catch (e) { } } return r; };
+}
+
+;
+/* ---- gutrope.js: Organ-Straenge als echte Seile — schwingen, reissen, abschneidbar (v2.15) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Haengende Organe (o.tether aus organs2.js) bekommen eine Kette aus 7 Verlet-Punkten: Sie schwingt, haengt durch und liegt auf dem Boden.
+   Durchtrennen (Schnitt-Werkzeug, Schuss, geworfene Klinge) oder hartes Reissen teilt das Seil: der Stummel bleibt am Koerper und blutet,
+   das Organ faellt mit einem kurzen Reststueck zu Boden. Ein abgetrenntes Organ gilt dann als "draussen" (im Roentgenbild nicht mehr im Koerper). */
+Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT OFF': 'ABGESCHOSSEN' });
+{
+  const NN = 7, MAXS = 44;
+  const _dn = V3();
+  const mk = (A, B, n) => { const a = []; for (let i = 0; i < n; i++) { const f = n > 1 ? i / (n - 1) : 0, p = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; a.push({ p, o: [p[0], p[1], p[2]] }); } return a; };
+  const cl = (nd) => ({ p: [nd.p[0], nd.p[1], nd.p[2]], o: [nd.o[0], nd.o[1], nd.o[2]] });
+  /* Verlet-Kette; pinA / pinB: Endpunkt ist fest (von aussen gesetzt) */
+  function chain(nodes, sl, dt, pinA, pinB, fy) {
+    const n = nodes.length, gdt = -9.8 * dt * dt;
+    for (let i = 0; i < n; i++) {
+      if ((i === 0 && pinA) || (i === n - 1 && pinB)) continue;
+      const p = nodes[i].p, o = nodes[i].o;
+      for (let k = 0; k < 3; k++) { const v = (p[k] - o[k]) * 0.985; o[k] = p[k]; p[k] += v; }
+      p[1] += gdt;
+    }
+    for (let it = 0; it < 5; it++) {
+      for (let i = 0; i < n - 1; i++) {
+        const a = nodes[i].p, b = nodes[i + 1].p, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], d = Math.hypot(dx, dy, dz) || 1e-6;
+        if (d <= sl) continue;
+        const df = (d - sl) / d, wa = (i === 0 && pinA) ? 0 : 1, wb = (i + 1 === n - 1 && pinB) ? 0 : 1, w = wa + wb; if (!w) continue;
+        const ka = df * wa / w, kb = df * wb / w;
+        a[0] += dx * ka; a[1] += dy * ka; a[2] += dz * ka; b[0] -= dx * kb; b[1] -= dy * kb; b[2] -= dz * kb;
+      }
+      if (fy > -50) for (let i = 0; i < n; i++) { if ((i === 0 && pinA) || (i === n - 1 && pinB)) continue; const p = nodes[i].p; if (p[1] < fy) { p[1] = fy; } }
+    }
+  }
+  const RG = (g) => g.ropeG || (g.ropeG = []);
+  /* Bodenhoehe unter einem Punkt (alle paar Bilder neu, sonst -99) */
+  function floorAt(g, c, P) {
+    c.fT = (c.fT || 0) - 1; if (c.fT > 0) return c.fy === undefined ? -99 : c.fy; c.fT = 4;
+    let y = -99; try { _dn[0] = 0; _dn[1] = -1; _dn[2] = 0; const r = g.world.raycast([P[0], P[1] + 0.25, P[2]], _dn, 3, g.bulletRayOpt && g.bulletRayOpt()); if (r) y = P[1] + 0.25 - r.t + 0.012; } catch (e) { }
+    c.fy = y; return y;
+  }
+
+  Object.assign(Game.prototype, {
+    /* Seil an Segment i durchtrennen: Stummel am Koerper + Reststueck am Organ, Organ faellt */
+    cutRope(o, i, why) {
+      const t = o.tether; if (!t || !t.nodes) return false;
+      const nd = t.nodes, n = nd.length; i = Math.max(0, Math.min(n - 2, i | 0));
+      const sl = t.len / (n - 1), a = nd.slice(0, i + 1).map(cl), z = nd.slice(i + 1).map(cl).reverse();
+      const pad = (arr) => { while (arr.length < 3) { const l = arr[arr.length - 1]; arr.push({ p: [l.p[0], l.p[1] - sl * 0.6, l.p[2]], o: [l.p[0], l.p[1] - sl * 0.6, l.p[2]] }); } return arr; };
+      const R = RG(this), cutP = nd[i].p;
+      R.push({ k: 'stub', b: t.b, lp: t.lp, nodes: pad(a), sl, age: 0, bl: 0 });
+      R.push({ k: 'tail', o, nodes: pad(z), sl, age: 0, bl: 0 });
+      while (R.length > MAXS) R.shift();
+      o.tether = null; o.rest = 0;
+      const S = _osOf(this, o.id || 'x'); S.st = 2; S.hp = 0; this.orgVer = (this.orgVer || 0) + 1;
+      if (this.blood && this.goreOk(false)) for (let k = 0; k < 7; k++) this.blood.drop(cutP[0], cutP[1], cutP[2], (Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.3, (Math.random() - 0.5) * 1.6, 0.6 + Math.random() * 0.8);
+      try { this.sfx.play('crunch', { vol: 0.45, pitch: 1.4 }); } catch (e) { }
+      this.popup(T(why === 'tear' ? 'TORN OFF' : why === 'shot' ? 'SHOT OFF' : 'CUT'), [cutP[0], cutP[1] + 0.12, cutP[2]], '#ff7a5a', 1.0);
+      return true;
+    },
+    /* Strecke p0->p1 beruehrt ein haengendes Seil? (Schuss / Klinge) */
+    ropeSeg(p0, p1, rad, why) {
+      const G = this.gorel; if (!G) return 0; let n = 0;
+      for (const o of G.org) {
+        const t = o.tether; if (!t || !t.nodes) continue;
+        const nd = t.nodes; let best = -1, bd = rad;
+        for (let i = 0; i < nd.length - 1; i++) {
+          const a = nd[i].p, b = nd[i + 1].p;
+          for (const f of [0, 0.5, 1]) { const q = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f], d = _segDist(q, p0, p1); if (d < bd) { bd = d; best = i; } }
+        }
+        if (best >= 0 && this.cutRope(o, best, why)) n++;
+      }
+      return n;
+    },
+    /* Schnittlinie auf dem Bildschirm trifft ein Seil? */
+    ropeSlice(x0, y0, x1, y1) {
+      const G = this.gorel; if (!G) return 0; let n = 0; const C0 = [x0, y0], C1 = [x1, y1], pa = [0, 0], pb = [0, 0];
+      for (const o of G.org) {
+        const t = o.tether; if (!t || !t.nodes) continue; const nd = t.nodes;
+        for (let i = 0; i < nd.length - 1; i++) {
+          const s0 = this.project(V3(nd[i].p[0], nd[i].p[1], nd[i].p[2]), pa), s1 = this.project(V3(nd[i + 1].p[0], nd[i + 1].p[1], nd[i + 1].p[2]), pb); if (!s0 || !s1) continue;
+          if (seg2dHit(s0, s1, C0, C1) >= 0) { if (this.cutRope(o, i, 'cut')) n++; break; }
+        }
+      }
+      return n;
+    }
+  });
+
+  const sc = Game.prototype.sliceCut;
+  Game.prototype.sliceCut = function (x0, y0, x1, y1) {
+    if (Math.hypot(x1 - x0, y1 - y0) >= 28) { try { this.ropeSlice(x0, y0, x1, y1); } catch (e) { console.error(e); } }
+    return sc.apply(this, arguments);
+  };
+  const sb = Game.prototype.stepBullet;
+  Game.prototype.stepBullet = function (B, dt) {
+    const G = this.gorel, has = G && G.org.length && G.org.some(o => o.tether && o.tether.nodes), p0 = has ? [B.p[0], B.p[1], B.p[2]] : null;
+    const r = sb.apply(this, arguments);
+    if (has) { try { this.ropeSeg(p0, B.p, 0.035, 'shot'); } catch (e) { console.error(e); } }
+    return r;
+  };
+
+  const gs = Game.prototype.goreStep;
+  Game.prototype.goreStep = function (dt) {
+    const G0 = this.gorel, dtc = Math.min(dt, 1 / 30);
+    /* Reissen: Organ wird vom schnellen Koerper weggeschleudert */
+    if (G0 && dtc > 0) for (const o of G0.org.slice()) {
+      const t = o.tether; if (!t || !t.nodes || !t.A) continue;
+      const A = t.b.l2w(V3(), V3(t.lp[0], t.lp[1], t.lp[2])), d = Math.hypot(o.p[0] - A[0], o.p[1] - A[1], o.p[2] - A[2]);
+      if (d > t.len * 1.28) {
+        const vx = o.v[0] - (A[0] - t.A[0]) / dtc, vy = o.v[1] - (A[1] - t.A[1]) / dtc, vz = o.v[2] - (A[2] - t.A[2]) / dtc;
+        if (Math.hypot(vx, vy, vz) > 8.5 && Math.random() < 0.6) this.cutRope(o, Math.floor(Math.random() * (t.nodes.length - 1)), 'tear');
+      }
+    }
+    const r = gs.apply(this, arguments), G = this.gorel; if (!G) return r;
+    const dt2 = dtc / 2;
+    /* geworfene Klingen */
+    if (this.blades && this.blades.length && G.org.some(o => o.tether && o.tether.nodes)) for (const B of this.blades) { if (B.state !== 0) { B._gp = null; continue; } if (B._gp) { try { this.ropeSeg(B._gp, B.p, 0.05, 'cut'); } catch (e) { console.error(e); } } B._gp = [B.p[0], B.p[1], B.p[2]]; }
+    /* haengende Seile */
+    for (const o of G.org) {
+      const t = o.tether; if (!t || !t.A) continue;
+      if (!t.nodes) t.nodes = mk(t.A, o.p, NN);
+      const nd = t.nodes, sl = t.len / (NN - 1), fy = floorAt(this, t, o.p);
+      for (let s = 0; s < 2; s++) {
+        nd[0].p[0] = t.A[0]; nd[0].p[1] = t.A[1]; nd[0].p[2] = t.A[2]; nd[NN - 1].p[0] = o.p[0]; nd[NN - 1].p[1] = o.p[1]; nd[NN - 1].p[2] = o.p[2];
+        chain(nd, sl, dt2, true, true, fy);
+      }
+    }
+    /* Stummel (am Koerper) und Reststuecke (am Organ) */
+    const R = this.ropeG;
+    if (R && R.length) for (let k = R.length - 1; k >= 0; k--) {
+      const s = R[k]; s.age += dtc; let A;
+      if (s.k === 'stub') { A = s.b.l2w(V3(), V3(s.lp[0], s.lp[1], s.lp[2])); } else { if (!G.org.includes(s.o)) { R.splice(k, 1); continue; } A = s.o.p; }
+      const nd = s.nodes, n = nd.length, fy = floorAt(this, s, A);
+      for (let q = 0; q < 2; q++) { nd[0].p[0] = A[0]; nd[0].p[1] = A[1]; nd[0].p[2] = A[2]; chain(nd, s.sl, dt2, true, false, fy); }
+      if (s.age < 45 && this.blood && this.goreOk(false)) {
+        s.bl -= dtc; if (s.bl <= 0) { s.bl = 0.12 + s.age * 0.02 + Math.random() * 0.2; const e = nd[n - 1].p; this.blood.drop(e[0], e[1] - 0.01, e[2], (Math.random() - 0.5) * 0.12, -0.1, (Math.random() - 0.5) * 0.12, 0.45 + Math.random() * 0.5); }
+      }
+    }
+    return r;
+  };
+
+  const gc = Game.prototype.goreClear;
+  Game.prototype.goreClear = function () { this.ropeG = null; return gc.apply(this, arguments); };
+
+  /* Zeichnen: Kette aus gestreckten Kugeln; Arterie (rot) + Vene (violett) leicht verdrillt */
+  function drawChain(g, bd, nodes, r0, r1, cut, th) {
+    const n = nodes.length;
+    for (const [ox, oz, rr, col] of (th ? [[0, 0, 1, th]] : [[0, 0, 1, [0.62, 0.1, 0.14]], [0.006, 0.004, 0.62, [0.36, 0.2, 0.56]]])) {
+      let px = nodes[0].p[0], py = nodes[0].p[1], pz = nodes[0].p[2];
+      for (let i = 1; i < n; i++) {
+        const f = i / (n - 1), w = Math.sin(f * 3.14), q0 = nodes[i].p, x = q0[0] + ox * w, y = q0[1], z = q0[2] + oz * w, sx = x - px, sy = y - py, sz = z - pz, l = Math.hypot(sx, sy, sz) || 0.005, q = Q4(), m = M4.id(), r = (r0 + (r1 - r0) * f) * rr;
+        gAlignY(q, sx, sy, sz); M4.trs(m, [(x + px) / 2, (y + py) / 2, (z + pz) / 2], q, r, l * 0.62, r); bd.push({ mesh: g.ballMesh, model: m, tint: col }); px = x; py = y; pz = z;
+      }
+    }
+    if (cut) { const e = nodes[n - 1].p, m = M4.id(); M4.trs(m, [e[0], e[1], e[2]], [0, 0, 0, 1], r1 * 1.25, r1 * 0.9, r1 * 1.25); bd.push({ mesh: g.ballMesh, model: m, tint: [0.55, 0.04, 0.06] }); }
+  }
+  /* Faeden / Fetzen, die an Wunden haengen bleiben */
+  function addThread(g, b, lp, out, len, col) {
+    const A = b.l2w(V3(), V3(lp[0], lp[1], lp[2])), n = 4, sl = len / (n - 1), R = RG(g), ol = Math.hypot(out[0], out[1], out[2]) || 1, nodes = [];
+    for (let i = 0; i < n; i++) { const f = i * sl * 0.9, p = [A[0] + out[0] / ol * f, A[1] + out[1] / ol * f, A[2] + out[2] / ol * f]; nodes.push({ p, o: [p[0], p[1], p[2]] }); }
+    R.push({ k: 'stub', th: col, b, lp: [lp[0], lp[1], lp[2]], nodes, sl, age: 0, bl: 9999 }); while (R.length > MAXS) R.shift();
+  }
+  const THC = [[0.72, 0.18, 0.2], [0.85, 0.7, 0.55], [0.5, 0.06, 0.09], [0.9, 0.82, 0.7]];
+  const wbp = Game.prototype.woundBody;
+  Game.prototype.woundBody = function (B, b, T0, dirIn, P0, P1, cap, r) {
+    const out = wbp.apply(this, arguments);
+    try {
+      if (r && this.goreOk(false) && this.set.holes !== false && b.tag) {
+        const many = B.shot && B.shot.pellets > 1, dmg = r.dmg || 0;
+        if (!r.stopped && P1 && Math.random() < (many ? 0.12 : 0.5)) { const nE = capNormalAt(cap, P1, _dn2), lp = b.w2l(V3(), P1); addThread(this, b, lp, [nE[0], nE[1], nE[2]], 0.07 + Math.random() * 0.09 + Math.min(0.05, dmg), THC[(Math.random() * 4) | 0]); if (Math.random() < 0.4) addThread(this, b, lp, [nE[0] + (Math.random() - 0.5) * 0.6, nE[1], nE[2] + (Math.random() - 0.5) * 0.6], 0.05 + Math.random() * 0.06, THC[(Math.random() * 4) | 0]); }
+        else if (Math.random() < (many ? 0.03 : 0.12)) { const nI = capNormalAt(cap, P0, _dn2), lp = b.w2l(V3(), P0); addThread(this, b, lp, [nI[0], nI[1], nI[2]], 0.04 + Math.random() * 0.05, THC[(Math.random() * 4) | 0]); }
+      }
+    } catch (e) { console.error(e); }
+    return out;
+  };
+  const _dn2 = [0, 0, 0];
+  /* Offene Wunden (aufgerissener Koerper): zackiger Rand, dunkle Hoehle, Bluterguss-Ring, Fetzen */
+  function drawHole(g, bd, h) {
+    if (!h.seed) h.seed = Math.random() * 900 + 1;
+    const pw = h.b.l2w(V3(), V3(h.lp[0], h.lp[1], h.lp[2])), nw = qrot(V3(), h.b.q, V3(h.nl[0], h.nl[1], h.nl[2])), q = Q4(), r = h.r;
+    gAlignY(q, nw[0], nw[1], nw[2]);
+    const u = Math.abs(nw[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; let t1 = [nw[1] * u[2] - nw[2] * u[1], nw[2] * u[0] - nw[0] * u[2], nw[0] * u[1] - nw[1] * u[0]]; const l1 = Math.hypot(t1[0], t1[1], t1[2]) || 1; t1 = [t1[0] / l1, t1[1] / l1, t1[2] / l1];
+    const t2 = [nw[1] * t1[2] - nw[2] * t1[1], nw[2] * t1[0] - nw[0] * t1[2], nw[0] * t1[1] - nw[1] * t1[0]];
+    const rnd = (i) => { const x = Math.sin(h.seed * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const lm = g.organMesh('link'), put = (off, sx, sy, sz, col, quat, pos, ball) => { const m = M4.id(), P = pos || pw; M4.trs(m, [P[0] + nw[0] * off, P[1] + nw[1] * off, P[2] + nw[2] * off], quat || q, sx, sy, sz); bd.push({ mesh: ball ? g.ballMesh : lm, model: m, tint: col }); };
+    put(0.0026, r * 1.45, 0.008, r * 1.45, [0.3, 0.02, 0.035], null, null, true);          // gerissene Haut
+    put(0.0075, r * 1.16, 0.014, r * 1.16, [0.3, 0.02, 0.035], null, null, true);         // Wundwand
+    put(0.012, r * 0.88, 0.02, r * 0.88, [0.04, 0, 0.008], null, null, true);             // dunkle Hoehle
+    const NL = 30, cols = [[0.66, 0.2, 0.22], [0.8, 0.6, 0.35], [0.42, 0.04, 0.06], [0.58, 0.12, 0.14]];
+    for (let i = 0; i < NL; i++) {
+      const a = i / NL * 6.2832 + (rnd(i) - 0.5) * 0.2, rho = r * (1.02 + 0.3 * rnd(i + 20)), s = r * (0.07 + 0.1 * rnd(i + 40)), ca = Math.cos(a), sa = Math.sin(a), c = ca * rho, d = sa * rho;
+      const qq = Q4(); gAlignY(qq, nw[0], nw[1], nw[2]);
+      put(0.004 + s * 0.3, s * (1.5 + rnd(i + 60)), s * 0.45, s * 0.9, cols[(rnd(i + 80) * 4) | 0], qq, [pw[0] + t1[0] * c + t2[0] * d, pw[1] + t1[1] * c + t2[1] * d, pw[2] + t1[2] * c + t2[2] * d]);
+    }
+    if (!h.th && g.goreOk(false)) {                                      // 2-3 Fetzen am Rand haengen lassen
+      h.th = 1; const nth = 2 + ((rnd(99) * 2) | 0);
+      for (let k = 0; k < nth; k++) { const a = rnd(100 + k) * 6.2832, rho = r * 1.05, c = Math.cos(a) * rho, d = Math.sin(a) * rho, W = [pw[0] + t1[0] * c + t2[0] * d, pw[1] + t1[1] * c + t2[1] * d, pw[2] + t1[2] * c + t2[2] * d], lp = h.b.w2l(V3(), V3(W[0], W[1], W[2])); addThread(g, h.b, lp, [nw[0] * 0.7 + t1[0] * Math.cos(a) * 0.5 + t2[0] * Math.sin(a) * 0.5, nw[1] * 0.7 + t1[1] * Math.cos(a) * 0.5 + t2[1] * Math.sin(a) * 0.5, nw[2] * 0.7 + t1[2] * Math.cos(a) * 0.5 + t2[2] * Math.sin(a) * 0.5], 0.08 + rnd(110 + k) * 0.1, THC[(rnd(120 + k) * 4) | 0]); }
+    }
+  }
+  const gd = Game.prototype.goreDraw;
+  Game.prototype.goreDraw = function (bd) {
+    const G = this.gorel, hid = [];
+    if (G && this.ballMesh) for (const o of G.org) { const t = o.tether; if (t && t.nodes && t.A) { hid.push([t, t.A]); t.A = null; } }   // altes Zeichnen des Strangs aus organs2.js aussetzen
+    const H = G && G.holes; if (H && H.length) G.holes = [];                                  // Loecher zeichnen wir selbst
+    let r; try { r = gd.apply(this, arguments); } finally { for (const [t, A] of hid) t.A = A; if (H) G.holes = H; }
+    if (G && H && this.ballMesh) for (const h of H) { try { drawHole(this, bd, h); } catch (e) { if (!this._hErr) { this._hErr = 1; console.error(e); } } }
+    if (G && this.ballMesh) {
+      for (const o of G.org) { const t = o.tether; if (t && t.nodes) drawChain(this, bd, t.nodes, 0.0075, 0.0075, false); }
+      const R = this.ropeG; if (R) for (const s of R) { if (s.th) drawChain(this, bd, s.nodes, 0.0036, 0.0022, false, s.th); else drawChain(this, bd, s.nodes, 0.0078, 0.0055, true); }
+    }
+    return r;
+  };
+}
 
 ;
 /* ---- 20_main.js ---- */
