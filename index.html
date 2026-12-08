@@ -21655,9 +21655,14 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.16';
+const APP_VERSION = '2.17';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.17', date: '09.12.2026', title: ['Seil spannen & sanftere Ketten', 'Rope stretching & gentler chains'], items: [
+    ['Seil-Werkzeug: bei nichts Gewähltem zwei Stellen antippen (Boden, Wand oder Decke) – das Seil wird gespannt und liegt echt quer über dem Körper, sodass er nicht mehr aufstehen kann. Seilende antippen löst es', 'Rope tool: with nothing selected tap two spots (floor, wall or ceiling) – the rope is stretched and really lies across the body so he cannot get up. Tap a rope end to remove it'],
+    ['Seil und Kette reißen nicht mehr schlagartig nach unten: sie straffen sich langsam wie eine Haspel, mit begrenzter Kraft und Tempo', 'Rope and chain no longer snap you down: they tighten slowly like a winch, with limited force and speed'],
+    ['Das Seil drückt realistisch gegen den Körper (Kollision mit allen Körperteilen) und hält ihn mit begrenzter Kraft, ohne Knochen zu brechen', 'The rope presses realistically against the body (collision with every body part) and holds him with limited force without breaking bones']
+  ] },
   { v: '2.16', date: '08.12.2026', title: ['Bugfixes, Mod-Zwischensequenzen, Hacking-Intro', 'Bug fixes, mod cutscenes, hacking intro'], items: [
     ['Altes Skelett: Kiefer-, Hals- und Handknochen ragen nicht mehr aus der Haut – die alten Knochen gibt es nur noch im Röntgenmodus (dort das neue Skelett)', 'Old skeleton: jaw, neck and hand bones no longer poke out of the skin – the old bones now only exist in X-ray mode (with the new skeleton)'],
     ['Seil & Fleischstrang reißen die Figur nicht mehr zu Boden: sanftere Zugkraft, Tempolimit, schwächerer Ruck am Strang', 'Rope and flesh strand no longer yank the figure to the ground: gentler pull, speed limit, weaker jerk on the strand'],
@@ -25461,14 +25466,18 @@ Object.assign(TRX[2], {"Default":"Par défaut"}); Object.assign(TRX[3], {"Defaul
         c.body.d2w(t, c.local); w[0] = c.body.p[0] + t[0]; w[1] = c.body.p[1] + t[1]; w[2] = c.body.p[2] + t[2]; c.w = c.w || V3();
         c.w[0] = w[0]; c.w[1] = w[1]; c.w[2] = w[2];
         const dx = w[0] - c.anchor[0], dy = w[1] - c.anchor[1], dz = w[2] - c.anchor[2], d = Math.hypot(dx, dy, dz) || 1e-6;
-        if (d > c.len) { const k = c.len / d; c.pin.target[0] = c.anchor[0] + dx * k; c.pin.target[1] = c.anchor[1] + dy * k; c.pin.target[2] = c.anchor[2] + dz * k; }
+        /* v2.17: Seil/Kette straffen sich langsam (Haspel) statt ihn sofort an den Anker zu reissen */
+        if (c.lenNow === undefined) c.lenNow = Math.max(c.len, d);
+        if (c.lenNow > c.len) c.lenNow = Math.max(c.len, c.lenNow - (c.floor ? 0.45 : 0.8) * dt);
+        const LN = c.lenNow;
+        if (d > LN) { const k = LN / d; c.pin.target[0] = c.anchor[0] + dx * k; c.pin.target[1] = c.anchor[1] + dy * k; c.pin.target[2] = c.anchor[2] + dz * k; }
         else { c.pin.target[0] = w[0]; c.pin.target[1] = w[1]; c.pin.target[2] = w[2]; }
-        if (c.floor) continue;
+        if (c.floor) { c.pin.compliance = 1.6e-4; c.pin.maxForce = 900; { const b = c.body, sp = Math.hypot(b.v[0], b.v[1], b.v[2]); if (sp > 5) { const k = 5 / sp; b.v[0] *= k; b.v[1] *= k; b.v[2] *= k; } } continue; }
         /* weiche Leine: gibt etwas nach (Federung) und bremst die Bewegung nach aussen, statt ihn zu reissen oder an die Wand zu ziehen */
         c.pin.compliance = c.kind === 'rope' ? 5e-4 : 3e-4; c.pin.maxForce = c.kind === 'rope' ? 480 : 700; /* v2.16: sanfter, reisst den Koerper nicht mehr zu Boden */
         { const b = c.body, sp = Math.hypot(b.v[0], b.v[1], b.v[2]); if (sp > 9) { const k = 9 / sp; b.v[0] *= k; b.v[1] *= k; b.v[2] *= k; } }
-        const taut = d >= c.len * 0.97;
-        if (d > c.len * 0.985) {
+        const taut = d >= LN * 0.97;
+        if (d > LN * 0.985) {
           const nx = dx / d, ny = dy / d, nz = dz / d, b = c.body, vr = b.v[0] * nx + b.v[1] * ny + b.v[2] * nz;
           if (vr > 0) { const k = Math.min(1, 7 * dt) * (c.kind === 'rope' ? 0.85 : 0.65); b.v[0] -= nx * vr * k; b.v[1] -= ny * vr * k; b.v[2] -= nz * vr * k; }
         }
@@ -28293,6 +28302,118 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
   Game.prototype.triggerAction = function (id) { if (this.cineLocked()) { try { this.popup(typeof tx2 === 'function' ? tx2('Gesperrt', 'Locked') : 'Locked', this.dummy.b.head.p, '#ffd24a', 0.9); } catch (e) { } return; } return ta1.apply(this, arguments); };
   if (Game.prototype.pmFire) { const pf = Game.prototype.pmFire; Game.prototype.pmFire = function () { if (this.cineLocked()) return; return pf.apply(this, arguments); }; }
   const r1 = Game.prototype.reset; Game.prototype.reset = function () { try { this.cineEnd(); } catch (e) { } return r1.apply(this, arguments); };
+}
+
+;
+/* ---- straps.js: Seil/Kette ueber den Koerper spannen (v2.17): erst Punkt A, dann Punkt B antippen (Boden, Wand, Decke) - das Seil liegt dazwischen
+   echt ueber dem Koerper und haelt ihn fest. Dazu: sanftes Straffen statt Reissen. ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+{
+  const T_ = {
+    'Rope': 0, 'strap1': 'now tap the second point - the rope lies across', 'strap!': 'ROPE SPANNED', 'strap_off': 'rope removed',
+    'Rope info': 'Tap a body part, then a wall, the ceiling or the floor: the rope ties it there. Or tap two spots (floor / wall / ceiling) with nothing selected: the rope is stretched between them and lies across the body, so he cannot get up. Tap a tied part or a rope end to free it'
+  };
+  Object.assign(DE, {
+    'now tap the second point - the rope lies across': 'jetzt zweiten Punkt antippen – das Seil legt sich quer darüber', 'ROPE SPANNED': 'SEIL GESPANNT',
+    [T_['Rope info']]: 'Körperstelle antippen, dann Wand, Decke oder Boden: das Seil bindet sie dort fest. Oder bei nichts Gewähltem zwei Stellen antippen (Boden / Wand / Decke): das Seil wird dazwischen gespannt und liegt quer über dem Körper, sodass er nicht mehr aufstehen kann. Angebundene Stelle oder Seilende antippen löst es'
+  });
+  Object.assign(TRX[2], { 'now tap the second point - the rope lies across': 'touche le deuxième point – la corde passe par-dessus', 'ROPE SPANNED': 'CORDE TENDUE', [T_['Rope info']]: 'Touche une partie du corps, puis un mur, le plafond ou le sol : la corde l\'y attache. Ou touche deux endroits (sol / mur / plafond) sans rien sélectionner : la corde est tendue entre eux et passe sur le corps, il ne peut plus se relever. Toucher une partie attachée ou un bout de corde la détache' });
+  Object.assign(TRX[3], { 'now tap the second point - the rope lies across': 'toca el segundo punto – la cuerda pasa por encima', 'ROPE SPANNED': 'CUERDA TENSADA', [T_['Rope info']]: 'Toca una parte del cuerpo y luego una pared, el techo o el suelo: la cuerda la ata allí. O toca dos puntos (suelo / pared / techo) sin seleccionar nada: la cuerda se tensa entre ellos y pasa sobre el cuerpo, así no puede levantarse. Tocar una parte atada o un extremo de la cuerda la suelta' });
+  WEAPONS.rope.info = T_['Rope info'];
+  const MAXS = 4, N = 26, _sY = V3(0, 1, 0), _wq = Q4(), _D = V3();
+  const tintR = [0.62, 0.47, 0.27], tintR2 = [0.5, 0.37, 0.2], tintC = [0.62, 0.64, 0.68], tintK = [0.25, 0.26, 0.3];
+  const SL = (g) => g._straps || (g._straps = []);
+  const ct0 = Game.prototype.chainTap;
+  Object.assign(Game.prototype, {
+    strapFree(i) { const L = SL(this); L.splice(i, 1); },
+    chainTap(sx, sy, kind) {
+      kind = kind || 'chain';
+      try {
+        const d = this.rayFromScreen(sx, sy, V3()), o = this.camPos, res = this.world.raycast(o, d, 80, this.rayOpt());
+        if (res && res.kind !== 'body' && !this._chainSel) {
+          const L = SL(this), P = [res.x, res.y, res.z];
+          for (let i = 0; i < L.length; i++) for (const E of [L[i].A, L[i].B]) if (Math.hypot(E[0] - P[0], E[1] - P[1], E[2] - P[2]) < 0.3) { this.strapFree(i); this._strapA = null; this.popup('rope removed', P, '#9ad1ff', 0.9); this.sfx.play('blipdn'); return true; }
+          const A = this._strapA;
+          if (!A) { this._strapA = { P, n: [res.nx || 0, res.ny || 1, res.nz || 0], kind }; this.sfx.unlock(); this.sfx.play('blip'); this.popup('now tap the second point - the rope lies across', [P[0], P[1] + 0.2, P[2]], '#ffd36a', 1.6); return true; }
+          if (Math.hypot(A.P[0] - P[0], A.P[1] - P[1], A.P[2] - P[2]) < 0.35) return true;
+          if (L.length >= MAXS) { this.popup('Too many ropes', [P[0], P[1] + 0.2, P[2]], '#ff8a6a', 1); this._strapA = null; return true; }
+          this.strapMake(A, { P, n: [res.nx || 0, res.ny || 1, res.nz || 0] }, kind); this._strapA = null; return true;
+        }
+        if (res && res.kind === 'body') this._strapA = null;
+      } catch (e) { console.error(e); }
+      return ct0.apply(this, arguments);
+    },
+    strapMake(A, B, kind) {
+      const a = A.P, b = B.P, c = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = c * 1.1 + 0.2, s = { kind, A: a, B: b, nA: A.n, nB: B.n, len, P: new Float64Array(N * 3), Q: new Float64Array(N * 3), seg: len / (N - 1), mats: [], floor: Math.min(a[1], b[1]) > 0.02 && A.n[1] > 0.7 && B.n[1] > 0.7 ? Math.min(a[1], b[1]) : 0 };
+      const h = Math.min(0.9, 0.3 + c * 0.25);   // anfangs als Bogen, faellt dann per Schwerkraft auf den Koerper
+      for (let i = 0; i < N; i++) { const t = i / (N - 1), k = i * 3; for (let q = 0; q < 3; q++) s.P[k + q] = s.Q[k + q] = a[q] + (b[q] - a[q]) * t; s.P[k + 1] = s.Q[k + 1] = s.P[k + 1] + h * 4 * t * (1 - t); }
+      SL(this).push(s); this.sfx.play('grab'); this.popup('ROPE SPANNED', [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) + 0.3, (a[2] + b[2]) / 2], '#d9b27a', 1.2); this.fx.addShake(0.08);
+    },
+    strapStep(dt) {
+      const L = this._straps; if (!L || !L.length) return; dt = Math.min(dt || 1 / 60, 1 / 30);
+      const gy = this.world.gravity[1], bodies = this.dummy ? Object.values(this.dummy.b) : [], SUB = 3, h = dt / SUB;
+      for (const bd of bodies) if (bd.updateShapes) bd.updateShapes();
+      for (const s of L) {
+        const P = s.P, Q = s.Q, seg = s.seg, e = (N - 1) * 3, fl = s.floor ? s.floor + 0.022 : 0.025;
+        for (let sub = 0; sub < SUB; sub++) {
+          const acc = new Map();
+          for (let i = 1; i < N - 1; i++) { const k = i * 3; for (let a = 0; a < 3; a++) { const v = (P[k + a] - Q[k + a]) * 0.985; Q[k + a] = P[k + a]; P[k + a] += v; } P[k + 1] += gy * h * h; }
+          P[0] = s.A[0]; P[1] = s.A[1]; P[2] = s.A[2]; P[e] = s.B[0]; P[e + 1] = s.B[1]; P[e + 2] = s.B[2];
+          for (let it = 0; it < 16; it++) {
+            for (let i = 0; i < N - 1; i++) {
+              const a = i * 3, b = a + 3, ex = P[b] - P[a], ey = P[b + 1] - P[a + 1], ez = P[b + 2] - P[a + 2], dl = Math.hypot(ex, ey, ez) || 1e-6, df = (dl - seg) / dl;
+              const wa = i === 0 ? 0 : (i + 1 === N - 1 ? 1 : 0.5), wb = i + 1 === N - 1 ? 0 : (i === 0 ? 1 : 0.5);
+              P[a] += ex * df * wa; P[a + 1] += ey * df * wa; P[a + 2] += ez * df * wa; P[b] -= ex * df * wb; P[b + 1] -= ey * df * wb; P[b + 2] -= ez * df * wb;
+            }
+            for (let i = 1; i < N - 1; i++) {
+              const k = i * 3; if (P[k + 1] < fl) { P[k + 1] = fl; Q[k] = P[k] - (P[k] - Q[k]) * 0.5; Q[k + 2] = P[k + 2] - (P[k + 2] - Q[k + 2]) * 0.5; }
+              for (const bd of bodies) {
+                if (!bd.caps) continue;
+                for (const c of bd.caps) {
+                  const ax = c.wa[0], ay = c.wa[1], az = c.wa[2], vx = c.wb[0] - ax, vy = c.wb[1] - ay, vz = c.wb[2] - az, ll = vx * vx + vy * vy + vz * vz || 1e-9;
+                  let t = ((P[k] - ax) * vx + (P[k + 1] - ay) * vy + (P[k + 2] - az) * vz) / ll; t = t < 0 ? 0 : t > 1 ? 1 : t;
+                  const qx = ax + vx * t, qy = ay + vy * t, qz = az + vz * t, dx = P[k] - qx, dy = P[k + 1] - qy, dz = P[k + 2] - qz, dist = Math.hypot(dx, dy, dz), need = c.r0 + (c.r1 - c.r0) * t + 0.022;
+                  if (dist < need) {
+                    let nx, ny, nz; if (dist < 1e-5) { nx = 0; ny = 1; nz = 0; } else { nx = dx / dist; ny = dy / dist; nz = dz / dist; }
+                    const pen = Math.min(0.06, need - dist); P[k] += nx * pen; P[k + 1] += ny * pen; P[k + 2] += nz * pen;
+                    if (bd.invMass > 0) { const z = acc.get(bd) || (acc.set(bd, { n: [0, 0, 0], q: [qx, qy, qz], w: 0 }), acc.get(bd)); z.n[0] += nx * pen; z.n[1] += ny * pen; z.n[2] += nz * pen; z.q[0] = qx; z.q[1] = qy; z.q[2] = qz; z.w++; }
+                  }
+                }
+              }
+            }
+          }
+          /* Rueckwirkung aufs Opfer: das Seil haelt, was es nach innen gezogen hat (Summe der Eindring-Korrekturen) */
+          for (const [bd, z] of acc) {
+            const l = Math.hypot(z.n[0], z.n[1], z.n[2]); if (l < 1e-5) continue;
+            const J = Math.min(bd.mass * 0.9, bd.mass * l / h * 0.13), k = -J / l; _D[0] = z.n[0] * k; _D[1] = z.n[1] * k; _D[2] = z.n[2] * k; this.world.impulseAtPoint(bd, z.q, _D);
+          }
+        }
+      }
+    }
+  });
+  const u0 = Game.prototype.update;
+  Game.prototype.update = function (dt) { try { this.strapStep(dt); } catch (e) { if (!this._stErr) { this._stErr = 1; console.error(e); } } return u0.apply(this, arguments); };
+  const cc0 = Game.prototype.chainClear; Game.prototype.chainClear = function () { this._straps = []; this._strapA = null; return cc0.apply(this, arguments); };
+  const r0 = Game.prototype.reset; Game.prototype.reset = function () { try { this._straps = []; this._strapA = null; } catch (e) { } return r0.apply(this, arguments); };
+  const ac0 = Game.prototype.appendCostume;
+  Game.prototype.appendCostume = function (bd, a) {
+    const r = ac0.apply(this, arguments);
+    try {
+      const L = this._straps; if (!L || !L.length || !this.ballMesh) return r;
+      for (const s of L) {
+        const rope = s.kind !== 'chain', P = s.P; let px = s.A[0], py = s.A[1], pz = s.A[2];
+        for (let i = 1; i < N; i++) {
+          const k = i * 3, nx = P[k], ny = P[k + 1], nz = P[k + 2];
+          _D[0] = nx - px; _D[1] = ny - py; _D[2] = nz - pz; const l = Math.hypot(_D[0], _D[1], _D[2]) || 1e-6; _D[0] /= l; _D[1] /= l; _D[2] /= l;
+          qFromTo(_wq, _sY, _D); const m = s.mats[i] || (s.mats[i] = M4.id()), odd = i & 1;
+          if (rope) M4.trs(m, [(px + nx) / 2, (py + ny) / 2, (pz + nz) / 2], _wq, 0.02, l * 0.62 + 0.012, 0.02); else M4.trs(m, [(px + nx) / 2, (py + ny) / 2, (pz + nz) / 2], _wq, odd ? 0.011 : 0.019, l * 0.62 + 0.012, odd ? 0.019 : 0.011);
+          bd.push({ mesh: this.ballMesh, model: m, tint: rope ? (odd ? tintR : tintR2) : tintC }); px = nx; py = ny; pz = nz;
+        }
+        for (const [E, nrm, j] of [[s.A, s.nA, 90], [s.B, s.nB, 91]]) { const m = s.mats[j] || (s.mats[j] = M4.id()); qFromTo(_wq, _sY, nrm); M4.trs(m, E, _wq, 0.05, rope ? 0.05 : 0.012, 0.05); bd.push({ mesh: this.ballMesh, model: m, tint: rope ? tintR2 : tintK }); }
+      }
+    } catch (e) { if (!this._stErr) { this._stErr = 1; console.error(e); } }
+    return r;
+  };
 }
 
 ;
