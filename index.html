@@ -4431,6 +4431,34 @@ function buildEnv(world, key) {
     add([2.1, 0, -8.8], [3.0, 0.92, -7.9], 10, 0.9, 2); add([2.2, 0.92, -8.7], [2.9, 0.96, -8.0], 10, 0.9, 1);                          // Instrumententisch
     add([-3.0, 0, -11.0], [-2.1, 1.25, -10.0], 10, 0.9, 4); add([-2.9, 1.25, -10.9], [-2.2, 1.7, -10.7], 10, 0.9, 2);                // Narkosegeraet + Monitor
     add([4.6, 0, -13.7], [5.7, 1.2, -12.6], 10, 0.9, 2); add([-5.7, 0, -13.7], [-4.6, 1.2, -12.6], 10, 0.9, 2);                      // Schraenke
+    /* ---- v2.19: Operationssaal aufgewertet (Wandverkleidung, Monitore, Waschbecken, Schraenke, Infusionsstaender, Lampe, Tuerrahmen, Bodenmarkierung) ---- */
+    // OP-Gruen als Wandverkleidung innen, helles Band darueber
+    deco([-5.85, 1.08, -13.99], [5.85, 2.55, -13.95], 10, 3); deco([-5.85, 2.55, -13.99], [5.85, 2.63, -13.95], 10, 2);
+    deco([-5.89, 1.08, -13.95], [-5.85, 2.55, -4.2], 10, 3); deco([5.85, 1.08, -13.95], [5.89, 2.55, -4.2], 10, 3);
+    deco([-5.89, 2.55, -13.95], [-5.85, 2.63, -4.2], 10, 2); deco([5.85, 2.55, -13.95], [5.89, 2.63, -4.2], 10, 2);
+    // Deckenleuchten-Paneele (Lichtbalken an der Rueckwand) und Wandlampen
+    for (const lx of [-4.2, -1.4, 1.4, 4.2]) deco([lx - 0.7, 3.05, -13.99], [lx + 0.7, 3.2, -13.9], 10, 8);
+    // Zwei Wandmonitore mit Kurven, Roentgen-Leuchtkasten
+    for (const [mx0, mx1] of [[-4.6, -3.0], [-2.6, -1.0]]) { deco([mx0 - 0.06, 1.55, -13.99], [mx1 + 0.06, 2.45, -13.9], 10, 6); deco([mx0, 1.62, -13.9], [mx1, 2.38, -13.88], 10, 7); }
+    deco([3.0, 1.6, -13.99], [5.0, 2.4, -13.9], 10, 2); deco([3.08, 1.68, -13.9], [4.92, 2.32, -13.88], 10, 8);
+    // Wandschrank (Ost), Waschbecken-Station (West)
+    add([5.1, 0, -12.2], [5.85, 0.95, -9.9], 10, 0.9, 1); deco([5.1, 0.95, -12.25], [5.88, 1.0, -9.85], 10, 2); deco([5.4, 1.5, -12.0], [5.85, 2.5, -10.2], 10, 1); deco([5.38, 1.55, -11.95], [5.4, 2.45, -10.25], 10, 4);
+    for (const z of [-11.55, -10.85]) deco([5.07, 0.2, z - 0.02], [5.1, 0.85, z + 0.02], 10, 2);
+    add([-5.85, 0, -12.6], [-5.0, 0.92, -10.2], 10, 0.9, 2); deco([-5.8, 0.92, -12.5], [-5.2, 0.95, -10.3], 10, 6);
+    deco([-5.8, 0.95, -11.6], [-5.75, 1.3, -11.55], 10, 2); deco([-5.8, 1.3, -11.6], [-5.5, 1.34, -11.55], 10, 2); deco([-5.84, 1.5, -12.4], [-5.8, 2.3, -10.4], 10, 2);
+    // Infusionsstaender neben dem Tisch, Instrumente auf dem Tisch, Fussgestell der Lampe
+    deco([0.95, 0, -9.27], [1.05, 2.05, -9.17], 10, 2); deco([0.8, 2.0, -9.3], [1.2, 2.06, -9.14], 10, 2); deco([0.9, 1.5, -9.4], [1.1, 1.95, -9.3], 10, 1); deco([0.7, 0, -9.45], [1.3, 0.05, -8.95], 10, 6);
+    for (let k = 0; k < 4; k++) deco([2.3 + k * 0.15, 0.96, -8.62 + (k & 1) * 0.15], [2.34 + k * 0.15, 0.98, -8.15 + (k & 1) * 0.1], 10, 2);
+    deco([2.15, 0.96, -8.75], [2.85, 0.975, -8.05], 10, 3);
+    // groessere OP-Lampe: zweiter Schirm, Gelenkarm
+    deco([-1.0, 2.5, -8.9], [-0.55, 2.62, -8.1], 10, 8); deco([0.55, 2.5, -8.9], [1.0, 2.62, -8.1], 10, 8); deco([-0.55, 2.55, -8.55], [0.55, 2.6, -8.45], 10, 2);
+    // Sicherheitslinie um den OP-Tisch, Tuerrahmen + OP-Schild
+    for (const [x0, z0, x1, z1] of [[-1.3, -10.3, 1.3, -10.24], [-1.3, -6.3, 1.3, -6.24], [-1.3, -10.3, -1.24, -6.24], [1.24, -10.3, 1.3, -6.24]]) deco([x0, 0, z0], [x1, 0.012, z1], 10, 9);
+    deco([-1.38, 0, -4.2], [-1.3, 2.52, -3.8], 10, 2); deco([1.3, 0, -4.2], [1.38, 2.52, -3.8], 10, 2); deco([-1.38, 2.5, -4.2], [1.38, 2.58, -3.8], 10, 2);
+    deco([-0.4, 2.7, -4.2], [0.4, 3.0, -4.16], 10, 6); deco([-0.34, 2.75, -4.17], [0.34, 2.95, -4.15], 10, 5);
+    // Hocker, Rollwagen mit Verbandszeug
+    deco([-1.9, 0, -6.5], [-1.85, 0.5, -6.45], 10, 2); deco([-2.15, 0.5, -6.75], [-1.6, 0.58, -6.2], 10, 4); deco([1.8, 0, -6.2], [1.85, 0.5, -6.15], 10, 2); deco([1.55, 0.5, -6.45], [2.1, 0.58, -5.9], 10, 4);
+    add([-4.2, 0, -8.6], [-3.4, 0.85, -7.9], 10, 0.9, 2); deco([-4.15, 0.85, -8.55], [-3.45, 0.9, -7.95], 10, 1); deco([-4.0, 0.9, -8.4], [-3.7, 1.05, -8.15], 10, 5); deco([-3.95, 0.9, -8.1], [-3.6, 0.96, -7.95], 10, 3);
     // Rotes Kreuz ueber der OP-Tuer (Flurseite)
     deco([-0.12, 3.0, -3.9], [0.12, 3.3, -3.83], 10, 5); deco([-0.3, 3.08, -3.9], [0.3, 3.22, -3.83], 10, 5);
     // Betten (Kopf an Suedwand), Nachttische, Vorhaenge
@@ -5392,6 +5420,10 @@ void main(){
     else if (hv==2){ base = vec3(0.74,0.77,0.80)*(0.9+0.15*fbm(uv*6.0)); rough = 0.22; metal = 0.85; }
     else if (hv==3){ base = vec3(0.07,0.52,0.40)*(0.9+0.1*fbm(uv*10.0)); rough = 0.9; }
     else if (hv==4){ base = vec3(0.16,0.36,0.60); rough = 0.45; }
+    else if (hv==6){ base = vec3(0.06,0.065,0.08); rough = 0.35; metal = 0.3; }
+    else if (hv==7){ float ln = step(0.5, fract(vW.x*1.7 + vW.y*0.9)) * 0.0; float tr = 0.5 + 0.5*sin(vW.x*14.0 + uTime*2.0); float ek = smoothstep(0.35,0.5,tr) * (1.0-smoothstep(0.5,0.65,tr)); base = vec3(0.03,0.16,0.10) + vec3(0.1,0.85,0.45)*(0.25+0.75*ek)*step(abs(vW.y - 2.0 + 0.2*sin(vW.x*5.0+uTime)), 0.07) + vec3(0.02,0.18,0.10)*0.6; rough = 0.2; }
+    else if (hv==8){ base = vec3(1.0,0.98,0.90); rough = 0.3; }
+    else if (hv==9){ base = vec3(0.95,0.78,0.05); rough = 0.6; }
     else { base = vec3(0.80,0.08,0.08); rough = 0.5; }
   } else if (em==11){   // Wiese: Gras in Schichten, Maehstreifen, Windwellen, Blumen, Sandweg
     float dc = distance(uCam, vW);
@@ -12587,8 +12619,6 @@ Game.prototype.dlgStart = function (sc) {
    =================================================================== */
 const VK_INT = NC(0.12, 0.125, 0.14, 0.8), VK_SEAT = NC(0.10, 0.10, 0.115, 0.85), VK_FLOOR = NC(0.17, 0.17, 0.19, 0.85), VK_DASH = NC(0.07, 0.07, 0.08, 0.6), VK_GL = NC(0.30, 0.42, 0.52, 0.08, 0.6);
 const VEHCFG = {
-  clean: { src: 'police', hw: 0.95, hl: 2.4, seats: [[0.4, 0.52, 0.18], [-0.4, 0.52, 0.18], [0.4, 0.52, -0.82]], floor: [-0.78, -1.5, 0.78, 0.9, 0.3], dash: 0.72, wheels: [[0.39, 1.44, 0.4], [0.39, -1.44, 0.4]],
-    rc: { Black: [0.90, 0.91, 0.89], White: [0.15, 0.58, 0.22], Grey: [0.30, 0.31, 0.33] }, lights: [[[-0.1, 1.52, -0.5, 0.1, 1.66, -0.3], 'amb', 0], [[-0.1, 1.52, -0.5, 0.1, 1.66, -0.3], 'amb', 1]] },
   ambulance: { src: 'ambulance', hw: 1.0, hl: 2.85, seats: [[0.46, 1.2, 0.62], [-0.46, 1.2, 0.62], [0.55, 1.2, -1.3], [-0.55, 1.2, -1.3]], floor: [-0.85, -2.5, 0.85, 1.0, 0.72], dash: 1.05, rear: 2, wheels: [[0.5, 2.025, 0.52], [0.5, -1.46, 0.52]],
     rc: { LightGreen_Ambulance: [0.95, 0.95, 0.93], Door_Ambulance: [0.92, 0.92, 0.9], DarkGreen_Ambulance: [0.82, 0.2, 0.1], White_Ambulance: [0.98, 0.98, 0.97], Yellow_Ambulance: [0.95, 0.9, 0.2], Gray_Ambulance: [0.35, 0.36, 0.38] },
     lights: [[[-0.66, 2.5, 0.28, -0.12, 2.64, 0.54], 'blue', 0], [[0.12, 2.5, 0.28, 0.66, 2.64, 0.54], 'blue', 1]] },
@@ -12599,18 +12629,26 @@ const VEHCFG = {
     lights: [[[-0.82, 2.55, 3.3, -0.2, 2.7, 3.55], 'red', 0], [[0.2, 2.55, 3.3, 0.82, 2.7, 3.55], 'blue', 1]] }
 };
 /* Streifenwagen = derselbe Kastenwagen wie der SEK-Wagen (Stufen, Hecktueren, 6 Sitze), schwarz-weiss lackiert */
-const VANCOP = (k) => k === 'swat' || k === 'police';
+const VANCOP = (k) => k === 'swat' || k === 'police' || k === 'clean';
 VEHCFG.police = Object.assign({}, VEHCFG.swat, {
   rc: { LightGreen_Ambulance: { y: 1.0, lo: [0.035, 0.037, 0.045], hi: [0.93, 0.935, 0.94] }, Door_Ambulance: { y: 1.0, lo: [0.03, 0.032, 0.04], hi: [0.86, 0.865, 0.87] }, DarkGreen_Ambulance: [0.03, 0.032, 0.04],
     White_Ambulance: [0.93, 0.935, 0.94], Cross_Ambulance: [0.93, 0.935, 0.94], Yellow_Ambulance: [0.06, 0.06, 0.07], Red_Ambulance: [0.05, 0.05, 0.06], Gray_Ambulance: [0.3, 0.31, 0.33], GasTank_ambulance: 'skip' },
   lights: [[[-0.66, 2.5, 0.28, -0.12, 2.64, 0.54], 'blue', 0], [[0.12, 2.5, 0.28, 0.66, 2.64, 0.54], 'red', 1]] });
 VEHCFG.swat.rc.GasTank_ambulance = 'skip'; VEHCFG.swat.rc.Cross_Ambulance = VEHCFG.swat.rc.LightGreen_Ambulance; VEHCFG.swat.rc.White_Ambulance = VEHCFG.swat.rc.LightGreen_Ambulance;   // kein Kreuz mehr: gleiche Farbe wie die Karosserie
 
+/* Putzdienst = derselbe Kastenwagen wie Streife/SEK/Krankenwagen, aber komplett neu lackiert (gruen/weiss, gelbe Warnstreifen), ohne Gasflasche/Rohr, orange Warnleuchten */
+VEHCFG.clean = Object.assign({}, VEHCFG.swat, {
+  noLamp: true,
+  seats: [[0.46, 1.2, 0.62], [-0.46, 1.2, 0.62], [0.55, 1.2, -1.3], [-0.55, 1.2, -1.3]],
+  rc: { LightGreen_Ambulance: { y: 1.05, lo: [0.08, 0.46, 0.22], hi: [0.94, 0.95, 0.93] }, Door_Ambulance: { y: 1.05, lo: [0.07, 0.42, 0.2], hi: [0.88, 0.89, 0.87] }, DarkGreen_Ambulance: [0.05, 0.28, 0.14],
+    White_Ambulance: [0.94, 0.95, 0.93], Cross_Ambulance: [0.94, 0.95, 0.93], Yellow_Ambulance: [0.96, 0.78, 0.08], Red_Ambulance: [0.9, 0.45, 0.05], Gray_Ambulance: [0.3, 0.31, 0.33], GasTank_ambulance: 'skip' },
+  lights: [[[-0.66, 2.5, 0.28, -0.12, 2.64, 0.54], 'amb', 0], [[0.12, 2.5, 0.28, 0.66, 2.64, 0.54], 'amb', 1]] });
+
 /* Blockschrift 5x7 fuer die Beschriftung der Einsatzwagen */
 const PXF = { P: '11110,10001,10001,11110,10000,10000,10000', O: '01110,10001,10001,10001,10001,10001,01110', L: '10000,10000,10000,10000,10000,10000,11111', I: '01110,00100,00100,00100,00100,00100,01110',
   C: '01110,10001,10000,10000,10000,10001,01110', E: '11111,10000,10000,11110,10000,10000,11111', D: '11110,10001,10001,10001,10001,10001,11110', A: '01110,10001,10001,11111,10001,10001,10001',
   R: '11110,10001,10001,11110,10100,10010,10001', T: '11111,00100,00100,00100,00100,00100,00100', M: '10001,11011,10101,10101,10001,10001,10001', N: '10001,11001,10101,10011,10001,10001,10001',
-  G: '01110,10001,10000,10111,10001,10001,01110', S: '01111,10000,10000,01110,00001,00001,11110', W: '10001,10001,10001,10101,10101,11011,10001' };
+  G: '01110,10001,10000,10111,10001,10001,01110', S: '01111,10000,10000,01110,00001,00001,11110', W: '10001,10001,10001,10101,10101,11011,10001', V: '10001,10001,10001,10001,10001,01010,00100' };
 function pxText(str, emit) {          // emit(a0, a1, b0, b1): Rechteck in Pixeleinheiten, a = Leserichtung (Mitte 0), b = hoch (Mitte 0)
   const W = str.length * 6 - 1;
   for (let ci = 0; ci < str.length; ci++) {
@@ -12621,16 +12659,16 @@ function pxText(str, emit) {          // emit(a0, a1, b0, b1): Rechteck in Pixel
     }
   }
 }
-const K_TXB = NC(0.03, 0.03, 0.04, 0.6), K_TXN = NC(0.05, 0.1, 0.32, 0.6), K_TXW = NC(0.92, 0.92, 0.9, 0.6);
+const K_TXG = NC(0.04, 0.3, 0.14, 0.6), K_TXB = NC(0.03, 0.03, 0.04, 0.6), K_TXN = NC(0.05, 0.1, 0.32, 0.6), K_TXW = NC(0.92, 0.92, 0.9, 0.6);
 function vehLetters(mb, kind) {
-  const sw = kind === 'swat', X0 = 0.868, X1 = 0.902, Y = 1.58;
-  const lines = sw ? [['SWAT', 0.07, 1.58, K_TXW]] : [['POLICE', 0.05, 1.93, K_TXB], ['DEPARTMENT', 0.03, 1.58, K_TXB], ['RAGDOLL STATE', 0.025, 1.30, K_TXN]];
+  const sw = kind === 'swat', cl = kind === 'clean', X0 = 0.868, X1 = 0.902, Y = 1.58;
+  const lines = cl ? [['CLEAN', 0.06, 1.78, K_TXG], ['SERVICE', 0.04, 1.4, K_TXG]] : sw ? [['SWAT', 0.07, 1.58, K_TXW]] : [['POLICE', 0.05, 1.93, K_TXB], ['DEPARTMENT', 0.03, 1.58, K_TXB], ['RAGDOLL STATE', 0.025, 1.30, K_TXN]];
   for (const [t, u, y, col] of lines) {
     const zc = -1.2;
     pxText(t, (a0, a1, b0, b1) => { mbBox(mb, X0, y + b0 * u, zc - a1 * u, X1, y + b1 * u, zc - a0 * u, col); mbBox(mb, -X1, y + b0 * u, zc + a0 * u, -X0, y + b1 * u, zc + a1 * u, col); });
   }
-  const rt = sw ? ['SWAT', 0.06] : ['POLICE', 0.04];                    // Dach, lesbar von hinten (oben = vorne)
-  pxText(rt[0], (a0, a1, b0, b1) => mbBox(mb, a0 * rt[1], 2.515, -1.2 + b0 * rt[1], a1 * rt[1], 2.55, -1.2 + b1 * rt[1], sw ? K_TXW : K_TXB));
+  const rt = cl ? ['CLEAN', 0.05] : sw ? ['SWAT', 0.06] : ['POLICE', 0.04];                    // Dach, lesbar von hinten (oben = vorne)
+  pxText(rt[0], (a0, a1, b0, b1) => mbBox(mb, a0 * rt[1], 2.515, -1.2 + b0 * rt[1], a1 * rt[1], 2.55, -1.2 + b1 * rt[1], cl ? K_TXG : sw ? K_TXW : K_TXB));
 }
 const VK_LC = { blue: () => K_LBLU, red: () => K_LRED, amb: () => K_LAMB };
 const vdec = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Int16Array(u.buffer, 0, s.length >> 1); };
@@ -12675,6 +12713,7 @@ function vehBody(kind) {
     for (const [a, col] of vehParts(D.body[n], vehCol(kind, n))) {
       const k = 0.001, bodyA = [];
       for (let i = 0; i + 8 < a.length; i += 9) {
+        if (C.noLamp) { let ym = 1e9, zm = 0, xm = 0; for (let j = 0; j < 3; j++) { ym = Math.min(ym, a[i + j * 3 + 1]); zm += a[i + j * 3 + 2] / 3; xm = Math.max(xm, Math.abs(a[i + j * 3])); } if (ym > 2300 && zm > 800 && zm < 1600 && xm < 300) continue; }      // Suchscheinwerfer (das Rohr) auf dem Dach weglassen
         let hit = null;
         for (const w of WH) { let ok = true; for (let j = 0; j < 3 && ok; j++) { const x = a[i + j * 3] * k, y = a[i + j * 3 + 1] * k, z = a[i + j * 3 + 2] * k; if (Math.abs(x) < 0.45 || Math.hypot(y - w.yc, z - w.zc) > w.R * 1.04) ok = false; } if (ok) { hit = w; break; } }
         if (hit) { const A = hit.mb.v(a[i] * k, a[i + 1] * k, a[i + 2] * k, col), B = hit.mb.v(a[i + 3] * k, a[i + 4] * k, a[i + 5] * k, col), Cc = hit.mb.v(a[i + 6] * k, a[i + 7] * k, a[i + 8] * k, col); hit.mb.tri(A, B, Cc, false); const A2 = hit.mb.v(a[i] * k, a[i + 1] * k, a[i + 2] * k, VK_INT), B2 = hit.mb.v(a[i + 3] * k, a[i + 4] * k, a[i + 5] * k, VK_INT), C2 = hit.mb.v(a[i + 6] * k, a[i + 7] * k, a[i + 8] * k, VK_INT); hit.mb.tri(A2, B2, C2, true); hit.n++; }
@@ -12706,8 +12745,8 @@ function vehDoorMB(kind, id) {
   const C = VEHCFG[kind], d = VEHDATA[C.src].doors.find(q => q.id === id), mb = new MB();
   for (const n in d.body) vehTris(mb, d.body[n], vehCol(kind, n), true);
   if (VANCOP(kind) && (id === 'rl' || id === 'rr')) {      // Heckbeschriftung auf jeder Tuer (von hinten gelesen: Leserichtung = -x)
-    const sw = kind === 'swat', xc = id === 'rl' ? 0.51 : -0.51, u = sw ? 0.034 : 0.021, y = 1.2, zo = 0.056;
-    pxText(sw ? 'SWAT' : 'POLICE', (a0, a1, b0, b1) => mbBox(mb, xc - a1 * u, y + b0 * u, zo - 0.022, xc - a0 * u, y + b1 * u, zo + 0.002, sw ? K_TXW : K_TXB));
+    const sw = kind === 'swat', cl = kind === 'clean', xc = id === 'rl' ? 0.51 : -0.51, u = sw ? 0.034 : cl ? 0.026 : 0.021, y = 1.2, zo = 0.056;
+    pxText(sw ? 'SWAT' : cl ? 'CLEAN' : 'POLICE', (a0, a1, b0, b1) => mbBox(mb, xc - a1 * u, y + b0 * u, zo - 0.022, xc - a0 * u, y + b1 * u, zo + 0.002, cl ? K_TXG : sw ? K_TXW : K_TXB));
   }
   return mb.finish();
 }
@@ -12765,7 +12804,7 @@ Object.assign(Game.prototype, {
   },
   boardIn(sc, n, doorId, v) { for (const t of this.boardTasks(sc, n, doorId, v)) n.push(t); },
   seatDoorOf(kind, idx) {
-    const C = VEHCFG[kind], s = C.seats[idx]; if (kind === 'clean') return s[2] > 0 ? (s[0] > 0 ? 'fl' : 'fr') : (s[0] > 0 ? 'bl' : 'br');
+    const C = VEHCFG[kind], s = C.seats[idx];
     if (kind === 'fire') return s[2] > 2 ? (s[0] > 0 ? 'dr' : 'pa') : (s[0] > 0 ? 'bl' : 'br');
     if (VANCOP(kind) && idx >= 2) return 'rr';
     return idx < 2 ? (s[0] > 0 ? 'dr' : 'pa') : (s[0] > 0 ? 'rr' : 'rl');
@@ -14245,6 +14284,8 @@ Object.assign(Game.prototype, {
       if (t > 2.0) { H.ph = 7; try { this.beginHospital(); } catch (e) { console.error(e); try { this.cineEnd(true); this.reset(); this.cineFade(false); } catch (e2) { } } }
     }
     if (H.ph >= 3 && H.ph <= 4 && A.stretcher && A.stretcher.owner) put();
+    // verletzt bleiben: der Patient blutet auf der Trage weiter (Tropfen, solange sichtbar)
+    if (H.ph >= 1 && H.ph <= 4 && P.vis && this.blood && (!this.goreOk || this.goreOk(false))) { H.drip = (H.drip || 0) - dt; if (H.drip <= 0) { H.drip = 0.35 + Math.random() * 0.3; try { this.blood.drop(P.x + (Math.random() - 0.5) * 0.3, P.y + 0.1, P.z + (Math.random() - 0.5) * 0.3, 0, -0.2, 0, 0.3 + Math.random() * 0.3); } catch (e) { } } }
   },
   hospEnd(sc) { const H = sc && sc.hosp; if (!H || H.done) return; H.done = true; this.hideDummy = false; try { this.healDummy(); } catch (e) { console.error(e); } this.cineFade(false); },
 
@@ -16592,6 +16633,7 @@ window.RLAccount = (() => {
 .rg li:nth-child(2) i{background:rgba(240,180,50,.16)}.rg li:nth-child(3) i{background:rgba(90,130,240,.18)}
 @keyframes rli{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}@keyframes rwob{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 #lockov{z-index:9000;background:radial-gradient(ellipse at 50% 40%,#18213a 0,#090c16 62%,#020307 100%);flex-direction:column;text-align:center;user-select:none}
+#lockov{transition:opacity .6s ease}#lockov.fin .g1{animation-duration:1.1s}#lockov.fin .g2{animation-duration:.8s}#lockov.fin .lt{color:#46d37b}#lockov.fin .lp i{background:linear-gradient(90deg,#2fae5f,#7dffb0)}#lockov.fin svg{animation:fpop .7s ease-out}@keyframes fpop{0%{transform:scale(.85)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 #lockov svg{width:190px;height:150px;margin-bottom:10px}.g1{transform-origin:64px 84px;animation:gs 9s linear infinite}.g2{transform-origin:117.7px 54.7px;animation:gs 6.3s linear infinite reverse}
 @keyframes gs{to{transform:rotate(360deg)}}
 #lockov .lt{font-size:13px;letter-spacing:4px;color:#e0383e;font-weight:700;text-transform:uppercase}#lockov h2{margin:10px 0 8px;font-size:clamp(19px,3.6vw,28px);font-weight:600;max-width:640px;line-height:1.35}
@@ -16669,12 +16711,18 @@ body.inmenu #devb{display:none!important}
         e = mk('lockov', 'ra', '<svg viewBox="0 0 200 150">' + gearPair() + '</svg><div class="lt"></div><h2></h2><div class="ld">&nbsp;</div><div class="lp"><i></i></div><div class="lm"></div>');
         noKeys(e); e.querySelector('.lt').addEventListener('click', () => { if (++clicks >= 5) { clicks = 0; showGate('login', true); } clearTimeout(clT); clT = setTimeout(() => clicks = 0, 2500); });
       }
+      e.classList.remove('fin'); e._fin = 0; e.style.opacity = ''; e.querySelector('.lp i').style.width = '';
       e.style.display = 'flex'; e.querySelector('.lt').textContent = L('Wartungsarbeiten', 'Maintenance');
       e.querySelector('h2').textContent = L('Bei der Webseite wird gerade ein großes Update vorgenommen. Bitte warten Sie einen Augenblick.', 'A big update is currently being applied to the website. Please wait a moment.');
       lockTick(e); if (!e._iv) e._iv = setInterval(() => lockTick(e), 1000);
       const g = game(); if (g && pausedBefore === null) { pausedBefore = !!g.paused; g.paused = true; if (g.sfx) { sfxBefore = g.sfx.enabled; g.sfx.enabled = false; } }
     } else {
-      if (e) { e.style.display = 'none'; if (e._iv) { clearInterval(e._iv); e._iv = 0; } }
+      if (e && e.style.display !== 'none' && !e._fin) {      /* Entsperren: Zahnraeder drehen schnell, Balken voll, "Fertig", dann blendet die Seite aus */
+        e._fin = 1; if (e._iv) { clearInterval(e._iv); e._iv = 0; } e.classList.add('fin');
+        const bar = e.querySelector('.lp'); bar.classList.add('det'); setTimeout(() => { e.querySelector('.lp i').style.width = '100%'; }, 30);
+        e.querySelector('.lt').textContent = L('Update abgeschlossen', 'Update complete'); e.querySelector('h2').textContent = L('✓ Alles bereit – es geht gleich weiter!', '✓ All set – continuing in a moment!'); e.querySelector('.lm').textContent = L('Zahnräder laufen warm …', 'Gears are warming up …');
+        setTimeout(() => { if (A.locked) return; e.style.opacity = 0; setTimeout(() => { if (A.locked) return; e.style.display = 'none'; e.style.opacity = ''; e.classList.remove('fin'); e._fin = 0; }, 650); }, 2300);
+      } else if (e && !e._fin) { e.style.display = 'none'; if (e._iv) { clearInterval(e._iv); e._iv = 0; } }
       const g = game(); if (g && pausedBefore !== null) { g.paused = pausedBefore; pausedBefore = null; if (g.sfx && sfxBefore !== null) g.sfx.enabled = sfxBefore; sfxBefore = null; }
     }
     const u = mk('unlk', ''); u.style.display = on && A.dev ? 'block' : 'none'; u.textContent = '🔓 ' + L('Entsperren', 'Unlock');
@@ -21611,6 +21659,22 @@ body.sann-open #sann-b{display:flex}
     for (const sx of [1, -1]) { mbBox(mb, sx * 0.9 - 0.09, 2.58, -3.9, sx * 0.9 + 0.09, 2.7, -0.6, ALU); mbBox(mb, sx * 0.9 - 0.092, 2.62, -3.9, sx * 0.9 + 0.092, 2.66, -0.6, DK); }   // Schlaeuche
     mbBox(mb, -0.92, 2.6, 3.2, 0.92, 2.68, 3.65, BLK);
     mbBox(mb, -0.2, 2.6, 3.2, 0.2, 2.8, 3.65, DK);                                                     // Mittelsteg zwischen den Lichtern
+    /* v2.19 Feinschliff: Warnstreifen, Frontbuegel, Arbeitsscheinwerfer, Wasserwerfer, Seitenblinker, Kennzeichen */
+    for (const sx of [1, -1]) {
+      const s2 = (a, b) => sx > 0 ? [a, b] : [-b, -a], bx2 = (x0, y0, z0, x1, y1, z1, c) => { const [a, b] = s2(x0, x1); mbBox(mb, a, y0, z0, b, y1, z1, c); };
+      bx2(1.25, 1.12, -4.4, 1.264, 1.2, 0.4, YEL);                                                         // gelber Reflexstreifen Aufbau
+      bx2(1.25, 1.38, -4.4, 1.262, 1.42, 0.4, RED2);
+      for (let z = -4.2; z < 0.2; z += 0.5) bx2(1.25, 0.9, z, 1.268, 1.0, z + 0.22, YEL);                  // Warnmarkierung unten
+      bx2(1.24, 2.5, 3.9, 1.3, 2.6, 4.0, K_LAMB);                                                          // Eck-Blinker Fuehrerhaus
+      bx2(0.5, 0.58, 4.2, 0.62, 1.2, 4.3, CHR); bx2(1.12, 0.58, 4.2, 1.24, 1.0, 4.3, CHR);                // Frontbuegel (senkrechte Rohre)
+      bx2(1.25, 0.9, -4.45, 1.3, 1.0, -4.4, K_LAMB);                                                       // Heckblinker
+      bx2(0.6, 2.6, 3.8, 0.8, 2.72, 3.98, K_LAMP);                                                         // Arbeitsscheinwerfer auf dem Dach
+    }
+    mbBox(mb, -0.62, 0.62, 4.28, 0.62, 0.7, 4.34, CHR);                                                    // Buegel quer
+    mbBox(mb, -0.2, 0.72, 4.1, 0.2, 0.84, 4.115, WHT);                                                     // Kennzeichen
+    mbBox(mb, -0.17, 0.745, 4.115, 0.17, 0.815, 4.12, BLK);
+    mbBox(mb, -0.12, 2.8, 3.35, 0.12, 2.92, 3.55, ALU); mbBox(mb, -0.05, 2.92, 3.35, 0.05, 3.0, 3.8, ALU); mbBox(mb, -0.08, 2.96, 3.8, 0.08, 3.04, 3.92, CHR);   // Wasserwerfer auf dem Fuehrerhaus
+    mbBox(mb, -1.0, 2.6, -4.3, 1.0, 2.68, -4.0, DK); for (const sx of [1, -1]) mbBox(mb, sx * 0.9 - 0.12, 2.68, -4.3, sx * 0.9 + 0.12, 2.76, -4.1, K_LAMB);   // Heckwarnbalken
     const L = []; for (const l of C.lights) L.push({ b: [l[0], VK_LC[l[1]]()], ph: l[2] });
     const m = mb.finish(); m.lights = L;
     const mkw = (zc) => { const w = new MB(); for (const sx of [1, -1]) { mbWheel(w, sx * 1.1, 0.5, zc, 0.5, 0.34); for (let k = 0; k < 6; k++) { const a = k * 1.0472; mbBox(w, sx * 1.1 + sx * 0.17 - 0.005 * sx - 0.01, 0.5 + Math.sin(a) * 0.19 - 0.02, zc + Math.cos(a) * 0.19 - 0.02, sx * 1.1 + sx * 0.17 + 0.012, 0.5 + Math.sin(a) * 0.19 + 0.02, zc + Math.cos(a) * 0.19 + 0.02, DK); } } return w.finish(); };
@@ -21655,9 +21719,27 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.17';
+const APP_VERSION = '2.19';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.19', date: '11.12.2026', title: ['Updates live, Einheits-Truck & OP-Saal', 'Live updates, unified truck & operating room'], items: [
+    ['Festnahme und Krankenhaus-Szenen enden wieder richtig (Fehler im Mod-Cutscene-Code behoben)', 'Arrest and hospital scenes end properly again (bug in the mod cutscene code fixed)'],
+    ['Update-Hinweis: Gibt es eine neue Version, erscheint oben ein Feld „Update verfügbar“. Beim Tippen lädt das Spiel mit echtem KB-Zähler und startet neu, danach Willkommen-Animation mit drehenden Zahnrädern', 'Update notice: when a new version exists a “Update available” chip appears at the top. Tap it: loading screen with a real KB counter, restart, then a welcome animation with spinning gears'],
+    ['Wartungsmodus: Beim Entsperren drehen die Zahnräder schnell, der Balken füllt sich und „Update abgeschlossen“ erscheint, bevor die Seite freigegeben wird', 'Maintenance mode: on unlock the gears spin up, the bar fills and “Update complete” shows before the site opens'],
+    ['Putzdienst fährt jetzt denselben Truck wie Polizei, SEK und Krankenwagen – komplett neu lackiert (grün/weiß), ohne Suchscheinwerfer-Rohr auf dem Dach', 'Cleaning service now drives the same truck as police, SWAT and ambulance – fully repainted (green/white), without the roof searchlight tube'],
+    ['Feuerwehr-Truck feiner gestaltet: Reflexstreifen, Frontbügel, Arbeitsscheinwerfer, Wasserwerfer, Heckwarnbalken, Kennzeichen', 'Fire truck refined: reflective stripes, bull bar, work lights, water cannon, rear warning bar, plate'],
+    ['Operationssaal aufgewertet: grüne Wandverkleidung, Monitore, Leuchtkasten, Waschstation, Schrank, Infusionsständer, größere OP-Lampe, Sicherheitslinie, Türrahmen', 'Operating room upgraded: green wall cladding, monitors, light box, scrub station, cabinet, IV stand, bigger surgical lamp, safety line, door frame'],
+    ['Ketten und Seile über den liegenden Dummy gespannt halten ihn am Boden – er kommt nicht hoch', 'Chains and ropes stretched over a lying dummy keep him on the floor – he cannot get up'],
+    ['Kopfschuss-Fehler behoben (Brain.shutdown fehlte)', 'Fixed head-shot error (Brain.shutdown was missing)']
+  ] },
+  { v: '2.18', date: '10.12.2026', title: ['Festes Seil, 3D-Karteneditor & Kamera', 'Fixed rope, 3D map editor & camera'], items: [
+    ['Seil: feste Länge, kein Bungee mehr – wo du es festmachst, bleibt der Körper hängen und wird nicht hingezogen. Das Seil wird auch nicht länger', 'Rope: fixed length, no more bungee – where you tie it the body stays and is not pulled; the rope no longer stretches'],
+    ['Kamera geht nicht mehr durch Wände und Boden', 'Camera no longer clips through walls and floor'],
+    ['Krankenwagen aus großer Höhe ohne Aufzug: die Feuerwehr kommt automatisch, danach der Krankenwagen', 'Ambulance called from a great height without lift: the fire brigade comes automatically, then the ambulance'],
+    ['KI-Mods: Waffe an den Kopf = echter Schuss mit Wunde, keine Explosion (ctx.shoot)', 'AI mods: gun to the head = real shot with wound, no explosion (ctx.shoot)'],
+    ['3D-Karteneditor für KI-Karten: ansehen, Startpunkt setzen, Objekte verschieben/löschen, Zoom zum Start', '3D map editor for AI maps: view, set start point, move/delete objects, zoom to start'],
+    ['Autos fahren nicht mehr durch Wände (Anfahrtsweg wird vor dem ersten Hindernis begrenzt)', 'Cars no longer drive through walls']
+  ] },
   { v: '2.17', date: '09.12.2026', title: ['Seil spannen & sanftere Ketten', 'Rope stretching & gentler chains'], items: [
     ['Seil-Werkzeug: bei nichts Gewähltem zwei Stellen antippen (Boden, Wand oder Decke) – das Seil wird gespannt und liegt echt quer über dem Körper, sodass er nicht mehr aufstehen kann. Seilende antippen löst es', 'Rope tool: with nothing selected tap two spots (floor, wall or ceiling) – the rope is stretched and really lies across the body so he cannot get up. Tap a rope end to remove it'],
     ['Seil und Kette reißen nicht mehr schlagartig nach unten: sie straffen sich langsam wie eine Haspel, mit begrenzter Kraft und Tempo', 'Rope and chain no longer snap you down: they tighten slowly like a winch, with limited force and speed'],
@@ -25418,7 +25500,7 @@ Object.assign(TRX[2], {"Default":"Par défaut"}); Object.assign(TRX[3], {"Defaul
   WEAPONS.rope = { name: 'Rope', key: '', rate: 0, auto: false, act: false, info: 'Tap a body part, then a wall, the ceiling or the floor: the rope ties it there and hangs loose. Neck + a high spot = hanging. Tap a tied part to free it' };
   Object.assign(ICON_P, { rope: '<path d="M12 46c8-26 18 8 26-14s8-10 14-14" fill="none" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="17" r="4"/><circle cx="12" cy="47" r="3"/>' });
   if (typeof SBX_ITEMS !== 'undefined' && SBX_ITEMS.tools.indexOf('rope') < 0) { const i = SBX_ITEMS.tools.indexOf('chain'); SBX_ITEMS.tools.splice(i >= 0 ? i + 1 : SBX_ITEMS.tools.length, 0, 'rope'); }
-  const MAXC = 6, LEN = { chain: 1.8, rope: 2.6 };
+  const MAXC = 6, LEN = { chain: 2.2, rope: 3.8 };
   Object.assign(Game.prototype, {
     chainList() { return this._chains || (this._chains = []); },
     chainTap(sx, sy, kind) {
@@ -25434,7 +25516,9 @@ Object.assign(TRX[2], {"Default":"Par défaut"}); Object.assign(TRX[3], {"Defaul
       }
       const S = this._chainSel; if (!S) return false;
       if (L.length >= MAXC) { this.popup(kind === 'rope' ? 'Too many ropes' : 'Too many chains', [res.x, res.y + 0.2, res.z], '#ff8a6a', 1); return true; }
-      const flo = (res.ny || 0) > 0.7, anchor = V3(res.x, res.y, res.z), len = (flo && kind === 'chain') ? 0.09 : (this.set.chainLen || LEN[kind]), pin = new Pin(S.body, S.local, anchor, 4e-6, 2600); pin.tag = 'chain';
+      const flo = (res.ny || 0) > 0.7, anchor = V3(res.x, res.y, res.z); let len = (flo && kind === 'chain') ? 0.09 : (this.set.chainLen || LEN[kind]);
+      if (!(flo && kind === 'chain')) { const w0 = V3(); S.body.d2w(w0, S.local); const dd = Math.hypot(S.body.p[0] + w0[0] - anchor[0], S.body.p[1] + w0[1] - anchor[1], S.body.p[2] + w0[2] - anchor[2]); len = Math.max(len, dd + 0.15); /* v2.18: die Leine ist nie kuerzer als der Abstand - er wird nirgendwohin gezogen */ }
+      const pin = new Pin(S.body, S.local, anchor, 4e-6, 2600); pin.tag = 'chain';
       this.world.addPin(pin); L.push({ kind, floor: flo && kind === 'chain', body: S.body, local: S.local, anchor, nrm: V3(res.nx || 0, res.ny || 1, res.nz || 0), len, pin, mats: [] }); this._chainSel = null;
       this.sfx.play('grab'); this.sfx.play('crunch', { vol: 0.35, pitch: 1.8 }); this.popup(kind === 'rope' ? 'TIED' : 'CHAINED', [res.x, res.y + 0.25, res.z], kind === 'rope' ? '#d9b27a' : '#c9d3e6', 1.2); this.fx.addShake(0.1);
       this.brain.setThreat && this.brain.setThreat(V3(o[0], o[1], o[2]), 0.0); return true;
@@ -25467,19 +25551,19 @@ Object.assign(TRX[2], {"Default":"Par défaut"}); Object.assign(TRX[3], {"Defaul
         c.w[0] = w[0]; c.w[1] = w[1]; c.w[2] = w[2];
         const dx = w[0] - c.anchor[0], dy = w[1] - c.anchor[1], dz = w[2] - c.anchor[2], d = Math.hypot(dx, dy, dz) || 1e-6;
         /* v2.17: Seil/Kette straffen sich langsam (Haspel) statt ihn sofort an den Anker zu reissen */
-        if (c.lenNow === undefined) c.lenNow = Math.max(c.len, d);
+        if (c.lenNow === undefined) c.lenNow = c.floor ? Math.max(c.len, d) : c.len;
         if (c.lenNow > c.len) c.lenNow = Math.max(c.len, c.lenNow - (c.floor ? 0.45 : 0.8) * dt);
         const LN = c.lenNow;
         if (d > LN) { const k = LN / d; c.pin.target[0] = c.anchor[0] + dx * k; c.pin.target[1] = c.anchor[1] + dy * k; c.pin.target[2] = c.anchor[2] + dz * k; }
         else { c.pin.target[0] = w[0]; c.pin.target[1] = w[1]; c.pin.target[2] = w[2]; }
         if (c.floor) { c.pin.compliance = 1.6e-4; c.pin.maxForce = 900; { const b = c.body, sp = Math.hypot(b.v[0], b.v[1], b.v[2]); if (sp > 5) { const k = 5 / sp; b.v[0] *= k; b.v[1] *= k; b.v[2] *= k; } } continue; }
         /* weiche Leine: gibt etwas nach (Federung) und bremst die Bewegung nach aussen, statt ihn zu reissen oder an die Wand zu ziehen */
-        c.pin.compliance = c.kind === 'rope' ? 5e-4 : 3e-4; c.pin.maxForce = c.kind === 'rope' ? 480 : 700; /* v2.16: sanfter, reisst den Koerper nicht mehr zu Boden */
+        c.pin.compliance = c.kind === 'rope' ? 9e-5 : 7e-5; c.pin.maxForce = c.kind === 'rope' ? 1700 : 2000; /* v2.18: fest und unelastisch - kein Bungee */
         { const b = c.body, sp = Math.hypot(b.v[0], b.v[1], b.v[2]); if (sp > 9) { const k = 9 / sp; b.v[0] *= k; b.v[1] *= k; b.v[2] *= k; } }
         const taut = d >= LN * 0.97;
         if (d > LN * 0.985) {
           const nx = dx / d, ny = dy / d, nz = dz / d, b = c.body, vr = b.v[0] * nx + b.v[1] * ny + b.v[2] * nz;
-          if (vr > 0) { const k = Math.min(1, 7 * dt) * (c.kind === 'rope' ? 0.85 : 0.65); b.v[0] -= nx * vr * k; b.v[1] -= ny * vr * k; b.v[2] -= nz * vr * k; }
+          if (vr > 0) { b.v[0] -= nx * vr; b.v[1] -= ny * vr; b.v[2] -= nz * vr; } /* gespannt: Zug nach aussen wird restlos gestoppt, kein Zurueckfedern */
         }
         /* Erhaengen: Hals/Kopf am gespannten Seil von oben -> nach einigen Sekunden ist er tot */
         const neck = d0 && (c.body === d0.b.neck || c.body === d0.b.head);
@@ -25930,7 +26014,7 @@ Object.assign(TRX[3], {
 /* ---- mods.js: Mod-System (Sandbox, Karten, Waffen, Animationen, Cloud) (v2.12) ---- */
 // (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
 'use strict';
-const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {};\n  function mkCtx(d) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 400) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      lock(sec) { P({ c: 'lock', s: N(sec, 0.1, 60, 3) }); },\n      unlock() { P({ c: 'unlock' }); },\n      say(text, sec) { P({ c: 'say', x: S(text, 120), s: N(sec, 0.5, 20, 3) }); },\n      title(text, sec) { P({ c: 'title', x: S(text, 40), s: N(sec, 0.5, 20, 3) }); },\n      fade(color, alpha, sec) { P({ c: 'fade', col: S(color, 9), a: N(alpha, 0, 1, 1), s: N(sec, 0, 20, 1) }); },\n      bars(on) { P({ c: 'bars', on: on === undefined ? 1 : (on ? 1 : 0) }); },\n      slowmo(k, sec) { P({ c: 'slowmo', k: N(k, 0.1, 1, 0.3), s: N(sec, 0.1, 20, 2) }); },\n      camera(o, sec) { o = o || {}; P({ c: 'cam', yaw: o.yaw == null ? null : N(o.yaw, -12, 12, 0), pitch: o.pitch == null ? null : N(o.pitch, -1.2, 1.4, 0.2), dist: o.dist == null ? null : N(o.dist, 0.6, 14, 4), y: o.height == null ? null : N(o.height, 0, 3, 1), s: N(sec, 0, 20, 1), hold: N(o.hold, 0, 60, 6) }); },\n      cameraReset(sec) { P({ c: 'camreset', s: N(sec, 0.01, 10, 1) }); },\n      walk(x, z) { P({ c: 'walk', x: N(x, -120, 120, 0), z: N(z, -120, 120, 0) }); },\n      view(v) { P({ c: 'view', v: S(v, 4) }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(60, T + N(sec, 0, 60, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(S(o.style, 10)) ? S(o.style, 10) : 'voxel', name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), ground: S(o.ground || 'grass', 12), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        { const c = {}; if (o.time != null) c.time = N(o.time, 0, 24, 14); if (o.fog != null) c.fog = N(o.fog, 0, 2.5, 1); if (o.clouds != null) c.clouds = N(o.clouds, 0, 1, 0.7); if (o.gravity != null) c.gravity = N(o.gravity, 0.2, 3, 1); if (Object.keys(c).length) M.cfg = c; }\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const P = (t, o) => { o.t = t; return push(o); };\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          house(x0, z0, x1, z1, h, wall, roof, door) { return push({ t: 'house', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(wall || 'plank', 12), r: S(roof || 'brick', 12), d: S(door || 's', 1) }); },\n          fence(x0, z0, x1, z1, mat) { return push({ t: 'fence', a: num([x0, z0, x1, z1]), m: S(mat || 'plank', 12) }); },\n          lamp(x, z, h) { return push({ t: 'lamp', x: +x, z: +z, h: +h || 3.4 }); },\n          path(x0, z0, x1, z1, mat) { return push({ t: 'path', a: num([x0, z0, x1, z1]), m: S(mat || 'sand', 12) }); },\n          rock(x, z, size) { return push({ t: 'rock', x: +x, z: +z, s: +size || 1 }); },\n          bush(x, z) { return push({ t: 'bush', x: +x, z: +z }); },\n          bridge(x0, z0, x1, z1, height, mat) { return push({ t: 'bridge', a: num([x0, z0, x1, z1]), y: +height || 1.2, m: S(mat || 'plank', 12) }); },\n          tower(x, z, width, h, mat) { return push({ t: 'tower', x: +x, z: +z, w: +width || 4, h: +h || 8, m: S(mat || 'stone', 12) }); },\n          pillar(x, z, h, mat) { return push({ t: 'pillar', x: +x, z: +z, h: +h || 4, m: S(mat || 'stone', 12) }); },\n          pool(x0, z0, x1, z1, depth) { return P('pool', { a: num([x0, z0, x1, z1]), d: +depth || 1.4 }); },\n          crate(x, z, size, stack) { return P('crate', { x: +x, z: +z, s: +size || 1, n: +stack || 1 }); },\n          barrel(x, z) { return P('barrel', { x: +x, z: +z }); },\n          container(x, z, color, rot, len) { return P('container', { x: +x, z: +z, m: S(color || 'brick', 12), r: +rot ? 1 : 0, l: +len || 6 }); },\n          car(x, z, color, rot) { return P('car', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          bench(x, z, rot) { return P('bench', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          table(x, z, rot) { return P('table', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          bed(x, z, rot) { return P('bed', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sofa(x, z, color, rot) { return P('sofa', { x: +x, z: +z, m: S(color || 'teal', 12), r: +rot ? 1 : 0 }); },\n          shelf(x, z, rot) { return P('shelf', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sign(x, z, height, rot) { return P('sign', { x: +x, z: +z, h: +height || 2.6, r: +rot ? 1 : 0 }); },\n          campfire(x, z) { return P('campfire', { x: +x, z: +z }); },\n          tent(x, z, color, rot) { return P('tent', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          ramp(x, z, dir, length, width, height, mat) { return P('ramp', { x: +x, z: +z, d: S(dir || 'n', 1), l: +length || 6, w: +width || 3, h: +height || 1.5, m: S(mat || 'plank', 12) }); },\n          fountain(x, z) { return P('fountain', { x: +x, z: +z }); },\n          statue(x, z, height) { return P('statue', { x: +x, z: +z, h: +height || 2.2 }); },\n          well(x, z) { return P('well', { x: +x, z: +z }); },\n          haystack(x, z) { return P('haystack', { x: +x, z: +z }); },\n          trafficlight(x, z) { return P('trafficlight', { x: +x, z: +z }); },\n          palm(x, z, height) { return P('palm', { x: +x, z: +z, h: +height || 5 }); },\n          fir(x, z, height) { return P('fir', { x: +x, z: +z, h: +height || 6 }); },\n          cactus(x, z, height) { return P('cactus', { x: +x, z: +z, h: +height || 2.2 }); },\n          gate(x, z, width, height, rot, mat) { return P('gate', { x: +x, z: +z, w: +width || 6, h: +height || 4, r: +rot ? 1 : 0, m: S(mat || 'stone', 12) }); },\n          dock(x0, z0, x1, z1) { return P('dock', { a: num([x0, z0, x1, z1]) }); },\n          boat(x, z, rot) { return P('boat', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          building(x0, z0, x1, z1, height, color) { return P('building', { a: num([x0, z0, x1, z1]), h: +height || 12, m: S(color || 'cream', 12) }); },\n          hill(x0, z0, x1, z1, height, mat) { return P('hill', { a: num([x0, z0, x1, z1]), h: +height || 3, m: S(mat || 'grass', 12) }); },\n          snowman(x, z) { return P('snowman', { x: +x, z: +z }); },\n          cyl(x, z, radius, height, mat, y0, solid, topRadius) { return P('cyl', { x: +x, z: +z, r: +radius || 1, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid === false ? 0 : 1, r2: topRadius == null ? null : +topRadius }); },\n          sphere(x, y, z, radius, mat, solid, squash) { return P('sphere', { x: +x, y: +y, z: +z, r: +radius || 1, m: S(mat || 'stone', 12), s: solid ? 1 : 0, sy: +squash || 1 }); },\n          dome(x, z, radius, mat, y0, solid) { return P('dome', { x: +x, z: +z, r: +radius || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          cone(x, z, radius, height, mat, y0, solid) { return P('cone', { x: +x, z: +z, r: +radius || 1.5, h: +height || 3, m: S(mat || 'leaf', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          pyramid(x, z, size, height, mat, y0) { return P('pyramid', { x: +x, z: +z, w: +size || 3, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0 }); },\n          roof(x0, z0, x1, z1, y, height, mat, overhang) { return P('roof', { a: num([x0, z0, x1, z1]), y: +y || 3, h: +height || 1.5, m: S(mat || 'brick', 12), ov: overhang == null ? 0.4 : +overhang }); },\n          style(name) { M.style = S(name, 10); return B; },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '✨', 6), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) });\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '🎬', 6), info: S(o.info, 160) });\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [] };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
+const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {};\n  function mkCtx(d) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 400) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      lock(sec) { P({ c: 'lock', s: N(sec, 0.1, 60, 3) }); },\n      unlock() { P({ c: 'unlock' }); },\n      shoot(bone, o) { o = o || {}; P({ c: 'shoot', b: S(bone, 16), a: S(o.ammo || 'pistol', 10), side: S(o.from || 'right', 8), dd: N(o.dist, 0.08, 6, 1.2) }); },\n      say(text, sec) { P({ c: 'say', x: S(text, 120), s: N(sec, 0.5, 20, 3) }); },\n      title(text, sec) { P({ c: 'title', x: S(text, 40), s: N(sec, 0.5, 20, 3) }); },\n      fade(color, alpha, sec) { P({ c: 'fade', col: S(color, 9), a: N(alpha, 0, 1, 1), s: N(sec, 0, 20, 1) }); },\n      bars(on) { P({ c: 'bars', on: on === undefined ? 1 : (on ? 1 : 0) }); },\n      slowmo(k, sec) { P({ c: 'slowmo', k: N(k, 0.1, 1, 0.3), s: N(sec, 0.1, 20, 2) }); },\n      camera(o, sec) { o = o || {}; P({ c: 'cam', yaw: o.yaw == null ? null : N(o.yaw, -12, 12, 0), pitch: o.pitch == null ? null : N(o.pitch, -1.2, 1.4, 0.2), dist: o.dist == null ? null : N(o.dist, 0.6, 14, 4), y: o.height == null ? null : N(o.height, 0, 3, 1), s: N(sec, 0, 20, 1), hold: N(o.hold, 0, 60, 6) }); },\n      cameraReset(sec) { P({ c: 'camreset', s: N(sec, 0.01, 10, 1) }); },\n      walk(x, z) { P({ c: 'walk', x: N(x, -120, 120, 0), z: N(z, -120, 120, 0) }); },\n      view(v) { P({ c: 'view', v: S(v, 4) }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(60, T + N(sec, 0, 60, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(S(o.style, 10)) ? S(o.style, 10) : 'voxel', name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), ground: S(o.ground || 'grass', 12), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        { const c = {}; if (o.time != null) c.time = N(o.time, 0, 24, 14); if (o.fog != null) c.fog = N(o.fog, 0, 2.5, 1); if (o.clouds != null) c.clouds = N(o.clouds, 0, 1, 0.7); if (o.gravity != null) c.gravity = N(o.gravity, 0.2, 3, 1); if (Object.keys(c).length) M.cfg = c; }\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const P = (t, o) => { o.t = t; return push(o); };\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          house(x0, z0, x1, z1, h, wall, roof, door) { return push({ t: 'house', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(wall || 'plank', 12), r: S(roof || 'brick', 12), d: S(door || 's', 1) }); },\n          fence(x0, z0, x1, z1, mat) { return push({ t: 'fence', a: num([x0, z0, x1, z1]), m: S(mat || 'plank', 12) }); },\n          lamp(x, z, h) { return push({ t: 'lamp', x: +x, z: +z, h: +h || 3.4 }); },\n          path(x0, z0, x1, z1, mat) { return push({ t: 'path', a: num([x0, z0, x1, z1]), m: S(mat || 'sand', 12) }); },\n          rock(x, z, size) { return push({ t: 'rock', x: +x, z: +z, s: +size || 1 }); },\n          bush(x, z) { return push({ t: 'bush', x: +x, z: +z }); },\n          bridge(x0, z0, x1, z1, height, mat) { return push({ t: 'bridge', a: num([x0, z0, x1, z1]), y: +height || 1.2, m: S(mat || 'plank', 12) }); },\n          tower(x, z, width, h, mat) { return push({ t: 'tower', x: +x, z: +z, w: +width || 4, h: +h || 8, m: S(mat || 'stone', 12) }); },\n          pillar(x, z, h, mat) { return push({ t: 'pillar', x: +x, z: +z, h: +h || 4, m: S(mat || 'stone', 12) }); },\n          pool(x0, z0, x1, z1, depth) { return P('pool', { a: num([x0, z0, x1, z1]), d: +depth || 1.4 }); },\n          crate(x, z, size, stack) { return P('crate', { x: +x, z: +z, s: +size || 1, n: +stack || 1 }); },\n          barrel(x, z) { return P('barrel', { x: +x, z: +z }); },\n          container(x, z, color, rot, len) { return P('container', { x: +x, z: +z, m: S(color || 'brick', 12), r: +rot ? 1 : 0, l: +len || 6 }); },\n          car(x, z, color, rot) { return P('car', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          bench(x, z, rot) { return P('bench', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          table(x, z, rot) { return P('table', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          bed(x, z, rot) { return P('bed', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sofa(x, z, color, rot) { return P('sofa', { x: +x, z: +z, m: S(color || 'teal', 12), r: +rot ? 1 : 0 }); },\n          shelf(x, z, rot) { return P('shelf', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sign(x, z, height, rot) { return P('sign', { x: +x, z: +z, h: +height || 2.6, r: +rot ? 1 : 0 }); },\n          campfire(x, z) { return P('campfire', { x: +x, z: +z }); },\n          tent(x, z, color, rot) { return P('tent', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          ramp(x, z, dir, length, width, height, mat) { return P('ramp', { x: +x, z: +z, d: S(dir || 'n', 1), l: +length || 6, w: +width || 3, h: +height || 1.5, m: S(mat || 'plank', 12) }); },\n          fountain(x, z) { return P('fountain', { x: +x, z: +z }); },\n          statue(x, z, height) { return P('statue', { x: +x, z: +z, h: +height || 2.2 }); },\n          well(x, z) { return P('well', { x: +x, z: +z }); },\n          haystack(x, z) { return P('haystack', { x: +x, z: +z }); },\n          trafficlight(x, z) { return P('trafficlight', { x: +x, z: +z }); },\n          palm(x, z, height) { return P('palm', { x: +x, z: +z, h: +height || 5 }); },\n          fir(x, z, height) { return P('fir', { x: +x, z: +z, h: +height || 6 }); },\n          cactus(x, z, height) { return P('cactus', { x: +x, z: +z, h: +height || 2.2 }); },\n          gate(x, z, width, height, rot, mat) { return P('gate', { x: +x, z: +z, w: +width || 6, h: +height || 4, r: +rot ? 1 : 0, m: S(mat || 'stone', 12) }); },\n          dock(x0, z0, x1, z1) { return P('dock', { a: num([x0, z0, x1, z1]) }); },\n          boat(x, z, rot) { return P('boat', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          building(x0, z0, x1, z1, height, color) { return P('building', { a: num([x0, z0, x1, z1]), h: +height || 12, m: S(color || 'cream', 12) }); },\n          hill(x0, z0, x1, z1, height, mat) { return P('hill', { a: num([x0, z0, x1, z1]), h: +height || 3, m: S(mat || 'grass', 12) }); },\n          snowman(x, z) { return P('snowman', { x: +x, z: +z }); },\n          cyl(x, z, radius, height, mat, y0, solid, topRadius) { return P('cyl', { x: +x, z: +z, r: +radius || 1, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid === false ? 0 : 1, r2: topRadius == null ? null : +topRadius }); },\n          sphere(x, y, z, radius, mat, solid, squash) { return P('sphere', { x: +x, y: +y, z: +z, r: +radius || 1, m: S(mat || 'stone', 12), s: solid ? 1 : 0, sy: +squash || 1 }); },\n          dome(x, z, radius, mat, y0, solid) { return P('dome', { x: +x, z: +z, r: +radius || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          cone(x, z, radius, height, mat, y0, solid) { return P('cone', { x: +x, z: +z, r: +radius || 1.5, h: +height || 3, m: S(mat || 'leaf', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          pyramid(x, z, size, height, mat, y0) { return P('pyramid', { x: +x, z: +z, w: +size || 3, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0 }); },\n          roof(x0, z0, x1, z1, y, height, mat, overhang) { return P('roof', { a: num([x0, z0, x1, z1]), y: +y || 3, h: +height || 1.5, m: S(mat || 'brick', 12), ov: overhang == null ? 0.4 : +overhang }); },\n          style(name) { M.style = S(name, 10); return B; },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '✨', 6), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) });\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '🎬', 6), info: S(o.info, 160) });\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [] };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
 const RLMods = (() => {
   const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
   const LSK = 'rl_mods_v1';
@@ -25989,7 +26073,7 @@ const RLMods = (() => {
       }
       /* Karten der Mods merken (damit sie auch ohne Worker unter "Karten" stehen) */
       let ch = false;
-      for (const m of ST.list) { const R = MF[m.id]; if (R && !R.err) { const mp = R.maps.map(clean), js = JSON.stringify(mp); if (JSON.stringify(m.maps) !== js) { m.maps = mp; ch = true; } } }
+      for (const m of ST.list) { const R = MF[m.id]; if (R && !R.err) { const mp = R.maps.map((x, i) => ovrMap(clean(x), m.ovr && m.ovr[i])), js = JSON.stringify(mp); if (JSON.stringify(m.maps) !== js) { m.maps = mp; ch = true; } } }
       if (ch) save();
       regTools(); syncMaps(); fire();
     });
@@ -26163,6 +26247,8 @@ const RLMods = (() => {
     for (const it of (m.items || []).slice(0, 4000)) { if (it && typeof it === 'object' && typeof it.t === 'string') out.items.push(it); }
     return out;
   };
+  /* 3D-Editor: Aenderungen (Start, Verschieben, Loeschen) werden pro Karte als Override gespeichert und beim Laden angewendet (v2.18) */
+  const ovrMap = (m, o) => { if (!o || typeof o !== 'object') return m; const n = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); }; if (o.spawn) m.spawn = { x: n(o.spawn.x, -120, 120, 0), z: n(o.spawn.z, -120, 120, 6), yaw: n(o.spawn.yaw, -7, 7, 0) }; if (Array.isArray(o.items)) m.items = o.items.filter(it => it && typeof it === 'object' && typeof it.t === 'string').slice(0, 4000); return m; };
   const mv = (s) => (MATS[s] != null ? MATS[s] : 2);
   function buildModMap(world, env, sp, add, deco, edge, key) {
     const M = MM[key] || { name: 'Mod', spawn: { x: 0, z: 6, yaw: 0 }, items: [] };
@@ -26425,7 +26511,7 @@ const RLMods = (() => {
   syncMaps();
   const boot = setInterval(() => { if (gm() && gm().dummy) { clearInterval(boot); if (ST.list.length) reload(); } }, 1500);
 
-  return { ST, MF, MATS, SOUNDS, BONES, test, clearDraft, addMod, setMode, modeOf, del, update, playMap, playKey, mapKey, hideMap, publish, unpublish, community, adminUpdate, removeCloud, install, reload, extractCode, kindsOf, onChange: (f) => onChange.push(f), get draft() { return draft; }, isBad: (id) => !!bad[id] };
+  return { reload, cleanMap: clean, ovrMap, ST, MF, MATS, SOUNDS, BONES, test, clearDraft, addMod, setMode, modeOf, del, update, playMap, playKey, mapKey, hideMap, publish, unpublish, community, adminUpdate, removeCloud, install, reload, extractCode, kindsOf, onChange: (f) => onChange.push(f), get draft() { return draft; }, isBad: (id) => !!bad[id] };
 })();
 window.RLMods = RLMods;
 
@@ -26455,7 +26541,7 @@ window.RLMods = RLMods;
   let panel = null, open_ = false, msg = '';
   const V = { view: 'home', kind: 'map', how: null, tut: 0 };
   let lastView = '', animT = 0;
-  const U = { style: 'auto', idea: '', code: '', name: '', res: null, prompt: '', busy: false, comm: null, commMsg: '' };
+  const U = { ovr: {}, style: 'auto', idea: '', code: '', name: '', res: null, prompt: '', busy: false, comm: null, commMsg: '' };
   const BM = { name: '', items: [], spawn: { x: 0, z: 6, yaw: 0 }, tool: 'block', cat: 'build', mat: 'stone', h: 3, rot: 0, ground: 'grass', style: 'smooth', size: 48, cfg: {}, setOpen: false };
   const WB = { name: '', icon: '💥', cd: 0.5, lv: { push: 2, boom: 0, hurt: 0, blood: 0, scare: 1 }, kill: 0, dirm: 'aim', snd: 'smack', pop: '' };
   const AB = { name: '', icon: '🕺', steps: [{ t: 0, a: 'jump', k: 8 }] };
@@ -26488,6 +26574,7 @@ window.RLMods = RLMods;
     'ctx (read): ctx.hit = {x,y,z,nx,ny,nz,body:boolean,bone:string} or null (what the tap hit - ALWAYS check for null), ctx.origin, ctx.dir (camera ray), ctx.bones = {pelvis:[x,y,z],...}, ctx.health (0..1), ctx.alive',
     'ctx (do): ctx.impulse(bone,[vx,vy,vz])  ctx.push([vx,vy,vz]) (whole body)  ctx.explode(x,y,z,power 0.2..3)  ctx.hurt(0..1)  ctx.kill()  ctx.heal()  ctx.blood(bone,amount)  ctx.popup(text,"#rrggbb")  ctx.sound(name)  ctx.shake(0..1)  ctx.scare(0..1)  ctx.launch()  ctx.teleport(dx,dy,dz)',
     'ctx.after(seconds, ()=>{ ...commands... })  // delays the commands inside by that many seconds (up to 60 s). This is how you build sequences.',
+    'REAL SHOT: ctx.shoot(bone, {ammo:"pistol"|"rifle"|"shotgun"|"sniper"|"magnum", from:"right"|"left"|"front"|"behind"|"above", dist:0.1..6}) fires a REAL bullet from outside at that bone with the game\'s real ballistics: realistic wound, blood, recoil - and NO explosion. Use it for every gunshot / bullet / execution / "holds a gun to his head" idea (dist 0.1-0.3 = point blank).',
     'CUTSCENE tools (for animations - and for weapons that start a scene): ctx.lock(seconds) = the player CANNOT move, aim, use weapons or tools for that long (max 60 s; ends by itself; ctx.unlock() ends it early)  ctx.say("subtitle", seconds)  ctx.title("BIG TITLE", seconds)  ctx.fade("#000000", alpha 0..1, seconds)  ctx.bars(true|false) (cinematic black bars)  ctx.camera({dist, pitch, yaw, height, hold}, seconds) (smooth camera move; yaw is added in radians; the camera returns by itself after "hold" seconds or with ctx.cameraReset(sec))  ctx.slowmo(0.1..1, seconds)  ctx.walk(x,z) (the dummy walks there)  ctx.view("fp"|"tp") (first/third person when the player is in person mode). Use ctx.after to place each of them on the timeline.',
     'Bones: ' + M.BONES.join(', ') + '.  Velocities in m/s (a hard shove is ~10, a launch ~15; max 40).  Sounds: ' + M.SOUNDS.join(', ') + '.',
     'Limits: max 10 weapons and 10 animations per mod, max 400 commands per call, code under 100 KB. An endless loop gets the mod killed.',
@@ -26531,7 +26618,8 @@ window.RLMods = RLMods;
     '6. IDENTITY: invent something new, not another gun: gravity gun, rocket jump boots, grappling hook that pulls the dummy toward the hit, black hole (pull all bones toward a point over 2 s with repeated impulses), ice/freeze (stop-motion by many small counter impulses), trampoline/bounce pad, lightning chain through all bones in sequence, shrink ray (popups + wobble), earthquake (many small shakes), meteor strike (delayed big explosion above the hit), time bomb (ctx.after countdown with beeps then boom), gravity flip (launch + slow float). The name, the emoji and the info line must match the idea.',
     '7. BALANCE: cooldown 0.2-0.6 s for light weapons, 1-3 s for heavy ones. Prefer fun physics over instant death; use ctx.kill() only if I ask for it. Vary the result a little with a seeded random (mod.random) so it never looks identical.',
     '8. BIGGER IDEAS: if the weapon should trigger a whole scene (a ritual, a transformation, a trap), start it with ctx.lock(...), ctx.camera(...), ctx.say(...) and run it as a choreography (see CUTSCENE tools).',
-    '9. OUTPUT: ONE code block with mod.info + one or more mod.weapon calls (2-3 related weapons are welcome if the idea fits). No map code unless I ask for it. Check the syntax and that every ctx.* name exists in the API list.'
+    '9. REALISM: when I describe a gun, bullet, shot or something realistic (e.g. "holds a gun to his head"), use ctx.shoot - it behaves exactly like a real gunshot. In that case do NOT use ctx.explode, ctx.launch or big impulses, no fireballs, no "boom" - at most a small ctx.shake(0.15) and ctx.blood. Explosions only if I explicitly ask for one. Do not exaggerate: realistic = small effects, correct body part, believable timing.',
+    '10. OUTPUT: ONE code block with mod.info + one or more mod.weapon calls (2-3 related weapons are welcome if the idea fits). No map code unless I ask for it. Check the syntax and that every ctx.* name exists in the API list.'
   ].join('\n');
   const WEAPON_EXAMPLE = [
     '== EXAMPLE WEAPON (shows the expected depth - make yours more original) ==',
@@ -26777,7 +26865,7 @@ window.RLMods = RLMods;
       }; el._raf = requestAnimationFrame(tick);
     } catch (e) { }
   }
-  function openP(view) { mount(); if (view) V.view = view; open_ = true; lastView = ''; panel.classList.add('on'); intro(); render(); try { const g = gm(); if (g && g.sfx) g.sfx.unlock(); } catch (e) { } }
+  function openP(view, quiet) { mount(); if (view) V.view = view; open_ = true; lastView = ''; panel.classList.add('on'); if (!quiet) intro(); render(); try { const g = gm(); if (g && g.sfx) g.sfx.unlock(); } catch (e) { } }
   function closeP() { open_ = false; if (panel) panel.classList.remove('on'); M.clearDraft(); }
   const kindTxt = (ks) => (ks || []).map(k => ({ map: L('Karte', 'Map'), weapon: L('Waffe', 'Weapon'), anim: L('Animation', 'Animation') }[k])).join(' · ') || '–';
 
@@ -26824,7 +26912,7 @@ window.RLMods = RLMods;
     if (R.anims.length) parts.push('🎬 ' + L('Animationen', 'Animations') + ': ' + R.anims.map(a => h(a.icon) + ' ' + h(a.name)).join(', '));
     if (!parts.length) return '<div class="card bad">⚠️ ' + h(L('Der Code läuft, enthält aber keine Karte, Waffe oder Animation.', 'The code runs but contains no map, weapon or animation.')) + '</div>';
     return '<div class="card"><div class="ok"><b>✅ ' + h(L('Läuft ohne Fehler!', 'Runs without errors!')) + '</b></div>' + parts.map(p => '<div>' + p + '</div>').join('') +
-      (R.maps.length ? '<div class="row">' + R.maps.map((m, i) => '<button class="pri" data-a="play" data-src="draft" data-i="' + i + '">▶ ' + h(L('Probespielen: ', 'Test play: ')) + h(m.name) + '</button>').join('') + '</div>' : '') +
+      (R.maps.length ? '<div class="row">' + R.maps.map((m, i) => '<button class="pri" data-a="play" data-src="draft" data-i="' + i + '">▶ ' + h(L('Probespielen: ', 'Test play: ')) + h(m.name) + '</button><button data-a="edit3d" data-src="draft" data-i="' + i + '">🧭 ' + h(L('In 3D ansehen & bearbeiten', 'View & edit in 3D')) + (U.ovr[i] ? ' ✓' : '') + '</button>').join('') + '</div>' : '') +
       ((R.weapons.length || R.anims.length) ? '<small>' + h(L('Zum Ausprobieren: Schließe dieses Fenster, öffne das Labor und wähle den Reiter „Mods“.', 'To try it: close this window, open the Lab and pick the "Mods" tab.')) + '</small>' : '') + '</div>';
   };
   const saveRow = (nameId, nameVal, ph, ids) => '<div class="row"><input type="text" id="' + nameId + '" class="grow" placeholder="' + h(ph) + '" value="' + h(nameVal) + '" maxlength="40"></div><div class="row"><button class="pri" data-a="' + ids[0] + '">💾 ' + h(L('Speichern', 'Save')) + '</button><button data-a="' + ids[1] + '">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div>';
@@ -26946,7 +27034,7 @@ window.RLMods = RLMods;
       return '<div class="card"><div class="row"><b style="font-size:16px" class="grow">' + h(m.name) + '</b>' + ks.map(k => '<span class="tag">' + h(kindTxt([k])) + '</span>').join('') + (m.src === 'cloud' ? '<span class="tag">' + h(L('von ', 'by ')) + h(m.by || '?') + '</span>' : '') + '</div>' +
         (bad ? '<div class="bad">⚠️ ' + h(R && R.err ? R.err : L('Die Mod hat nicht reagiert und wurde angehalten.', 'The mod did not respond and was stopped.')) + '</div>' : '') +
         (hasTools || !R ? '<div class="row"><span>' + h(L('Waffen/Animationen:', 'Weapons/animations:')) + '</span><button class="sw2 ' + (on ? 'is-on' : 'is-off') + '" data-a="mode" data-id="' + m.id + '" data-m="' + (on ? 'off' : 'on') + '">' + (on ? '🟢 ' + h(L('AN', 'ON')) : '⚪ ' + h(L('AUS', 'OFF'))) + '</button><small>' + h(on ? L('im Labor unter „Mods“', 'in the Lab under "Mods"') : L('im Labor versteckt', 'hidden in the Lab')) + '</small></div>' : '') +
-        ((m.maps || []).length ? (m.maps || []).map((mp, i) => '<div class="row"><span>🗺️ <b>' + h(mp.name) + '</b></span>' + (m.hid[i] ? '<button data-a="mapvis" data-id="' + m.id + '" data-i="' + i + '" data-v="show">👁 ' + h(L('In „Karten“ anzeigen', 'Show in "Maps"')) + '</button><small>' + h(L('(ausgeblendet)', '(hidden)')) + '</small>' : '<button class="pri" data-a="play" data-src="key" data-id="' + m.id + '" data-i="' + i + '">▶ ' + h(L('Spielen', 'Play')) + '</button><button data-a="mapvis" data-id="' + m.id + '" data-i="' + i + '" data-v="hide">✕ ' + h(L('Aus „Karten“ entfernen', 'Remove from "Maps"')) + '</button>') + '</div>').join('') : '') +
+        ((m.maps || []).length ? (m.maps || []).map((mp, i) => '<div class="row"><span>🗺️ <b>' + h(mp.name) + '</b></span>' + (m.hid[i] ? '<button data-a="mapvis" data-id="' + m.id + '" data-i="' + i + '" data-v="show">👁 ' + h(L('In „Karten“ anzeigen', 'Show in "Maps"')) + '</button><small>' + h(L('(ausgeblendet)', '(hidden)')) + '</small>' : '<button class="pri" data-a="play" data-src="key" data-id="' + m.id + '" data-i="' + i + '">▶ ' + h(L('Spielen', 'Play')) + '</button><button data-a="edit3d" data-src="key" data-id="' + m.id + '" data-i="' + i + '">🧭 ' + h(L('3D bearbeiten', 'Edit in 3D')) + '</button><button data-a="mapvis" data-id="' + m.id + '" data-i="' + i + '" data-v="hide">✕ ' + h(L('Aus „Karten“ entfernen', 'Remove from "Maps"')) + '</button>') + '</div>').join('') : '') +
         '<div class="row"><button data-a="edit" data-id="' + m.id + '">✏️ ' + h(L('Code ansehen/ändern', 'View/edit code')) + '</button>' + (m.src === 'cloud' ? '' : (m.cid ? '<button data-a="unpub" data-id="' + m.id + '">↩ ' + h(L('Veröffentlichung zurückziehen', 'Withdraw')) + '</button>' : '<button data-a="pub" data-id="' + m.id + '">🌍 ' + h(L('Veröffentlichen', 'Publish')) + '</button>')) + '<button class="dan" data-a="del" data-id="' + m.id + '">🗑 ' + h(L('Löschen', 'Delete')) + '</button></div></div>';
     }).join('');
   }
@@ -27115,15 +27203,21 @@ window.RLMods = RLMods;
       case 'del': if (confirm(L('Mod wirklich löschen? Ihre Karten verschwinden dann auch aus der Karten-Liste.', 'Really delete this mod? Its maps also disappear from the maps list.'))) { M.del(d.id); render(); } break;
       case 'mapvis': M.hideMap(d.id, +d.i, d.v === 'hide'); render(); break;
       case 'edit': { const m = M.ST.list.find(x => x.id === d.id); if (m) { U.code = m.code; U.name = m.name; U.res = null; V.kind = ((M.MF[m.id] && M.kindsOf(M.MF[m.id])[0]) || 'map'); go('ai'); } break; }
+      case 'edit3d': {
+        let map = null, cb = null;
+        if (d.src === 'key') { const m = M.ST.list.find(x => x.id === d.id); if (!m || !m.maps[+d.i]) break; map = m.maps[+d.i]; cb = (o) => { if (o) { m.ovr = m.ovr || {}; m.ovr[+d.i] = o; M.update(m.id, { ovr: m.ovr }); M.reload && M.reload(); } setTimeout(() => openP('home', true), 200); }; }
+        else { const raw = (U.res && U.res.maps[+d.i]) || (M.MF.draft && M.MF.draft.maps[+d.i]); if (!raw) break; map = M.ovrMap(M.cleanMap(raw), U.ovr[+d.i]); cb = (o) => { if (o) U.ovr[+d.i] = o; setTimeout(() => openP('ai', true), 200); }; }
+        closeP(); setTimeout(() => M.edit3d(map, cb), 80); break;
+      }
       case 'play': {
         if (d.src === 'key') { const m = M.ST.list.find(x => x.id === d.id); if (m) { closeP(); setTimeout(() => M.playKey(M.mapKey(m, +d.i)), 60); } break; }
-        const map = (U.res && U.res.maps[+d.i]) || (M.MF.draft && M.MF.draft.maps[+d.i]); if (map) { closeP(); setTimeout(() => M.playMap(map), 60); } break;
+        const map = (U.res && U.res.maps[+d.i]) || (M.MF.draft && M.MF.draft.maps[+d.i]); if (map) { closeP(); setTimeout(() => M.playMap(M.ovrMap(M.cleanMap(map), U.ovr[+d.i])), 60); } break;
       }
       case 'pub': { const m = M.ST.list.find(x => x.id === d.id); if (m) await doPublish(m); break; }
       case 'unpub': { const m = M.ST.list.find(x => x.id === d.id); if (m) { const ok = await M.unpublish(m); shortMsg(ok ? h(L('Zurückgezogen.', 'Withdrawn.')) : '❌ ' + h(L('Fehlgeschlagen.', 'Failed.')), ok); } break; }
       case 'prompt': { U.prompt = buildPrompt(V.kind, U.idea); let ok = false; try { await navigator.clipboard.writeText(U.prompt); ok = true; } catch (x) { } msg = ok ? '<span class="ok">📋 ' + h(L('Kopiert! Füge die Anweisung jetzt bei Claude oder einer anderen KI ein.', 'Copied! Now paste the instruction into Claude or another AI.')) + '</span>' : '<span class="bad">' + h(L('Automatisches Kopieren ging nicht – öffne unten „Anweisung ansehen“ und kopiere den Text von Hand.', 'Automatic copy failed – open "View instruction" below and copy the text by hand.')) + '</span>'; render(); if (!ok) { const dt = panel.querySelector('details'); if (dt) dt.open = true; const ta = panel.querySelector('#u-prompt'); if (ta) { ta.focus(); ta.select(); } } break; }
-      case 'test': { U.busy = true; render(); const R0 = await M.test(U.code, U.name); U.res = R0; if (!U.name && R0.info && R0.info.name) U.name = R0.info.name; U.busy = false; render(); break; }
-      case 'save': case 'savepub': { if (!U.res || U.res.err) break; const kd = M.kindsOf(U.res)[0] || V.kind; const m = M.addMod(U.code, U.name || (U.res.info && U.res.info.name) || 'Mod'); U.code = ''; U.name = ''; U.res = null; U.idea = ''; await afterSave(m, kd, a === 'savepub'); break; }
+      case 'test': { U.ovr = {}; U.busy = true; render(); const R0 = await M.test(U.code, U.name); U.res = R0; if (!U.name && R0.info && R0.info.name) U.name = R0.info.name; U.busy = false; render(); break; }
+      case 'save': case 'savepub': { if (!U.res || U.res.err) break; const kd = M.kindsOf(U.res)[0] || V.kind; const m = M.addMod(U.code, U.name || (U.res.info && U.res.info.name) || 'Mod', Object.keys(U.ovr).length ? { ovr: U.ovr } : undefined); U.ovr = {}; U.code = ''; U.name = ''; U.res = null; U.idea = ''; await afterSave(m, kd, a === 'savepub'); break; }
       case 'tool': BM.tool = d.t; render(); break;
       case 'cat': BM.cat = d.c; { const first = TOOLS.find(t => t[7] === d.c); if (first && BM.tool !== 'spawn' && BM.tool !== 'erase') BM.tool = first[0]; } render(); break;
       case 'rot': BM.rot = BM.rot ? 0 : 1; render(); break;
@@ -28247,16 +28341,25 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
 
   Object.assign(Game.prototype, {
     cineLocked() { return (this._mcLock || 0) > T0(); },
-    cineEnd() {
+    mcEnd() {
       this._mcLock = 0; this._mcCam = null; this._mcSlow = 0; const E = els();
       E.bars.classList.remove('on'); E.cap.classList.remove('on'); E.title.classList.remove('on'); E.lock.classList.remove('on'); E.fade.style.opacity = 0; this._mcCapT = this._mcTitT = 0;
     }
   });
+  /* WICHTIG: den echten cineEnd (Szenen/Kamera/Oberflaeche) NICHT ersetzen, nur ergaenzen - sonst bleiben Festnahme/Krankenhaus-Szenen haengen */
+  const ce0 = Game.prototype.cineEnd;
+  Game.prototype.cineEnd = function () { try { this.mcEnd(); } catch (e) { } return ce0 ? ce0.apply(this, arguments) : undefined; };
   const md0 = Game.prototype.modDo;
   Game.prototype.modDo = function (c) {
     if (!c) return; const E = els(), now = T0();
     switch (c.c) {
       case 'lock': this._mcLock = now + num(c.s, 0.1, 60, 3); E.lock.textContent = (typeof tx2 === 'function' ? tx2('SEQUENZ', 'SEQUENCE') : 'SEQUENZ'); E.lock.classList.add('on'); return;
+      case 'shoot': { /* echter Schuss durch die Spielphysik: Wunde, Blut, Rueckstoss - keine Explosion */
+        const d = this.dummy, bd = d.b[c.b] || d.b.head, ky = (typeof AMMO !== 'undefined' && AMMO[c.a]) ? c.a : 'pistol', cy = Math.cos(this.cam.yaw), sy = Math.sin(this.cam.yaw);
+        const dirs = { right: [-cy, 0, sy], left: [cy, 0, -sy], front: [-sy, 0, -cy], behind: [sy, 0, cy], above: [0, -1, 0] }, dv = dirs[c.side] || dirs.right, ln = Math.hypot(dv[0], dv[1], dv[2]) || 1;
+        const dir = V3(dv[0] / ln, dv[1] / ln, dv[2] / ln), dd = num(c.dd, 0.08, 6, 1.2), o = V3(bd.p[0] - dir[0] * dd, bd.p[1] - dir[1] * dd, bd.p[2] - dir[2] * dd), wp = this.weapon;
+        try { this.weapon = ky; this.fireGun(o, dir, o, { spread: 0 }); } catch (e) { console.warn('[mods] shoot', e); } finally { this.weapon = wp; }
+        return; }
       case 'unlock': this._mcLock = 0; E.lock.classList.remove('on'); return;
       case 'say': { E.cap.textContent = String(c.x || '').slice(0, 120); E.cap.classList.add('on'); this._mcCapT = now + num(c.s, 0.5, 20, 3); return; }
       case 'title': { E.title.textContent = String(c.x || '').slice(0, 40); E.title.classList.add('on'); this._mcTitT = now + num(c.s, 0.5, 20, 3); return; }
@@ -28301,7 +28404,7 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
   const ta1 = Game.prototype.triggerAction;
   Game.prototype.triggerAction = function (id) { if (this.cineLocked()) { try { this.popup(typeof tx2 === 'function' ? tx2('Gesperrt', 'Locked') : 'Locked', this.dummy.b.head.p, '#ffd24a', 0.9); } catch (e) { } return; } return ta1.apply(this, arguments); };
   if (Game.prototype.pmFire) { const pf = Game.prototype.pmFire; Game.prototype.pmFire = function () { if (this.cineLocked()) return; return pf.apply(this, arguments); }; }
-  const r1 = Game.prototype.reset; Game.prototype.reset = function () { try { this.cineEnd(); } catch (e) { } return r1.apply(this, arguments); };
+  const r1 = Game.prototype.reset; Game.prototype.reset = function () { try { this.mcEnd(); } catch (e) { } return r1.apply(this, arguments); };
 }
 
 ;
@@ -28415,6 +28518,278 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
     return r;
   };
 }
+
+;
+/* ---- fixes218.js: Kamera-Kollision, Feuerwehr bei Hoehe, Fahrzeuge nicht durch Waende (v2.18) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+{
+  /* 1) Kamera: exakter Strahl vom Zielpunkt zur Kamera gegen alle Waende/Boxen - nie mehr hindurch */
+  const _d = V3();
+  function rayBox(o, d, L, bx) {
+    let t0 = 0, t1 = L;
+    for (let a = 0; a < 3; a++) {
+      const mn = bx.min[a], mx = bx.max[a];
+      if (Math.abs(d[a]) < 1e-9) { if (o[a] < mn || o[a] > mx) return -1; continue; }
+      let ta = (mn - o[a]) / d[a], tb = (mx - o[a]) / d[a]; if (ta > tb) { const q = ta; ta = tb; tb = q; }
+      if (ta > t0) t0 = ta; if (tb < t1) t1 = tb; if (t0 > t1) return -1;
+    }
+    return t0;
+  }
+  const uc0 = Game.prototype.updateCamera;
+  Game.prototype.updateCamera = function (dt) {
+    const r = uc0.apply(this, arguments);
+    try {
+      if (this.cine || this.menuOn || this.xr3 || (this.bc && this.bc.phase) || (this.pm && this.pm.on) || !this.env || !this.env.boxes) return r;
+      const T = this.camTarget, E = this.camPos; _d[0] = E[0] - T[0]; _d[1] = E[1] - T[1]; _d[2] = E[2] - T[2]; const L = Math.hypot(_d[0], _d[1], _d[2]); if (L < 0.6) return r;
+      _d[0] /= L; _d[1] /= L; _d[2] /= L; let lim = L;
+      for (const bx of this.env.boxes) {
+        const dx = bx.max[0] - bx.min[0], dy = bx.max[1] - bx.min[1], dz = bx.max[2] - bx.min[2];
+        if (dy < 0.3 || (dx < 0.45 && dz < 0.45)) continue;         // Pfosten / niedrige Kanten stoeren nicht
+        if (dx < 0.2 && dz < 0.2) continue;
+        if (Math.min(dx, dz) < 0.45 && Math.max(dx, dz) < 1.0) continue;
+        const t = rayBox(T, _d, L, bx); if (t > 0 && t < lim) lim = t;
+      }
+      const want = lim < L ? Math.max(0.55, lim - 0.3) : L;
+      if (this._csL === undefined || !isFinite(this._csL) || want < this._csL) this._csL = want; else this._csL += (want - this._csL) * (1 - Math.exp(-2.2 * Math.min(dt, 0.1)));
+      const f = Math.min(L, this._csL);
+      if (f < L - 0.001) { E[0] = T[0] + _d[0] * f; E[1] = Math.max(0.12, T[1] + _d[1] * f); E[2] = T[2] + _d[2] * f; }
+    } catch (e) { }
+    return r;
+  };
+
+  /* 2) Krankenwagen gerufen, aber zu hoch (Dach / Haus, kein Aufzug, keine Plattform): Feuerwehr kommt automatisch, danach der Krankenwagen */
+  const ss0 = Game.prototype.startScene;
+  Game.prototype.startScene = function (kind) {
+    if (kind === 'medic' && !this._noFireRedirect && !(this.act && this.act.busy)) {
+      try {
+        const info = this.supportInfo();
+        if (info.y > 2.5 && !this.elevSpot(info) && !info.plat) {
+          this.popup(tx2('Zu hoch für den Krankenwagen – Feuerwehr kommt!', 'Too high for the ambulance – fire department coming!'), this.dummy.b.head.p, '#ff5a3d', 2.2);
+          const r = ss0.call(this, 'fire'); const sc = this.act && this.act.sc; if (sc) sc.autoEms = true; return r;
+        }
+      } catch (e) { console.error(e); }
+    }
+    return ss0.apply(this, arguments);
+  };
+  const af0 = Game.prototype.afterScene;
+  Game.prototype.afterScene = function (sc) {
+    const r = af0.apply(this, arguments);
+    try { if (sc && sc.kind === 'fire' && sc.autoEms && !sc.ems && sc.res !== 'refuse') setTimeout(() => { if (this.act && !this.act.busy && !this.menuOn) { this._noFireRedirect = true; try { this.startScene('medic'); } finally { this._noFireRedirect = false; } } }, 1600); } catch (e) { }
+    return r;
+  };
+
+  /* 3) Fahrzeuge: die Anfahrt endet vor dem ersten Hindernis (kein Durchfahren von Waenden) */
+  const gl0 = Game.prototype.groundLane;
+  Game.prototype.groundLane = function (cx, cz, dist, len) {
+    const r = gl0.apply(this, arguments);
+    try {
+      for (let s = dist - 3; s <= dist + r.far; s += 0.5) {
+        let hit = false; for (const o of [-1.7, -0.8, 0, 0.8, 1.7]) if (this.vehHit(cx + r.ux * s + r.uz * o, cz + r.uz * s - r.ux * o, 0.45)) { hit = true; break; }
+        if (hit) { r.far = Math.max(0, s - dist - 1.5); r.ok = r.ok && r.far >= 3; break; }
+      }
+    } catch (e) { }
+    return r;
+  };
+  /* Hirn-Schuss: Brain.shutdown fehlte (TypeError in Physio.brainShot) - Koerper wird schlaff und faellt */
+  if (typeof Brain !== 'undefined' && !Brain.prototype.shutdown) Brain.prototype.shutdown = function () {
+    this.stun = Math.max(this.stun || 0, 6); this.shock = 1; this.pain = Math.max(this.pain || 0, 0.8);
+    if (this.alive && (this.state === 'stand' || this.state === 'stag') && this.enterFall) { try { this.enterFall(); } catch (e) { } }
+  };
+}
+
+;
+/* ---- mapedit.js: 3D-Karteneditor fuer Mod-Karten - ansehen, Startpunkt setzen, verschieben, loeschen (v2.18) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+{
+  const M = window.RLMods, gm = () => window.__game, T = (d, e) => (typeof tx2 === 'function' ? tx2(d, e) : e);
+  let E = null, bar = null, ptr = null, poll = 0;
+  const css = document.createElement('style');
+  css.textContent = '#me3d{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:none;flex-wrap:wrap;gap:6px;justify-content:center;max-width:96vw;padding:8px;border-radius:16px;background:rgba(12,16,28,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.5);font:600 13px system-ui}' +
+    '#me3d.on{display:flex;animation:me3in .35s cubic-bezier(.2,.9,.3,1.2)}@keyframes me3in{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.96)}}' +
+    '#me3d button{padding:9px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer;transition:transform .12s,background .15s}#me3d button:active{transform:scale(.94)}' +
+    '#me3d button.sel{background:#2d7bff;border-color:#8ab8ff}#me3d button.ok{background:#1f9d62;border-color:#74e0ac}#me3d small{flex-basis:100%;text-align:center;color:#b9c6e0;font-weight:500}';
+  document.head.appendChild(css);
+
+  /* Begrenzungsbox eines Karten-Elements (grob, nur zum Antippen) */
+  function bbox(it) {
+    const a = it.a, h = +it.h || 3, y0 = +it.y || 0;
+    if (Array.isArray(a) && a.length >= 6) return [Math.min(a[0], a[3]), Math.min(a[1], a[4]), Math.min(a[2], a[5]), Math.max(a[0], a[3]), Math.max(a[1], a[4]), Math.max(a[2], a[5])];
+    if (Array.isArray(a) && a.length >= 4) { const w = (+it.w || 0.5) / 2, hh = it.t === 'path' || it.t === 'water' || it.t === 'grass' || it.t === 'pool' ? 0.3 : h + (it.t === 'hill' ? 0 : 1.5); return [Math.min(a[0], a[2]) - w, y0 - 0.3, Math.min(a[1], a[3]) - w, Math.max(a[0], a[2]) + w, y0 + hh, Math.max(a[1], a[3]) + w]; }
+    if (it.x != null && it.z != null) { const r = Math.max(0.8, +it.r || +it.s || (+it.w || 1.6) / 2 || 0.8) + 0.3, yy = +it.y || 0; return [it.x - r, yy - 0.3, it.z - r, it.x + r, yy + Math.max(h, 2.2), it.z + r]; }
+    return null;
+  }
+  const vol = (b) => (b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2]);
+  const inside = (b, p, e) => p[0] >= b[0] - e && p[0] <= b[3] + e && p[1] >= b[1] - e && p[1] <= b[4] + e && p[2] >= b[2] - e && p[2] <= b[5] + e;
+  function pick(p) { let best = -1, bv = 1e18; E.map.items.forEach((it, i) => { const b = bbox(it); if (!b) return; if (inside(b, p, 0.35)) { const v = vol(b); if (v < bv) { bv = v; best = i; } } }); return best; }
+  function shift(it, dx, dz) {
+    if (Array.isArray(it.a)) { it.a = it.a.slice(); if (it.a.length >= 6) { it.a[0] += dx; it.a[3] += dx; it.a[2] += dz; it.a[5] += dz; } else { it.a[0] += dx; it.a[2] += dx; it.a[1] += dz; it.a[3] += dz; } }
+    if (it.x != null) it.x += dx; if (it.z != null) it.z += dz;
+  }
+  const snap = () => JSON.stringify({ s: E.map.spawn, i: E.map.items });
+  function mark() { E.hist.push(snap()); if (E.hist.length > 40) E.hist.shift(); }
+  const ground = (x, z) => { const g = gm(); try { return g.groundY ? g.groundY(x, z, 60) : 0; } catch (e) { return 0; } };
+
+  function show() {
+    if (!bar) { bar = document.createElement('div'); bar.id = 'me3d'; document.body.appendChild(bar); bar.addEventListener('click', onBar); }
+    const B = (t, ic, de, en, extra) => '<button data-t="' + t + '"' + (E.tool === t ? ' class="sel"' : '') + (extra || '') + '>' + ic + ' ' + T(de, en) + '</button>';
+    const hint = { view: T('Ziehen = drehen · Zwei Finger / Mausrad = zoomen', 'Drag = rotate · two fingers / wheel = zoom'), spawn: T('Tippe auf den Boden: hier startet der Dummy', 'Tap the ground: the dummy starts here'), del: T('Tippe auf ein Objekt, um es zu löschen', 'Tap an object to delete it'), move: E.sel != null ? T('Jetzt die neue Stelle antippen', 'Now tap the new spot') : T('Objekt antippen, dann Ziel antippen', 'Tap an object, then the target') }[E.tool];
+    bar.innerHTML = B('view', '👁', 'Ansehen', 'View') + B('spawn', '📍', 'Start setzen', 'Set start') + B('move', '✋', 'Verschieben', 'Move') + B('del', '🗑', 'Löschen', 'Delete') +
+      '<button data-t="zoomstart">🎯 ' + T('Zum Start', 'To start') + '</button><button data-t="undo"' + (E.hist.length ? '' : ' style="opacity:.4"') + '>↶</button><button class="ok" data-t="done">✔ ' + T('Fertig', 'Done') + '</button><button data-t="cancel">✕</button><small>' + hint + '</small>';
+    bar.classList.add('on');
+  }
+  function toStart(snapIt) {
+    const g = gm(), c = g.cam, s = E.map.spawn, y = ground(s.x, s.z) + 1.0; c.free = true; g._camJump = true;
+    const k = { tx: s.x, ty: y, tz: s.z, dist: 7, pitch: 0.45, yaw: (s.yaw || 0) + 0.5 }; if (snapIt) Object.assign(c, k); else E.tween = { from: { tx: c.tx, ty: c.ty, tz: c.tz, dist: c.dist, pitch: c.pitch, yaw: c.yaw }, to: k, t: 0 };
+  }
+  function onBar(ev) {
+    const b = ev.target.closest('button'); if (!b || !E) return; const t = b.dataset.t, g = gm();
+    if (t === 'zoomstart') return toStart(false);
+    if (t === 'undo') { const h = E.hist.pop(); if (h) { const o = JSON.parse(h); E.map.spawn = o.s; E.map.items = o.i; E.sel = null; rebuild(); } return; }
+    if (t === 'cancel') return finish(false);
+    if (t === 'done') return finish(true);
+    E.tool = t; E.sel = null; show();
+  }
+  function rebuild() { const g = gm(), c = g.cam; E.keep = { tx: c.tx, ty: c.ty, tz: c.tz, dist: c.dist, pitch: c.pitch, yaw: c.yaw }; E.busy = true; bar.classList.remove('on'); M.playMap(E.map); wait(); }
+  function wait() { clearInterval(poll); let n = 0; poll = setInterval(() => { const g = gm(); if (++n > 200) { clearInterval(poll); finish(false); return; } if (g && g.spawnKey === 'modmap' && !g.menuOn && g.dummy && !g.menu.loading) { clearInterval(poll); setTimeout(ready, 300); } }, 150); }
+  function ready() {
+    const g = gm(); if (!E) return; E.busy = false; g.hideDummy = true; g._mcLock = 1e12; g.cam.free = true;
+    if (E.keep) { Object.assign(g.cam, E.keep); g._camJump = true; E.keep = null; } else toStart(true);
+    show(); attach();
+  }
+  function attach() {
+    const cv = gm().canvas; if (cv._me3) return; cv._me3 = 1;
+    cv.addEventListener('pointerdown', (e) => { ptr = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+    cv.addEventListener('pointerup', (e) => { if (!E || E.busy || !ptr) return; const d = Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y), dt = performance.now() - ptr.t; ptr = null; if (d < 9 && dt < 450 && E.tool !== 'view') tap(e.clientX, e.clientY); }, true);
+  }
+  function tap(cx, cy) {
+    const g = gm(), r = g.canvas.getBoundingClientRect(), d = g.rayFromScreen(cx - r.left, cy - r.top, V3()), res = g.world.raycast(g.camPos, d, 400, g.rayOpt()); if (!res) return;
+    const P = [res.x, res.y, res.z];
+    if (E.tool === 'spawn') { mark(); E.map.spawn = { x: Math.max(-120, Math.min(120, P[0])), z: Math.max(-120, Math.min(120, P[2])), yaw: E.map.spawn.yaw || 0 }; g.popup('START', [P[0], P[1] + 0.4, P[2]], '#ff6a6a', 1.2); g.sfx.play('ding', { vol: 0.5 }); show(); return; }
+    const i = pick(P);
+    if (E.tool === 'del') { if (i < 0) { g.popup(T('Nichts getroffen', 'Nothing hit'), [P[0], P[1] + 0.3, P[2]], '#9fb4d8', 0.9); return; } mark(); E.map.items.splice(i, 1); g.sfx.play('blipdn'); rebuild(); return; }
+    if (E.tool === 'move') {
+      if (E.sel == null) { if (i < 0) { g.popup(T('Nichts getroffen', 'Nothing hit'), [P[0], P[1] + 0.3, P[2]], '#9fb4d8', 0.9); return; } E.sel = i; E.selC = P; g.sfx.play('blip'); g.popup(T('Gewählt – Ziel antippen', 'Selected – tap target'), [P[0], P[1] + 0.5, P[2]], '#ffd36a', 1.4); show(); return; }
+      mark(); shift(E.map.items[E.sel], P[0] - E.selC[0], P[2] - E.selC[2]); E.sel = null; rebuild();
+    }
+  }
+  function finish(ok) {
+    clearInterval(poll); const g = gm(), cb = E && E.cb, out = ok && E ? { spawn: E.map.spawn, items: E.map.items } : null; E = null;
+    if (bar) bar.classList.remove('on'); if (g) { g.hideDummy = false; g._mcLock = 0; }
+    try { g.menu.show(true); } catch (e) { }
+    setTimeout(() => { try { cb && cb(out); } catch (e) { console.error(e); } }, 350);
+  }
+  M.edit3d = function (map, cb) {
+    const g = gm(); if (!g || !g.menu) return false;
+    E = { map: JSON.parse(JSON.stringify(M.cleanMap(map))), tool: 'view', hist: [], sel: null, cb, busy: true, keep: null }; M.playMap(E.map); wait(); return true;
+  };
+  /* Kamerafahrt, Startpunkt-Markierung und Auswahl-Rahmen in der 3D-Ansicht */
+  const u1 = Game.prototype.update;
+  Game.prototype.update = function (dt) {
+    if (E && E.tween) { const T_ = E.tween; T_.t = Math.min(1, T_.t + dt / 0.9); const k = T_.t * T_.t * (3 - 2 * T_.t), c = this.cam; for (const p in T_.to) c[p] = T_.from[p] + (T_.to[p] - T_.from[p]) * k; if (T_.t >= 1) E.tween = null; }
+    return u1.apply(this, arguments);
+  };
+  const _q = Q4(), _y = V3(0, 1, 0);
+  const ac0 = Game.prototype.appendCostume;
+  Game.prototype.appendCostume = function (bd) {
+    const r = ac0.apply(this, arguments);
+    if (!E || E.busy || !this.ballMesh) return r;
+    try {
+      const s = E.map.spawn, y = ground(s.x, s.z), pulse = 1 + Math.sin(performance.now() / 260) * 0.12;
+      const put = (p, sx, sy, sz, tint) => { const m = M4.id(); M4.trs(m, p, _q, sx, sy, sz); bd.push({ mesh: this.ballMesh, model: m, tint }); };
+      put([s.x, y + 0.9, s.z], 0.05, 0.9, 0.05, [1, 0.25, 0.25]); put([s.x, y + 1.9, s.z], 0.28 * pulse, 0.28 * pulse, 0.28 * pulse, [1, 0.3, 0.3]); put([s.x, y + 0.03, s.z], 0.7, 0.03, 0.7, [1, 0.35, 0.35]);
+      if (E.sel != null && E.map.items[E.sel]) { const b = bbox(E.map.items[E.sel]); if (b) for (const x of [b[0], b[3]]) for (const yy of [b[1], b[4]]) for (const z of [b[2], b[5]]) put([x, yy, z], 0.11, 0.11, 0.11, [1, 0.85, 0.2]); }
+    } catch (e) { }
+    return r;
+  };
+}
+
+;
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* ===================================================================
+   update.js (v2.19) - Update-Hinweis waehrend des Spielens.
+   Prueft im Hintergrund (HEAD-Anfrage, alle 60 s und beim Zurueckkehren in den Tab), ob auf dem Server eine neuere Seite liegt.
+   Dann erscheint oben rechts ein Feld "Update verfuegbar". Klick -> Ladeanimation mit echtem Download-Zaehler (KB), dann Neuladen,
+   danach kurze Willkommen-Animation mit drehenden Zahnraedern. Nur auf http(s); in der App / als Datei passiert nichts.
+   =================================================================== */
+(function () {
+  const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
+  const KEY = 'rl_justupdated';
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
+  const kb = (n) => Math.round(n / 1024).toLocaleString(L('de-DE', 'en-US')) + ' KB';
+  const css = document.createElement('style');
+  css.textContent = `
+#updchip{position:fixed;top:56px;left:0;right:0;margin:0 auto;width:max-content;max-width:92vw;z-index:8600;display:none;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:22px;border:1px solid #2f8f58;background:linear-gradient(180deg,#14402a,#0d2a1b);color:#b9ffd2;font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45);animation:updin .5s cubic-bezier(.2,1.4,.4,1)}
+#updchip.on{display:flex}#updchip i{font-style:normal;display:inline-block;animation:updsp 3.2s linear infinite}#updchip b{color:#fff}
+#updchip::after{content:'';position:absolute;inset:-3px;border-radius:25px;border:2px solid rgba(70,211,123,.55);animation:updpulse 1.8s ease-out infinite;pointer-events:none}
+@keyframes updin{from{opacity:0;top:30px}to{opacity:1;top:56px}}@keyframes updsp{to{transform:rotate(360deg)}}@keyframes updpulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+#updov{position:fixed;inset:0;z-index:9500;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#dfe7f5;font-family:system-ui,sans-serif;background:radial-gradient(ellipse at 50% 40%,#18213a 0,#090c16 62%,#020307 100%);transition:opacity .6s ease;user-select:none}
+#updov.on{display:flex}#updov .gs{position:relative;width:170px;height:130px;margin-bottom:8px}
+#updov .gs span{position:absolute;display:block;line-height:1;color:#3d5080;text-shadow:0 0 18px rgba(80,120,255,.35)}
+#updov .g1{left:6px;top:18px;font-size:92px;animation:updsp 5s linear infinite}#updov .g2{left:84px;top:0;font-size:64px;animation:updsp 3.5s linear infinite reverse;color:#4b69ad}#updov .g3{left:96px;top:70px;font-size:44px;animation:updsp 2.6s linear infinite;color:#6a86c9}
+#updov.fast .g1{animation-duration:1.4s}#updov.fast .g2{animation-duration:1s}#updov.fast .g3{animation-duration:.7s}
+#updov .t{font-size:13px;letter-spacing:4px;color:#46d37b;font-weight:700;text-transform:uppercase}#updov h2{margin:10px 0 6px;font-size:clamp(19px,3.4vw,27px);font-weight:600;max-width:560px;padding:0 16px}
+#updov .bar{width:min(340px,72vw);height:7px;border-radius:7px;background:#1b2338;overflow:hidden;margin:18px auto 0}#updov .bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#2fae5f,#7dffb0);transition:width .25s linear}
+#updov .kb{margin-top:12px;font-size:15px;color:#9fb0cc;letter-spacing:.4px;min-height:20px;font-variant-numeric:tabular-nums}#updov .kb b{color:#fff}
+`;
+  document.head.appendChild(css);
+  const mk = (tag, id, html) => { const e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
+  const ov = () => document.getElementById('updov') || mk('div', 'updov', '<div class="gs"><span class="g1">⚙</span><span class="g2">⚙</span><span class="g3">⚙</span></div><div class="t"></div><h2></h2><div class="bar"><i></i></div><div class="kb"></div>');
+  const setOv = (t, h, pct, kbTxt) => { const e = ov(); e.querySelector('.t').textContent = t; e.querySelector('h2').textContent = h; if (pct != null) e.querySelector('.bar i').style.width = pct + '%'; e.querySelector('.kb').innerHTML = kbTxt || ''; return e; };
+
+  /* ---------- Willkommen-Animation nach dem Update ---------- */
+  try {
+    const j = ls.get(KEY);
+    if (j) {
+      ls.del(KEY); let info = {}; try { info = JSON.parse(j); } catch (e) { }
+      const e = setOv(L('Update installiert', 'Update installed'), L('Willkommen zurück! Version ', 'Welcome back! Version ') + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''), 0, info.kb ? L('<b>' + kb(info.kb) + '</b> geladen', '<b>' + kb(info.kb) + '</b> downloaded') : '');
+      e.classList.add('on', 'fast'); setTimeout(() => { e.querySelector('.bar i').style.width = '100%'; }, 40);
+      setTimeout(() => { e.style.opacity = 0; setTimeout(() => { e.classList.remove('on', 'fast'); e.style.opacity = ''; }, 650); }, 2000);
+    }
+  } catch (e) { }
+
+  /* ---------- Hintergrundpruefung ---------- */
+  if (!/^https?:$/.test(location.protocol)) return;
+  const url = location.href.split('#')[0];
+  let base = null, cur = null, busy = false, found = false, total = 0;
+  const probe = async () => {
+    try {
+      const r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) return null;
+      const sig = [r.headers.get('etag'), r.headers.get('last-modified'), r.headers.get('content-length')].join('|'); total = +r.headers.get('content-length') || total;
+      if (sig !== '||') return sig;
+      const g = await fetch(url, { cache: 'no-store' }); if (!g.ok) return null; const t = await g.text(); total = t.length; return 'len:' + t.length + ':' + ((t.match(/APP_VERSION\s*=\s*'([^']+)'/) || [])[1] || '');
+    } catch (e) { return null; }
+  };
+  const chip = () => document.getElementById('updchip') || (() => {
+    const c = mk('div', 'updchip', '<i>⚙</i><span><b></b></span>'); c.onclick = () => run(); return c;
+  })();
+  const show = () => { found = true; const c = chip(); c.querySelector('b').textContent = L('Update verfügbar – tippen zum Laden', 'Update available – tap to load'); c.classList.add('on'); };
+  const check = async () => {
+    if (busy || found || document.hidden) return; const s = await probe(); if (!s) return;
+    if (base === null) { base = s; return; }
+    if (s !== base) show();
+  };
+  async function run() {
+    if (busy) return; busy = true; const c = document.getElementById('updchip'); if (c) c.classList.remove('on');
+    const g = window.__game; const was = g && g.paused; if (g) g.paused = true;
+    const e = setOv(L('Update', 'Update'), L('Neue Version wird geladen …', 'Loading the new version …'), 0, L('Verbinde …', 'Connecting …')); e.classList.add('on'); e.classList.remove('fast'); e.style.opacity = '';
+    let recv = 0, ok = false;
+    try {
+      const r = await fetch(url, { cache: 'reload' }); const tot = Math.max(+r.headers.get('content-length') || 0, total || 0);
+      if (r.body && r.body.getReader) {
+        const rd = r.body.getReader();
+        for (; ;) { const q = await rd.read(); if (q.done) break; recv += q.value.length; const T = Math.max(tot, recv); setOv(L('Update', 'Update'), L('Neue Version wird geladen …', 'Loading the new version …'), Math.min(99, recv / T * 100), '<b>' + kb(recv) + '</b> / ' + kb(T)); }
+      } else { const t = await r.text(); recv = t.length; }
+      ok = recv > 1000;
+    } catch (er) { ok = false; }
+    if (!ok) { setOv(L('Update', 'Update'), L('Das hat nicht geklappt. Bitte Seite später neu laden.', 'That did not work. Please reload the page later.'), 0, ''); setTimeout(() => { e.classList.remove('on'); if (g) g.paused = was; busy = false; found = false; const c2 = document.getElementById('updchip'); if (c2) c2.classList.add('on'); }, 3200); return; }
+    e.classList.add('fast'); setOv(L('Fertig', 'Done'), L('✓ Download abgeschlossen – Spiel wird neu gestartet', '✓ Download complete – restarting the game'), 100, '<b>' + kb(recv) + '</b> ' + L('geladen', 'downloaded'));
+    ls.set(KEY, JSON.stringify({ kb: recv, ts: Date.now() }));
+    setTimeout(() => { try { location.reload(); } catch (er) { } }, 1300);
+  }
+  window.RLUpdate = { check, run, force: show };
+  setTimeout(check, 4000); setInterval(check, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
 
 ;
 /* ---- 20_main.js ---- */
