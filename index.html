@@ -5611,6 +5611,27 @@ void main(){
     vec3 cc = mix(uFog*1.05, vec3(1.0,0.97,0.92)*1.15, 0.45+0.4*lit);
     col = mix(col, cc*max(0.12, min(1.0, dot(uSunCol, vec3(0.33))*0.4)), cl*0.7);
   }
+  if (uSkyQ.z > 0.001){
+    float sp0 = clamp(uSkyQ.z, 0.0, 1.0);
+    vec3 spc = vec3(0.003,0.005,0.014);
+    vec2 sq = d.xz/(abs(d.y)+0.35)*210.0 + (d.y<0.0 ? vec2(37.0,11.0) : vec2(0.0)); vec2 ip2 = floor(sq), f2 = fract(sq)-0.5; float h2 = h21(ip2);
+    spc += vec3(0.85,0.92,1.0)*smoothstep(0.38, 0.0, length(f2))*step(0.972, h2)*(0.65+0.35*sin(uTime*2.0+h2*60.0))*1.5;
+    vec3 sd = normalize(uSun); spc += vec3(1.0,0.95,0.85)*pow(max(dot(d, sd),0.0), 600.0)*4.0 + vec3(1.0,0.85,0.6)*pow(max(dot(d, sd),0.0), 24.0)*0.08;
+    float Re = 5200.0; vec3 oc = uCam - vec3(0.0, -Re, 0.0); float bq = dot(oc, d), cq = dot(oc, oc) - Re*Re, dsc = bq*bq - cq;
+    if (dsc > 0.0 && -bq - sqrt(dsc) > 0.0){
+      float tq = -bq - sqrt(dsc); vec3 n = normalize(oc + d*tq);
+      vec2 uvp = n.xz*2.6 + 4.0; float lnd = fbm(uvp*1.3), cl2 = fbm(uvp*3.1 + vec2(uTime*0.004, 3.0));
+      vec3 oce = mix(vec3(0.02,0.12,0.38), vec3(0.04,0.28,0.55), smoothstep(0.3,0.7,fbm(uvp*2.2)));
+      vec3 lndc = mix(vec3(0.16,0.36,0.10), vec3(0.55,0.46,0.24), smoothstep(0.5,0.8,fbm(uvp*2.0+7.0)));
+      vec3 sf = mix(oce, lndc, smoothstep(0.50, 0.56, lnd)); sf = mix(sf, vec3(0.95), smoothstep(0.60, 0.9, cl2)*0.7);
+      if (abs(n.y) > 0.0 && n.y < 0.35) sf = mix(sf, vec3(0.9), 0.0);
+      float lit = clamp(dot(n, sd)*1.4 + 0.5, 0.05, 1.0); float rim = pow(1.0 - max(dot(n, -d), 0.0), 3.0);
+      spc = sf*lit + vec3(0.25,0.5,1.0)*rim*1.3*(0.4+0.6*lit);
+    } else if (bq < 0.0) {
+      float hh = length(oc - d*bq) - Re; spc += vec3(0.25,0.5,1.0)*exp(-max(hh, 0.0)/70.0)*0.5;
+    }
+    col = mix(col, spc, smoothstep(0.0, 1.0, sp0));
+  }
   o = vec4(gradeOut(col, ign(gl_FragCoord.xy+uTime*60.0)), 1.0);
 }`;
 
@@ -5930,8 +5951,8 @@ class Renderer {
       for (const d of sc.ballDraws) { this.setDraw(p, d.tint, 1.0, -1); this.drawMesh(p, d.mesh, d.model); } }
     { const p = this.prog.env; gl.useProgram(p); this.setFrame(p); this.setDraw(p, _W3, 0.6, -1);
       gl.uniform4fv(this.U(p, 'uBoxA'), this.boxA); gl.uniform1fv(this.U(p, 'uBoxH'), this.boxH); gl.uniform1i(this.U(p, 'uNBox'), this.nBox);
-      this.drawMesh(p, this.envRest, this.ident); this.drawMesh(p, this.envFloor, this.ident);
-      if (this.envFol) { gl.disable(gl.CULL_FACE); this.drawMesh(p, this.envFol, this.ident); this.drawMesh(p, this.envGrass, this.ident); gl.enable(gl.CULL_FACE); } }
+      if (!(this.skyQ[2] > 0.6)) { this.drawMesh(p, this.envRest, this.ident); this.drawMesh(p, this.envFloor, this.ident); }
+      if (this.envFol && !(this.skyQ[2] > 0.6)) { gl.disable(gl.CULL_FACE); this.drawMesh(p, this.envFol, this.ident); this.drawMesh(p, this.envGrass, this.ident); gl.enable(gl.CULL_FACE); } }
     // sky: full-screen triangle at the far plane; depth test on (writes off) so only pixels no geometry covered are shaded
     { const p = this.prog.sky; gl.useProgram(p); gl.disable(gl.CULL_FACE); gl.depthMask(false);
       gl.uniformMatrix4fv(this.U(p, 'uInvVP'), false, this.invVP); gl.uniform3fv(this.U(p, 'uCam'), sc.camPos); gl.uniform3fv(this.U(p, 'uSun'), this.sun);
@@ -21719,9 +21740,21 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.19';
+const APP_VERSION = '2.20';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.20', date: '2026-12-10', title: ['Seil-Fixes, echte Lava & Wasser für KI-Karten, Weltraum', 'Rope fixes, real lava & water for AI maps, space'], items: [
+    ['Kein Aufstehversuch mehr in der Luft (Seil, Brücke, Greifen) – er wird nicht mehr nach unten gezogen', 'No more getting-up attempts in mid-air (rope, bridge, grab) - he is no longer pulled down'],
+    ['Seil/Kette haben jetzt eine Reichweite (die eingestellte Länge, gemessen von den Punkten)', 'Rope/chain now have a reach (the length you set, measured from the points)'],
+    ['Bei Angst läuft er weg, achtet aber auf Kanten', 'When scared he runs away but watches for edges'],
+    ['Er schlägt Granaten weg, die direkt auf ihm liegen', 'He bats away grenades that land right on him'],
+    ['Kartenrand ist jetzt eine Wand, die ihn wegschleudert – kein Respawn mehr', 'The map edge is now a wall that bounces him back - no more respawn'],
+    ['Kamera folgt ihm in der Luft, auch in Szenen', 'The camera follows him in the air, also in scenes'],
+    ['Geheimnis: Hoch genug schleudern = Weltraum mit Erde', 'Secret: launch high enough = space with the Earth'],
+    ['KI-Karten: echtes Wasser (m.pool, mehrere Becken) und echte Lava (m.lava) – Lava verbrennt, Wasser löscht', 'AI maps: real water (m.pool, several basins) and real lava (m.lava) - lava burns, water puts him out'],
+    ['KI-Karten: Startpunkt wird beachtet (nie im Block, aufs Dach möglich); striktere, genauere Regeln und Gerüst-Check im Prompt', 'AI maps: start point is respected (never inside a block, roofs possible); stricter, more precise prompt rules and a structure checklist'],
+    ['Karteneditor: Lava-Werkzeug; Wasser/Lava sieht man im 3D-Editor', 'Map editor: lava tool; water/lava visible in the 3D editor']
+  ] },
   { v: '2.19', date: '11.12.2026', title: ['Updates live, Einheits-Truck & OP-Saal', 'Live updates, unified truck & operating room'], items: [
     ['Festnahme und Krankenhaus-Szenen enden wieder richtig (Fehler im Mod-Cutscene-Code behoben)', 'Arrest and hospital scenes end properly again (bug in the mod cutscene code fixed)'],
     ['Update-Hinweis: Gibt es eine neue Version, erscheint oben ein Feld „Update verfügbar“. Beim Tippen lädt das Spiel mit echtem KB-Zähler und startet neu, danach Willkommen-Animation mit drehenden Zahnrädern', 'Update notice: when a new version exists a “Update available” chip appears at the top. Tap it: loading screen with a real KB counter, restart, then a welcome animation with spinning gears'],
@@ -25517,7 +25550,7 @@ Object.assign(TRX[2], {"Default":"Par défaut"}); Object.assign(TRX[3], {"Defaul
       const S = this._chainSel; if (!S) return false;
       if (L.length >= MAXC) { this.popup(kind === 'rope' ? 'Too many ropes' : 'Too many chains', [res.x, res.y + 0.2, res.z], '#ff8a6a', 1); return true; }
       const flo = (res.ny || 0) > 0.7, anchor = V3(res.x, res.y, res.z); let len = (flo && kind === 'chain') ? 0.09 : (this.set.chainLen || LEN[kind]);
-      if (!(flo && kind === 'chain')) { const w0 = V3(); S.body.d2w(w0, S.local); const dd = Math.hypot(S.body.p[0] + w0[0] - anchor[0], S.body.p[1] + w0[1] - anchor[1], S.body.p[2] + w0[2] - anchor[2]); len = Math.max(len, dd + 0.15); /* v2.18: die Leine ist nie kuerzer als der Abstand - er wird nirgendwohin gezogen */ }
+      if (!(flo && kind === 'chain')) { const w0 = V3(); S.body.d2w(w0, S.local); const dd = Math.hypot(S.body.p[0] + w0[0] - anchor[0], S.body.p[1] + w0[1] - anchor[1], S.body.p[2] + w0[2] - anchor[2]); if (dd > len + 0.05) { this.popup((kind === 'rope' ? 'Rope' : 'Chain') + ' too short - ' + dd.toFixed(1) + ' m > ' + len.toFixed(1) + ' m (length in settings)', [res.x, res.y + 0.2, res.z], '#ff8a6a', 1.6); this.sfx.play('blipdn'); return true; } len = Math.max(len, dd + 0.05); /* v2.20: feste Reichweite = eingestellte Laenge, nie laenger */ }
       const pin = new Pin(S.body, S.local, anchor, 4e-6, 2600); pin.tag = 'chain';
       this.world.addPin(pin); L.push({ kind, floor: flo && kind === 'chain', body: S.body, local: S.local, anchor, nrm: V3(res.nx || 0, res.ny || 1, res.nz || 0), len, pin, mats: [] }); this._chainSel = null;
       this.sfx.play('grab'); this.sfx.play('crunch', { vol: 0.35, pitch: 1.8 }); this.popup(kind === 'rope' ? 'TIED' : 'CHAINED', [res.x, res.y + 0.25, res.z], kind === 'rope' ? '#d9b27a' : '#c9d3e6', 1.2); this.fx.addShake(0.1);
@@ -26014,7 +26047,7 @@ Object.assign(TRX[3], {
 /* ---- mods.js: Mod-System (Sandbox, Karten, Waffen, Animationen, Cloud) (v2.12) ---- */
 // (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
 'use strict';
-const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {};\n  function mkCtx(d) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 400) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      lock(sec) { P({ c: 'lock', s: N(sec, 0.1, 60, 3) }); },\n      unlock() { P({ c: 'unlock' }); },\n      shoot(bone, o) { o = o || {}; P({ c: 'shoot', b: S(bone, 16), a: S(o.ammo || 'pistol', 10), side: S(o.from || 'right', 8), dd: N(o.dist, 0.08, 6, 1.2) }); },\n      say(text, sec) { P({ c: 'say', x: S(text, 120), s: N(sec, 0.5, 20, 3) }); },\n      title(text, sec) { P({ c: 'title', x: S(text, 40), s: N(sec, 0.5, 20, 3) }); },\n      fade(color, alpha, sec) { P({ c: 'fade', col: S(color, 9), a: N(alpha, 0, 1, 1), s: N(sec, 0, 20, 1) }); },\n      bars(on) { P({ c: 'bars', on: on === undefined ? 1 : (on ? 1 : 0) }); },\n      slowmo(k, sec) { P({ c: 'slowmo', k: N(k, 0.1, 1, 0.3), s: N(sec, 0.1, 20, 2) }); },\n      camera(o, sec) { o = o || {}; P({ c: 'cam', yaw: o.yaw == null ? null : N(o.yaw, -12, 12, 0), pitch: o.pitch == null ? null : N(o.pitch, -1.2, 1.4, 0.2), dist: o.dist == null ? null : N(o.dist, 0.6, 14, 4), y: o.height == null ? null : N(o.height, 0, 3, 1), s: N(sec, 0, 20, 1), hold: N(o.hold, 0, 60, 6) }); },\n      cameraReset(sec) { P({ c: 'camreset', s: N(sec, 0.01, 10, 1) }); },\n      walk(x, z) { P({ c: 'walk', x: N(x, -120, 120, 0), z: N(z, -120, 120, 0) }); },\n      view(v) { P({ c: 'view', v: S(v, 4) }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(60, T + N(sec, 0, 60, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(S(o.style, 10)) ? S(o.style, 10) : 'voxel', name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), ground: S(o.ground || 'grass', 12), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        { const c = {}; if (o.time != null) c.time = N(o.time, 0, 24, 14); if (o.fog != null) c.fog = N(o.fog, 0, 2.5, 1); if (o.clouds != null) c.clouds = N(o.clouds, 0, 1, 0.7); if (o.gravity != null) c.gravity = N(o.gravity, 0.2, 3, 1); if (Object.keys(c).length) M.cfg = c; }\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const P = (t, o) => { o.t = t; return push(o); };\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          house(x0, z0, x1, z1, h, wall, roof, door) { return push({ t: 'house', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(wall || 'plank', 12), r: S(roof || 'brick', 12), d: S(door || 's', 1) }); },\n          fence(x0, z0, x1, z1, mat) { return push({ t: 'fence', a: num([x0, z0, x1, z1]), m: S(mat || 'plank', 12) }); },\n          lamp(x, z, h) { return push({ t: 'lamp', x: +x, z: +z, h: +h || 3.4 }); },\n          path(x0, z0, x1, z1, mat) { return push({ t: 'path', a: num([x0, z0, x1, z1]), m: S(mat || 'sand', 12) }); },\n          rock(x, z, size) { return push({ t: 'rock', x: +x, z: +z, s: +size || 1 }); },\n          bush(x, z) { return push({ t: 'bush', x: +x, z: +z }); },\n          bridge(x0, z0, x1, z1, height, mat) { return push({ t: 'bridge', a: num([x0, z0, x1, z1]), y: +height || 1.2, m: S(mat || 'plank', 12) }); },\n          tower(x, z, width, h, mat) { return push({ t: 'tower', x: +x, z: +z, w: +width || 4, h: +h || 8, m: S(mat || 'stone', 12) }); },\n          pillar(x, z, h, mat) { return push({ t: 'pillar', x: +x, z: +z, h: +h || 4, m: S(mat || 'stone', 12) }); },\n          pool(x0, z0, x1, z1, depth) { return P('pool', { a: num([x0, z0, x1, z1]), d: +depth || 1.4 }); },\n          crate(x, z, size, stack) { return P('crate', { x: +x, z: +z, s: +size || 1, n: +stack || 1 }); },\n          barrel(x, z) { return P('barrel', { x: +x, z: +z }); },\n          container(x, z, color, rot, len) { return P('container', { x: +x, z: +z, m: S(color || 'brick', 12), r: +rot ? 1 : 0, l: +len || 6 }); },\n          car(x, z, color, rot) { return P('car', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          bench(x, z, rot) { return P('bench', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          table(x, z, rot) { return P('table', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          bed(x, z, rot) { return P('bed', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sofa(x, z, color, rot) { return P('sofa', { x: +x, z: +z, m: S(color || 'teal', 12), r: +rot ? 1 : 0 }); },\n          shelf(x, z, rot) { return P('shelf', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sign(x, z, height, rot) { return P('sign', { x: +x, z: +z, h: +height || 2.6, r: +rot ? 1 : 0 }); },\n          campfire(x, z) { return P('campfire', { x: +x, z: +z }); },\n          tent(x, z, color, rot) { return P('tent', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          ramp(x, z, dir, length, width, height, mat) { return P('ramp', { x: +x, z: +z, d: S(dir || 'n', 1), l: +length || 6, w: +width || 3, h: +height || 1.5, m: S(mat || 'plank', 12) }); },\n          fountain(x, z) { return P('fountain', { x: +x, z: +z }); },\n          statue(x, z, height) { return P('statue', { x: +x, z: +z, h: +height || 2.2 }); },\n          well(x, z) { return P('well', { x: +x, z: +z }); },\n          haystack(x, z) { return P('haystack', { x: +x, z: +z }); },\n          trafficlight(x, z) { return P('trafficlight', { x: +x, z: +z }); },\n          palm(x, z, height) { return P('palm', { x: +x, z: +z, h: +height || 5 }); },\n          fir(x, z, height) { return P('fir', { x: +x, z: +z, h: +height || 6 }); },\n          cactus(x, z, height) { return P('cactus', { x: +x, z: +z, h: +height || 2.2 }); },\n          gate(x, z, width, height, rot, mat) { return P('gate', { x: +x, z: +z, w: +width || 6, h: +height || 4, r: +rot ? 1 : 0, m: S(mat || 'stone', 12) }); },\n          dock(x0, z0, x1, z1) { return P('dock', { a: num([x0, z0, x1, z1]) }); },\n          boat(x, z, rot) { return P('boat', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          building(x0, z0, x1, z1, height, color) { return P('building', { a: num([x0, z0, x1, z1]), h: +height || 12, m: S(color || 'cream', 12) }); },\n          hill(x0, z0, x1, z1, height, mat) { return P('hill', { a: num([x0, z0, x1, z1]), h: +height || 3, m: S(mat || 'grass', 12) }); },\n          snowman(x, z) { return P('snowman', { x: +x, z: +z }); },\n          cyl(x, z, radius, height, mat, y0, solid, topRadius) { return P('cyl', { x: +x, z: +z, r: +radius || 1, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid === false ? 0 : 1, r2: topRadius == null ? null : +topRadius }); },\n          sphere(x, y, z, radius, mat, solid, squash) { return P('sphere', { x: +x, y: +y, z: +z, r: +radius || 1, m: S(mat || 'stone', 12), s: solid ? 1 : 0, sy: +squash || 1 }); },\n          dome(x, z, radius, mat, y0, solid) { return P('dome', { x: +x, z: +z, r: +radius || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          cone(x, z, radius, height, mat, y0, solid) { return P('cone', { x: +x, z: +z, r: +radius || 1.5, h: +height || 3, m: S(mat || 'leaf', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          pyramid(x, z, size, height, mat, y0) { return P('pyramid', { x: +x, z: +z, w: +size || 3, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0 }); },\n          roof(x0, z0, x1, z1, y, height, mat, overhang) { return P('roof', { a: num([x0, z0, x1, z1]), y: +y || 3, h: +height || 1.5, m: S(mat || 'brick', 12), ov: overhang == null ? 0.4 : +overhang }); },\n          style(name) { M.style = S(name, 10); return B; },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '✨', 6), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) });\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '🎬', 6), info: S(o.info, 160) });\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [] };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
+const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {};\n  function mkCtx(d) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 400) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      lock(sec) { P({ c: 'lock', s: N(sec, 0.1, 60, 3) }); },\n      unlock() { P({ c: 'unlock' }); },\n      shoot(bone, o) { o = o || {}; P({ c: 'shoot', b: S(bone, 16), a: S(o.ammo || 'pistol', 10), side: S(o.from || 'right', 8), dd: N(o.dist, 0.08, 6, 1.2) }); },\n      say(text, sec) { P({ c: 'say', x: S(text, 120), s: N(sec, 0.5, 20, 3) }); },\n      title(text, sec) { P({ c: 'title', x: S(text, 40), s: N(sec, 0.5, 20, 3) }); },\n      fade(color, alpha, sec) { P({ c: 'fade', col: S(color, 9), a: N(alpha, 0, 1, 1), s: N(sec, 0, 20, 1) }); },\n      bars(on) { P({ c: 'bars', on: on === undefined ? 1 : (on ? 1 : 0) }); },\n      slowmo(k, sec) { P({ c: 'slowmo', k: N(k, 0.1, 1, 0.3), s: N(sec, 0.1, 20, 2) }); },\n      camera(o, sec) { o = o || {}; P({ c: 'cam', yaw: o.yaw == null ? null : N(o.yaw, -12, 12, 0), pitch: o.pitch == null ? null : N(o.pitch, -1.2, 1.4, 0.2), dist: o.dist == null ? null : N(o.dist, 0.6, 14, 4), y: o.height == null ? null : N(o.height, 0, 3, 1), s: N(sec, 0, 20, 1), hold: N(o.hold, 0, 60, 6) }); },\n      cameraReset(sec) { P({ c: 'camreset', s: N(sec, 0.01, 10, 1) }); },\n      walk(x, z) { P({ c: 'walk', x: N(x, -120, 120, 0), z: N(z, -120, 120, 0) }); },\n      view(v) { P({ c: 'view', v: S(v, 4) }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(60, T + N(sec, 0, 60, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(S(o.style, 10)) ? S(o.style, 10) : 'voxel', name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), ground: S(o.ground || 'grass', 12), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        { const c = {}; if (o.time != null) c.time = N(o.time, 0, 24, 14); if (o.fog != null) c.fog = N(o.fog, 0, 2.5, 1); if (o.clouds != null) c.clouds = N(o.clouds, 0, 1, 0.7); if (o.gravity != null) c.gravity = N(o.gravity, 0.2, 3, 1); if (Object.keys(c).length) M.cfg = c; }\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const P = (t, o) => { o.t = t; return push(o); };\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          house(x0, z0, x1, z1, h, wall, roof, door) { return push({ t: 'house', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(wall || 'plank', 12), r: S(roof || 'brick', 12), d: S(door || 's', 1) }); },\n          fence(x0, z0, x1, z1, mat) { return push({ t: 'fence', a: num([x0, z0, x1, z1]), m: S(mat || 'plank', 12) }); },\n          lamp(x, z, h) { return push({ t: 'lamp', x: +x, z: +z, h: +h || 3.4 }); },\n          path(x0, z0, x1, z1, mat) { return push({ t: 'path', a: num([x0, z0, x1, z1]), m: S(mat || 'sand', 12) }); },\n          rock(x, z, size) { return push({ t: 'rock', x: +x, z: +z, s: +size || 1 }); },\n          bush(x, z) { return push({ t: 'bush', x: +x, z: +z }); },\n          bridge(x0, z0, x1, z1, height, mat) { return push({ t: 'bridge', a: num([x0, z0, x1, z1]), y: +height || 1.2, m: S(mat || 'plank', 12) }); },\n          tower(x, z, width, h, mat) { return push({ t: 'tower', x: +x, z: +z, w: +width || 4, h: +h || 8, m: S(mat || 'stone', 12) }); },\n          pillar(x, z, h, mat) { return push({ t: 'pillar', x: +x, z: +z, h: +h || 4, m: S(mat || 'stone', 12) }); },\n          pool(x0, z0, x1, z1, depth) { return P('pool', { a: num([x0, z0, x1, z1]), d: +depth || 1.4 }); },\n          lava(x0, z0, x1, z1, depth) { return P('lava', { a: num([x0, z0, x1, z1]), d: +depth || 0.9 }); },\n          crate(x, z, size, stack) { return P('crate', { x: +x, z: +z, s: +size || 1, n: +stack || 1 }); },\n          barrel(x, z) { return P('barrel', { x: +x, z: +z }); },\n          container(x, z, color, rot, len) { return P('container', { x: +x, z: +z, m: S(color || 'brick', 12), r: +rot ? 1 : 0, l: +len || 6 }); },\n          car(x, z, color, rot) { return P('car', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          bench(x, z, rot) { return P('bench', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          table(x, z, rot) { return P('table', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          bed(x, z, rot) { return P('bed', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sofa(x, z, color, rot) { return P('sofa', { x: +x, z: +z, m: S(color || 'teal', 12), r: +rot ? 1 : 0 }); },\n          shelf(x, z, rot) { return P('shelf', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sign(x, z, height, rot) { return P('sign', { x: +x, z: +z, h: +height || 2.6, r: +rot ? 1 : 0 }); },\n          campfire(x, z) { return P('campfire', { x: +x, z: +z }); },\n          tent(x, z, color, rot) { return P('tent', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          ramp(x, z, dir, length, width, height, mat) { return P('ramp', { x: +x, z: +z, d: S(dir || 'n', 1), l: +length || 6, w: +width || 3, h: +height || 1.5, m: S(mat || 'plank', 12) }); },\n          fountain(x, z) { return P('fountain', { x: +x, z: +z }); },\n          statue(x, z, height) { return P('statue', { x: +x, z: +z, h: +height || 2.2 }); },\n          well(x, z) { return P('well', { x: +x, z: +z }); },\n          haystack(x, z) { return P('haystack', { x: +x, z: +z }); },\n          trafficlight(x, z) { return P('trafficlight', { x: +x, z: +z }); },\n          palm(x, z, height) { return P('palm', { x: +x, z: +z, h: +height || 5 }); },\n          fir(x, z, height) { return P('fir', { x: +x, z: +z, h: +height || 6 }); },\n          cactus(x, z, height) { return P('cactus', { x: +x, z: +z, h: +height || 2.2 }); },\n          gate(x, z, width, height, rot, mat) { return P('gate', { x: +x, z: +z, w: +width || 6, h: +height || 4, r: +rot ? 1 : 0, m: S(mat || 'stone', 12) }); },\n          dock(x0, z0, x1, z1) { return P('dock', { a: num([x0, z0, x1, z1]) }); },\n          boat(x, z, rot) { return P('boat', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          building(x0, z0, x1, z1, height, color) { return P('building', { a: num([x0, z0, x1, z1]), h: +height || 12, m: S(color || 'cream', 12) }); },\n          hill(x0, z0, x1, z1, height, mat) { return P('hill', { a: num([x0, z0, x1, z1]), h: +height || 3, m: S(mat || 'grass', 12) }); },\n          snowman(x, z) { return P('snowman', { x: +x, z: +z }); },\n          cyl(x, z, radius, height, mat, y0, solid, topRadius) { return P('cyl', { x: +x, z: +z, r: +radius || 1, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid === false ? 0 : 1, r2: topRadius == null ? null : +topRadius }); },\n          sphere(x, y, z, radius, mat, solid, squash) { return P('sphere', { x: +x, y: +y, z: +z, r: +radius || 1, m: S(mat || 'stone', 12), s: solid ? 1 : 0, sy: +squash || 1 }); },\n          dome(x, z, radius, mat, y0, solid) { return P('dome', { x: +x, z: +z, r: +radius || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          cone(x, z, radius, height, mat, y0, solid) { return P('cone', { x: +x, z: +z, r: +radius || 1.5, h: +height || 3, m: S(mat || 'leaf', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          pyramid(x, z, size, height, mat, y0) { return P('pyramid', { x: +x, z: +z, w: +size || 3, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0 }); },\n          roof(x0, z0, x1, z1, y, height, mat, overhang) { return P('roof', { a: num([x0, z0, x1, z1]), y: +y || 3, h: +height || 1.5, m: S(mat || 'brick', 12), ov: overhang == null ? 0.4 : +overhang }); },\n          style(name) { M.style = S(name, 10); return B; },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '✨', 6), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) });\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '🎬', 6), info: S(o.info, 160) });\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [] };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
 const RLMods = (() => {
   const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
   const LSK = 'rl_mods_v1';
@@ -26257,10 +26290,11 @@ const RLMods = (() => {
     let nS = 0, nD = 0, sd = 12345; const R = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
     const n = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
     const C = (v) => n(v, -150, 150, 0);
+    const SOL = [];
     const B = (x0, y0, z0, x1, y1, z1, v, solid) => {
       const lo = [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)], hi = [Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)];
       for (let i = 0; i < 3; i++) if (hi[i] - lo[i] < 0.03) hi[i] = lo[i] + 0.03;
-      if (solid === false) { if (nD < 4000) { nD++; deco(lo, hi, 15, v + VS); } } else if (nS < 1200) { nS++; add(lo, hi, 15, 0.9, v + VS); }
+      if (solid === false) { if (nD < 4000) { nD++; deco(lo, hi, 15, v + VS); } } else if (nS < 1200) { nS++; SOL.push([lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]]); add(lo, hi, 15, 0.9, v + VS); }
     };
     if (M.ground && M.ground !== 'grass') B(-140, 0.005, -140, 140, 0.03, 140, mv(M.ground), false);
     /* Bauteile mit Mittelpunkt (cx,cz); r=1 dreht die lange Achse von x nach z */
@@ -26276,7 +26310,7 @@ const RLMods = (() => {
     };
     /* ---- glatte Bauteile (echte Rundungen); unsichtbare Quader sorgen fuer die Kollision ---- */
     let SG = null; const sg = () => SG || (SG = makeSG(ST));
-    const hard = (x0, y0, z0, x1, y1, z1) => { if (nS < 1200) { nS++; world.addBox([x0, y0, z0], [x1, y1, z1], 0.9); } };
+    const hard = (x0, y0, z0, x1, y1, z1) => { if (nS < 1200) { nS++; SOL.push([x0, y0, z0, x1, y1, z1]); world.addBox([x0, y0, z0], [x1, y1, z1], 0.9); } };
     const cross = (x, z, r, y0, y1) => { const a = r * 0.92, b = r * 0.5; hard(x - a, y0, z - b, x + a, y1, z + b); hard(x - b, y0, z - a, x + b, y1, z + a); };
     const MI = (m, d) => mv(m || d);
     const smoothItem = (it) => {
@@ -26369,7 +26403,16 @@ const RLMods = (() => {
             for (let k = 0; k < ns; k++) B(x0 + (ns - 1 - k) * 0.6, 0, iz, x0 + (ns - k) * 0.6, (k + 1) * 0.3, iz + iw, tile);
             const no = Math.max(2, Math.ceil(D / 0.3)), ow = Math.min(3, (x1 - x0) * 0.6), ox = (x0 + x1) / 2 - ow / 2;     // Treppe aussen an der Suedwand (z+)
             for (let k = 0; k < no; k++) B(ox, 0, z1 + T + (no - 1 - k) * 0.6, ox + ow, Math.min(D, (k + 1) * 0.3), z1 + T + (no - k) * 0.6, tile);
-            if (!poolDone) { poolDone = true; env.water = { x0, x1, z0, z1, y: wl }; } else B(x0, wl - 0.02, z0, x1, wl, z1, 7, false);
+            if (!poolDone) { poolDone = true; env.water = { x0, x1, z0, z1, y: wl }; } else (env.pools || (env.pools = [])).push({ x0, x1, z0, z1, y: wl, k: 'water' });
+            break;
+          }
+          case 'lava': {   // echte Lava: Becken mit dunklem Rand, leuchtende Oberflaeche, verbrennt (pools.js)
+            const a = it.a || [], x0 = Math.min(C(a[0]), C(a[2])), x1 = Math.max(C(a[0]), C(a[2])), z0 = Math.min(C(a[1]), C(a[3])), z1 = Math.max(C(a[1]), C(a[3])), D = n(it.d, 0.6, 3, 0.9), wl = Math.max(0.3, D - 0.25), T = 0.5, rim = mv('coal'), rim2 = mv('brick');
+            if (x1 - x0 < 2 || z1 - z0 < 2) break;
+            B(x0 - T, 0, z0 - T, x1 + T, D, z0, rim); B(x0 - T, 0, z1, x1 + T, D, z1 + T, rim); B(x0 - T, 0, z0, x0, D, z1, rim); B(x1, 0, z0, x1 + T, D, z1, rim);
+            B(x0 - T, D, z0 - T, x1 + T, D + 0.05, z0, rim2, false); B(x0 - T, D, z1, x1 + T, D + 0.05, z1 + T, rim2, false); B(x0 - T, D, z0, x0, D + 0.05, z1, rim2, false); B(x1, D, z0, x1 + T, D + 0.05, z1, rim2, false);
+            B(x0, 0.005, z0, x1, 0.05, z1, rim, false);
+            (env.pools || (env.pools = [])).push({ x0, x1, z0, z1, y: wl, k: 'lava' });
             break;
           }
           case 'crate': { const x = C(it.x), z = C(it.z), s2 = n(it.s, 0.4, 3, 1), k2 = Math.round(n(it.n, 1, 6, 1)); for (let k = 0; k < k2; k++) { B(x - s2 / 2, k * s2, z - s2 / 2, x + s2 / 2, (k + 1) * s2, z + s2 / 2, mv('plank')); B(x - s2 / 2 - 0.015, k * s2 + s2 * 0.42, z - s2 / 2 - 0.015, x + s2 / 2 + 0.015, k * s2 + s2 * 0.58, z + s2 / 2 + 0.015, mv('log'), false); } break; }
@@ -26421,8 +26464,27 @@ const RLMods = (() => {
       } catch (e) { }
     }
     if (SG && !SG.empty()) env.foliage = SG.finish();
-    const s = M.spawn || {}; const x = n(s.x, -120, 120, 0), z = n(s.z, -120, 120, 6);
-    sp[key] = { x, z, yaw: n(s.yaw, -7, 7, 0), y: 0, cam: { yaw: 0.5, pitch: 0.17, dist: 5.6, tx: x, ty: 1.0, tz: z } };
+    const s = M.spawn || {}; let x = n(s.x, -120, 120, 0), z = n(s.z, -120, 120, 6), sy = 0;
+    /* Startpunkt-Pruefung: nie im Block. Breite Flaeche (Dach, Plattform) -> er steht obendrauf; schmales Hindernis (Wand, Pfeiler) -> Startpunkt rueckt zur naechsten freien Stelle */
+    try {
+      const cover = (px, pz, y) => SOL.filter(b => px > b[0] - 0.35 && px < b[3] + 0.35 && pz > b[2] - 0.35 && pz < b[5] + 0.35 && b[4] > y + 0.2 && b[1] < y + 1.8);
+      const settle = (px, pz) => {
+        let y = 0;
+        for (let it = 0; it < 4; it++) {
+          const bl = cover(px, pz, y); if (!bl.length) return y;
+          const wide = bl.filter(b => Math.min(b[3] - b[0], b[5] - b[2]) >= 2 && b[4] - y < 14);
+          if (wide.length === bl.length) y = Math.max(...bl.map(b => b[4])); else return null;
+        }
+        return null;
+      };
+      let r0 = settle(x, z);
+      if (r0 == null) {
+        let found = false;
+        for (let ring = 1; ring <= 14 && !found; ring++) for (let k = 0; k < 16 && !found; k++) { const an = k / 16 * 6.283, px = x + Math.cos(an) * ring, pz = z + Math.sin(an) * ring, r1 = settle(px, pz); if (r1 === 0) { x = px; z = pz; r0 = 0; found = true; } }
+      }
+      if (r0 != null) sy = r0;
+    } catch (e) { }
+    sp[key] = { x, z, yaw: n(s.yaw, -7, 7, 0), y: sy, cam: { yaw: 0.5, pitch: 0.17, dist: 5.6, tx: x, ty: 1.0 + sy, tz: z } };
   }
   MAPS5.push('modmap');
   MAP_INFO.modmap = { name: 'Mod map', desc: '', icon: 'blockworld' };
@@ -26566,6 +26628,8 @@ window.RLMods = RLMods;
     '  m.stairs(x,z,dir,steps,width,material,rise=0.3,y0=0) // dir "n"|"s"|"e"|"w" = direction it climbs (n=-z, s=+z, e=+x, w=-x); each step is 0.6 m deep',
     '  m.tree(x,z,height=4,trunkMaterial="log",leafMaterial="leaf")   m.grass(x0,z0,x1,z1,density=0.3)   m.flower(x,z,material)   m.water(x0,z0,x1,z1)',
     '  m.wall(x0,z0,x1,z1,height,material,thickness=0.5)   m.spawn(x,z,yaw)',
+    '  REAL LIQUIDS (use these, never a coloured box or m.water as "water"): m.pool(x0,z0,x1,z1,depth=1.4) = real swimmable WATER in a tiled basin with steps (min 4x4; any number of pools; the dummy floats, swims, splashes)  |  m.lava(x0,z0,x1,z1,depth=0.9) = real LAVA in a dark rock basin (min 2x2; glowing surface, thick liquid; it BURNS the dummy - damage, pain, flames - until he is out and water puts him out). Edge walls are built automatically around both. m.water(...) is only a flat decorative blue sheet WITHOUT physics - avoid it.',
+    '  MORE HELPERS: m.crate(x,z,size,stack) m.barrel(x,z) m.container(x,z,color,rot,len) m.car(x,z,color,rot) m.bench/table/bed/shelf/sign(x,z,rot) m.sofa(x,z,color,rot) m.campfire(x,z) m.tent(x,z,color,rot) m.ramp(x,z,dir,length,width,height,mat) m.fountain(x,z) m.statue(x,z,height) m.well(x,z) m.haystack(x,z) m.palm/fir/cactus(x,z,height) m.gate(x,z,width,height,rot,mat) m.dock(x0,z0,x1,z1) m.boat(x,z,rot) m.building(x0,z0,x1,z1,height,color) m.hill(x0,z0,x1,z1,height,mat) m.snowman(x,z)',
     '  SHAPES (real smooth geometry, not blocks): m.cyl(x,z,radius,height,material,y0=0,solid=true,topRadius)  m.sphere(x,y,z,radius,material,solid=false,squash=1)  m.dome(x,z,radius,material,y0=0)  m.cone(x,z,radius,height,material,y0=0)  m.pyramid(x,z,size,height,material,y0=0)  m.roof(x0,z0,x1,z1,y,height,material,overhang=0.4)  // pitched gable roof, ridge along the longer side',
     '  STYLE: mod.map({... style:"smooth"}) with style = "smooth" (realistic, natural textures, round trees/bushes/rocks/towers, pitched roofs) | "cartoon" (bright saturated comic colours, round shapes) | "neon" (dark sci-fi / cyberpunk panels with glowing edges) | "clay" (soft pastel plasticine / fairy-tale) | "voxel" (pixel cubes like Minecraft - ONLY when I explicitly ask for blocks/Minecraft/pixel). In every style except voxel the helpers m.tree/m.bush/m.rock/m.pillar/m.lamp/m.fir/m.tower/m.snowman/m.house automatically become round, smooth models.',
     '  Materials: ' + MATN.join(', ') + '.',
@@ -26590,9 +26654,13 @@ window.RLMods = RLMods;
     '5. USE THE HELPERS: m.house / m.fence / m.path / m.lamp / m.rock / m.bush / m.pillar / m.tower / m.bridge give far better looking results than raw boxes - use them for all buildings and props. Use raw boxes only for terrain, platforms, ramps, ruins, furniture.',
     '6. PATHS AND DETAIL: connect the zones with m.path strips, line them with lamps or fences, add flowers (m.flower) and m.grass patches, rocks near water, bushes along walls, interior furniture in houses (tables, beds, shelves from small boxes).',
     '7. COLOURS: keep the palette harmonious (max 5-6 materials) and choose the ground to match the theme (sand for desert, snow for winter, dirt for canyon, stone for ruins, asph for city). Contrast: light roofs on dark walls etc.',
-    '8. PLAYABILITY: everything must be reachable (no sealed areas, gaps >= 2 m wide, step height <= 0.35), no solid object may cover the spawn point, nothing floats unless it is a bridge or a deliberate platform. Water is only decoration at y=0..0.05.',
+    '8. PLAYABILITY: everything must be reachable (no sealed areas, gaps >= 2 m wide, step height <= 0.35), no solid object may cover the spawn point, nothing floats unless it is a bridge or a deliberate platform.',
     '9. STYLE (very important): do NOT build everything from cubes. Choose the style key that fits my idea (see STYLE above) and put it into mod.map. Default to "smooth" if I name no style. Use m.cyl / m.dome / m.cone / m.sphere / m.roof for towers, domes, columns, silos, barrels, trees, roofs and statues so the map has real curves; use boxes only for walls, floors, platforms and terrain terraces. Match the colours and props to the style (neon: dark materials coal/asph/teal/cyan/pink; clay: pastel; cartoon: bright; smooth: natural).',
-    '10. OUTPUT: ONE code block. Use helper functions and loops to keep it short and tidy, run the numbers in your head so that coordinates stay inside the area, double check syntax.'
+    '10. SPAWN = MY WORDS: if I say where the dummy should start (middle, corner, north/south/east/west edge, on the roof, on the bridge, in front of the castle, next to the lava ...), mod.map spawn:{x,z,yaw} MUST be exactly there (north = -z, south = +z, east = +x, west = -x). Keep the spawn point free: nothing solid within 1.5 m of it, and not inside water/lava unless I ask for it. If I name a spot on a raised structure, build a flat platform or roof there that really is reachable. Do not move the spawn to make your layout easier.',
+    '11. FOLLOW MY PROMPT LITERALLY: make a checklist of every noun and requirement in my idea (each named place, object, liquid, height, size, mood) and build every one of them - nothing missing, nothing important added that I did not ask for. Counts I name ("3 towers", "two bridges") must be exact. Say in the first comment line which checklist items map to which code.',
+    '12. REAL LIQUIDS: water I ask for (pond, lake, river, pool, sea, moat) = m.pool (real water, can be swum in). Lava / magma / molten rock = m.lava (real, burns). Build rivers and moats from several long, narrow m.pool / m.lava rectangles (min width 4 for water, 2 for lava) and cross them with m.bridge. Never fake liquids with coloured boxes. Keep a way for the player to get out of every liquid.',
+    '13. STRUCTURES WITHOUT ERRORS (check each one): walls meet at the corners with no gaps and no overlap sticking out; a tower or building stands on the ground (y0 = 0) or on a platform whose top is exactly its base; stairs START at the lower surface and END exactly at the upper edge (steps = height / rise, rise <= 0.35) and are at least 2 m wide; a bridge deck ends exactly at the banks and has stairs or ramps at both ends; roofs sit directly on the walls; no part may float, intersect another solid, or block a door; every door/entrance is >= 1.5 m wide and has free space in front of it. After writing the code, re-read every m.stairs / m.bridge / m.tower / m.house / m.ramp call once and verify these numbers.',
+    '14. OUTPUT: ONE code block. Use helper functions and loops to keep it short and tidy, run the numbers in your head so that coordinates stay inside the area, double check syntax.'
   ].join('\n');
   const MAP_EXAMPLE = [
     '== EXAMPLE MAP (shows the expected level of detail - make yours richer and different) ==',
@@ -26600,7 +26668,7 @@ window.RLMods = RLMods;
     '// THEME: sleepy village around a river. ZONES: houses (-20..-4, -18..-4), river (x -2..3), market square (6..22, -6..10), hill with tower (10..24, 14..30). ROUTE: spawn -> bridge -> market -> hill. PALETTE: plank, stone, brick, cream, leaf, sand.',
     'const rnd = mod.random(7); const m = mod.map({name:"Riverside Village", desc:"Houses, a bridge and a tower on a hill", ground:"grass", style:"smooth", spawn:{x:-14,z:20,yaw:0}});',
     'm.wall(-40,-30,40,-30,4,"stone",1); m.wall(-40,34,40,34,4,"stone",1); m.wall(-40,-30,-40,34,4,"stone",1); m.wall(40,-30,40,34,4,"stone",1);',
-    'm.water(-2,-30,3,34); m.bridge(-4,6,5,8,1.2,"plank"); m.stairs(-8,6.2,"e",4,1.6,"plank",0.3); m.stairs(9,6.2,"w",4,1.6,"plank",0.3,0);',
+    'm.pool(-2,-30,3,34,0.9); m.bridge(-4,6,5,8,1.2,"plank"); m.stairs(-8,6.2,"e",4,1.6,"plank",0.3); m.stairs(9,6.2,"w",4,1.6,"plank",0.3,0);',
     'm.house(-20,-18,-10,-8,3.2,"cream","brick","e"); m.house(-9,-18,-4,-12,3,"plank","brick","s"); m.house(-22,2,-12,12,3.6,"plank","stone","e");',
     'm.path(-15,14,-4,15,"sand"); m.path(5,6,22,8,"sand"); m.fence(-23,0,-23,14,"plank"); for(let z=-6;z<=14;z+=5){ m.lamp(-5.6,z,3.4); }',
     'for(let k=0;k<4;k++){ m.box(10+k*2,0,14+k*2,26-k*2,0.6*(k+1),30-k*2,k<2?"dirt":"stone"); } m.stairs(14,12.6,"s",6,2.4,"stone",0.35); m.tower(18,22,4,9,"stone");',
@@ -26972,6 +27040,7 @@ window.RLMods = RLMods;
     ['haystack', '🌾', 'Heuballen', 'Haystack', 'Tippe aufs Raster – ein Heuballen.', 'Tap the grid - a haystack.', 'point', 'nature'],
     ['snowman', '⛄', 'Schneemann', 'Snowman', 'Tippe aufs Raster – ein Schneemann.', 'Tap the grid - a snowman.', 'point', 'nature'],
     ['pool', '🏊', 'Pool', 'Pool', 'Ziehe ein Rechteck (mind. 4×4) – ein Pool mit echtem Wasser zum Schwimmen, mit Stufen und Treppe. Nur der erste Pool hat echtes Wasser.', 'Drag a rectangle (min 4×4) - a pool with real swimmable water, steps and stairs. Only the first pool has real water.', 'rect', 'water'],
+    ['lava', '🌋', 'Lava', 'Lava', 'Ziehe ein Rechteck (mind. 2×2) – echte Lava in einem Felsbecken. Sie leuchtet und verbrennt den Dummy.', 'Drag a rectangle (min 2x2) - real lava in a rock basin. It glows and burns the dummy.', 'rect', 'water'],
     ['water', '💧', 'Teich (flach)', 'Pond (flat)', 'Ziehe ein Rechteck – ein flacher Teich (nur Optik, begehbar).', 'Drag a rectangle - a flat pond (looks only, walkable).', 'rect', 'water'],
     ['bridge', '🌉', 'Brücke', 'Bridge', 'Ziehe ein Rechteck – eine Brücke mit Geländer (Treppen an den Enden selbst setzen).', 'Drag a rectangle - a bridge with rails (add stairs at the ends yourself).', 'rect', 'water'],
     ['dock', '⚓', 'Steg', 'Dock', 'Ziehe ein Rechteck – ein Holzsteg.', 'Drag a rectangle - a wooden dock.', 'rect', 'water'],
@@ -27059,7 +27128,7 @@ window.RLMods = RLMods;
       case 'box': { const a = it.a; return [Math.min(a[0], a[3]), Math.min(a[2], a[5]), Math.max(a[0], a[3]), Math.max(a[2], a[5])]; }
       case 'wall': { const a = it.a, t = (it.w || 0.5) / 2; return Math.abs(a[2] - a[0]) >= Math.abs(a[3] - a[1]) ? [Math.min(a[0], a[2]), a[1] - t, Math.max(a[0], a[2]), a[1] + t] : [a[0] - t, Math.min(a[1], a[3]), a[0] + t, Math.max(a[1], a[3])]; }
       case 'fence': { const a = it.a; return [Math.min(a[0], a[2]) - 0.25, Math.min(a[1], a[3]) - 0.25, Math.max(a[0], a[2]) + 0.25, Math.max(a[1], a[3]) + 0.25]; }
-      case 'grass': case 'water': case 'path': case 'house': case 'bridge': case 'pool': case 'dock': case 'building': case 'hill': return [Math.min(it.a[0], it.a[2]), Math.min(it.a[1], it.a[3]), Math.max(it.a[0], it.a[2]), Math.max(it.a[1], it.a[3])];
+      case 'grass': case 'water': case 'path': case 'house': case 'bridge': case 'pool': case 'lava': case 'dock': case 'building': case 'hill': return [Math.min(it.a[0], it.a[2]), Math.min(it.a[1], it.a[3]), Math.max(it.a[0], it.a[2]), Math.max(it.a[1], it.a[3])];
       case 'stairs': { const l = it.n * 0.6, w = it.w; return it.d === 'e' ? [it.x, it.z, it.x + l, it.z + w] : it.d === 'w' ? [it.x - l, it.z, it.x, it.z + w] : it.d === 's' ? [it.x, it.z, it.x + w, it.z + l] : [it.x, it.z - l, it.x + w, it.z]; }
       case 'ramp': { const l = it.l, w = it.w; return it.d === 'e' ? [it.x, it.z, it.x + l, it.z + w] : it.d === 'w' ? [it.x - l, it.z, it.x, it.z + w] : it.d === 's' ? [it.x, it.z, it.x + w, it.z + l] : [it.x, it.z - l, it.x + w, it.z]; }
       case 'tower': { const r = (it.w || 4) / 2; return [it.x - r, it.z - r, it.x + r, it.z + r]; }
@@ -27071,7 +27140,7 @@ window.RLMods = RLMods;
     }
   };
   function shade(hex, f) { const n = parseInt(hex.slice(1), 16); f = f || 0.55; return 'rgb(' + Math.round((n >> 16 & 255) * f) + ',' + Math.round((n >> 8 & 255) * f) + ',' + Math.round((n & 255) * f) + ')'; }
-  const DCOL = { house: '#a8804a', building: '#8f98a8', pool: '#2f9fd8', dock: '#a8804a', hill: '#4c9e2e', crate: '#a8804a', barrel: '#9e4233', container: '#9e4233', car: '#d94a4a', bench: '#a8804a', table: '#a8804a', bed: '#e8e8e8', sofa: '#2a8a86', shelf: '#a8804a', sign: '#f0e4c0', campfire: '#e8803a', tent: '#d94a4a', fountain: '#808084', statue: '#e8e8e8', well: '#9e4233', haystack: '#d6c785', trafficlight: '#2d2d30', palm: '#2b8024', fir: '#1f6a28', cactus: '#3f8a3a', gate: '#808084', boat: '#a8804a', snowman: '#f0f4f8', lamp: '#ffe9a0', rock: '#777', bush: '#2f7d28', pillar: '#808084', tower: '#808084', stairs: '#808084', ramp: '#a8804a', bridge: '#a8804a', fence: '#a8804a', wall: '#808084' };
+  const DCOL = { house: '#a8804a', building: '#8f98a8', pool: '#2f9fd8', lava: '#e8541a', dock: '#a8804a', hill: '#4c9e2e', crate: '#a8804a', barrel: '#9e4233', container: '#9e4233', car: '#d94a4a', bench: '#a8804a', table: '#a8804a', bed: '#e8e8e8', sofa: '#2a8a86', shelf: '#a8804a', sign: '#f0e4c0', campfire: '#e8803a', tent: '#d94a4a', fountain: '#808084', statue: '#e8e8e8', well: '#9e4233', haystack: '#d6c785', trafficlight: '#2d2d30', palm: '#2b8024', fir: '#1f6a28', cactus: '#3f8a3a', gate: '#808084', boat: '#a8804a', snowman: '#f0f4f8', lamp: '#ffe9a0', rock: '#777', bush: '#2f7d28', pillar: '#808084', tower: '#808084', stairs: '#808084', ramp: '#a8804a', bridge: '#a8804a', fence: '#a8804a', wall: '#808084' };
   function drawMap() {
     if (!cv) return; const c = cv.getContext('2d'), N = NN(), OFF = OFS(), s = cv.width / N; c.fillStyle = COL[BM.ground] ? shade(COL[BM.ground]) : '#25461f'; c.fillRect(0, 0, cv.width, cv.height);
     const step = N <= 48 ? 8 : N <= 80 ? 10 : 20;
@@ -27082,7 +27151,7 @@ window.RLMods = RLMods;
       if (it.t === 'tree') { c.fillStyle = COL[it.lf] || COL.leaf; c.beginPath(); c.arc(X(it.x), X(it.z), 1.5 * s, 0, 7); c.fill(); c.fillStyle = COL[it.tr] || COL.log; c.fillRect(X(it.x) - s * 0.4, X(it.z) - s * 0.4, s * 0.8, s * 0.8); continue; }
       if (it.t === 'flower') { c.fillStyle = COL[it.m] || COL.pink; c.beginPath(); c.arc(X(it.x), X(it.z), Math.max(2, s * 0.3), 0, 7); c.fill(); continue; }
       if (pt && pt[3]) { const rr = Math.max((b[2] - b[0]) / 2, 0.3) * s; c.fillStyle = (it.t === 'pillar' || it.t === 'tower') ? (COL[it.m] || '#808084') : (it.m && COL[it.m] && ['tent'].includes(it.t) ? COL[it.m] : DCOL[it.t] || '#888'); c.beginPath(); c.arc(X(it.x), X(it.z), rr, 0, 7); c.fill(); c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke(); if (pt[2] && rr > 5) { c.font = Math.min(rr * 1.4, 26) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(pt[2], X(it.x), X(it.z)); } continue; }
-      c.fillStyle = it.t === 'grass' ? 'rgba(80,200,60,.45)' : it.t === 'water' ? 'rgba(40,90,220,.8)' : it.t === 'pool' ? '#2f9fd8' : (it.t === 'house' || it.t === 'building' ? (COL[it.m] || DCOL[it.t]) : ((it.m && COL[it.m] && !['crate', 'barrel', 'campfire', 'trafficlight', 'bench', 'table', 'bed', 'shelf', 'sign', 'boat', 'statue', 'haystack', 'snowman', 'well', 'fountain'].includes(it.t)) ? COL[it.m] : DCOL[it.t] || '#888'));
+      c.fillStyle = it.t === 'grass' ? 'rgba(80,200,60,.45)' : it.t === 'water' ? 'rgba(40,90,220,.8)' : it.t === 'pool' ? '#2f9fd8' : it.t === 'lava' ? '#e8541a' : (it.t === 'house' || it.t === 'building' ? (COL[it.m] || DCOL[it.t]) : ((it.m && COL[it.m] && !['crate', 'barrel', 'campfire', 'trafficlight', 'bench', 'table', 'bed', 'shelf', 'sign', 'boat', 'statue', 'haystack', 'snowman', 'well', 'fountain'].includes(it.t)) ? COL[it.m] : DCOL[it.t] || '#888'));
       c.fillRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s);
       if (it.t === 'pool') { c.strokeStyle = '#fff'; c.lineWidth = Math.max(2, s * 0.45); c.strokeRect(X(b[0]) - s * 0.25, X(b[1]) - s * 0.25, (b[2] - b[0]) * s + s * 0.5, (b[3] - b[1]) * s + s * 0.5); c.lineWidth = 1; }
       if (it.t === 'house') { c.strokeStyle = COL[it.r] || COL.brick; c.lineWidth = 3; c.strokeRect(X(b[0]) + 2, X(b[1]) + 2, (b[2] - b[0]) * s - 4, (b[3] - b[1]) * s - 4); c.lineWidth = 1; c.fillStyle = '#2a1a0c'; const dd = it.d || 's', mx = (X(b[0]) + X(b[2])) / 2, my = (X(b[1]) + X(b[3])) / 2; if (dd === 's') c.fillRect(mx - s * 0.7, X(b[3]) - 4, s * 1.4, 5); else if (dd === 'n') c.fillRect(mx - s * 0.7, X(b[1]) - 1, s * 1.4, 5); else if (dd === 'e') c.fillRect(X(b[2]) - 4, my - s * 0.7, 5, s * 1.4); else c.fillRect(X(b[0]) - 1, my - s * 0.7, 5, s * 1.4); }
@@ -27091,7 +27160,7 @@ window.RLMods = RLMods;
       if (it.t === 'box' && it.a[4] > 0) { c.fillStyle = 'rgba(0,0,0,' + Math.max(0, 0.35 - it.a[4] * 0.04) + ')'; c.fillRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); }
       if (it.t === 'hill') { c.strokeStyle = 'rgba(0,0,0,.25)'; for (let k = 1; k < 5; k++) { const ins = (Math.min(b[2] - b[0], b[3] - b[1]) / 2 * 0.9) * k / 5; c.strokeRect(X(b[0] + ins), X(b[1] + ins), (b[2] - b[0] - 2 * ins) * s, (b[3] - b[1] - 2 * ins) * s); } }
       if (pt && pt[2] && it.t !== 'pillar' && (b[2] - b[0]) * s > 8) { c.font = Math.min(fs, (b[3] - b[1]) * s) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(pt[2], (X(b[0]) + X(b[2])) / 2, (X(b[1]) + X(b[3])) / 2); }
-      else if (it.t === 'pool' || it.t === 'dock' || it.t === 'bridge') { c.font = fs + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(it.t === 'pool' ? '🏊' : it.t === 'dock' ? '⚓' : '🌉', (X(b[0]) + X(b[2])) / 2, (X(b[1]) + X(b[3])) / 2); }
+      else if (it.t === 'pool' || it.t === 'lava' || it.t === 'dock' || it.t === 'bridge') { c.font = fs + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(it.t === 'pool' ? '🏊' : it.t === 'lava' ? '🌋' : it.t === 'dock' ? '⚓' : '🌉', (X(b[0]) + X(b[2])) / 2, (X(b[1]) + X(b[3])) / 2); }
     }
     c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(X(BM.spawn.x), X(BM.spawn.z), Math.max(5, s * 0.8), 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = Math.max(9, s * 0.9) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('S', X(BM.spawn.x), X(BM.spawn.z));
     // Vorschau beim Ziehen
@@ -27131,6 +27200,7 @@ window.RLMods = RLMods;
     else if (t === 'grass') { BM.items.push({ t: 'grass', a: [r[0], r[1], r[2], r[3]], k: 0.5 }); const n = Math.min(12, Math.round(rw * rd / 6)); for (let i = 0; i < n; i++) BM.items.push({ t: 'flower', x: r[0] + 0.3 + Math.random() * Math.max(0.1, rw - 0.6), z: r[1] + 0.3 + Math.random() * Math.max(0.1, rd - 0.6), m: ['pink', 'gold', 'white', 'wool'][i % 4] }); }
     else if (t === 'water') BM.items.push({ t: 'water', a: [r[0], r[1], r[2], r[3]] });
     else if (t === 'pool') { if (rw < 4 || rd < 4) { tooSmall(4); return; } BM.items.push({ t: 'pool', a: [r[0], r[1], r[2], r[3]], d: Math.max(1, Math.min(4, BM.h * 0.5)) }); }
+    else if (t === 'lava') { if (rw < 2 || rd < 2) { tooSmall(2); return; } BM.items.push({ t: 'lava', a: [r[0], r[1], r[2], r[3]], d: 0.9 }); }
     else if (t === 'bridge') { if (rw < 2 || rd < 2) { tooSmall(2); return; } BM.items.push({ t: 'bridge', a: [r[0], r[1], r[2], r[3]], y: Math.min(BM.h, 6) > 0.4 ? Math.min(BM.h * 0.4, 5) : 1.2, m: wood }); }
     else if (t === 'dock') { if (rw < 2 && rd < 2) { tooSmall(2); return; } BM.items.push({ t: 'dock', a: [r[0], r[1], r[2], r[3]] }); }
     else if (t === 'hill') { if (rw < 4 || rd < 4) { tooSmall(4); return; } BM.items.push({ t: 'hill', a: [r[0], r[1], r[2], r[3]], h: BM.h, m: m === 'stone' ? 'grass' : m }); }
@@ -28614,7 +28684,7 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
   function bbox(it) {
     const a = it.a, h = +it.h || 3, y0 = +it.y || 0;
     if (Array.isArray(a) && a.length >= 6) return [Math.min(a[0], a[3]), Math.min(a[1], a[4]), Math.min(a[2], a[5]), Math.max(a[0], a[3]), Math.max(a[1], a[4]), Math.max(a[2], a[5])];
-    if (Array.isArray(a) && a.length >= 4) { const w = (+it.w || 0.5) / 2, hh = it.t === 'path' || it.t === 'water' || it.t === 'grass' || it.t === 'pool' ? 0.3 : h + (it.t === 'hill' ? 0 : 1.5); return [Math.min(a[0], a[2]) - w, y0 - 0.3, Math.min(a[1], a[3]) - w, Math.max(a[0], a[2]) + w, y0 + hh, Math.max(a[1], a[3]) + w]; }
+    if (Array.isArray(a) && a.length >= 4) { const w = (+it.w || 0.5) / 2, hh = it.t === 'path' || it.t === 'water' || it.t === 'grass' || it.t === 'pool' || it.t === 'lava' ? 0.3 : h + (it.t === 'hill' ? 0 : 1.5); return [Math.min(a[0], a[2]) - w, y0 - 0.3, Math.min(a[1], a[3]) - w, Math.max(a[0], a[2]) + w, y0 + hh, Math.max(a[1], a[3]) + w]; }
     if (it.x != null && it.z != null) { const r = Math.max(0.8, +it.r || +it.s || (+it.w || 1.6) / 2 || 0.8) + 0.3, yy = +it.y || 0; return [it.x - r, yy - 0.3, it.z - r, it.x + r, yy + Math.max(h, 2.2), it.z + r]; }
     return null;
   }
@@ -28789,6 +28859,257 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
   }
   window.RLUpdate = { check, run, force: show };
   setTimeout(check, 4000); setInterval(check, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
+
+;
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* ===================================================================
+   fixes220.js (v2.20)
+   - Kein Aufstehen/Aufstehversuch in der Luft (am Seil, an der Brücke, gegriffen, fliegend): sonst wird er nach unten gezogen
+   - Kamera folgt dem Dummy auch hoch in der Luft (vorher bei ~2,6 m gedeckelt)
+   =================================================================== */
+(function () {
+  /* steht/liegt der Koerper auf etwas? Strahl nach unten von Becken und Brust; gecacht */
+  Brain.prototype.supportedBelow = function () {
+    const t = this.t || 0; if (this._supT !== undefined && Math.abs(t - this._supT) < 0.08) return this._sup;
+    let ok = false;
+    try {
+      for (const bd of [this.b.pelvis, this.b.chest]) {
+        const own = this.d.list, r = this.w.raycast([bd.p[0], bd.p[1], bd.p[2]], [0, -1, 0], 1.25, { skip: (b) => own.indexOf(b) >= 0 });
+        if (r && r.t < 1.15) { ok = true; break; }
+      }
+    } catch (e) { ok = true; }
+    this._supT = t; this._sup = ok; return ok;
+  };
+  const sg0 = Brain.prototype.startGetUp;
+  Brain.prototype.startGetUp = function () {
+    if (this.state === 'ground' && !this.supportedBelow()) { this.guCool = Math.max(this.guCool || 0, 0.6); return false; }
+    return sg0.apply(this, arguments);
+  };
+  const rg0 = Brain.prototype.rGetUp;
+  Brain.prototype.rGetUp = function (dt) {
+    if (this.state === 'getup') {
+      if (!this.supportedBelow()) { this._airT = (this._airT || 0) + dt; if (this._airT > 0.25) { this._airT = 0; try { this.abortGetUp('air'); } catch (e) { } this.guCool = 1.5; return; } } else this._airT = 0;
+    }
+    return rg0.call(this, dt);
+  };
+
+  /* Kamera: Zielhoehe nicht bei 2.6 m deckeln */
+  const uc0 = Game.prototype.updateCamera;
+  Game.prototype.updateCamera = function (dt) {
+    const c = this.cam; let set = false;
+    if (!c.free && this.dbgCamY === undefined) {
+      const pp = this.dummy.b.pelvis.p, sp = this.env.spawns && this.env.spawns[this.spawnKey], cap = 2.6 + (sp ? sp.y : 0);
+      const want = pp[1] - 0.2 * Math.min(pp[1], 3) + 0.28;
+      if (want > cap + 0.02) {
+        if (Math.abs(want - c.ty) > 3.5) c.ty = want - Math.sign(want - c.ty) * 3.5;     // schnell fliegend: nicht mehr als 3.5 m hinterher
+        this.dbgCamY = want; set = true;
+      }
+    }
+    try { return uc0.call(this, dt); } finally { if (set) this.dbgCamY = undefined; }
+  };
+  /* ---- Granaten wegschlagen + Kantenwaechter beim Weglaufen ---- */
+  const up0 = Game.prototype.update;
+  Game.prototype.update = function (dt) {
+    const r = up0.apply(this, arguments);
+    try { this._gren220(dt); this._wall220(); this._space220(); } catch (e) { }
+    return r;
+  };
+  Game.prototype._gren220 = function (dt) {
+    const br = this.brain, d = this.dummy; if (!br || !br.alive || !d || !this.projs) return;
+    /* Kanten: waehrend er panisch rennt, nicht ins Leere laufen */
+    if (br.fleeT > 0 && br.state === 'stand' && br._fleeAway && br.walkStop) {
+      const c = br.com, ax = c[0] + br._fleeAway[0] * 0.95, az = c[2] + br._fleeAway[1] * 0.95, own = d.list;
+      const rr = this.world.raycast([ax, c[1], az], [0, -1, 0], 2.6, { skip: (b) => own.indexOf(b) >= 0 });
+      if (!rr) { br.walkStop(); br.fleeT = 0; br._fleeAway = null; br.events.push({ type: 'edge' }); }
+    }
+    br._swatCd = (br._swatCd || 0) - dt; if (br._swatCd > 0) return;
+    if (br.state !== 'stand' && br.state !== 'stag') return;
+    if (br.stun > 0.3 || (br.inj && Math.max(br.inj.armL || 0, br.inj.armR || 0) > 0.8)) return;
+    const ch = d.b.chest.p, pe = d.b.pelvis.p;
+    for (const pr of this.projs) {
+      if (pr.kind !== 'grenade' || !pr.body || pr._swatted === undefined && false) continue;
+      if (pr.fuse && pr.age > pr.fuse - 0.12) continue;
+      const g = pr.body.p, dc = Math.hypot(g[0] - ch[0], g[1] - ch[1], g[2] - ch[2]), dp = Math.hypot(g[0] - pe[0], g[1] - pe[1], g[2] - pe[2]);
+      if (Math.min(dc, dp) > 0.8) continue;
+      let dx = g[0] - ch[0], dz = g[2] - ch[2]; const hl = Math.hypot(dx, dz);
+      if (hl < 0.05) { const a = Math.random() * 6.283; dx = Math.cos(a); dz = Math.sin(a); } else { dx /= hl; dz /= hl; }
+      const vo = pr.body.v[0] * dx + pr.body.v[2] * dz; if (vo > 4) continue;                               // fliegt schon schnell weg
+      br._swatCd = 0.7; if (Math.random() > 0.88) return;                                                   // meistens klappt es
+      const hand = ((g[0] - d.b.handL.p[0]) ** 2 + (g[2] - d.b.handL.p[2]) ** 2 < (g[0] - d.b.handR.p[0]) ** 2 + (g[2] - d.b.handR.p[2]) ** 2) ? d.b.handL : d.b.handR;
+      hand.v[0] += dx * 4; hand.v[1] += 1.5; hand.v[2] += dz * 4;                                                // Armschwung
+      d.b.chest.v[0] += -dx * 0.25; d.b.chest.v[2] += -dz * 0.25;
+      pr.body.v[0] = dx * 7 + (Math.random() - 0.5); pr.body.v[1] = 3.2 + Math.random(); pr.body.v[2] = dz * 7 + (Math.random() - 0.5);
+      try { this.popup('Weggeschlagen!', [g[0], g[1] + 0.4, g[2]], '#ffd36a', 0.9); this.sfx.play('thud', { vol: 0.4 }); } catch (e) { }
+      try { br.events.push({ type: 'swat' }); } catch (e) { }
+      return;
+    }
+  };
+  /* unsichtbare Kartenwand: wer den Rand erreicht, wird zurueckgeschleudert statt zurueckgesetzt (Reset passierte bei |x|,|z| > 80) */
+  const WALL = 70;
+  Game.prototype._wall220 = function () {
+    const d = this.dummy; if (!d) return;
+    for (const b of d.list) {
+      for (const k of [0, 2]) {
+        const p = b.p[k]; if (p > WALL || p < -WALL) {
+          const s = p > 0 ? 1 : -1; b.p[k] = s * WALL; if (b.pp) b.pp[k] = s * WALL;
+          const vin = b.v[k] * s; b.v[k] = -s * (Math.max(vin, 0) * 0.45 + 2.0);
+          const nowS = performance.now() / 1000; if (!this._wallT || nowS - this._wallT > 1) { this._wallT = nowS; try { this.popup('Kartenrand', [b.p[0], b.p[1] + 0.6, b.p[2]], '#9ad1ff', 0.9); this.sfx.play('thud', { vol: 0.4 }); } catch (e) { } }
+        }
+      }
+    }
+  };
+  /* Szenenkamera: ist der Dummy in der Luft (Wurf, Seil, Absturz), folgt sie ihm statt auf den Boden/Himmel zu schauen */
+  const cc0 = Game.prototype.cineCam;
+  if (cc0) Game.prototype.cineCam = function (dt) {
+    const sc = this.act && this.act.sc;
+    if (sc && this.cine) {
+      const pe = this.dummy.b.pelvis.p, air = pe[1] > 1.8 && !this.brain.supportedBelow();
+      if (air && !sc.camFn) {
+        sc._air220 = true;
+        sc.camFn = (s, dt2) => { const h = this.dummy.b.head.p, cx = this.camPos[0] - h[0], cz = this.camPos[2] - h[2], l = Math.hypot(cx, cz) || 1, R = 4.6; return [[h[0] + cx / l * R, h[1] + 0.7, h[2] + cz / l * R], [h[0], h[1] - 0.1, h[2]]]; };
+      } else if (!air && sc._air220 && sc.camFn) { sc.camFn = null; sc._air220 = false; }
+    }
+    return cc0.call(this, dt);
+  };
+  /* ---- Secret: zu hoch geschleudert -> Weltraum mit Erde ---- */
+  const SP0 = 170, SP1 = 420;
+  Game.prototype._space220 = function () {
+    const y = this.camPos ? this.camPos[1] : 0, k = Math.max(0, Math.min(1, (y - SP0) / (SP1 - SP0))), q = this.gfx && this.gfx.skyQ; if (!q) return;
+    const kk = this._spk === undefined ? 0 : this._spk; this._spk = kk + (k - kk) * 0.12; q[2] = this._spk < 0.002 ? 0 : this._spk;
+    if (k > 0.55 && !this._spaceSeen) { this._spaceSeen = true; try { this.popup('🌍 Weltraum!', [this.dummy.b.chest.p[0], this.dummy.b.chest.p[1] + 1, this.dummy.b.chest.p[2]], '#9ad1ff', 3); } catch (e) { } }
+    if (k < 0.1) this._spaceSeen = false;
+  };
+})();
+
+;
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* ===================================================================
+   pools.js (v2.20) - echtes Wasser (mehrere Becken) und echte Lava fuer Mod-/KI-Karten
+   env.pools = [{x0,x1,z0,z1,y,k:'water'|'lava'}]  (gesetzt von mods.js: m.pool / m.lava)
+   - Wasser: wie das Hauptbecken (Auftrieb, Widerstand, Spritzer, eigene Wasserflaeche)
+   - Lava: zaehfluessig, traegt ihn, leuchtet, verbrennt (Schaden + Schmerz + Flammen), Wasser loescht
+   =================================================================== */
+(function () {
+  const GLSL_LAVA_FS = `#version 300 es
+precision highp float;
+in vec3 vW; uniform float uTime; uniform vec3 uCam;
+out vec4 o;
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
+float fb(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
+void main(){
+  vec2 p = vW.xz * 0.55; float t = uTime * 0.12;
+  vec2 q = p + vec2(fb(p + t), fb(p * 1.3 - t)) * 1.4;
+  float n = fb(q * 1.2 + t * 0.6);
+  float crack = smoothstep(0.30, 0.52, n) * (1.0 - smoothstep(0.52, 0.66, n));      // glühende Adern
+  float crust = smoothstep(0.50, 0.72, fb(q * 0.8 - t * 0.3));                        // dunkle Kruste
+  vec3 hot = mix(vec3(1.0, 0.28, 0.02), vec3(1.0, 0.82, 0.25), crack);
+  vec3 col = mix(hot * (0.75 + 0.5 * crack), vec3(0.16, 0.05, 0.03), crust * 0.85);
+  col += vec3(1.0, 0.45, 0.08) * pow(crack, 2.0) * 0.6;
+  float pulse = 0.9 + 0.1 * sin(uTime * 2.1 + p.x * 1.3);
+  col *= pulse;
+  o = vec4(col, 1.0);
+}`;
+  const GLSL_LAVA_VS = `#version 300 es
+precision highp float;
+uniform mat4 uVP; uniform vec4 uRect; uniform float uY;
+out vec3 vW;
+void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)); vec3 w = vec3(mix(uRect.x, uRect.z, c.x), uY, mix(uRect.y, uRect.w, c.y)); vW = w; gl_Position = uVP * vec4(w, 1.0); }`;
+
+  /* ---------- Renderer: weitere Wasserflaechen + Lava ---------- */
+  const dw0 = Renderer.prototype.drawWater;
+  Renderer.prototype.drawWater = function () {
+    const gl = this.gl, P = this.pools, W0 = this.water;
+    if (W0 && W0.y > -900) dw0.call(this);
+    if (!P || !P.length) return;
+    for (const L of P) if (L.k !== 'lava') { this.water = L; dw0.call(this); }
+    this.water = W0;
+    const lv = P.filter(L => L.k === 'lava'); if (!lv.length) return;
+    const p = this.prog.lava || (this.prog.lava = this.link(GLSL_LAVA_VS, GLSL_LAVA_FS));
+    gl.useProgram(p); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniformMatrix4fv(this.U(p, 'uVP'), false, this.vp); gl.uniform1f(this.U(p, 'uTime'), this.time); gl.uniform3fv(this.U(p, 'uCam'), this.camPos);
+    gl.bindVertexArray(this.emptyVao);
+    for (const L of lv) { gl.uniform4f(this.U(p, 'uRect'), L.x0, L.z0, L.x1, L.z1); gl.uniform1f(this.U(p, 'uY'), L.y); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  };
+
+  /* ---------- Welt: Beckenliste uebernehmen ---------- */
+  const bw0 = Game.prototype.buildWorld;
+  Game.prototype.buildWorld = function () {
+    const r = bw0.apply(this, arguments);
+    const P = (this.env && this.env.pools && this.env.pools.length) ? this.env.pools : null;
+    if (this.world) this.world.pools = P; this.gfx.pools = P;
+    if (P && !this.gfx.water) this.gfx.water = { x0: 0, x1: 0, z0: 0, z1: 0, y: -999 };     // nur damit drawWater ueberhaupt laeuft
+    this._lvS = { burn: 0, burnT: 0, pop: 0, em: 0 };
+    return r;
+  };
+
+  /* ---------- Physik ---------- */
+  const ef0 = World.prototype.envField;
+  World.prototype.envField = function (b, h) {
+    ef0.call(this, b, h);
+    const P = this.pools; if (!P) return;
+    const p = b.p, v = b.v;
+    for (let i = 0; i < P.length; i++) {
+      const L = P[i];
+      if (!(p[0] > L.x0 && p[0] < L.x1 && p[2] > L.z0 && p[2] < L.z1 && L.y - p[1] > -0.15)) continue;
+      const dep = L.y - p[1], fr = Math.min(1, (dep + 0.15) / 0.5), sp = Math.hypot(v[0], v[1], v[2]);
+      if (L.k === 'lava') {
+        v[1] -= this.gravity[1] * 1.15 * fr * h;                                  // traegt ihn fast wie Wasser, aber zaeh
+        const dl = Math.max(0, 1 - (7 + 0.2 * sp) * fr * h), wd = Math.max(0, 1 - 5 * fr * h);
+        v[0] *= dl; v[1] *= dl; v[2] *= dl; b.w[0] *= wd; b.w[1] *= wd; b.w[2] *= wd;
+      } else {
+        v[1] -= this.gravity[1] * (this.wBuoy || 1.38) * fr * h;
+        const dl = Math.max(0, 1 - (3.2 + 0.28 * sp) * fr * h), wd = Math.max(0, 1 - 2.6 * fr * h);
+        v[0] *= dl; v[1] *= dl; v[2] *= dl; b.w[0] *= wd; b.w[1] *= wd; b.w[2] *= wd;
+        if (!b.inP) { b.inP = 1; if (sp > 2.2) { const q = this.splashes || (this.splashes = []); if (q.length < 60) q.push(p[0], p[2], sp); } }
+      }
+    }
+  };
+
+  /* ---------- Verbrennen ---------- */
+  const dmg = (g, a) => { const br = g.brain; if (!br || !br.alive) return; br.health -= a; if (br.health <= 0) { if (g.set && g.set.mortal) br.die({}); else br.health = 0.3; } };
+  Game.prototype._lava220 = function (dt) {
+    const P = this.world && this.world.pools, S = this._lvS || (this._lvS = { burn: 0, burnT: 0, pop: 0, em: 0 }); if (!this.dummy) return;
+    let nL = 0, nW = 0;
+    const W = this.world.water;
+    for (const b of this.dummy.list) {
+      const p = b.p;
+      if (P) for (const L of P) if (p[0] > L.x0 && p[0] < L.x1 && p[2] > L.z0 && p[2] < L.z1 && p[1] < L.y + 0.12) { if (L.k === 'lava') nL++; else nW++; }
+      if (W && p[0] > W.x0 && p[0] < W.x1 && p[2] > W.z0 && p[2] < W.z1 && p[1] < W.y) nW++;
+    }
+    const br = this.brain, pel = this.dummy.b.pelvis.p;
+    if (nL > 0) {
+      const k = Math.min(1, nL / 5);
+      if (!S.burn) { S.burn = 1; if (S.pop <= 0) { this.popup('🔥 LAVA!', pel, '#ff7a1e', 1.5); S.pop = 2.5; } }
+      S.burnT = 0; dmg(this, 0.085 * k * dt); br.pain = Math.min(1.1, br.pain + 0.5 * dt * (0.4 + k));
+    } else if (S.burn) {
+      S.burnT += dt; if (nW >= 3) { S.burn = 0; this.popup('Gelöscht', pel, '#9fd0ff', 1.0); }
+      else { dmg(this, 0.01 * dt); br.pain = Math.min(1.1, br.pain + 0.12 * dt); if (S.burnT > 9) S.burn = 0; }
+    }
+    if (S.pop > 0) S.pop -= dt;
+    if (S.burn && this.fx && this.fx.emit) {
+      S.em += dt; while (S.em > 0.03) {
+        S.em -= 0.03; const bl = this.dummy.list, b = bl[(Math.random() * bl.length) | 0], q = b.p;
+        this.fx.emit(q[0] + (Math.random() - 0.5) * 0.15, q[1] + 0.05, q[2] + (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.4, 1.4 + Math.random() * 1.2, (Math.random() - 0.5) * 0.4, 0.45 + Math.random() * 0.4, 0.2 + Math.random() * 0.1, 0.03, 1.0, 0.45 + Math.random() * 0.3, 0.08, 0.85, 0.6, -2, true, 0);
+      }
+    }
+    /* Funken ueber der Lava in Kameranaehe */
+    if (P && this.fx && this.fx.emit && Math.random() < dt * 14) {
+      const L = P.filter(q => q.k === 'lava'); if (L.length) {
+        const q = L[(Math.random() * L.length) | 0], x = q.x0 + Math.random() * (q.x1 - q.x0), z = q.z0 + Math.random() * (q.z1 - q.z0), cp = this.camPos || [0, 0, 0];
+        if (Math.hypot(x - cp[0], z - cp[2]) < 28) this.fx.emit(x, q.y + 0.05, z, (Math.random() - 0.5) * 0.5, 0.8 + Math.random() * 1.6, (Math.random() - 0.5) * 0.5, 0.9 + Math.random() * 0.9, 0.07 + Math.random() * 0.05, 0.02, 1.0, 0.5, 0.1, 0.9, 0.4, -1, true, 0);
+      }
+    }
+  };
+  const up0 = Game.prototype.update;
+  Game.prototype.update = function (dt) {
+    const r = up0.apply(this, arguments);
+    try { if (this.world && (this.world.pools || (this._lvS && this._lvS.burn))) this._lava220(dt); } catch (e) { if (!this._lvErr) { this._lvErr = 1; console.warn('lava220', e); } }
+    return r;
+  };
 })();
 
 ;
