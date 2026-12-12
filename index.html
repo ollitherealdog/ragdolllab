@@ -12652,7 +12652,7 @@ const VEHCFG = {
     lights: [[[-0.82, 2.55, 3.3, -0.2, 2.7, 3.55], 'red', 0], [[0.2, 2.55, 3.3, 0.82, 2.7, 3.55], 'blue', 1]] }
 };
 /* Streifenwagen = derselbe Kastenwagen wie der SEK-Wagen (Stufen, Hecktueren, 6 Sitze), schwarz-weiss lackiert */
-const VANCOP = (k) => k === 'swat' || k === 'police' || k === 'clean';
+const VANCOP = (k) => k === 'swat' || k === 'police' || k === 'clean' || k === 'shout';
 VEHCFG.police = Object.assign({}, VEHCFG.swat, {
   rc: { LightGreen_Ambulance: { y: 1.0, lo: [0.035, 0.037, 0.045], hi: [0.93, 0.935, 0.94] }, Door_Ambulance: { y: 1.0, lo: [0.03, 0.032, 0.04], hi: [0.86, 0.865, 0.87] }, DarkGreen_Ambulance: [0.03, 0.032, 0.04],
     White_Ambulance: [0.93, 0.935, 0.94], Cross_Ambulance: [0.93, 0.935, 0.94], Yellow_Ambulance: [0.06, 0.06, 0.07], Red_Ambulance: [0.05, 0.05, 0.06], Gray_Ambulance: [0.3, 0.31, 0.33], GasTank_ambulance: 'skip' },
@@ -12666,6 +12666,14 @@ VEHCFG.clean = Object.assign({}, VEHCFG.swat, {
   rc: { LightGreen_Ambulance: { y: 1.05, lo: [0.08, 0.46, 0.22], hi: [0.94, 0.95, 0.93] }, Door_Ambulance: { y: 1.05, lo: [0.07, 0.42, 0.2], hi: [0.88, 0.89, 0.87] }, DarkGreen_Ambulance: [0.05, 0.28, 0.14],
     White_Ambulance: [0.94, 0.95, 0.93], Cross_Ambulance: [0.94, 0.95, 0.93], Yellow_Ambulance: [0.96, 0.78, 0.08], Red_Ambulance: [0.9, 0.45, 0.05], Gray_Ambulance: [0.3, 0.31, 0.33], GasTank_ambulance: 'skip' },
   lights: [[[-0.66, 2.5, 0.28, -0.12, 2.64, 0.54], 'amb', 0], [[0.12, 2.5, 0.28, 0.66, 2.64, 0.54], 'amb', 1]] });
+
+/* Durchsage-Wagen (v2.22, eigenes Design): goldgelber Kastenwagen mit dunkelblauen Zierteilen, blauer Zierlinie, Lautsprecher-Hoernern auf dem Dach, Aufschrift RADIO LIVE */
+VEHCFG.shout = Object.assign({}, VEHCFG.swat, {
+  noLamp: true,
+  seats: [[0.46, 1.2, 0.62], [-0.46, 1.2, 0.62], [0.55, 1.2, -1.3], [-0.55, 1.2, -1.3]],
+  rc: { LightGreen_Ambulance: { y: 1.05, lo: [0.86, 0.56, 0.05], hi: [1.0, 0.86, 0.3] }, Door_Ambulance: { y: 1.05, lo: [0.8, 0.5, 0.04], hi: [0.97, 0.8, 0.26] }, DarkGreen_Ambulance: [0.05, 0.09, 0.3],
+    White_Ambulance: [0.98, 0.95, 0.86], Cross_Ambulance: { y: 1.05, lo: [0.86, 0.56, 0.05], hi: [1.0, 0.86, 0.3] }, Yellow_Ambulance: [0.12, 0.5, 0.98], Red_Ambulance: [0.95, 0.3, 0.08], Gray_Ambulance: [0.3, 0.31, 0.36], GasTank_ambulance: 'skip' },
+  lights: [[[-0.66, 2.5, 0.28, -0.12, 2.64, 0.54], 'amb', 0], [[0.12, 2.5, 0.28, 0.66, 2.64, 0.54], 'blue', 1]] });
 
 /* Blockschrift 5x7 fuer die Beschriftung der Einsatzwagen */
 const PXF = { P: '11110,10001,10001,11110,10000,10000,10000', O: '01110,10001,10001,10001,10001,10001,01110', L: '10000,10000,10000,10000,10000,10000,11111', I: '01110,00100,00100,00100,00100,00100,01110',
@@ -12682,16 +12690,16 @@ function pxText(str, emit) {          // emit(a0, a1, b0, b1): Rechteck in Pixel
     }
   }
 }
-const K_TXG = NC(0.04, 0.3, 0.14, 0.6), K_TXB = NC(0.03, 0.03, 0.04, 0.6), K_TXN = NC(0.05, 0.1, 0.32, 0.6), K_TXW = NC(0.92, 0.92, 0.9, 0.6);
+const K_TXR = NC(0.82, 0.05, 0.1, 0.6), K_TXG = NC(0.04, 0.3, 0.14, 0.6), K_TXB = NC(0.03, 0.03, 0.04, 0.6), K_TXN = NC(0.05, 0.1, 0.32, 0.6), K_TXW = NC(0.92, 0.92, 0.9, 0.6);
 function vehLetters(mb, kind) {
-  const sw = kind === 'swat', cl = kind === 'clean', X0 = 0.868, X1 = 0.902, Y = 1.58;
-  const lines = cl ? [['CLEAN', 0.06, 1.78, K_TXG], ['SERVICE', 0.04, 1.4, K_TXG]] : sw ? [['SWAT', 0.07, 1.58, K_TXW]] : [['POLICE', 0.05, 1.93, K_TXB], ['DEPARTMENT', 0.03, 1.58, K_TXB], ['RAGDOLL STATE', 0.025, 1.30, K_TXN]];
+  const sw = kind === 'swat', cl = kind === 'clean', sh = kind === 'shout', X0 = 0.868, X1 = 0.902, Y = 1.58;
+  const lines = sh ? [['RADIO', 0.06, 1.8, K_TXN], ['LIVE', 0.06, 1.38, K_TXR]] : cl ? [['CLEAN', 0.06, 1.78, K_TXG], ['SERVICE', 0.04, 1.4, K_TXG]] : sw ? [['SWAT', 0.07, 1.58, K_TXW]] : [['POLICE', 0.05, 1.93, K_TXB], ['DEPARTMENT', 0.03, 1.58, K_TXB], ['RAGDOLL STATE', 0.025, 1.30, K_TXN]];
   for (const [t, u, y, col] of lines) {
     const zc = -1.2;
     pxText(t, (a0, a1, b0, b1) => { mbBox(mb, X0, y + b0 * u, zc - a1 * u, X1, y + b1 * u, zc - a0 * u, col); mbBox(mb, -X1, y + b0 * u, zc + a0 * u, -X0, y + b1 * u, zc + a1 * u, col); });
   }
-  const rt = cl ? ['CLEAN', 0.05] : sw ? ['SWAT', 0.06] : ['POLICE', 0.04];                    // Dach, lesbar von hinten (oben = vorne)
-  pxText(rt[0], (a0, a1, b0, b1) => mbBox(mb, a0 * rt[1], 2.515, -1.2 + b0 * rt[1], a1 * rt[1], 2.55, -1.2 + b1 * rt[1], cl ? K_TXG : sw ? K_TXW : K_TXB));
+  const rt = sh ? ['LIVE', 0.05] : cl ? ['CLEAN', 0.05] : sw ? ['SWAT', 0.06] : ['POLICE', 0.04];                    // Dach, lesbar von hinten (oben = vorne)
+  pxText(rt[0], (a0, a1, b0, b1) => mbBox(mb, a0 * rt[1], 2.515, -1.2 + b0 * rt[1], a1 * rt[1], 2.55, -1.2 + b1 * rt[1], sh ? K_TXR : cl ? K_TXG : sw ? K_TXW : K_TXB));
 }
 const VK_LC = { blue: () => K_LBLU, red: () => K_LRED, amb: () => K_LAMB };
 const vdec = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Int16Array(u.buffer, 0, s.length >> 1); };
@@ -12749,6 +12757,13 @@ function vehBody(kind) {
     }
   }
   if (VANCOP(kind)) vehLetters(mb, kind);
+  if (kind === 'shout') {       // Dachaufbau: Querrohr mit vier Lautsprecher-Hoernern, dazu ein Leuchtschild
+    const HN = [[0, 0.06, 0.06, 0, 0], [0.16, 0.08, 0.08, 0, 0], [0.34, 0.2, 0.2, 0, 0], [0.62, 0.34, 0.34, 0, 0]];
+    mbBox(mb, -0.86, 2.5, -2.42, 0.86, 2.58, -2.3, K_BLK); for (const x of [-0.8, 0.8]) mbBox(mb, x - 0.04, 2.45, -2.42, x + 0.04, 2.52, -2.3, K_BLK);
+    for (const x of [-0.5, 0.5]) { mbLathe(mb, HN, 14, K_ALU, (hx, hy, hz) => [x + hx, 2.78 + hz + hy * 0.1, -2.36 - hy]); mbLathe(mb, [[0.6, 0.31, 0.31, 0, 0], [0.64, 0.0, 0.0, 0, 0]], 14, K_TXR, (hx, hy, hz) => [x + hx, 2.78 + hz + hy * 0.1, -2.36 - hy]); mbBox(mb, x - 0.03, 2.58, -2.4, x + 0.03, 2.78, -2.34, K_BLK); }
+    for (const x of [-0.46, 0.46]) { mbLathe(mb, HN.map(k => [k[0] * 0.75, k[1] * 0.8, k[2] * 0.8, 0, 0]), 12, K_CHROME, (hx, hy, hz) => [x + hx, 2.7 - hz, 1.0 + hy * 0.95]); mbBox(mb, x - 0.03, 2.5, 1.0, x + 0.03, 2.64, 1.12, K_BLK); }
+    mbBox(mb, -0.45, 2.5, 0.0, 0.45, 2.66, 0.2, K_TXN); mbBox(mb, -0.38, 2.52, 0.19, 0.38, 2.62, 0.21, K_LAMB);
+  }
   const f = C.floor;
   if (C.src === 'police') { mbBox(mb, 0.7, 0.1, -1.05, 0.84, 0.31, 1.05, K_BLK); mbBox(mb, -0.84, 0.1, -1.05, -0.7, 0.31, 1.05, K_BLK); }   // Schweller: verdeckt Fuesse/Boden unter den Tueren
   mbBox(mb, f[0], f[4] - 0.06, f[1], f[2], f[4], f[3], VK_FLOOR);
@@ -12768,8 +12783,8 @@ function vehDoorMB(kind, id) {
   const C = VEHCFG[kind], d = VEHDATA[C.src].doors.find(q => q.id === id), mb = new MB();
   for (const n in d.body) vehTris(mb, d.body[n], vehCol(kind, n), true);
   if (VANCOP(kind) && (id === 'rl' || id === 'rr')) {      // Heckbeschriftung auf jeder Tuer (von hinten gelesen: Leserichtung = -x)
-    const sw = kind === 'swat', cl = kind === 'clean', xc = id === 'rl' ? 0.51 : -0.51, u = sw ? 0.034 : cl ? 0.026 : 0.021, y = 1.2, zo = 0.056;
-    pxText(sw ? 'SWAT' : cl ? 'CLEAN' : 'POLICE', (a0, a1, b0, b1) => mbBox(mb, xc - a1 * u, y + b0 * u, zo - 0.022, xc - a0 * u, y + b1 * u, zo + 0.002, cl ? K_TXG : sw ? K_TXW : K_TXB));
+    const sw = kind === 'swat', cl = kind === 'clean', sh = kind === 'shout', xc = id === 'rl' ? 0.51 : -0.51, u = sw ? 0.034 : sh ? 0.034 : cl ? 0.026 : 0.021, y = 1.2, zo = 0.056;
+    pxText(sh ? 'LIVE' : sw ? 'SWAT' : cl ? 'CLEAN' : 'POLICE', (a0, a1, b0, b1) => mbBox(mb, xc - a1 * u, y + b0 * u, zo - 0.022, xc - a0 * u, y + b1 * u, zo + 0.002, sh ? K_TXR : cl ? K_TXG : sw ? K_TXW : K_TXB));
   }
   return mb.finish();
 }
@@ -21780,9 +21795,15 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.22';
+const APP_VERSION = '2.23';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.23', date: '2026-12-12', title: ['Durchsage-Auto, mehrere Sprecher, Polizei & Adventskalender', 'Announcement van, several speakers, police & advent calendar'], items: [
+    ['Durchsagen: Der Sprecher redet jetzt langsam (jede Zeile bleibt so lange stehen, dass man alles lesen kann) und kommt in einem eigenen Auto – goldgelber Kastenwagen mit Lautsprecher-Hörnern auf dem Dach und der Aufschrift RADIO LIVE', 'Announcements: the speaker now talks slowly (each line stays long enough to read) and arrives in his own van – a golden box van with loudspeaker horns on the roof and the lettering RADIO LIVE'],
+    ['Zwei Admins schreiben gleichzeitig? Dann kommen auch zwei Autos (bis zu vier), die Sprecher stehen getrennt und reden nacheinander – nichts überlagert sich oder hängt', 'Two admins writing at once? Then two vans arrive (up to four), the speakers stand apart and talk one after another – nothing overlaps or gets stuck'],
+    ['Polizei und SEK finden dich nicht, wenn du gerade hoch in den Himmel geboostet bist (sie suchen kurz und fahren wieder ab). Fällst du in dem Moment schon zum Boden oder stehst auf etwas, finden sie dich', 'Police and SWAT cannot find you while you are boosted high into the sky (they search briefly and drive off). If you are already falling to the ground or standing on something, they find you'],
+    ['Adventskalender noch schöner: Lichterkette, Nordlicht, dreifacher Schneefall, Rentierschlitten, Fortschrittsbalken wie eine Zuckerstange, Türen die nacheinander einfliegen, Funkenregen beim Öffnen, Glöckchen am heutigen Türchen und eine animierte Belohnungskarte', 'Advent calendar even prettier: fairy lights, aurora, three snow layers, reindeer sleigh, candy-cane progress bar, doors flying in one after another, sparks when opening, a bell on today\'s door and an animated reward card']
+  ] },
   { v: '2.22', date: '2026-12-11', title: ['Adventskalender, schöneres Update, flüssiger Start', 'Advent calendar, nicer update, smoother start'], items: [
     ['Neu: Adventskalender mit 24 Türen (1. Dezember bis 6. Januar) – erscheint beim Start und über den Knopf links unten im Menü. Das Datum kommt live vom Server, verpasste Türen darfst du nachholen', 'New: advent calendar with 24 doors (1 December to 6 January) – shows at start and via the button at the bottom left of the menu. The date comes live from the server, missed doors can be caught up'],
     ['Jede Tür hat eine andere Belohnung: Münzen (KP), Outfits, Hüte und Schals, Sticker, Waffen, eine Welt – und drei neue Arten: Booster (×2/×3 KP, zählt nur beim Spielen), Auren (Schnee, Gold, Regenbogen um die Puppe) und das große Finale hinter Tür 24', 'Every door holds a different reward: coins (KP), outfits, hats and scarves, stickers, weapons, a world – and three new kinds: boosters (×2/×3 KP, only counts while playing), auras (snow, gold, rainbow around the dummy) and the grand finale behind door 24'],
@@ -29462,7 +29483,7 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
   function split(t) {
     t = String(t || '').replace(/\s+/g, ' ').trim(); const out = []; if (!t) return out;
     for (const sen of t.split(/(?<=[.!?…])\s+/)) {
-      let s = sen; while (s.length > 95) { let k = s.lastIndexOf(' ', 95); if (k < 40) k = 95; out.push(s.slice(0, k).trim()); s = s.slice(k).trim(); }
+      let s = sen; while (s.length > 72) { let k = s.lastIndexOf(' ', 72); if (k < 30) k = 72; out.push(s.slice(0, k).trim()); s = s.slice(k).trim(); }
       if (s) out.push(s);
     }
     return out;
@@ -29483,51 +29504,119 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
   const ds0 = Game.prototype.dlgStart;
   Game.prototype.dlgStart = function (sc) { if (sc && sc.shout) { sc.st = 'act'; sc.t = 0; sc.shot = 'act'; sc.res = 'shout'; return; } return ds0.apply(this, arguments); };
 
+  /* ---------- Mehrere Durchsagen gleichzeitig: jede bekommt ihr eigenes Auto, gesprochen wird nacheinander ---------- */
+  const SPEAK = (len) => Math.max(4.4, Math.min(12.5, 2.6 + len * 0.1));         // langsam, damit man alles lesen kann
+  const MAXU = 4;
+  const SS = (sc) => sc.sh || (sc.sh = { t: 0, gap: 0, cur: null, units: [{ main: true, text: sc.shout.text, by: sc.shout.by, ln: split(sc.shout.text), i: 0, ph: 0, t: 0, w: 0.9, show: false, arrived: true }] });
   Game.prototype.shoutCam = function (sc, dt) {
-    const n = sc.npcs[0], D = this.focusP(); if (!n || !n.vis) return [[D[0] + 4, 2.2, D[2] + 4], D];
+    const S = SS(sc), D = this.focusP(); let n = (S.cur && S.cur.npc) || null;
+    if (!n || !n.vis) { for (const u of S.units) if (u.npc && u.npc.vis && u.ph < 3) { n = u.npc; break; } }
+    if (!n || !n.vis) return [[D[0] + 4, 2.2, D[2] + 4], D];
+    if (sc.camN !== n) { sc.camN = n; sc.ca = undefined; }
     const x = (n.x + D[0]) / 2, z = (n.z + D[2]) / 2, d0 = Math.hypot(n.x - D[0], n.z - D[2]);
     let a = (sc.ca === undefined ? (sc.ca = Math.atan2(n.x - D[0], n.z - D[2]) + 1.25) : sc.ca) + dt * 0.06;
     const ok = (ang, r) => { const px = x + Math.sin(ang) * r, pz = z + Math.cos(ang) * r; if (this.boxHit(px, pz, 0.7, 0.2)) return false; const d = V3(x - px, 1.2 - 1.9, z - pz), l = Math.hypot(d[0], d[1], d[2]); vnorm(d, d); return !this.world.raycast(V3(px, 1.9, pz), d, l * 0.9, this.rayOpt()); };
     let r = Math.max(5.2, d0 + 2.6); if (!ok(a, r)) { let f = false; for (let k = 1; k < 12 && !f; k++) for (const rr of [r, r * 0.7, 3.2]) { const aa = a + k * 0.55; if (ok(aa, rr)) { a = aa; r = rr; f = true; break; } } if (!f) r = 2.2; }
     sc.ca = a; return [[x + Math.sin(a) * r, 1.9, z + Math.cos(a) * r], [x, 1.25, z]];
   };
+  /* zusaetzliche Durchsage waehrend eine Szene laeuft: neues Auto aus der Nachbarspur */
+  function addUnit(g, sc, text, by) {
+    const A = g.act, S = SS(sc), ln = sc.lane, k = S.units.length; if (!ln || !sc.stop || k >= MAXU || !A.pre) return false;
+    const perp = [-ln.uz, ln.ux]; let px = 0, pz = 0, okp = false, side = 0;
+    for (const m of [1, -1, 1.7, -1.7, 2.4, -2.4]) { side = m * 4.6; px = sc.stop.x + perp[0] * side; pz = sc.stop.z + perp[1] * side; if (!S.units.some(u => u.veh && Math.hypot(u.veh.stop ? u.veh.stop.x - px : 99, u.veh.stop ? u.veh.stop.z - pz : 99) < 4) && !g.boxHit(px, pz, 2.6, 0.3)) { okp = true; break; } }
+    const ax = px + ln.ux * ln.far, az = pz + ln.uz * ln.far, v = new Vehicle('shout', ax, az, sc.stop.yaw); v.push({ k: 'go', x: px, z: pz, v: 15 }); v.y = 0; v.stop = { x: px, z: pz }; if (!okp || !ln.ok) v.ghost = true;
+    A.veh.push(v); g.sfx.play('rattle', { vol: 0.25, pitch: 0.7 });
+    const n = new Npc('clean', v.x, 0, v.z, v.yaw); n.role = 7 + k; n.veh = v; n.seatIdx = 0; n.boarded = true; n.vis = false; n.sit = 1; n.free = false; n.tool = 'mega'; n.cl = { st: 0 }; A.pre.push(n);
+    S.units.push({ main: false, veh: v, npc: n, text, by, ln: split(text), i: 0, ph: 0, t: 0, w: 0.9, show: false, arrived: false, st: 'drive', tt: 0 });
+    return true;
+  }
+  function extras(g, sc, dt) {
+    const S = sc.sh; if (!S) return; const A = g.act;
+    for (const u of S.units) {
+      if (u.main || !u.veh) continue; const v = u.veh, n = u.npc;
+      if (u.st === 'drive') { if (v.idle && v.v < 0.3) { u.st = 'doors'; u.tt = 0; } }
+      else if (u.st === 'doors') { u.tt += dt; if (!u.opened && u.tt > 0.4) { u.opened = 1; v.open(['dr', 'pa'], 1); g.sfx.play('cdoor', { vol: 0.7 }); } if (u.tt > 1.3) u.st = 'wait'; }
+      else if (u.st === 'wait') {
+        if (sc.st === 'act' && !sc.left) {          // aussteigen, sobald der Hauptablauf laeuft
+          const i = A.pre.indexOf(n); if (i >= 0) A.pre.splice(i, 1);
+          const p = vloc(v, 1.55, 1.25), D = g.focusP(); n.x = p[0]; n.y = 0; n.z = p[1]; n.yaw = v.yaw + Math.PI / 2; n.boarded = false; n.vis = true; n.sit = 1; A.npcs.push(n); sc.npcs.push(n);
+          if (S.units[0].ang === undefined && sc.from) S.units[0].ang = Math.atan2(sc.from.x - D[0], sc.from.z - D[2]);
+          let a = Math.atan2(v.x - D[0], v.z - D[2]); for (const o of S.units) if (o !== u && o.ang !== undefined && Math.abs(Math.atan2(Math.sin(a - o.ang), Math.cos(a - o.ang))) < 0.7) a += 0.95; u.ang = a;
+          n.push({ k: 'seat', v, i: 0, dir: 'out', done: () => { v.open(vdoors(v.kind).map(d => d.id), 0); g.sfx.play('cdoor', { vol: 0.6, pitch: 1.15 }); } });
+          n.push({ k: 'walk', x: D[0] + Math.sin(a) * 4.8, z: D[2] + Math.cos(a) * 4.8, spd: 2.1 }); n.push({ k: 'do', fn: () => { u.arrived = true; } }); n.push({ k: 'face', x: D[0], z: D[2], d: 0.3 });
+          u.st = 'out';
+        }
+      }
+      else if (u.st === 'leave') { if (!v.vis) u.st = 'gone'; }
+    }
+  }
+  function leaveUnit(g, sc, u) {
+    const v = u.veh; if (!v || u.main || u.st === 'leave' || u.st === 'gone') return; u.st = 'leave'; v.tasks.length = 0;
+    const st = sc.stop, ln = sc.lane, k = Math.min(60, ln ? ln.far : 40);
+    v.push({ k: 'wait', d: 0.6 }).push({ k: 'turn', yaw: v.yaw + Math.PI }).push({ k: 'go', x: v.x - Math.sin(st.yaw) * k, z: v.z - Math.cos(st.yaw) * k, v: 16 }).push({ k: 'hide' }); try { vexit(v, sc); } catch (e) { }
+  }
+  const sl0 = Game.prototype.sceneLogic;
+  Game.prototype.sceneLogic = function (sc, dt) {
+    const r = sl0.apply(this, arguments);
+    if (sc && sc.shout) {
+      try {
+        extras(this, sc, dt); const S = sc.sh;
+        if (S && sc.st === 'leave' && S.units.some(u => !u.main && u.veh && u.veh.vis)) { S.lw = (S.lw || 0) + dt; if (S.lw < 40) sc.t = Math.min(sc.t, 0.3); }
+      } catch (e) { console.warn('shout extras', e); }
+    }
+    return r;
+  };
   const cl0 = Game.prototype.cleanLogic;
   Game.prototype.cleanLogic = function (sc, dt) {
     if (!sc.shout) return cl0.apply(this, arguments);
-    const v = sc.veh, n = sc.npcs[0]; sc.go = true;
-    const S = sc.sh || (sc.sh = { ph: 0, t: 0, i: 0, ln: split(sc.shout.text), show: false });
+    const v = sc.veh; sc.go = true; const S = SS(sc), m = S.units[0]; if (!m.npc) m.npc = sc.npcs[0]; if (!m.veh) m.veh = v;
     if (!sc.started) { sc.started = true; sc.camFn = (s, d) => this.shoutCam(s, d); this.sfx.play('ding', { vol: 0.6, pitch: 0.75 }); }
     S.t += dt;
-    if (S.ph === 0) { if (S.t > 0.9) { S.ph = 1; S.t = 0; } }
-    else if (S.ph === 1) {
-      if (!S.show) { const line = S.ln[S.i] || '…'; S.show = true; S.dur = Math.max(2.4, Math.min(6.5, 1.3 + line.length * 0.05)); this.bubble(0, line, S.dur + 0.15); this.sfx.play('ding', { vol: 0.35, pitch: 1.0 + 0.1 * (S.i % 3) }); }
-      else if (S.t >= S.dur) { S.i++; S.t = 0; S.show = false; if (S.i >= S.ln.length) { S.ph = 2; S.t = 0; } }
-    } else if (S.ph === 2) { if (S.t > 0.8) { S.ph = 3; sc.boarding = true; if (n) { n.tasks.length = 0; n.tool = null; this.boardAt(sc, n, v); } } }
-    if (sc.boarding && (sc.boarded || 0) >= sc.npcs.length && !sc.fin) { sc.fin = true; this.sfx.play('cdoor', { vol: 0.5, pitch: 1.1 }); }
-    if (sc.t > 90 && !sc.fin) { for (const m of sc.npcs) m.vis = false; sc.fin = true; }
+    if (!S.cur) {
+      if (S.gap > 0) S.gap -= dt;
+      else { const u = S.units.find(q => q.ph === 0 && q.npc && q.npc.vis && q.arrived && (!q.npc.tasks.length || q.arrived)); if (u) { S.cur = u; u.ph = 1; u.t = 0; u.w = 0.9; u.show = false; } }
+    }
+    const u = S.cur;
+    if (u) {
+      u.t += dt;
+      if (u.w > 0) u.w -= dt;
+      else if (!u.show) {
+        const line = u.ln[u.i] || '…'; u.show = true; u.t = 0; u.dur = SPEAK(line.length); this.bubble(Math.max(0, sc.npcs.indexOf(u.npc)), line, u.dur + 0.15); this.sfx.play('ding', { vol: 0.35, pitch: 1.0 + 0.1 * (u.i % 3) });
+      } else if (u.t >= u.dur) {
+        u.i++; u.t = 0; u.show = false;
+        if (u.i >= u.ln.length) { u.ph = 2; S.cur = null; S.gap = 0.8; u.npc.tasks.length = 0; u.npc.tool = null; this.boardAt(sc, u.npc, u.veh); }
+      }
+    }
+    for (const q of S.units) {
+      if (q.ph === 2 && q.npc && q.npc.boarded && !q.npc.vis) { q.ph = 3; leaveUnit(this, sc, q); }
+    }
+    if (!sc.fin && S.units.every(q => q.ph === 3)) { sc.boarding = true; sc.fin = true; this.sfx.play('cdoor', { vol: 0.5, pitch: 1.1 }); }
+    if (sc.t > 260 && !sc.fin) { for (const mm of sc.npcs) mm.vis = false; sc.fin = true; }
   };
   const bb0 = Game.prototype.bubble;
   Game.prototype.bubble = function (who, text, life) {
     const r = bb0.apply(this, arguments), sc = this.act && this.act.sc;
-    if (sc && sc.shout && who !== 'p' && this.bubs && this.bubs.length) { const b = this.bubs[this.bubs.length - 1]; if (b && b.el) { b.el.classList.add('bsh'); const i = b.el.querySelector('i'); if (i) i.textContent = '📢 ' + Lg('Durchsage', 'Announcement') + (sc.shout.by ? ' · ' + sc.shout.by : ''); } }
+    if (sc && sc.shout && who !== 'p' && this.bubs && this.bubs.length) { const b = this.bubs[this.bubs.length - 1]; if (b && b.el) { b.el.classList.add('bsh'); const i = b.el.querySelector('i'); if (i) { const by = (sc.sh && sc.sh.cur ? sc.sh.cur.by : sc.shout.by); i.textContent = '📢 ' + Lg('Durchsage', 'Announcement') + (by ? ' · ' + by : ''); } } }
     return r;
   };
 
   /* ---------- Abspielen (nie im Menue, nie mitten in einer anderen Szene) ---------- */
-  function canRun(g) {
-    if (!g || !g.dummy || g.menuOn || g.intro || g.cine || g.paused) return false;
-    if (g.act && g.act.busy) return false;
+  function canRun(g, join) {
+    if (!g || !g.dummy || g.menuOn || g.intro || g.cine && !join || g.paused) return false;
+    if (g.act && g.act.busy && !join) return false;
     const ml = document.getElementById('mload'), wl = document.getElementById('wload'), R = window.RLAccount;
     if (ml && !ml.classList.contains('hide')) return false; if (wl && wl.classList.contains('on')) return false; if (R && R.gateOpen) return false;
     if (document.body.classList.contains('inmenu')) return false;
     return true;
   }
   SH.play = function (text, by) {
-    const g = window.__game; if (!canRun(g)) return false;
+    const g = window.__game; if (!g) return false; const cur = g.act && g.act.sc;
+    if (cur && cur.shout && cur.mode === 'ground' && !cur.left && cur.st !== 'leave' && cur.st !== 'done' && cur.st !== 'gone') { if (!canRun(g, true)) return false; return addUnit(g, cur, text, by); }   // laeuft schon eine Durchsage: zweites Auto dazu
+    if (!canRun(g)) return false;
     const pp = Object.getOwnPropertyDescriptor(g, 'popup');
     g.popup = function (t) { if (t === 'CLEANING SERVICE CALLED') arguments[0] = '📢 ' + Lg('DURCHSAGE', 'ANNOUNCEMENT'); return Game.prototype.popup.apply(this, arguments); };
     const before = g.act && g.act.sc; let ok = false;
-    try { g.startScene('clean'); const sc = g.act && g.act.sc; if (sc && sc !== before && sc.kind === 'clean') { sc.shout = { text, by }; ok = true; } } catch (e) { console.warn('shout', e); }
+    try { g.startScene('clean'); const sc = g.act && g.act.sc; if (sc && sc !== before && sc.kind === 'clean') { sc.shout = { text, by }; if (sc.veh) sc.veh.kind = 'shout'; ok = true; } } catch (e) { console.warn('shout', e); }
     finally { delete g.popup; if (pp) Object.defineProperty(g, 'popup', pp); }
     return ok;
   };
@@ -29739,6 +29828,62 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
 #adv-rv .cf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #adv-rv .cf i{position:absolute;top:34%;left:50%;width:8px;height:12px;border-radius:2px;opacity:0;animation:advcf 1.6s cubic-bezier(.15,.7,.3,1) var(--dl) forwards;will-change:transform,opacity}
 @keyframes advcf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+
+#adv .au1{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:26px;z-index:0}
+#adv .au1 b{position:absolute;width:70%;height:55%;border-radius:50%;filter:blur(34px);opacity:.5;will-change:transform}
+#adv .au1 b:nth-child(1){left:-15%;top:-12%;background:radial-gradient(circle,rgba(60,220,150,.55),transparent 70%);animation:advau1 14s ease-in-out infinite alternate}
+#adv .au1 b:nth-child(2){right:-20%;top:5%;background:radial-gradient(circle,rgba(110,120,255,.5),transparent 70%);animation:advau1 18s ease-in-out -6s infinite alternate-reverse}
+#adv .au1 b:nth-child(3){left:20%;bottom:-25%;background:radial-gradient(circle,rgba(255,90,110,.32),transparent 70%);animation:advau1 16s ease-in-out -3s infinite alternate}
+@keyframes advau1{from{transform:translate3d(-6%,0,0) scale(1)}to{transform:translate3d(10%,8%,0) scale(1.18)}}
+#adv .gar{position:absolute;left:0;right:0;top:0;height:30px;z-index:2;pointer-events:none;display:flex;justify-content:space-around;padding:0 6px}
+#adv .gar::before{content:'';position:absolute;left:-4%;right:-4%;top:-10px;height:26px;border-bottom:2px solid rgba(20,40,30,.85);border-radius:0 0 50% 50%/0 0 100% 100%}
+#adv .gar i{position:relative;width:9px;height:13px;margin-top:11px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:advbulb 1.9s ease-in-out var(--w) infinite;will-change:opacity;transform-origin:50% 0}
+#adv .gar i::before{content:'';position:absolute;left:2px;top:-4px;width:5px;height:5px;background:#26382e;border-radius:1px}
+#adv .gar i:nth-child(odd){margin-top:15px}
+@keyframes advbulb{0%,100%{opacity:1}50%{opacity:.3}}
+#adv .sl{position:absolute;top:58px;left:0;font-size:24px;z-index:1;pointer-events:none;white-space:nowrap;animation:advsl 16s linear 2s infinite;will-change:transform;opacity:.9;filter:drop-shadow(0 0 8px rgba(255,230,160,.6))}
+@keyframes advsl{0%{transform:translate3d(-120px,12px,0)}46%{transform:translate3d(calc(100vw),-18px,0)}100%{transform:translate3d(calc(100vw),-18px,0)}}
+#adv .hd .tr.t2{animation-delay:-1.6s}
+#adv .pg{margin:8px auto 0;width:min(300px,78%);text-align:center}
+#adv .pg .br{position:relative;height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+#adv .pg .br i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform 1s cubic-bezier(.2,.9,.3,1);border-radius:99px;overflow:hidden;background:#d8323f}
+#adv .pg .br i::after{content:'';position:absolute;top:0;bottom:0;left:-40px;right:0;background:repeating-linear-gradient(115deg,#fff 0 8px,transparent 8px 16px);opacity:.75;animation:advcane 1.4s linear infinite;will-change:transform}
+@keyframes advcane{to{transform:translateX(16px)}}
+#adv .pg small{display:block;margin-top:4px;font:700 11px system-ui,sans-serif;color:#b9d3c3;letter-spacing:.06em}
+#adv h2{background:linear-gradient(100deg,#fff3cf 0%,#ffd36a 30%,#fff 50%,#ffd36a 70%,#fff3cf 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:advshine 5s ease-in-out infinite;filter:drop-shadow(0 2px 12px rgba(255,190,60,.35))}
+@keyframes advshine{0%{background-position:100% 0}60%,100%{background-position:-60% 0}}
+#adv.ent .advd{opacity:0;animation:advdin .55s cubic-bezier(.2,1.4,.4,1) calc(var(--i) * 38ms + .15s) both}
+@keyframes advdin{from{opacity:0;transform:translateY(18px) scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
+.advd .fr::before,.advd .fr::after{z-index:0}
+.advd .bow{position:absolute;left:50%;top:50%;width:26px;height:16px;margin:-8px 0 0 -13px;z-index:2;pointer-events:none;transition:opacity .3s}
+.advd .bow::before,.advd .bow::after{content:'';position:absolute;top:1px;width:11px;height:12px;border:3px solid #ffe28a;border-radius:50% 50% 50% 0;background:rgba(255,226,138,.18)}
+.advd .bow::before{left:0;transform:rotate(-35deg)}.advd .bow::after{right:0;transform:scaleX(-1) rotate(-35deg)}
+.advd .fr b{z-index:3}
+.advd.op .bow{opacity:0}
+.advd.cl .bk::after{content:'✦';position:absolute;right:5px;top:3px;color:#fff6c0;font-size:12px;animation:advtw 1.6s ease-in-out infinite;will-change:opacity,transform}
+.advd.cl .fr::after{background:rgba(255,226,140,.7)}
+@keyframes advtw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+.advd.td::before{content:'🔔';position:absolute;right:-4px;top:-9px;z-index:5;font-size:17px;transform-origin:50% 0;animation:advbell 2.4s ease-in-out infinite;pointer-events:none;will-change:transform}
+@keyframes advbell{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(22deg)}72%{transform:rotate(-20deg)}78%{transform:rotate(14deg)}84%{transform:rotate(-8deg)}90%{transform:rotate(3deg)}}
+.advd.op .bk i{animation:advfl 3.2s ease-in-out calc(var(--i) * -.25s) infinite;will-change:transform}
+@keyframes advfl{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+.advd.op .bk::before{content:'';position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.5),transparent 30%,rgba(255,255,255,.4),transparent 60%);animation:advspin 9s linear infinite;opacity:.55;will-change:transform}
+.advd .bk i,.advd .bk small{position:relative}
+.advd:not(.lk):not(.op):active .fr{transform:rotateY(-30deg) scale(.96)}
+.advd .spk{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ffe28a;box-shadow:0 0 8px 2px #ffd24a;pointer-events:none;z-index:6;animation:advsp .9s cubic-bezier(.1,.7,.3,1) forwards;will-change:transform,opacity}
+@keyframes advsp{0%{opacity:1;transform:translate(0,0) scale(1.3)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
+.advd .fl{position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,170,.95),transparent 65%);pointer-events:none;z-index:5;animation:advfl2 .7s ease-out forwards;will-change:transform,opacity}
+@keyframes advfl2{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}
+#adv .drift{position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none;z-index:0;border-radius:0 0 26px 26px;background:radial-gradient(60px 24px at 10% 100%,rgba(255,255,255,.18),transparent 70%),radial-gradient(90px 30px at 38% 106%,rgba(255,255,255,.16),transparent 70%),radial-gradient(70px 26px at 66% 102%,rgba(255,255,255,.18),transparent 70%),radial-gradient(80px 28px at 92% 106%,rgba(255,255,255,.16),transparent 70%)}
+#adv .snw.f i{animation-duration:calc(var(--d) * .62);filter:blur(.6px)}
+#adv .snw.b i{opacity:0;filter:blur(1.4px)}
+#adv-rv .cd::after{content:'';position:absolute;top:-30%;bottom:-30%;left:-70px;width:60px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-120px) rotate(14deg);animation:advcsh 2.8s ease-in-out .5s infinite;pointer-events:none;will-change:transform}
+@keyframes advcsh{0%,40%{transform:translateX(-120px) rotate(14deg)}100%{transform:translateX(480px) rotate(14deg)}}
+#adv-rv .st{position:absolute;left:var(--x);top:68px;font-size:var(--s);pointer-events:none;animation:advstr 2.4s ease-out var(--w) infinite;opacity:0;will-change:transform,opacity}
+@keyframes advstr{0%{opacity:0;transform:translateY(20px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1.1) rotate(40deg)}}
+#adv-rv .cd .ic.kp{animation:advpop .9s cubic-bezier(.2,1.6,.4,1) both,advcoin 2.4s ease-in-out .9s infinite}
+@keyframes advcoin{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
+#adv-rv .num{position:relative;font:900 30px system-ui,sans-serif;color:#ffe28a;text-shadow:0 0 16px rgba(255,200,60,.6);font-variant-numeric:tabular-nums;margin:2px 0}
 @media (prefers-reduced-motion:reduce){#adv *,#adv-rv *,#advbtn i{animation-duration:.01s!important}}
 `;
   document.head.appendChild(css);
@@ -29747,11 +29892,12 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
   let box = null, tick = 0, busy = false;
   const dayLabel = () => { try { return new Date(nowMs()).toLocaleDateString(L('de-DE', 'en-US'), { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; } };
   const confetti = () => { let s = ''; const cols = ['#ffd24a', '#ff6b7a', '#7dffb0', '#6ab0ff', '#fff', '#ff9ad2']; for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283 + Math.random() * .3, d = 90 + Math.random() * 130; s += '<i style="background:' + cols[i % 6] + ';--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d - 20) + 'px;--r:' + Math.round(Math.random() * 600 - 300) + 'deg;--dl:' + (Math.random() * .3).toFixed(2) + 's"></i>'; } return s; };
-  const snow = () => { let s = ''; for (let i = 0; i < 22; i++) s += '<i style="--x:' + ((i * 47 + 5) % 100) + '%;--s:' + (2 + (i * 5) % 4) + 'px;--d:' + (6 + (i * 7) % 7) + 's;--w:-' + ((i * 0.9) % 8).toFixed(1) + 's;--dx:' + (((i * 31) % 70) - 35) + 'px"></i>'; return s; };
+  const snow = (n, L) => { n = n || 22; let s = ''; for (let i = 0; i < n; i++) s += '<i style="--x:' + ((i * 47 + 5 + L * 13) % 100) + '%;--s:' + (L === 0 ? 2 + (i * 5) % 3 : L === 1 ? 2 + (i * 5) % 4 : 4 + (i * 3) % 4) + 'px;--d:' + (L === 0 ? 11 + (i * 7) % 6 : L === 1 ? 6 + (i * 7) % 7 : 7 + (i * 5) % 5) + 's;--w:-' + ((i * 0.9) % 8).toFixed(1) + 's;--dx:' + (((i * 31) % 70) - 35) + 'px"></i>'; return s; };
+  const garland = () => { const cs = ['#ff4b5c', '#ffd24a', '#4be39a', '#5aa8ff', '#ff8fd0']; let s = ''; for (let i = 0; i < 14; i++) s += '<i style="--c:' + cs[i % 5] + ';--w:-' + ((i * 0.37) % 1.9).toFixed(2) + 's"></i>'; return s; };
   function build() {
     if (box) return box;
     box = document.createElement('div'); box.id = 'adv-b';
-    box.innerHTML = '<div id="adv" role="dialog" aria-modal="true"><div class="snw">' + snow() + '</div><button class="x" aria-label="close">×</button><div class="hd"><span class="tr">🎄</span><h2></h2><div class="sub"></div><div class="cdn"></div></div><div class="gd"></div><div class="ft"><div class="bo"></div><div class="row au"></div><div class="src"></div></div><div id="adv-rv"></div></div>';
+    box.innerHTML = '<div id="adv" role="dialog" aria-modal="true"><div class="au1"><b></b><b></b><b></b></div><div class="snw b">' + snow(14, 0) + '</div><div class="snw">' + snow(22, 1) + '</div><div class="snw f">' + snow(10, 2) + '</div><div class="drift"></div><div class="gar">' + garland() + '</div><div class="sl">🦌🦌🛷🎅</div><button class="x" aria-label="close">×</button><div class="hd"><span class="tr">🎄</span><span class="tr t2" style="margin-left:2px">🎁</span><h2></h2><div class="sub"></div><div class="pg"><div class="br"><i></i></div><small></small></div><div class="cdn"></div></div><div class="gd"></div><div class="ft"><div class="bo"></div><div class="row au"></div><div class="src"></div></div><div id="adv-rv"></div></div>';
     document.body.appendChild(box);
     box.addEventListener('pointerdown', (e) => { if (e.target === box) close(); });
     box.querySelector('.x').onclick = close;
@@ -29767,10 +29913,11 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
     for (let d = 1; d <= 24; d++) {
       const done = isDone(st.y, d), can = st.active && d <= st.open, cl = can && !done, miss = cl && d < st.open && !st.end ? ' ms' : '';
       const ds = describe(DAYS[d - 1]);
-      s += '<button class="advd' + (done ? ' op' : '') + (cl ? ' cl' + miss : '') + (!can ? ' lk' : '') + (d === st.open && !st.end ? ' td' : '') + '" data-d="' + d + '" aria-label="' + d + '"><span class="bk"><i>' + (done ? ds.icon : '🎁') + '</i><small>' + (done ? h(ds.multi ? L('Finale', 'Finale') : ds.title) : '') + '</small></span><span class="fr"><b>' + d + '</b></span></button>';
+      s += '<button class="advd' + (done ? ' op' : '') + (cl ? ' cl' + miss : '') + (!can ? ' lk' : '') + (d === st.open && !st.end ? ' td' : '') + '" data-d="' + d + '" style="--i:' + d + '" aria-label="' + d + '"><span class="bk"><i>' + (done ? ds.icon : '🎁') + '</i><small>' + (done ? h(ds.multi ? L('Finale', 'Finale') : ds.title) : '') + '</small></span><span class="fr"><b>' + d + '</b></span></button>';
     }
     if (gd.dataset.s !== s) { gd.innerHTML = s; gd.dataset.s = s; }
-    const n = claimableDays().length;
+    const n = claimableDays().length, dn = Object.keys(a.d).filter(k => k.indexOf(st.y + '-') === 0).length;
+    { const pg = box.querySelector('.pg'); pg.querySelector('.br i').style.setProperty('--p', String(dn / 24)); pg.querySelector('small').textContent = dn + ' / 24 ' + L('Türen geöffnet', 'doors opened'); }
     box.querySelector('.sub').innerHTML = !st.active ? h(L('Der Kalender ist von 1. Dezember bis 6. Januar geöffnet.', 'The calendar is open from 1 December to 6 January.')) :
       st.end ? h(L('Letzte Chance: Du kannst bis zum 6. Januar noch alle verpassten Türen öffnen.', 'Last chance: you can still open all missed doors until 6 January.')) :
         '<b>' + h(dayLabel()) + '</b> · ' + h(n ? (n === 1 ? L('1 Tür wartet auf dich', '1 door is waiting for you') : n + L(' Türen warten auf dich', ' doors are waiting for you')) : L('Heute schon alles abgeholt ✓', 'Everything collected for today ✓'));
@@ -29794,19 +29941,26 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
       const left = d - st.open; const t = L(left === 1 ? 'Diese Tür öffnet sich morgen.' : 'Diese Tür öffnet sich in ' + left + ' Tagen.', left === 1 ? 'This door opens tomorrow.' : 'This door opens in ' + left + ' days.'); const s = box.querySelector('.sub'); s.innerHTML = '🔒 <b>' + h(t) + '</b>'; setTimeout(render, 2200); return;
     }
     busy = true; el.classList.add('op'); el.classList.remove('cl');
+    try { burst(el); } catch (e) { }
     setTimeout(() => {
       const r = DAYS[d - 1]; let res = []; try { res = give(r); } catch (e) { console.error('advent', e); }
       A().d[key(st.y, d)] = Math.floor(nowMs()); try { SH().save(); } catch (e) { }
-      try { if (window.__game && __game.sfx && __game.sfx.play) __game.sfx.play('whoosh', { vol: 0.3 }); } catch (e) { }
+      try { if (window.__game && __game.sfx && __game.sfx.play) { __game.sfx.play('ding', { vol: 0.5, pitch: 1.25 }); setTimeout(() => __game.sfx.play('ding', { vol: 0.35, pitch: 1.6 }), 140); } } catch (e) { }
       reveal(d, describe(r), res, false); busy = false; render(); ensureBtn();
     }, 650);
   }
+  function burst(el) {
+    let s = '<span class="fl"></span>'; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + Math.random() * .3, r = 34 + Math.random() * 38; s += '<span class="spk" style="--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r) + 'px;animation-delay:' + (Math.random() * .12).toFixed(2) + 's;background:' + ['#ffe28a', '#ff8a9a', '#9bffcb', '#9cc8ff', '#fff'][i % 5] + '"></span>'; }
+    const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:6'; w.innerHTML = s; el.appendChild(w); setTimeout(() => w.remove(), 1200);
+  }
+  function countUp(el, to) { const t0 = performance.now(); const f = (t) => { const k = Math.min(1, (t - t0) / 1000), e = 1 - Math.pow(1 - k, 3); el.textContent = '+' + Math.round(to * e) + ' KP'; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   function reveal(d, ds, res, again) {
     const rv = box.querySelector('#adv-rv'); const k = KINDS[ds.kind] || KINDS.kp;
     let ps = ''; if (res && res.length) ps = '<div class="ps">' + res.map(x => '<div><span>' + x.icon + '</span><span>' + h(x.text) + '</span></div>').join('') + '</div>';
     const wear = res && res.find(x => x.wear); const aura = res && res.find(x => x.aura);
-    rv.innerHTML = '<div class="cd"><div class="gl"></div><div class="cf">' + (again ? '' : confetti()) + '</div><div class="ic">' + ds.icon + '</div><div class="kd">' + k[0] + ' ' + h(L(k[1], k[2])) + '</div><h3>' + h(L('Tür ', 'Door ') + d + (ds.multi ? '' : ': ' + ds.title)) + '</h3><p>' + h(ds.sub || '') + '</p>' + (again ? '<p style="opacity:.7">' + h(L('Schon abgeholt ✓', 'Already collected ✓')) + '</p>' : ps) + '<div class="bt">' + (wear ? '<button class="go" data-w="' + h(wear.wear) + '">👕 ' + h(L('Anziehen', 'Wear')) + '</button>' : '') + (aura ? '<button class="go" data-au="' + aura.aura + '">✨ ' + h(L('Aktivieren', 'Activate')) + '</button>' : '') + '<button class="' + (wear || aura ? 'sc' : 'go') + '" data-c="1">' + h(wear || aura ? L('Später', 'Later') : L('Super!', 'Nice!')) + '</button></div></div>';
+    rv.innerHTML = '<div class="cd"><div class="gl"></div><div class="cf">' + (again ? '' : confetti()) + '</div>' + [0, 1, 2, 3, 4, 5].map(i => '<span class="st" style="--x:' + (10 + i * 16) + '%;--s:' + (12 + (i * 5) % 11) + 'px;--w:' + (i * 0.35).toFixed(2) + 's">' + ['✨', '⭐', '❄️'][i % 3] + '</span>').join('') + '<div class="ic' + (ds.kind === 'kp' ? ' kp' : '') + '">' + ds.icon + '</div><div class="kd">' + k[0] + ' ' + h(L(k[1], k[2])) + '</div><h3>' + h(L('Tür ', 'Door ') + d + (ds.multi ? '' : ': ' + ds.title)) + '</h3><p>' + h(ds.sub || '') + '</p>' + (again ? '<p style="opacity:.7">' + h(L('Schon abgeholt ✓', 'Already collected ✓')) + '</p>' : ps) + '<div class="bt">' + (wear ? '<button class="go" data-w="' + h(wear.wear) + '">👕 ' + h(L('Anziehen', 'Wear')) + '</button>' : '') + (aura ? '<button class="go" data-au="' + aura.aura + '">✨ ' + h(L('Aktivieren', 'Activate')) + '</button>' : '') + '<button class="' + (wear || aura ? 'sc' : 'go') + '" data-c="1">' + h(wear || aura ? L('Später', 'Later') : L('Super!', 'Nice!')) + '</button></div></div>';
     rv.classList.add('on');
+    if (!again && res && res[0] && res[0].icon === '🪙' && /^\+(\d+) KP$/.test(res[0].text) && ds.kind === 'kp') { const nm = document.createElement('div'); nm.className = 'num'; rv.querySelector('h3').insertAdjacentElement('afterend', nm); countUp(nm, +res[0].text.match(/\d+/)[0]); }
     rv.onclick = (e) => {
       const b = e.target.closest('button');
       if (b) { if (b.dataset.w) { try { SH().wear(b.dataset.w); } catch (er) { } } if (b.dataset.au) { A().on = b.dataset.au; SH().save(); } rv.classList.remove('on'); render(); }
@@ -29814,7 +29968,7 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
     };
   }
   function open() {
-    if (!SH()) return; build(); render(); box.classList.add('on'); document.body.classList.add('adv-open');
+    if (!SH()) return; build(); const ad = box.querySelector('#adv'); ad.classList.add('ent'); clearTimeout(open._t); open._t = setTimeout(() => ad.classList.remove('ent'), 2200); box.querySelector('.gd').dataset.s = ''; render(); box.classList.add('on'); document.body.classList.add('adv-open');
     clearInterval(tick); tick = setInterval(() => { updCd(); if (new Date(nowMs()).getDate() !== lastDay) { lastDay = new Date(nowMs()).getDate(); render(); } }, 1000);
     let lastDay = new Date(nowMs()).getDate();
     sync().then(() => { if (box && box.classList.contains('on')) { lastDay = new Date(nowMs()).getDate(); render(); } ensureBtn(); });
@@ -29888,6 +30042,43 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
     setNow(ms) { TM.fake = ms || 0; render(); ensureBtn(); },
     reset() { const a = A(); a.d = {}; a.au = {}; delete a.on; delete a.boost; render(); ensureBtn(); },
     _t: TM
+  };
+})();
+
+;
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* ===================================================================
+   cops222.js (v2.22) - Polizei / SEK finden dich nicht, wenn du hoch in der Luft bist
+   (z.B. frisch in den Himmel geboostet). Gilt fuer jede Polizei-Szene (Streife, SEK, Festnahme).
+   - Beim Anruf: ist der Dummy hoch in der Luft ohne Boden/Plattform darunter, wird die Szene gar nicht erst gestartet.
+   - Beim Eintreffen des Wagens: ist er dann in der Luft, suchen sie kurz und fahren wieder ab.
+   - Faellt der Dummy genau in dem Moment schon zum Boden (unter ~3,5 m) oder steht auf etwas, wird er gefunden.
+   =================================================================== */
+(function () {
+  const lost = (g) => {
+    try {
+      if (!g.dummy || !g.supportInfo) return false;
+      const info = g.supportInfo(); if (info.y <= 3.5 || info.plat) return false;
+      const br = g.brain || (g.dummy && g.dummy.brain); if (br && br.supportedBelow && br.supportedBelow()) return false;
+      return true;
+    } catch (e) { return false; }
+  };
+  const note = (g) => { try { g.popup(tx2('VERDÄCHTIGER NICHT GEFUNDEN', 'SUSPECT NOT FOUND'), g.dummy.b.head.p, '#7fa8ff', 1.8); } catch (e) { } };
+  window.RLCops = { lost };
+  const ss0 = Game.prototype.startScene;
+  Game.prototype.startScene = function (kind) {
+    if (kind === 'cop' && !(this.act && this.act.busy) && lost(this)) { this.copPreset = null; note(this); return; }
+    return ss0.apply(this, arguments);
+  };
+  const sl0 = Game.prototype.sceneLogic;
+  Game.prototype.sceneLogic = function (sc, dt) {
+    if (sc && sc.kind === 'cop' && sc.st === 'drive' && sc.veh && sc.veh.idle && sc.veh.v < 0.3 && !sc.noFind) {
+      if (lost(this)) {                // Wagen ist da, aber der Verdaechtige schwebt im Himmel: suchen, nichts finden, abfahren
+        sc.noFind = true; note(this); this.sfx.sirenStop(); sc.st = 'leave'; sc.t = 0; sc.shot = 'leave'; sc.res = 'leave'; return;
+      }
+    }
+    return sl0.apply(this, arguments);
   };
 })();
 
