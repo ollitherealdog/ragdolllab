@@ -5581,7 +5581,7 @@ void main(){
   float ed = 0.62 + 0.36*en, band = clamp(0.02/max(vA.z, 0.001), 0.06, 0.30), m = smoothstep(ed, ed - band, r) * (0.7 + 0.3*(1.0 - r));
   float R = vA.z, tx = uMap.w; if (R < tx*1.4) m *= clamp(R*R/(tx*tx*1.96), 0.25, 1.0);   // sub-texel splats keep their area
   m *= vA.w; if (m < 0.02) discard;
-  float h = texture(uH, (vW - uMap.xy)*uMap.z).r*3.0; if (abs(h - vB.x) > 0.08) discard;
+  vec2 hv = texture(uH, (vW - uMap.xy)*uMap.z).rg; if (vB.x > 0.04 && abs(hv.x - vB.x) > 0.08 && abs(hv.y - vB.x) > 0.08) discard;
   o = vec4(m, 1.0, 0.0, 0.0);
 }`;
 const GLSL_BDRY_VS = `#version 300 es
@@ -5757,7 +5757,7 @@ class Renderer {
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
     if (B.nStamps) {
       const p = this.prog.bstamp; gl.useProgram(p);
-      gl.uniform4f(this.U(p, 'uMap'), BMAP.x0, BMAP.z0, 1 / BMAP.size, BMAP.size / S);
+      gl.uniform4f(this.U(p, 'uMap'), BLM.x0, BLM.z0, 1 / BLM.size, BLM.size / S);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.bloodH); gl.uniform1i(this.U(p, 'uH'), 2); gl.activeTexture(gl.TEXTURE0);
       gl.bindVertexArray(this.bloodVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.bloodBuf);
       gl.bufferData(gl.ARRAY_BUFFER, B.stamps.subarray(0, B.nStamps * 8), gl.STREAM_DRAW);
@@ -5853,7 +5853,7 @@ class Renderer {
     gl.uniform4fv(this.U(p, 'uGrade'), this.grade); gl.uniform3fv(this.U(p, 'uGradeTint'), this.gradeTint); gl.uniform4fv(this.U(p, 'uQ'), this.q1); gl.uniform4fv(this.U(p, 'uQ2'), this.q2);
     gl.uniform2fv(this.U(p, 'uTap'), this.taps());
     gl.uniform4fv(this.U(p, 'uWd'), this.wd); gl.uniform4fv(this.U(p, 'uBL'), this.bLv || [-99, -99, -99, -99]); gl.uniform4fv(this.U(p, 'uBL2'), this.bLv2 || [-99, -99, -99, -99]); gl.uniform4f(this.U(p, 'uBQ'), this.nWd, this.bWet, this.bloodOn, 0);
-    gl.uniform4f(this.U(p, 'uBR'), BMAP.x0, BMAP.z0, 1 / BMAP.size, this.bloodReady && this.bloodOn ? 1 : 0); gl.uniform1i(this.U(p, 'uBlood'), 1); gl.uniform2f(this.U(p, 'uRainU'), this.rain || 0, this.rainPud === undefined ? 1 : this.rainPud); gl.uniform1f(this.U(p, 'uSnow'), this.snow || 0);
+    gl.uniform4f(this.U(p, 'uBR'), BLM.x0, BLM.z0, 1 / BLM.size, this.bloodReady && this.bloodOn ? 1 : 0); gl.uniform1i(this.U(p, 'uBlood'), 1); gl.uniform2f(this.U(p, 'uRainU'), this.rain || 0, this.rainPud === undefined ? 1 : this.rainPud); gl.uniform1f(this.U(p, 'uSnow'), this.snow || 0);
   }
   /* Vogel-disk shadow-filter offsets for the current tap count / softness (rebuilt only when those change) */
   taps() {
@@ -6461,7 +6461,8 @@ class FX {
    Rendering (14_gfx.js): floor stamps go into a top-down map sampled by the environment shader, stains are painted in the body
    shaders (per bone + around each wound), droplets and wall splats are point sprites in the particle pass.
    =================================================================== */
-const BMAP = { x0: -6.5, z0: -10, size: 13 };          // world rectangle (x, z) covered by the floor blood map
+const BMAP = { x0: -6.5, z0: -10, size: 13 };
+const BLM = { x0: -6.5, z0: -10, size: 13 };    // verschiebbares Fenster der Blut-Karte          // world rectangle (x, z) covered by the floor blood map
 /* setting levels: flow, droplet count, mist, arterial chance, pool size, droplet pool size */
 const BLOOD_LV = [
   null,
@@ -6923,7 +6924,7 @@ class Game {
     this.spawnKey = key;
     this.world = new World();
     const w = this.world;
-    this.env = buildEnv(w, key); w.ledges = this.env.ledges; Object.assign(BMAP, this.env.bmap); key = this.env.key; this.spawnKey = key;
+    this.env = buildEnv(w, key); w.ledges = this.env.ledges; Object.assign(BMAP, this.env.bmap); Object.assign(BLM, this.env.bmap); key = this.env.key; this.spawnKey = key;
     const sp = this.env.spawns[key];
     this.dummy = new Dummy(w, {}); this.dummy.spawn(sp.x, sp.z, sp.yaw, null, sp.y);
     this.brain = new Brain(this.dummy);
@@ -12067,7 +12068,7 @@ Renderer.prototype.bloodPass = function (B) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.bloodFbo); gl.viewport(0, 0, S, S);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_REVERSE_SUBTRACT); gl.blendFunc(gl.ONE, gl.ONE);
     const p = this.prog.bstamp; gl.useProgram(p);
-    gl.uniform4f(this.U(p, 'uMap'), BMAP.x0, BMAP.z0, 1 / BMAP.size, BMAP.size / S);
+    gl.uniform4f(this.U(p, 'uMap'), BLM.x0, BLM.z0, 1 / BLM.size, BLM.size / S);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.bloodH); gl.uniform1i(this.U(p, 'uH'), 2); gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(this.bloodVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.bloodBuf); gl.bufferData(gl.ARRAY_BUFFER, E.a.subarray(0, E.n * 8), gl.STREAM_DRAW);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.n); E.n = 0;
@@ -21795,9 +21796,17 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.23';
+const APP_VERSION = '2.24';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.24', date: '2026-12-12', title: ['Blut überall, Adventskalender-Taste, Auren & Booster-Hinweis', 'Blood everywhere, advent button, auras & booster notice'], items: [
+    ['Blut tropft jetzt wirklich überall hin: auch auf hohe Plattformen (Catwalk, Dach, Brücke, Gerüst) und auf den Boden darunter – vorher wurde alles über 3 m verschluckt', 'Blood now really drips everywhere: onto high platforms (catwalk, roof, bridge, scaffold) and the floor below them – before, everything above 3 m was swallowed'],
+    ['Die Blut-Karte wandert mit: Wenn die Figur weit aus der Arena hinaus in den Schnee fällt, bleibt trotzdem Blut liegen', 'The blood map follows the action: if the dummy falls far out of the arena into the snow, blood still stays on the ground'],
+    ['Wände: größere und mehr Spritzer; eine Wunde, die an einer Wand lehnt, schmiert sie voll (mit Laufspur nach unten) und spritzt gegen die Wand', 'Walls: bigger and more splatters; a wound leaning on a wall smears it (with a run-down trail) and sprays against it'],
+    ['Der Adventskalender ist jetzt eine richtige Taste im Startmenü – neben Shop, nicht mehr unten in der Ecke', 'The Advent calendar is now a proper button on the start menu – next to Shop, no longer in the bottom corner'],
+    ['Auren (Schnee, Gold, Regenbogen) kannst du im Labor unter „Werkzeuge“ bei „Aura“ an- und ausziehen', 'Auras (snow, gold, rainbow) can be put on and taken off in the Lab under “Tools” in “Aura”'],
+    ['Booster: kurzer Hinweis unten wie eine Dynamic Island (verschwindet nach 10 Sekunden); die Restzeit siehst du oben im Labor und im Startmenü in der Ecke', 'Booster: a short notice at the bottom like a Dynamic Island (disappears after 10 seconds); the remaining time shows at the top of the Lab and in the corner of the start menu']
+  ] },
   { v: '2.23', date: '2026-12-12', title: ['Durchsage-Auto, mehrere Sprecher, Polizei & Adventskalender', 'Announcement van, several speakers, police & advent calendar'], items: [
     ['Durchsagen: Der Sprecher redet jetzt langsam (jede Zeile bleibt so lange stehen, dass man alles lesen kann) und kommt in einem eigenen Auto – goldgelber Kastenwagen mit Lautsprecher-Hörnern auf dem Dach und der Aufschrift RADIO LIVE', 'Announcements: the speaker now talks slowly (each line stays long enough to read) and arrives in his own van – a golden box van with loudspeaker horns on the roof and the lettering RADIO LIVE'],
     ['Zwei Admins schreiben gleichzeitig? Dann kommen auch zwei Autos (bis zu vier), die Sprecher stehen getrennt und reden nacheinander – nichts überlagert sich oder hängt', 'Two admins writing at once? Then two vans arrive (up to four), the speakers stand apart and talk one after another – nothing overlaps or gets stuck'],
@@ -29708,7 +29717,7 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
     const a = A(), b = a.boost, n = Date.now(), dt = Math.min(5000, n - lastT); lastT = n; if (!b) return;
     if (!(b.left > 0)) { delete a.boost; return; }
     if (document.hidden || document.body.classList.contains('inmenu')) { b.until = 0; return; }
-    b.left = Math.max(0, b.left - dt); b.until = b.left > 0 ? n + b.left : 0; if (b.left <= 0) { delete a.boost; if (SH()) SH().save(); toast('⚡ ' + L('Booster ist abgelaufen', 'Booster ended')); }
+    b.left = Math.max(0, b.left - dt); b.until = b.left > 0 ? n + b.left : 0; if (b.left <= 0) { delete a.boost; if (SH()) SH().save(); island('<span class="ib">⚡</span><span><b>' + h(L('Booster ist abgelaufen', 'Booster ended')) + '</b></span>', 6000); }
     else if (Math.floor(b.left / 30000) !== Math.floor((b.left + dt) / 30000)) { if (SH()) SH().save(); }
   };
   const fmt = (ms) => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
@@ -29736,7 +29745,7 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
       const a = A(), b = a.boost && a.boost.left > 0 ? a.boost : null, left = (b ? b.left : 0) + r.min * 60000, m = Math.max(r.m, b ? b.mult : 0);
       a.boost = { mult: m, left, until: 0 }; out.push({ icon: '⚡', text: L('Booster ×' + m + ' aktiv: ' + Math.round(left / 60000) + ' Min Spielzeit', 'Booster ×' + m + ' active: ' + Math.round(left / 60000) + ' min of play time') });
     } else if (r.t === 'aura') {
-      const a = A(), au = AURAS[r.id], had = !!a.au[r.id]; a.au[r.id] = 1; if (!a.on) a.on = r.id;
+      const a = A(), au = AURAS[r.id], had = !!a.au[r.id]; a.au[r.id] = 1; if (a.on == null) a.on = r.id;
       if (had) { S.add(50, L('Aura doppelt', 'Duplicate aura'), true, true); out.push({ icon: '🪙', text: L('Aura hattest du schon → +50 KP', 'You already had this aura → +50 KP') }); }
       else out.push({ icon: au.icon, text: L(au.de, au.en) + L(' freigeschaltet', ' unlocked'), aura: r.id });
     } else if (r.t === 'item') {
@@ -29754,13 +29763,25 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
   /* ---------- CSS ---------- */
   const css = document.createElement('style');
   css.textContent = `
-#advbtn{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;border-radius:999px;background:linear-gradient(135deg,rgba(150,24,40,.92),rgba(20,90,52,.92));border:1px solid rgba(255,220,150,.45);color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45);position:relative;-webkit-tap-highlight-color:transparent}
-#advbtn i{font-style:normal;font-size:19px;display:inline-block}#advbtn.new i{animation:advwig 2.2s ease-in-out infinite;will-change:transform}
-#advbtn .dt{min-width:19px;height:19px;border-radius:10px;background:#ffd24a;color:#4a1500;font:900 11px/19px system-ui,sans-serif;text-align:center;padding:0 5px}
-#advbtn:hover{filter:brightness(1.12)}
+#advbtn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px 14px 18px;min-height:56px;border-radius:14px;background:linear-gradient(135deg,rgba(176,28,46,.95),rgba(22,104,60,.95));border:1px solid rgba(255,220,150,.5);color:#fff;font:800 clamp(14px,1.6vw,17px) system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25);position:relative;-webkit-tap-highlight-color:transparent}
+#advbtn i{font-style:normal;font-size:22px;display:inline-block;line-height:1}#advbtn.new i{animation:advwig 2.2s ease-in-out infinite;will-change:transform}
+#advbtn .dt{min-width:21px;height:21px;border-radius:11px;background:#ffd24a;color:#4a1500;font:900 12px/21px system-ui,sans-serif;text-align:center;padding:0 6px}
+#advbtn.new:after{content:"";position:absolute;inset:-3px;border-radius:17px;border:2px solid rgba(255,210,74,.7);animation:advring 2.4s ease-out infinite;pointer-events:none}
+@keyframes advring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+#advbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
 @keyframes advwig{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-14deg) scale(1.15)}84%{transform:rotate(12deg) scale(1.15)}92%{transform:rotate(-6deg)}}
-#advboost{position:fixed;bottom:112px;left:50%;transform:translateX(-50%);z-index:70;display:none;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;background:rgba(40,28,0,.82);border:1px solid rgba(255,210,74,.7);color:#ffe28a;font:800 12px system-ui,sans-serif;pointer-events:none;box-shadow:0 0 16px rgba(255,200,60,.35);font-variant-numeric:tabular-nums}
-#advboost.on{display:flex}body.inmenu #advboost{display:none}
+#advboost{position:fixed;top:14px;left:14px;z-index:61;display:none;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:rgba(40,28,0,.86);border:1px solid rgba(255,210,74,.7);color:#ffe28a;font:800 13px system-ui,sans-serif;pointer-events:none;box-shadow:0 0 18px rgba(255,200,60,.35);font-variant-numeric:tabular-nums;backdrop-filter:blur(8px)}
+#advboost small{font:700 10.5px system-ui;opacity:.75;letter-spacing:.04em}
+body.inmenu #advboost.on{display:flex}
+#advisl{position:fixed;left:50%;bottom:118px;z-index:9500;display:flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 8px;border-radius:99px;background:#050505;color:#fff;font:700 13.5px system-ui,sans-serif;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1),0 0 22px rgba(255,200,60,.25);pointer-events:none;overflow:hidden;white-space:nowrap;opacity:0;transform:translate(-50%,40px) scale(.3);transform-origin:50% 100%;transition:transform .55s cubic-bezier(.2,1.25,.3,1),opacity .25s;font-variant-numeric:tabular-nums}
+body.inmenu #advisl{bottom:30px}
+#advisl.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#advisl .ib{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ffd24a,#ff8a1f);display:grid;place-items:center;font-size:16px;flex:none}
+#advisl b{color:#ffd24a}#advisl small{display:block;font:600 10.5px system-ui;opacity:.7;margin-top:-1px}
+#advisl .pr{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#ffd24a,#ff8a1f);transform-origin:0 50%}
+#advisl.on .pr{animation:advpr 10s linear forwards}
+@keyframes advpr{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.advbst{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:rgba(255,200,60,.1);border:1px solid rgba(255,210,74,.4);color:#ffe28a;font:700 12.5px system-ui}
 #adv-b{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(2,6,10,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #adv-b.on{display:flex;animation:advfade .35s ease both}
 @keyframes advfade{from{opacity:0}to{opacity:1}}
@@ -29884,7 +29905,7 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
 #adv-rv .cd .ic.kp{animation:advpop .9s cubic-bezier(.2,1.6,.4,1) both,advcoin 2.4s ease-in-out .9s infinite}
 @keyframes advcoin{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
 #adv-rv .num{position:relative;font:900 30px system-ui,sans-serif;color:#ffe28a;text-shadow:0 0 16px rgba(255,200,60,.6);font-variant-numeric:tabular-nums;margin:2px 0}
-@media (prefers-reduced-motion:reduce){#adv *,#adv-rv *,#advbtn i{animation-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){#adv *,#adv-rv *,#advbtn i,#advbtn:after{animation-duration:.01s!important}#advisl{transition:none}}
 `;
   document.head.appendChild(css);
 
@@ -29946,7 +29967,7 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
       const r = DAYS[d - 1]; let res = []; try { res = give(r); } catch (e) { console.error('advent', e); }
       A().d[key(st.y, d)] = Math.floor(nowMs()); try { SH().save(); } catch (e) { }
       try { if (window.__game && __game.sfx && __game.sfx.play) { __game.sfx.play('ding', { vol: 0.5, pitch: 1.25 }); setTimeout(() => __game.sfx.play('ding', { vol: 0.35, pitch: 1.6 }), 140); } } catch (e) { }
-      reveal(d, describe(r), res, false); busy = false; render(); ensureBtn();
+      reveal(d, describe(r), res, false); try { const bb = bst(); if (r.t === 'boost' || (r.t === 'multi' && r.p.some(x => x.t === 'boost'))) if (bb) setTimeout(() => islBoost(bb), 900); } catch (e) { } busy = false; render(); ensureBtn();
     }, 650);
   }
   function burst(el) {
@@ -29979,8 +30000,10 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
   function ensureBtn() {
     const st = today(); let b = document.getElementById('advbtn');
     if (!st.active || !SH()) { if (b) b.remove(); return; }
-    let sbl = document.getElementById('sbl'); if (!sbl) { sbl = document.createElement('div'); sbl.id = 'sbl'; document.body.appendChild(sbl); }
-    if (!b) { b = document.createElement('div'); b.id = 'advbtn'; b.onclick = open; sbl.appendChild(b); }
+    const row = document.querySelector('#menu .mbtns');
+    if (!row) return;
+    if (b && b.parentNode !== row) { b.remove(); b = null; }
+    if (!b) { b = document.createElement('button'); b.id = 'advbtn'; b.onclick = () => { try { const g = window.__game; if (g && g.sfx) g.sfx.unlock(); } catch (e) { } open(); }; const sh = document.getElementById('m-shop'), ms = document.getElementById('m-set'); (sh || ms || row.lastChild) ? (sh || ms || row.lastChild).after(b) : row.appendChild(b); }
     const n = claimableDays().length;
     b.className = n ? 'new' : ''; b.innerHTML = '<i>🎄</i><span>' + h(L('Adventskalender', 'Advent calendar')) + '</span>' + (n ? '<span class="dt">' + n + '</span>' : '');
   }
@@ -30005,15 +30028,46 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
     return r;
   };
 
-  /* ---------- Booster-Anzeige ---------- */
+  /* ---------- Booster-Anzeige: Island-Pille (10 s) + Ecke im Menue/Labor ---------- */
   const chipB = () => document.getElementById('advboost') || (() => { const e = document.createElement('div'); e.id = 'advboost'; document.body.appendChild(e); return e; })();
+  let islT = 0;
+  function island(html, ms) {
+    let e = document.getElementById('advisl'); if (!e) { e = document.createElement('div'); e.id = 'advisl'; document.body.appendChild(e); }
+    clearTimeout(islT); e.classList.remove('on'); e.innerHTML = html + '<i class="pr"></i>'; void e.offsetWidth; e.classList.add('on');
+    islT = setTimeout(() => e.classList.remove('on'), ms || 10000);
+  }
+  const islBoost = (b, sub) => island('<span class="ib">⚡</span><span><b>' + h(L('Booster ×' + b.mult + ' aktiv', 'Booster ×' + b.mult + ' active')) + '</b> · ' + fmt(b.left) + '<small>' + h(sub || L('Alle KP zählen ×' + b.mult + ' – läuft nur beim Spielen', 'All KP count ×' + b.mult + ' – runs only while you play')) + '</small></span>', 10000);
+  let wasPlaying = false;
   setInterval(() => {
     try {
       boostTick(); const b = bst(), c = document.getElementById('advboost');
-      if (b && b.until > Date.now()) { const e = chipB(); e.classList.add('on'); e.innerHTML = '⚡ ×' + b.mult + ' KP · ' + fmt(b.left); if (box && box.classList.contains('on')) render(); }
+      const playing = !!(b && b.until > Date.now());
+      if (playing && !wasPlaying) islBoost(b);
+      wasPlaying = playing;
+      if (b) { const e = chipB(); e.classList.add('on'); e.innerHTML = '⚡ ×' + b.mult + ' KP · ' + fmt(b.left) + '<small>' + h(L('läuft beim Spielen', 'runs while playing')) + '</small>'; if (box && box.classList.contains('on')) render(); }
       else if (c) c.classList.remove('on');
+      const sb = document.getElementById('sbx'); if (sb) sbxAdd(sb);
     } catch (e) { }
   }, 1000);
+
+  /* ---------- Labor (Sandkiste): Aura-Bereich unter Kostuem + Booster-Zeile ---------- */
+  function sbxAdd(sb) {
+    const list = sb.querySelector('.list'); if (!list) return;
+    const a = A(), b = bst(); let bs = sb.querySelector('.advbst');
+    const txt = b ? '⚡ ' + L('Booster ×' + b.mult + ' · noch ', 'Booster ×' + b.mult + ' · ') + fmt(b.left) + L(' Spielzeit', ' play time left') : '';
+    if (b) { if (!bs) { bs = document.createElement('div'); bs.className = 'advbst'; sb.querySelector('.slots').before(bs); } if (bs.textContent !== txt) bs.textContent = txt; } else if (bs) bs.remove();
+    if (!list.querySelector('[data-cos]')) return;
+    let ct = list.querySelector('.advau'); const have = Object.keys(AURAS).filter(k => a.au[k]), sig = have.join() + '|' + (a.on || '') + '|' + (SH() ? 1 : 0);
+    if (ct && ct.dataset.sig === sig) return;
+    if (!ct) { ct = document.createElement('div'); ct.className = 'ctl2 advau'; list.appendChild(ct); }
+    ct.dataset.sig = sig;
+    let hh = '<h4>' + h(L('Aura', 'Aura')) + '</h4><p>' + h(L('Auren aus dem Adventskalender – anziehen oder ablegen.', 'Auras from the Advent calendar – put on or take off.')) + '</p><div class="seg cos">';
+    hh += '<button data-au="" class="' + (!a.on ? 'on' : '') + '"><span style="font-size:20px">🚫</span><span>' + h(L('Keine', 'None')) + '</span></button>';
+    for (const k in AURAS) { const own = !!a.au[k]; hh += '<button data-au="' + k + '"' + (own ? '' : ' disabled style="opacity:.4"') + ' class="' + (a.on === k && own ? 'on' : '') + '"><span style="font-size:20px">' + (own ? AURAS[k].icon : '🔒') + '</span><span>' + h(L(AURAS[k].de, AURAS[k].en)) + '</span></button>'; }
+    hh += '</div>'; ct.innerHTML = hh;
+    for (const bt of ct.querySelectorAll('[data-au]')) bt.onclick = () => { if (bt.disabled) return; a.on = bt.dataset.au; if (SH()) SH().save(); ct.dataset.sig = ''; sbxAdd(sb); if (box && box.classList.contains('on')) render(); };
+  }
+  try { new MutationObserver(() => { const sb = document.getElementById('sbx'); if (sb) sbxAdd(sb); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
 
   /* ---------- Start: automatisch zeigen, wenn Tueren warten ---------- */
   const ymd = () => { const d = new Date(nowMs()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -30081,6 +30135,128 @@ void main(){ vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)
     return sl0.apply(this, arguments);
   };
 })();
+
+;
+/* ---- blood24.js: Blut ueberall (hohe Plattformen, ausserhalb der Karte, Waende) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* - Hoehenkarte der Flaechen jetzt in echten Metern (Float, 2 Ebenen) statt auf 3 m begrenzt: Blut bleibt auch auf Dach, Catwalk, Bruecke liegen
+     und der Boden unter einer Plattform wird nicht mehr verworfen.
+   - Die Blut-Karte (BLM) ist ein verschiebbares Fenster: landet Blut ausserhalb, wandert das Fenster mit (Inhalt wird kopiert) -
+     so tropft es auch weit draussen im Schnee.
+   - Waende: groessere Spritzer, mehr davon, und eine Wunde, die an einer Wand lehnt, schmiert/spritzt sie voll. */
+{
+  const BP = Blood.prototype, RP = Renderer.prototype;
+
+  /* ----- Hoehenkarte (RG32F: r = hoechste Oberkante, g = darunterliegende; Boden = 0 ist immer erlaubt) ----- */
+  RP.setBloodSurfaces = function (boxes) {
+    const gl = this.gl, N = 1024, B = BLM, k = N / B.size, data = new Float32Array(N * N * 2);
+    this._bloodBoxes = boxes; this._shT = -99;
+    for (const bx of boxes) {
+      const h = bx.max[1]; if (!(h > 0.03)) continue;
+      const x0 = Math.max(0, Math.floor((bx.min[0] - B.x0) * k)), x1 = Math.min(N - 1, Math.ceil((bx.max[0] - B.x0) * k));
+      const z0 = Math.max(0, Math.floor((bx.min[2] - B.z0) * k)), z1 = Math.min(N - 1, Math.ceil((bx.max[2] - B.z0) * k));
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+        const i = (z * N + x) * 2, r = data[i], g = data[i + 1];
+        if (h > r + 0.05) { data[i + 1] = r; data[i] = h; } else if (h < r - 0.05 && h > g + 0.05) data[i + 1] = h;
+      }
+    }
+    if (this.bloodH) gl.deleteTexture(this.bloodH);
+    this.bloodH = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.bloodH);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, N, N, 0, gl.RG, gl.FLOAT, data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  };
+
+  /* ----- Fenster verschieben ----- */
+  const VS = '#version 300 es\nvoid main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.0-1.0, 0.0, 1.0); }';
+  const FS = '#version 300 es\nprecision highp float; precision highp sampler2D; uniform sampler2D uSrc; uniform ivec3 uOff; out vec4 o;\nvoid main(){ ivec2 q = ivec2(gl_FragCoord.xy) + uOff.xy; o = (q.x < 0 || q.y < 0 || q.x >= uOff.z || q.y >= uOff.z) ? vec4(0.0) : texelFetch(uSrc, q, 0); }';
+  RP.shiftBlood = function (B) {
+    const gl = this.gl, S = this.bloodSize, w = B.want, tex = BLM.size / S, m = BLM.size * 0.25;
+    let x0 = BLM.x0, z0 = BLM.z0;
+    if (w.x < x0 + m) x0 = w.x - m; else if (w.x > x0 + BLM.size - m) x0 = w.x - BLM.size + m;
+    if (w.z < z0 + m) z0 = w.z - m; else if (w.z > z0 + BLM.size - m) z0 = w.z - BLM.size + m;
+    const dx = Math.round((x0 - BLM.x0) / tex), dz = Math.round((z0 - BLM.z0) / tex);
+    if (!dx && !dz) return;
+    if (this.bloodFbo) {
+      if (!this._shP) {
+        const mk = (t, s) => { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); return q; }, p = gl.createProgram();
+        gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this._shP = -1; return; } this._shP = p;
+      }
+      if (this._shP === -1) return;
+      if (!this._shTex) {
+        this._shTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this._shTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, S, S, 0, gl.RG, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        this._shFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this._shFbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this._shTex, 0);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this._shFbo); gl.viewport(0, 0, S, S);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); this._shP = -1; return; }
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+      gl.useProgram(this._shP); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.bloodTex);
+      gl.uniform1i(gl.getUniformLocation(this._shP, 'uSrc'), 0); gl.uniform3i(gl.getUniformLocation(this._shP, 'uOff'), dx, dz, S);
+      gl.bindVertexArray(this.emptyVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.DEPTH_TEST);
+      let t = this.bloodTex; this.bloodTex = this._shTex; this._shTex = t; t = this.bloodFbo; this.bloodFbo = this._shFbo; this._shFbo = t;
+    }
+    BLM.x0 += dx * tex; BLM.z0 += dz * tex;
+    this.setBloodSurfaces(this._bloodBoxes || []); this._shT = B.t || 0;
+  };
+  { const bp1 = RP.bloodPass;
+    RP.bloodPass = function (B) {
+      if (B.want) {
+        try {
+          if (this.bloodH && this.bloodOK && (this.bloodFbo ? (B.t || 0) - (this._shT || -99) > 1.2 || (B.t || 0) < (this._shT || 0) : true)) { const w = B.want; B.want = null; B.want = w; this.shiftBlood(B); B.want = null; }
+        } catch (e) { B.want = null; if (!window.__bl24Err) { window.__bl24Err = 1; console.error('blood shift', e); } }
+      }
+      return bp1.call(this, B);
+    };
+  }
+  /* Blut landet ausserhalb des Fensters -> Fenster nachziehen */
+  { const av0 = BP.addVolume;
+    BP.addVolume = function (x, z, y, vol) {
+      if (x < BLM.x0 + 0.1 || x > BLM.x0 + BLM.size - 0.1 || z < BLM.z0 + 0.1 || z > BLM.z0 + BLM.size - 0.1) this.want = { x, z };
+      return av0.apply(this, arguments);
+    };
+    const rs0 = BP.reset; BP.reset = function () { this.want = null; return rs0.apply(this, arguments); };
+  }
+
+  /* ----- Waende ----- */
+  { const d0 = BP.dot;
+    BP.dot = function (x, y, z, nx, ny, nz, R) {
+      R = Math.max(0.009, R * 1.7);
+      this.dots.push({ x, y, z, R, t: 0 }); if (this.dots.length > 360) this.dots.shift();
+    };
+  }
+  { const bl0 = BP.bleed, Q = [0.55, 0, -0.55, 0, 0, 0.55, 0, -0.55];
+    BP.bleed = function (dt, lv) {
+      bl0.apply(this, arguments);
+      this._wsT = (this._wsT || 0) - dt; if (this._wsT > 0) return; this._wsT = 0.14;
+      const B = this.boxes, P = this._p; if (!B || !B.length || !this.wounds.length) return;
+      for (let k = 0; k < this.wounds.length; k++) {
+        const w = this.wounds[k]; if (w.rate < 0.5 || Math.random() < 0.45) continue;
+        w.b.l2w(P, w.l);
+        for (let a = 0; a < 4; a++) {
+          const dx = Q[a * 2], dz = Q[a * 2 + 1]; let best = 2, nx = 0, nz = 0;
+          for (let j = 0; j < B.length; j++) { const t = this.segBox(B[j], P[0], P[1], P[2], dx, 0, dz); if (t >= 0 && t < best) { best = t; nx = this._hn[0]; nz = this._hn[2]; } }
+          if (best > 1 || (!nx && !nz)) continue;
+          const dist = best * 0.55;
+          if (dist < 0.3) {                                  // Wunde an der Wand: Schmierfleck mit Laufspur nach unten
+            const hx = P[0] + dx * best, hz = P[2] + dz * best, R = 0.02 + Math.random() * 0.03;
+            this.dot(hx + nx * 0.003, P[1], hz + nz * 0.003, nx, 0, nz, R);
+            if (Math.random() < 0.5) { const n = 1 + (Math.random() * 3 | 0); for (let q = 1; q <= n; q++) this.dot(hx + nx * 0.003, P[1] - q * 0.07, hz + nz * 0.003, nx, 0, nz, R * (0.6 - q * 0.1)); }
+          } else if (Math.random() < 0.6) {                  // Spritzer gegen die Wand
+            const sp = 1.6 + Math.random() * 2.4;
+            this.drop(P[0], P[1], P[2], dx / 0.55 * sp + (Math.random() - 0.5), (Math.random() - 0.3) * 1.2, dz / 0.55 * sp + (Math.random() - 0.5), 0.02 + 0.05 * Math.random());
+          }
+        }
+      }
+    };
+  }
+}
 
 ;
 /* ---- 20_main.js ---- */
