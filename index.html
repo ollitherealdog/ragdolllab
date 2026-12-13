@@ -21796,9 +21796,21 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.24';
+const APP_VERSION = '2.27';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.27', date: '2026-12-13', title: ['PC-Download in Arbeit', 'PC download in the works'], items: [
+    ['Der PC-Reiter im Download-Fenster speichert keine Datei mehr; dort steht, dass der PC-Download noch in Arbeit ist', 'The PC tab in the Download window no longer saves a file; it says the PC download is still in the works']
+  ] },
+  { v: '2.26', date: '2026-12-12', title: ['Download → Android führt zur Android-Seite', 'Download → Android leads to the Android page'], items: [
+    ['Die Taste „Zur Android-Seite“ im Download-Fenster öffnet jetzt direkt die Android-Seite mit Trailer, Screenshots und APK-Download', 'The “Go to the Android page” button in the Download window now opens the Android page with trailer, screenshots and APK download directly']
+  ] },
+  { v: '2.25', date: '2026-12-12', title: ['Download-Taste für iPad, Android und PC', 'Download button for iPad, Android and PC'], items: [
+    ['Neue Taste „Download“ im Startmenü mit drei Reitern; der Reiter deines Geräts ist schon vorgewählt', 'New “Download” button on the start menu with three tabs; the tab for your device is preselected'],
+    ['iPad / iPhone: Bilder-Anleitung in 5 Schritten – Teilen → „Zum Home-Bildschirm“ → Hinzufügen, danach läuft das Spiel als App im Vollbild', 'iPad / iPhone: 5-step picture guide – Share → “Add to Home Screen” → Add, then the game runs as a full-screen app'],
+    ['Android: Weiterleitung auf eine eigene Seite mit Trailer, echten Screenshots, Altersangabe und APK-Download', 'Android: link to its own page with trailer, real screenshots, age rating and the APK download'],
+    ['PC: Spiel-Datei direkt speichern und per Doppelklick im Browser öffnen', 'PC: save the game file directly and open it with a double click in your browser']
+  ] },
   { v: '2.24', date: '2026-12-12', title: ['Blut überall, Adventskalender-Taste, Auren & Booster-Hinweis', 'Blood everywhere, advent button, auras & booster notice'], items: [
     ['Blut tropft jetzt wirklich überall hin: auch auf hohe Plattformen (Catwalk, Dach, Brücke, Gerüst) und auf den Boden darunter – vorher wurde alles über 3 m verschluckt', 'Blood now really drips everywhere: onto high platforms (catwalk, roof, bridge, scaffold) and the floor below them – before, everything above 3 m was swallowed'],
     ['Die Blut-Karte wandert mit: Wenn die Figur weit aus der Arena hinaus in den Schnee fällt, bleibt trotzdem Blut liegen', 'The blood map follows the action: if the dummy falls far out of the arena into the snow, blood still stays on the ground'],
@@ -30257,6 +30269,157 @@ body.inmenu #advisl{bottom:30px}
     };
   }
 }
+
+;
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* ===================================================================
+   dl25.js (v2.25) - Download-Taste im Startmenue.
+   Drei Reiter, der passende wird nach dem Geraet vorgewaehlt:
+   - iPad / iPhone: Bilder-Anleitung "Teilen -> Zum Home-Bildschirm" (gezeichnete Schritt-Bilder, Apple erlaubt keine Apps ohne App Store)
+   - Android: Weiterleitung auf die eigene Seite android.html (Trailer, Screenshots, Alter, APK-Download)
+   - PC: die Spiel-Datei direkt speichern (laeuft per Doppelklick im Browser)
+   Die Taste fehlt in der Android-App (WebView) und wenn das Spiel schon als App vom Home-Bildschirm laeuft.
+   =================================================================== */
+(() => {
+  const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
+  const $ = (s, r) => (r || document).querySelector(s);
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAnd = /Android/i.test(ua);
+  const inApp = /; wv\)/.test(ua) || (() => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } })();
+  const dev = isIOS ? 'ios' : isAnd ? 'and' : 'pc';
+  const host = (location.host || 'deine-seite.github.io').slice(0, 26);
+
+  /* ---------- Bilder fuer die iPad-Anleitung (SVG) ---------- */
+  const ICON = '<g><rect width="48" height="48" rx="11" fill="url(#dlg)"/><circle cx="24" cy="23" r="4.2" fill="none" stroke="#1d1500" stroke-width="2"/><rect x="21" y="23" width="6" height="15" rx="3" fill="#1d1500"/><circle cx="24" cy="14" r="4.2" fill="#1d1500"/></g>';
+  const defs = '<defs><linearGradient id="dlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient><linearGradient id="dlw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b6cff"/><stop offset="1" stop-color="#9a4dff"/></linearGradient><filter id="dls" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".35"/></filter><clipPath id="dlc"><rect x="14" y="14" width="292" height="182" rx="11"/></clipPath></defs>';
+  const dev0 = (inner) => '<svg viewBox="0 0 320 210" role="img" xmlns="http://www.w3.org/2000/svg">' + defs + '<rect x="6" y="6" width="308" height="198" rx="18" fill="#0b0d12"/><rect x="5" y="5" width="310" height="200" rx="19" fill="none" stroke="#3a4152" stroke-width="1.2"/><g clip-path="url(#dlc)">' + inner + '</g></svg>';
+  const tap = (x, y, lab, side) => '<g class="dltap"><circle cx="' + x + '" cy="' + y + '" r="13" fill="none" stroke="#ffc928" stroke-width="2.2" class="r"/><circle cx="' + x + '" cy="' + y + '" r="5.5" fill="#ffc928" fill-opacity=".9"/>' + (lab ? '<g transform="translate(' + (side === 'l' ? x - 20 : x + 20) + ' ' + (y + 1) + ')"><text text-anchor="' + (side === 'l' ? 'end' : 'start') + '" font-size="9" font-weight="800" fill="#ffc928" stroke="#000" stroke-width="2.4" paint-order="stroke" font-family="system-ui">' + lab + '</text></g>' : '') + '</g>';
+  const shareIc = (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="' + (c || '#007aff') + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -4V6M-3 -1L0 -4L3 -1"/><path d="M-4 2H-5.5V9H5.5V2H4"/></g>';
+  const bar = () => '<rect x="14" y="14" width="292" height="27" fill="#ececf1"/><rect x="14" y="40.5" width="292" height=".8" fill="#c9c9d1"/>' +
+    '<rect x="22" y="22" width="11" height="11" rx="2.5" fill="none" stroke="#007aff" stroke-width="1.5"/><path d="M26.5 22v11" stroke="#007aff" stroke-width="1.3"/><path d="M45 27.5l4-4m-4 4l4 4" stroke="#007aff" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+    '<rect x="86" y="20" width="148" height="15" rx="7.5" fill="#fff"/><text x="160" y="30.6" text-anchor="middle" font-size="7.6" fill="#333" font-family="system-ui">🔒 ' + host + '</text>' +
+    shareIc(262, 28) + '<path d="M277 28h9m-4.5-4.5v9" stroke="#007aff" stroke-width="1.6" stroke-linecap="round"/><rect x="291" y="23" width="9" height="9" rx="2" fill="none" stroke="#007aff" stroke-width="1.5"/>';
+  const page = '<rect x="14" y="41" width="292" height="155" fill="#0d131d"/><circle cx="250" cy="110" r="62" fill="#ffc928" opacity=".07"/><text x="30" y="82" font-size="23" font-weight="900" fill="#fff" font-family="system-ui">RAGDOLL</text><text x="30" y="104" font-size="23" font-weight="900" fill="#ff4d5e" font-family="system-ui">LABOR</text><rect x="30" y="122" width="76" height="22" rx="7" fill="#ffc928"/><text x="68" y="136.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#241a00" font-family="system-ui">▶ SPIELEN</text><rect x="114" y="122" width="76" height="22" rx="7" fill="#ffffff" fill-opacity=".1"/><text x="152" y="136.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="system-ui">Einstellungen</text><g transform="translate(238 66) scale(.55)" opacity=".95"><circle cx="30" cy="12" r="9" fill="#ffd24a"/><rect x="18" y="24" width="24" height="46" rx="11" fill="#ffd24a"/><rect x="21" y="70" width="8" height="44" rx="4" fill="#cdd5e2"/><rect x="31" y="70" width="8" height="44" rx="4" fill="#cdd5e2"/></g>';
+  const rows = [['Link kopieren', 0], ['Zu Lesezeichen', 0], ['Zur Leseliste', 0], ['Zum Home-Bildschirm', 1], ['Auf der Seite suchen', 0]];
+  const S1 = dev0(bar() + page + tap(160, 28, '', 'r') + '<g transform="translate(160 62)"><rect x="-70" y="-10" width="140" height="20" rx="10" fill="#000" fill-opacity=".72"/><text text-anchor="middle" y="3.5" font-size="8.6" font-weight="800" fill="#fff" font-family="system-ui">Safari · Adresse öffnen</text></g>');
+  const S2 = dev0(bar() + page + tap(262, 28, 'Teilen', 'l'));
+  const S3 = dev0(bar() + page + '<rect x="14" y="41" width="292" height="155" fill="#000" fill-opacity=".38"/><g filter="url(#dls)"><rect x="160" y="46" width="140" height="146" rx="12" fill="#f7f7fb"/></g><g transform="translate(168 52) scale(.5)">' + ICON + '</g><text x="198" y="63" font-size="8.6" font-weight="800" fill="#111" font-family="system-ui">Ragdoll Lab</text><text x="198" y="73" font-size="6.6" fill="#777" font-family="system-ui">' + host + '</text>' +
+    rows.map((r, i) => '<g transform="translate(0 ' + (84 + i * 21) + ')"><rect x="166" y="-4" width="128" height="19" rx="6" fill="' + (r[1] ? '#fff2b8' : '#fff') + '" ' + (r[1] ? 'stroke="#ffc928" stroke-width="1.4"' : '') + '/><text x="174" y="9" font-size="8.2" font-weight="' + (r[1] ? 800 : 500) + '" fill="#111" font-family="system-ui">' + r[0] + '</text>' + (r[1] ? '<rect x="276" y="0" width="11" height="11" rx="3" fill="none" stroke="#111" stroke-width="1.3"/><path d="M281.5 3v6m-3-3h6" stroke="#111" stroke-width="1.3" stroke-linecap="round"/>' : '<circle cx="281" cy="5.5" r="4" fill="#ddd"/>') + '</g>').join('') + tap(240, 84 + 3 * 21 + 5, '', 'l'));
+  const S4 = dev0('<rect x="14" y="14" width="292" height="182" fill="url(#dlw)" opacity=".35"/><rect x="14" y="14" width="292" height="182" fill="#000" fill-opacity=".45"/><g filter="url(#dls)"><rect x="56" y="26" width="208" height="160" rx="14" fill="#f2f2f7"/></g><text x="70" y="47" font-size="9" fill="#007aff" font-family="system-ui">Abbrechen</text><text x="160" y="47" text-anchor="middle" font-size="9.4" font-weight="800" fill="#111" font-family="system-ui">Zum Home-Bildschirm</text><text x="250" y="47" text-anchor="end" font-size="9.4" font-weight="800" fill="#007aff" font-family="system-ui">Hinzufügen</text><rect x="68" y="58" width="184" height="62" rx="9" fill="#fff"/><g transform="translate(78 66) scale(.9)">' + ICON + '</g><text x="130" y="78" font-size="9.6" font-weight="700" fill="#111" font-family="system-ui">Ragdoll Lab</text><rect x="125" y="86" width="120" height=".8" fill="#ddd"/><text x="130" y="100" font-size="7" fill="#888" font-family="system-ui">https://' + host + '</text><text x="68" y="140" font-size="7.2" fill="#6b6b73" font-family="system-ui">Ein Symbol wird auf deinem Home-Bildschirm angelegt,</text><text x="68" y="150" font-size="7.2" fill="#6b6b73" font-family="system-ui">damit du schnell auf die Website zugreifen kannst.</text>' + tap(238, 44, '', 'l'));
+  const ph = []; for (let i = 0; i < 8; i++) { const x = 52 + (i % 4) * 58, y = 40 + ((i / 4) | 0) * 62; if (i === 5) continue; ph.push('<rect x="' + x + '" y="' + y + '" width="38" height="38" rx="9" fill="#fff" fill-opacity="' + (0.14 + (i % 3) * 0.05) + '"/>'); }
+  const S5 = dev0('<rect x="14" y="14" width="292" height="182" fill="url(#dlw)"/><circle cx="80" cy="170" r="80" fill="#ff6aa8" opacity=".35"/><circle cx="260" cy="30" r="70" fill="#38d9ff" opacity=".3"/>' + ph.join('') + '<g class="dlglow"><circle cx="165" cy="121" r="30" fill="#ffc928" opacity=".35"/></g><g transform="translate(146 102) scale(.79)" filter="url(#dls)">' + ICON + '</g><text x="165" y="150" text-anchor="middle" font-size="7.6" font-weight="700" fill="#fff" font-family="system-ui">Ragdoll Lab</text><rect x="64" y="170" width="192" height="22" rx="9" fill="#fff" fill-opacity=".2"/>' + [0, 1, 2, 3].map(i => '<rect x="' + (72 + i * 46) + '" y="173" width="16" height="16" rx="4" fill="#fff" fill-opacity=".35"/>').join('') + tap(165, 121, '', 'r'));
+
+  const IOS_STEPS = [
+    [S1, L('Seite im Safari öffnen', 'Open the page in Safari'), L('Öffne die Spiel-Adresse im Safari-Browser. Mit anderen Apps wie WhatsApp oder Instagram klappt das Hinzufügen nicht.', 'Open the game address in the Safari browser. Adding does not work from apps like WhatsApp or Instagram.')],
+    [S2, L('Auf „Teilen“ tippen', 'Tap “Share”'), L('Das Teilen-Symbol (Quadrat mit Pfeil nach oben) ist oben rechts in der Leiste.', 'The share icon (a square with an arrow pointing up) sits at the top right of the bar.')],
+    [S3, L('„Zum Home-Bildschirm“ wählen', 'Choose “Add to Home Screen”'), L('Etwas nach unten wischen, bis der Eintrag mit dem Plus-Symbol erscheint. In neueren iPadOS-Versionen steht er manchmal unter „Mehr“.', 'Swipe down until the entry with the plus icon appears. In newer iPadOS versions it can be under “More”.')],
+    [S4, L('Auf „Hinzufügen“ tippen', 'Tap “Add”'), L('Der Name „Ragdoll Lab“ ist schon eingetragen. Oben rechts bestätigen.', 'The name “Ragdoll Lab” is already filled in. Confirm at the top right.')],
+    [S5, L('Fertig – das Spiel ist jetzt eine App', 'Done – the game is now an app'), L('Das Symbol liegt auf deinem Home-Bildschirm. Es startet im Vollbild, ohne Browser-Leiste.', 'The icon is on your Home Screen. It opens full screen, without the browser bar.')]
+  ];
+
+  /* ---------- Oberflaeche ---------- */
+  const css = document.createElement('style');
+  css.textContent = `
+#dlbtn{font-size:clamp(14px,1.6vw,17px);padding:14px 22px;min-height:56px;background:linear-gradient(135deg,rgba(52,110,255,.95),rgba(36,64,185,.95));border:1px solid rgba(160,190,255,.5);color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+#dlbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#dlbtn i{font-style:normal;font-size:20px;line-height:1;display:inline-block;animation:dlbob 2.4s ease-in-out infinite}
+@keyframes dlbob{0%,60%,100%{transform:translateY(0)}75%{transform:translateY(3px)}88%{transform:translateY(-1px)}}
+#dlhub{position:fixed;inset:0;z-index:8200;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(3,6,12,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:system-ui,-apple-system,sans-serif;color:#eef3fb}
+#dlhub.on{display:flex;animation:dlfd .3s ease both}
+@keyframes dlfd{from{opacity:0}}
+#dlhub .bx{width:min(940px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;background:linear-gradient(180deg,#121b2b,#0c1320);border:1px solid rgba(255,255,255,.12);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.6);overflow:hidden;animation:dlpop .45s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes dlpop{from{opacity:0;transform:translateY(24px) scale(.96)}}
+#dlhub header{flex:none;display:flex;align-items:center;gap:12px;padding:16px 18px 6px}
+#dlhub header h2{font-size:21px;font-weight:900;letter-spacing:.01em;flex:1}
+#dlhub header button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:11px;font:700 14px system-ui;padding:8px 15px;min-height:40px;cursor:pointer}
+#dlhub .tabs{flex:none;display:flex;gap:8px;padding:12px 18px 4px;overflow-x:auto;scrollbar-width:none}
+#dlhub .tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#c4d0e2;border-radius:14px;font:800 14.5px system-ui;padding:11px 16px;min-height:46px;cursor:pointer;position:relative;transition:background .2s,transform .2s}
+#dlhub .tabs button.on{background:linear-gradient(135deg,#ffd84d,#ffb200);color:#241a00;border-color:transparent;box-shadow:0 6px 22px rgba(255,184,0,.3)}
+#dlhub .tabs button .me{position:absolute;top:-7px;right:8px;background:#35e0a1;color:#02281c;border-radius:99px;font:800 10px system-ui;padding:2px 8px}
+#dlhub .body{flex:1 1 auto;min-height:0;padding:14px 18px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#dlhub .pane{display:none}#dlhub .pane.on{display:block;animation:dlfd .35s both}
+#dlhub .lead{color:#b4c2d6;font-size:14.5px;margin:2px 0 14px;max-width:720px;line-height:1.5}
+#dlhub .stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+#dlhub .st{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px;opacity:0;transform:translateY(18px);animation:dlin .6s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes dlin{to{opacity:1;transform:none}}
+#dlhub .st svg{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#dlhub .st h3{display:flex;align-items:center;gap:10px;margin:12px 4px 4px;font-size:16px}
+#dlhub .st h3 b{flex:none;width:28px;height:28px;border-radius:9px;background:#ffc928;color:#241a00;font:900 15px/28px system-ui;text-align:center}
+#dlhub .st p{margin:0 4px 4px;color:#aebcd1;font-size:13.5px;line-height:1.45}
+#dlhub .dltap .r{transform-box:fill-box;transform-origin:center;animation:dlrg 1.8s ease-out infinite}
+@keyframes dlrg{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.5);opacity:0}}
+#dlhub .dlglow{animation:dlgl 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes dlgl{50%{opacity:.35;transform:scale(1.15)}}
+#dlhub .note{margin-top:14px;border-left:3px solid #ffc928;background:rgba(255,201,40,.07);border-radius:0 12px 12px 0;padding:11px 14px;color:#e8dfb8;font-size:13.5px;line-height:1.5}
+#dlhub .hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:linear-gradient(135deg,rgba(255,201,40,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px}
+#dlhub .hero .ic{width:84px;height:84px;border-radius:20px;background:linear-gradient(135deg,#ffd84d,#ff8a1f);display:grid;place-items:center;font-size:44px;box-shadow:0 12px 30px rgba(255,150,30,.35);animation:dlbob 2.6s ease-in-out infinite}
+#dlhub .hero h3{font-size:19px;margin-bottom:4px}#dlhub .hero p{color:#b4c2d6;font-size:14px;line-height:1.5}
+#dlhub .go{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffd84d,#ffb200);color:#201600;font:800 16px system-ui;padding:14px 24px;min-height:52px;cursor:pointer;text-decoration:none;box-shadow:0 10px 30px rgba(255,184,0,.32);position:relative}
+#dlhub .go:hover{transform:translateY(-2px)}
+#dlhub .go[disabled]{opacity:.6;pointer-events:none}
+#dlhub .go.sec{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.16)}
+#dlhub .msg{margin-top:12px;font-size:13.5px;color:#9be8c6;min-height:18px}
+#dlhub .msg.err{color:#ffb3bb}
+#dlhub .li{list-style:none;display:grid;gap:8px;margin:16px 0 0;padding:0}
+#dlhub .li li{display:flex;gap:10px;color:#c9d5e6;font-size:14px;line-height:1.45}
+#dlhub .li li:before{content:"✓";color:#35e0a1;font-weight:900}
+@media (max-width:640px){#dlhub .hero{grid-template-columns:1fr;text-align:center;justify-items:center}#dlhub .go{width:100%}}
+@media (prefers-reduced-motion:reduce){#dlhub *,#dlbtn i{animation-duration:.01s!important}}
+`;
+  document.head.appendChild(css);
+
+  let box = null, tab = dev;
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const androidUrl = () => 'https://ollitherealdog.github.io/downlodpageandroid/RagdollLab-Webseite/android.html';
+
+  function paneIos() {
+    return '<p class="lead">' + esc(L('Auf dem iPad und iPhone erlaubt Apple keine Spiele-Dateien außerhalb des App Stores. Darum geht es so: Du legst das Spiel als Symbol auf den Home-Bildschirm – dann startet es wie eine richtige App, im Vollbild. Dauert eine halbe Minute.', 'Apple does not allow game files outside the App Store on iPad and iPhone. So here is how: you put the game on your Home Screen as an icon – then it opens like a real app, full screen. It takes half a minute.')) + '</p><div class="stp">' +
+      IOS_STEPS.map((s, i) => '<div class="st" style="--d:' + (0.05 + i * 0.09) + 's">' + s[0] + '<h3><b>' + (i + 1) + '</b>' + esc(s[1]) + '</h3><p>' + esc(s[2]) + '</p></div>').join('') + '</div>' +
+      '<div class="note">' + esc(L('Tipp: Damit der Link nicht verloren geht, tippe hier auf „Link kopieren“ und schicke ihn dir selbst.', 'Tip: so the link does not get lost, tap “Copy link” here and send it to yourself.')) + '<br><button class="go sec" id="dl-copy" style="margin-top:10px;min-height:44px;padding:10px 18px;font-size:14.5px">📋 ' + esc(L('Link kopieren', 'Copy link')) + '</button><div class="msg" id="dl-cm"></div></div>';
+  }
+  function paneAnd() {
+    return '<div class="hero"><div class="ic">🤖</div><div><h3>' + esc(L('Ragdoll Labor für Android', 'Ragdoll Lab for Android')) + '</h3><p>' + esc(L('Die Android-App gibt es auf einer eigenen Seite: mit Trailer, Screenshots, Altersangabe und dem Download.', 'The Android app has its own page: with trailer, screenshots, age rating and the download.')) + '</p><a class="go" id="dl-and" href="' + esc(androidUrl()) + '" target="_blank" rel="noopener">⬇ ' + esc(L('Zur Android-Seite', 'Go to the Android page')) + '</a></div></div>' +
+      '<ul class="li"><li>' + esc(L('Du wirst auf eine neue Seite weitergeleitet – das Spiel hier bleibt offen.', 'You are taken to a new page – the game stays open here.')) + '</li><li>' + esc(L('Installiert wird eine APK-Datei (nicht aus dem Play Store) – die Seite erklärt jeden Schritt.', 'You install an APK file (not from the Play Store) – the page explains each step.')) + '</li><li>' + esc(L('Du kannst es auch jetzt schon im Browser spielen, ohne Installation.', 'You can also play in the browser right now, no installation needed.')) + '</li></ul>';
+  }
+  function panePc() {
+    return '<div class="hero"><div class="ic">💻</div><div><h3>' + esc(L('Ragdoll Labor für PC', 'Ragdoll Lab for PC')) + '</h3><p>' + esc(L('Der PC-Download ist in Arbeit. Bitte gedulde dich einen Moment und spiele weiter im Browser.', 'The PC download is in the works. Please be patient for a moment and keep playing in the browser.')) + '</p></div></div>' +
+      '<div class="note">' + esc(L('Du brauchst dafür nichts zu installieren: Das Spiel läuft direkt hier im Browser (Chrome, Edge, Firefox) auf Windows, Mac und Linux.', 'You do not need to install anything: the game runs right here in the browser (Chrome, Edge, Firefox) on Windows, Mac and Linux.')) + '</div>';
+  }
+
+  function build() {
+    if (box) return;
+    box = document.createElement('div'); box.id = 'dlhub'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    document.body.appendChild(box);
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('on')) { close(); e.stopImmediatePropagation(); } }, true);
+  }
+  function render() {
+    const T3 = [['ios', '🍎', L('iPad / iPhone', 'iPad / iPhone')], ['and', '🤖', 'Android'], ['pc', '💻', 'PC']];
+    box.innerHTML = '<div class="bx"><header><h2>⬇ ' + esc(L('Ragdoll Labor holen', 'Get Ragdoll Lab')) + '</h2><button id="dl-x">' + esc(L('Schließen', 'Close')) + '</button></header><div class="tabs">' +
+      T3.map(t => '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + (dev === t[0] ? '<span class="me">' + esc(L('dein Gerät', 'your device')) + '</span>' : '') + t[1] + ' ' + esc(t[2]) + '</button>').join('') +
+      '</div><div class="body"><div class="pane on" id="dl-p">' + (tab === 'ios' ? paneIos() : tab === 'and' ? paneAnd() : panePc()) + '</div></div></div>';
+    $('#dl-x', box).onclick = close;
+    for (const b of box.querySelectorAll('[data-t]')) b.onclick = () => { tab = b.dataset.t; render(); };
+    const cp = $('#dl-copy', box); if (cp) cp.onclick = async () => { const m = $('#dl-cm', box); try { await navigator.clipboard.writeText(location.href.split('#')[0]); m.className = 'msg'; m.textContent = L('Link kopiert ✓', 'Link copied ✓'); } catch (e) { m.className = 'msg err'; m.textContent = L('Kopieren ging nicht – halte die Adresse im Safari gedrückt.', 'Copying failed – long-press the address in Safari.'); } };
+  }
+  function open(t) { build(); tab = t || dev; render(); box.classList.add('on'); document.body.classList.add('dl-open'); }
+  function close() { if (!box) return; box.classList.remove('on'); document.body.classList.remove('dl-open'); }
+
+  /* ---------- Taste im Startmenue ---------- */
+  function ensureBtn() {
+    if (inApp) return;
+    const row = document.querySelector('#menu .mbtns'); if (!row) return;
+    let b = document.getElementById('dlbtn');
+    if (!b) { b = document.createElement('button'); b.id = 'dlbtn'; b.onclick = () => { try { const g = window.__game; if (g && g.sfx) g.sfx.unlock(); } catch (e) { } open(); }; row.appendChild(b); }
+    else if (row.lastElementChild !== b) row.appendChild(b);
+    const html = '<i>⬇</i><span>' + esc(L('Download', 'Download')) + '</span>';
+    if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; }
+  }
+  ensureBtn(); setInterval(ensureBtn, 2500);
+  window.RLDownload = { open, close, dev, ensureBtn };
+})();
 
 ;
 /* ---- 20_main.js ---- */
