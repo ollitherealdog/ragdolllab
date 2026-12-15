@@ -6845,18 +6845,18 @@ const DEFAULT_SETTINGS = {
   shadows: true, sound: true, voice: 2, quality: 1,
   look: 0, polyTone: 0, outfit: 0, skinTone: 1, hairCol: 1, hairOn: true, shirtCol: 2, pantsCol: 0, eyeCol: 0,
   blood: 2, dropAssist: true, bulletTime: false, bulletScale: 0.06, ricochet: true, penetrate: true, holes: true, ballHud: true,
-  gfxPreset: 3, shadowQ: 3, ao: 1, reflect: 1, sss: 1, detail: 1, particles: 1, decals: 120, fpsCap: 0, autoQuality: true, showFps: false, gore: true, brainGore: true, orgPlus: false, rain: 0, puddles: true,
-  fov: 57, shake: 1, tod: 16, sunAz: 8, clouds: 0.72, stars: true, fog: 1, grade: 0, exposure: 1, contrast: 1, saturation: 1, vignette: 1, grain: 0,
+  gfxPreset: 3, shadowQ: 3, ao: 1.2, reflect: 1.2, sss: 1.1, detail: 1.2, particles: 1, decals: 120, fpsCap: 0, autoQuality: true, showFps: false, gore: true, brainGore: true, orgPlus: false, rain: 0, puddles: true,
+  fov: 57, shake: 1, tod: 16, sunAz: 8, clouds: 0.72, stars: true, fog: 1, grade: 0, exposure: 1, contrast: 1.08, saturation: 1.12, vignette: 0.95, grain: 0, gfxV: 28,
   dbgSkel: false, dbgCom: false, dbgHull: false, dbgCap: false
 };
 /* graphics presets (physics accuracy is left alone) and the keys that count as "graphics" for the Custom state */
 const GFX_PRESETS = {
-  1: { quality: 0.7, shadows: true, shadowQ: 1, ao: 0, reflect: 0.5, sss: 0, detail: 0.5, particles: 0.5, decals: 60, clouds: 0.4, stars: false },
-  2: { quality: 0.85, shadows: true, shadowQ: 2, ao: 0.8, reflect: 0.8, sss: 0.6, detail: 0.8, particles: 0.8, decals: 90, clouds: 0.6, stars: true },
-  3: { quality: 1, shadows: true, shadowQ: 3, ao: 1, reflect: 1, sss: 1, detail: 1, particles: 1, decals: 120, clouds: 0.72, stars: true },
-  4: { quality: 1.25, shadows: true, shadowQ: 4, ao: 1.2, reflect: 1.2, sss: 1.2, detail: 1.2, particles: 1.5, decals: 250, clouds: 0.8, stars: true }
+  1: { quality: 0.6, shadows: true, shadowQ: 1, ao: 0, reflect: 0.3, sss: 0, detail: 0.3, particles: 0.4, decals: 60, clouds: 0.3, stars: false, grade: 0, contrast: 1, saturation: 1, vignette: 0.5, grain: 0 },
+  2: { quality: 0.85, shadows: true, shadowQ: 2, ao: 0.8, reflect: 0.8, sss: 0.7, detail: 0.8, particles: 0.8, decals: 90, clouds: 0.55, stars: true, grade: 0, contrast: 1.04, saturation: 1.06, vignette: 0.8, grain: 0 },
+  3: { quality: 1, shadows: true, shadowQ: 3, ao: 1.2, reflect: 1.2, sss: 1.1, detail: 1.2, particles: 1, decals: 120, clouds: 0.72, stars: true, grade: 0, contrast: 1.08, saturation: 1.12, vignette: 0.95, grain: 0 },
+  4: { quality: 1.5, shadows: true, shadowQ: 4, ao: 1.5, reflect: 1.5, sss: 1.4, detail: 1.5, particles: 1.5, decals: 250, clouds: 0.85, stars: true, grade: 1, contrast: 1.1, saturation: 1.16, vignette: 1.1, grain: 0.12 }
 };
-const GFX_KEYS = new Set(['quality', 'shadows', 'shadowQ', 'ao', 'reflect', 'sss', 'detail', 'particles', 'decals', 'clouds', 'stars']);
+const GFX_KEYS = new Set(['quality', 'shadows', 'shadowQ', 'ao', 'reflect', 'sss', 'detail', 'particles', 'decals', 'clouds', 'stars', 'grade', 'contrast', 'saturation', 'vignette', 'grain']);
 const SHADOW_Q = [{ size: 1024, taps: 4, soft: 1.8 }, { size: 2048, taps: 8, soft: 2.4 }, { size: 2048, taps: 12, soft: 2.6 }, { size: 4096, taps: 16, soft: 3.0 }];
 const _gq = Q4(), _gv = V3(), _gvc = V3(), _gt = V3();
 /* appearance palettes (sRGB) — converted to linear albedo for the shader */
@@ -6894,7 +6894,9 @@ class Game {
         saved = JSON.parse(localStorage.getItem('euphoria_settings_v4') || localStorage.getItem('euphoria_settings_v3') || localStorage.getItem('euphoria_settings_v2') || 'null');
         if (saved) { delete saved.look; delete saved.voice; } // migrate older preferences but start this edition as the crash dummy
       }
-      if (saved) for (const k in DEFAULT_SETTINGS) if (k in saved && typeof saved[k] === typeof DEFAULT_SETTINGS[k]) this.set[k] = saved[k]; } catch (e) { }
+      if (saved) for (const k in DEFAULT_SETTINGS) if (k in saved && typeof saved[k] === typeof DEFAULT_SETTINGS[k]) this.set[k] = saved[k];
+      if (saved && !(saved.gfxV >= 28) && GFX_PRESETS[this.set.gfxPreset]) Object.assign(this.set, GFX_PRESETS[this.set.gfxPreset], { gfxV: 28 });      // v2.28: Grafik-Presets bestimmen jetzt das Gesamtbild (Kontrast, Farbe, Vignette, Korn)
+    } catch (e) { }
     if (!saved) { try { if (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 700) Object.assign(this.set, GFX_PRESETS[2], { gfxPreset: 2 }); } catch (e) { } }
     this.cam = { yaw: 0.45, pitch: 0.16, dist: 5.2, tx: 0, ty: 1, tz: 0, fov: 0.9, free: false };
     this.camPos = V3(0, 1.5, 5); this.camTarget = V3(0, 1, 0);
@@ -9910,9 +9912,141 @@ const _nm = M4.id(), _nL = M4.id(), _nq = Q4(), _nq2 = Q4(), _nq3 = Q4(), _nv = 
 function qEul(out, rx, ry, rz) {         // erst X, dann Z, dann Y (Y aussen): q = Ry * Rz * Rx
   qfromAxisAngle(_nq, 1, 0, 0, rx); qfromAxisAngle(_nq2, 0, 0, 1, rz); qmul(_nq3, _nq2, _nq); qfromAxisAngle(_nq, 0, 1, 0, ry); return qmul(out, _nq, _nq3);
 }
+const _pq1 = Q4(), _pv1 = V3(), _pv2 = V3();
 const NPC_Z17 = new Float32Array(17), NPC_ZI = new Int32Array(17);
 const NPC_R = { pelvis: 0.17, abdomen: 0.16, chest: 0.2, neck: 0.07, head: 0.125, uarm: 0.07, farm: 0.06, hand: 0.06, thigh: 0.1, shank: 0.075, foot: 0.07 };
 const _nsp = [];
+/* ---------- Waffen halten (v2.28): beide Arme per IK an die Waffe, Waffe frei im Raum (kein Haengen an der Hand) ---------- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+const _HV = []; for (let i = 0; i < 24; i++) _HV.push([0, 0, 0]);
+const vSub = (a, b, o) => { o[0] = a[0] - b[0]; o[1] = a[1] - b[1]; o[2] = a[2] - b[2]; return o; };
+const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const vCross = (a, b, o) => { const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0]; o[0] = x; o[1] = y; o[2] = z; return o; };
+const vNorm = (a, o) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; o[0] = a[0] / l; o[1] = a[1] / l; o[2] = a[2] / l; return o; };
+function qFromBasis(o, X, Y, Z) {                  // Spalten X, Y, Z -> Quaternion
+  const m00 = X[0], m10 = X[1], m20 = X[2], m01 = Y[0], m11 = Y[1], m21 = Y[2], m02 = Z[0], m12 = Z[1], m22 = Z[2], tr = m00 + m11 + m22;
+  if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; o[3] = 0.25 * s; o[0] = (m21 - m12) / s; o[1] = (m02 - m20) / s; o[2] = (m10 - m01) / s; }
+  else if (m00 > m11 && m00 > m22) { const s = Math.sqrt(1 + m00 - m11 - m22) * 2; o[3] = (m21 - m12) / s; o[0] = 0.25 * s; o[1] = (m01 + m10) / s; o[2] = (m02 + m20) / s; }
+  else if (m11 > m22) { const s = Math.sqrt(1 + m11 - m00 - m22) * 2; o[3] = (m02 - m20) / s; o[0] = (m01 + m10) / s; o[1] = 0.25 * s; o[2] = (m12 + m21) / s; }
+  else { const s = Math.sqrt(1 + m22 - m00 - m11) * 2; o[3] = (m10 - m01) / s; o[0] = (m02 + m20) / s; o[1] = (m12 + m21) / s; o[2] = 0.25 * s; }
+  return o;
+}
+function npcGunKind(n) {
+  const w = n.hm || n.wm || n.gun; if (!w || n.shield) return null; const k = w === 'spawn' ? 'pistol' : w; return GUN_SPEC[k] ? k : null;
+}
+function npcHold(n) {
+  n.gunOn = false; const k = npcGunKind(n); if (!k) return false;
+  if (n.boarded || n.sit || n.bag || n.shield || n.down > 0.05 || n.hu > 0.05 || n.hh > 0.05 || n.cf > 0.3 || n.wr > 0.05 || n.rch > 0.05 || n.radio > 0.05 || n.kneel > 0.05 || n.climb > 0.05 || n.car > 0.05 || (n.hold || 0) > 0.05) return false;
+  const spec = GUN_SPEC[k], P = NPCK.pivot, am = Math.max(0, Math.min(1, n.aim || 0)), ads = n.ads || 0, rc = n.recoil || 0, L = (a, b, t) => a + (b - a) * t;
+  const sR = n.xf(2, P.shoulderR, _HV[0]), sL = n.xf(2, P.shoulderL, _HV[1]), mid = _HV[2]; mid[0] = (sR[0] + sL[0]) / 2; mid[1] = (sR[1] + sL[1]) / 2; mid[2] = (sR[2] + sL[2]) / 2;
+  const sn = Math.sin(n.yaw), cs = Math.cos(n.yaw), fw = _HV[3]; fw[0] = sn; fw[1] = 0; fw[2] = cs; const lf = _HV[4]; lf[0] = cs; lf[1] = 0; lf[2] = -sn;
+  const th = n.pitch || 0, aA = _HV[5]; aA[0] = sn * Math.cos(th); aA[1] = Math.sin(th); aA[2] = cs * Math.cos(th);
+  const aL = _HV[6]; aL[0] = sn * 0.78; aL[1] = -0.62; aL[2] = cs * 0.78;                                      // Mündung nach unten (Grundstellung)
+  const a = _HV[7]; for (let i = 0; i < 3; i++) a[i] = L(aL[i], aA[i], am); a[1] += 0.07 * rc; vNorm(a, a);
+  const up = [0, 1, 0], u = _HV[8], ad = vDot(a, up); u[0] = -a[0] * ad; u[1] = 1 - a[1] * ad; u[2] = -a[2] * ad; vNorm(u, u);
+  const G = _HV[9], pk = _HV[10], bob = Math.sin(n.ph * 2) * 0.008 * Math.min(1, n.spd / 2) + Math.sin(n.t * 1.7) * 0.003, sway = Math.sin(n.ph) * 0.006 * Math.min(1, n.spd / 2);
+  const GA = _HV[11], GL = _HV[12];
+  if (spec.lop === 0) {                                                                                         // Pistole: Arme gestreckt, beidhaendig
+    for (let i = 0; i < 3; i++) { GA[i] = mid[i] + a[i] * 0.6 + u[i] * 0.03; GL[i] = mid[i] + fw[i] * 0.26 - lf[i] * 0.05 + (i === 1 ? -0.36 : 0); }
+  } else {                                                                                                      // Langwaffe: Schaftkappe an der rechten Schulter
+    for (let i = 0; i < 3; i++) { pk[i] = sR[i] + lf[i] * 0.075 + u[i] * 0.045; GA[i] = pk[i] + a[i] * spec.lop - u[i] * 0.062; GL[i] = mid[i] + fw[i] * 0.2 - lf[i] * 0.14 + (i === 1 ? -0.4 : 0); }
+  }
+  if (n.fpv && n.eyeW) {                                                                                        // Ego-Ansicht: Waffe unten rechts im Bild, Visierlinie beim Zielen
+    const e = n.eyeW, f = spec.fp || [0.17, 0.26, 0.5], sg = spec.sight + (spec.lop === 0 ? 0.03 : 0.05) + ((n.gunK === 'rifle') ? 0.05 : 0);
+    for (let i = 0; i < 3; i++) { const hip = e[i] + a[i] * f[2] - u[i] * f[1] - lf[i] * f[0], ad = e[i] + a[i] * (spec.lop === 0 ? 0.58 : 0.46) - u[i] * sg; GA[i] = L(hip, ad, ads); }
+  }
+  for (let i = 0; i < 3; i++) G[i] = L(GL[i], GA[i], am);
+  if (ads > 0.01 && !n.fpv) {                                                                                             // Visierlinie auf Augenhoehe
+    const eye = n.xf(4, [0, 1.66, 0.08], _HV[13]); for (let i = 0; i < 3; i++) { const t = eye[i] + a[i] * (spec.lop === 0 ? 0.38 : 0.34) - u[i] * spec.sight; G[i] = L(G[i], t, ads); }
+  }
+  for (let i = 0; i < 3; i++) G[i] += u[i] * bob + lf[i] * sway - a[i] * 0.045 * rc;
+  const Gy = _HV[14], Gx = _HV[15]; Gy[0] = -a[0]; Gy[1] = -a[1]; Gy[2] = -a[2]; vCross(Gy, u, Gx); vNorm(Gx, Gx);
+  const M = n.gunM || (n.gunM = new Float32Array(16));
+  M[0] = Gx[0]; M[1] = Gx[1]; M[2] = Gx[2]; M[3] = 0; M[4] = Gy[0]; M[5] = Gy[1]; M[6] = Gy[2]; M[7] = 0; M[8] = u[0]; M[9] = u[1]; M[10] = u[2]; M[11] = 0; M[12] = G[0]; M[13] = G[1]; M[14] = G[2]; M[15] = 1;
+  const loc2w = (p, o) => { o[0] = G[0] + Gx[0] * p[0] + Gy[0] * p[1] + u[0] * p[2]; o[1] = G[1] + Gx[1] * p[0] + Gy[1] * p[1] + u[1] * p[2]; o[2] = G[2] + Gx[2] * p[0] + Gy[2] * p[1] + u[2] * p[2]; return o; };
+  n.gunK = k; n.gunOn = true; if (!n.gunMz) n.gunMz = [0, 0, 0]; loc2w(spec.mz, n.gunMz); n.gunDir = a;
+  // Arme per 2-Gelenk-IK
+  const l1 = P.shoulderR[1] - P.elbowR[1], l2 = P.elbowR[1] - P.wristR[1], qs = n.qo || (n.qo = {}), CH = n.mats[2];
+  const solve = (side) => {
+    const S = side < 0 ? sR : sL, W = loc2w(side < 0 ? spec.wR : spec.wL, _HV[16]), d = vSub(W, S, _HV[17]); let D = Math.hypot(d[0], d[1], d[2]); const Dm = (l1 + l2) * 0.999, Dn = Math.abs(l1 - l2) + 0.02;
+    const dir = vNorm(d, _HV[18]); if (D > Dm) { D = Dm; } if (D < Dn) D = Dn;
+    const pole = _HV[19]; for (let i = 0; i < 3; i++) pole[i] = -up[i] * 1.0 + lf[i] * (-side) * 0.55 - a[i] * 0.35;       // Ellbogen nach unten + aussen
+    const pd = vDot(pole, dir), pp = _HV[20]; for (let i = 0; i < 3; i++) pp[i] = pole[i] - dir[i] * pd; vNorm(pp, pp);
+    const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), E = _HV[21];
+    for (let i = 0; i < 3; i++) E[i] = S[i] + dir[i] * x + pp[i] * h;
+    const U = vNorm(vSub(E, S, _HV[22]), _HV[22]), Wc = _HV[23]; for (let i = 0; i < 3; i++) Wc[i] = S[i] + dir[i] * D; const F = vNorm(vSub(Wc, E, _HV[17]), _HV[17]);
+    const X = vCross(dir, pp, _HV[18]); vNorm(X, X); const Y = _HV[19]; Y[0] = -U[0]; Y[1] = -U[1]; Y[2] = -U[2]; const Z = vCross(X, Y, _HV[20]);
+    // lokale Drehung relativ zur Brust: R_chest^T * R_ua
+    const T = (v, o) => { o[0] = CH[0] * v[0] + CH[1] * v[1] + CH[2] * v[2]; o[1] = CH[4] * v[0] + CH[5] * v[1] + CH[6] * v[2]; o[2] = CH[8] * v[0] + CH[9] * v[1] + CH[10] * v[2]; return o; };
+    const lx = T(X, [0, 0, 0]), ly = T(Y, [0, 0, 0]), lz = T(Z, [0, 0, 0]); qs[side < 0 ? 'shoulderR' : 'shoulderL'] = qFromBasis([0, 0, 0, 1], lx, ly, lz);
+    const el = Math.acos(Math.max(-1, Math.min(1, vDot(U, F)))); if (window.__HD) { (n._dbg || (n._dbg = {}))[side] = { W: W.slice(), E: E.slice(), S: S.slice(), U: U.slice(), F: F.slice(), el, X: X.slice() }; } return el;
+  };
+  const eR = solve(-1), eL = solve(1), q = n.q;
+  q.elbowR = [-eR, 0, 0]; q.elbowL = [-eL, 0, 0]; q.wristR = [0, 0, 0]; q.wristL = [0, 0, 0];
+  return true;
+}
+
+/* ---------- Gangzyklus (v2.28): Beine per 2-Gelenk-IK, der Standfuss gleitet nicht, Becken dreht und wippt, Arme gegenlaeufig ---------- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+const GAIT_ANKLE_SIGN = 1;   // + = Zehen nach oben
+function gaitLegPhase(phi, Sx, beta, Hs, out) {
+  phi = phi % 6.2832; if (phi < 0) phi += 6.2832;
+  const sb = 6.2832 * beta;
+  if (phi < sb) {           // Standbein: Fuss wandert mit -v nach hinten
+    const u = phi / sb; out.stance = true; out.u = u; out.s = -1; out.f = Sx * (1 - 2 * u);
+    out.an = u < 0.14 ? 0.17 * (1 - u / 0.14) : (u > 0.78 ? -0.42 * Math.pow((u - 0.78) / 0.22, 1.4) : 0);
+    out.lift = out.an < 0 ? 0.19 * Math.sin(-out.an) : 0;
+  } else {                  // Schwungbein: Bogen nach vorn
+    const s = (phi - sb) / (6.2832 - sb), e = s * s * (3 - 2 * s); out.stance = false; out.u = -1; out.s = s; out.f = -Sx + 2 * Sx * e;
+    const k = Math.min(1, s * 2.2), kk = k * k * (3 - 2 * k); out.an = -0.42 + (0.17 + 0.42) * kk;
+    out.lift = Hs * Math.pow(Math.sin(3.1416 * Math.pow(s, 0.9)), 1.15) + 0.08 * Math.pow(1 - s, 3);
+  }
+}
+function gaitIK(f, dY, l1, l2, out) {
+  let D = Math.hypot(f, dY); const Dm = (l1 + l2) * 0.9993;
+  if (D > Dm) { const k = Dm / D; f *= k; dY *= k; D = Dm; }
+  if (D < 0.2) D = 0.2;
+  const ci = Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - D * D) / (2 * l1 * l2)));
+  out.knee = Math.PI - Math.acos(ci);
+  const cb = Math.max(-1, Math.min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D)));
+  out.hip = Math.atan2(f, dY) + Math.acos(cb);
+}
+const _gA = {}, _gB = {}, _gI = {};
+function npcGait(n, wk, rn) {
+  const G = n._gt || (n._gt = {}), P = NPCK.pivot;
+  const l1 = P.hipL[1] - P.kneeL[1], l2 = P.kneeL[1] - P.ankleL[1], ya = P.ankleL[1], v = n.spd, ph = n.ph;
+  const w1 = Math.min(1, v / 1.5), idle = 1 - Math.min(1, v / 0.6);
+  const beta = (0.7 - 0.08 * w1) * (1 - rn) + 0.36 * rn;
+  const om = 3.2 + 2.3 * v, Sx = Math.max(0.001, Math.min(0.5, v * beta * Math.PI / om));
+  const Hs = ((0.04 + 0.04 * w1) * (1 - rn) + 0.2 * rn) * Math.min(1, v / 0.8);
+  const Leff = (l1 + l2) * (0.995 * (1 - rn) + 0.952 * rn);
+  gaitLegPhase(ph, Sx, beta, Hs, _gA); gaitLegPhase(ph + Math.PI, Sx, beta, Hs, _gB);
+  const dA = _gA.stance ? Math.sqrt(Math.max(0.01, Leff * Leff - _gA.f * _gA.f)) : null, dB = _gB.stance ? Math.sqrt(Math.max(0.01, Leff * Leff - _gB.f * _gB.f)) : null;
+  const Hh = (dA !== null && dB !== null) ? Math.min(dA, dB) : (dA !== null ? dA : (dB !== null ? dB : 0.5 * (Leff + Math.sqrt(Leff * Leff - Sx * Sx)) + 0.01 * rn));
+  const yA = (dA !== null ? dA : Hh) - _gA.lift, yB = (dB !== null ? dB : Hh) - _gB.lift;
+  // Stehen: gerade Beine, leichtes Spielbein
+  const stF = 1 - w1;
+  gaitIK(_gA.f * (1 - 0) , yA, l1, l2, _gI); G.hipL = _gI.hip; G.kneeL = _gI.knee; G.anL = GAIT_ANKLE_SIGN * _gA.an;
+  gaitIK(_gB.f, yB, l1, l2, _gI); G.hipR = _gI.hip; G.kneeR = _gI.knee; G.anR = GAIT_ANKLE_SIGN * _gB.an;
+  // im Stand kein Abrollen
+  G.anL *= (1 - stF * 0.9); G.anR *= (1 - stF * 0.9);
+  const g = Math.max(-1, Math.min(1, (_gA.f - _gB.f) / (2 * Math.max(Sx, 0.05)))), gs = Math.min(1, v / 0.9);
+  // Arme: gegenlaeufig zu den Beinen
+  const A = ((0.1 + 0.3 * w1) * (1 - rn) + 0.95 * rn) * gs;
+  G.shL = -A * g + 0.04; G.shR = A * g + 0.04;
+  const e0 = (0.2 + 0.14 * w1) * (1 - rn) + 1.15 * rn, e1 = (0.18 * (1 - rn) + 0.5 * rn) * gs;
+  G.elL = e0 + e1 * Math.max(0, g * -1 + 0.2) - 0.1 * rn * Math.max(0, g); G.elR = e0 + e1 * Math.max(0, g + 0.2) - 0.1 * rn * Math.max(0, -g);
+  // Becken + Oberkoerper
+  const Ap = (0.045 + 0.1 * rn) * gs, As = (0.07 + 0.2 * rn) * gs;
+  G.pelY = -Ap * g; G.lumY = 0.4 * (As + Ap) * g; G.thoY = 0.6 * (As + Ap) * g; G.neY = -0.45 * As * g; G.heY = -0.45 * As * g;
+  const wL = _gA.stance ? Math.sin(Math.PI * _gA.u) : 0, wR = _gB.stance ? Math.sin(Math.PI * _gB.u) : 0;
+  G.pelZ = (0.035 * (1 - rn) + 0.03 * rn) * (wL - wR) * gs; G.lumZ = -0.55 * G.pelZ; G.thoZ = -0.45 * G.pelZ;
+  // Atmen / Gewichtsverlagerung im Stand
+  G.br = Math.sin(n.t * 1.7) * 0.012 * idle; G.sway = Math.sin(n.t * 0.55) * 0.02 * idle;
+  // Flugphase beim Rennen
+  const fl = (!_gA.stance && !_gB.stance) ? 1 : 0; G.flyT = fl * rn * 0.055; n.fly = (n.fly || 0) + (G.flyT - (n.fly || 0)) * 0.35;
+  return G;
+}
 
 class Npc {
   constructor(kind, x, y, z, yaw) {
@@ -9994,15 +10128,12 @@ class Npc {
   }
   setBlend(s) { this.q = s; }
   pose() {
-    const q = this.q, sw = Math.sin(this.ph), cw = Math.cos(this.ph), sp = this.spd, wk = Math.min(1, sp / 1.5), kn = this.kneel, am = this.shield ? Math.max(this.aim, 0.92) : this.aim, cl = this.climb;
+    this.qo = null; const q = this.q, sw = Math.sin(this.ph), cw = Math.cos(this.ph), sp = this.spd, wk = Math.min(1, sp / 1.5), kn = this.kneel, am = this.shield ? Math.max(this.aim, 0.92) : this.aim, cl = this.climb;
     const L = (a, b, t) => a + (b - a) * t;
     const rn = Math.max(0, Math.min(1, (sp - 2.5) / 2.3));   // Laufen (statt Gehen)
     let lean = 0.03 + 0.05 * wk + 0.16 * rn + 0.5 * kn + 0.12 * cl, hipL, hipR, kneeL, kneeR, shL, shR, abL, abR, elL, elR, yawSh = 0;
-    const stepA = 0.62 * wk + 0.5 * rn;
-    hipL = stepA * sw; hipR = -stepA * sw; kneeL = 0.08 + 0.85 * wk * Math.max(0, -cw * 0.6 + sw * 0.4 + 0.15); kneeR = 0.08 + 0.85 * wk * Math.max(0, cw * 0.6 - sw * 0.4 + 0.15);
-    hipL = stepA * Math.sin(this.ph); hipR = stepA * Math.sin(this.ph + Math.PI);
-    kneeL = 0.06 + (0.9 + 0.75 * rn) * wk * Math.max(0, Math.sin(this.ph + 1.0 + Math.PI)); kneeR = 0.06 + (0.9 + 0.75 * rn) * wk * Math.max(0, Math.sin(this.ph + 1.0));
-    shL = (0.55 + 0.55 * rn) * wk * Math.sin(this.ph + Math.PI) + 0.04; shR = (0.55 + 0.55 * rn) * wk * Math.sin(this.ph) + 0.04; abL = 0.07; abR = 0.07; elL = 0.2 + 0.25 * wk + 0.85 * rn + 0.25 * rn * Math.max(0, Math.sin(this.ph)); elR = 0.2 + 0.25 * wk + 0.85 * rn + 0.25 * rn * Math.max(0, -Math.sin(this.ph));
+    const GT = npcGait(this, wk, rn);
+    hipL = GT.hipL; hipR = GT.hipR; kneeL = GT.kneeL; kneeR = GT.kneeR; shL = GT.shL; shR = GT.shR; abL = 0.07; abR = 0.07; elL = GT.elL; elR = GT.elR;
     if (this.bag) { shR = L(shR, 0.12, 1); elR = 0.15; }
     { const hd = this.hold || 0, cr = this.car || 0; if (hd > 0.01) { shL = L(shL, 0.95, hd); shR = L(shR, 0.95, hd); elL = L(elL, 0.3, hd); elR = L(elR, 0.3, hd); } if (cr > 0.01) { shR = L(shR, 1.95, cr); elR = L(elR, 1.25, cr); } }
     // knien (linkes Bein vorn, rechtes Knie am Boden), Arme nach vorn zum Patienten
@@ -10033,10 +10164,10 @@ class Npc {
     if (this.shield) { shL = L(shL, 0.85, 0.95); elL = L(elL, 0.35, 0.95); abL = 0.04; }   // linke Hand haelt den Schildgriff
     const inR = L(0, 0.03, am), inL = L(0, this.shield ? -0.08 : (this.gun === 'rifle' ? -0.55 : -0.62), am);
     const S = q;
-    const tw = Math.sin(this.ph) * (0.1 * wk + 0.12 * rn) * (1 - 0.8 * am), ly = this.lookYaw || 0, lp = (this.lookPitch !== undefined ? this.lookPitch : this.pitch * 0.9) * (1 - 0.3 * cl);
-    S.lumbar = [lean * 0.55, tw * 0.6 - ly * 0.12, 0]; S.thoracic = [lean * 0.45, -tw - ly * 0.2, 0]; S.neck = [-lean * 0.4 - lp * 0.3, ly * 0.35, 0]; S.head = [-lean * 0.35 - lp * 0.4 + (cl ? -0.5 * cl : 0), ly * 0.45, 0];
+    const tq = (1 - 0.8 * am) * (1 - cl) * (1 - kn), gk = 1 - Math.min(1, kn + cl + cr + cv), tw = 0, ly = this.lookYaw || 0, lp = (this.lookPitch !== undefined ? this.lookPitch : this.pitch * 0.9) * (1 - 0.3 * cl);
+    S.lumbar = [lean * 0.55 + GT.br, GT.lumY * tq - ly * 0.12, GT.lumZ * tq]; S.thoracic = [lean * 0.45 + GT.br * 0.6, GT.thoY * tq - ly * 0.2, GT.thoZ * tq]; S.neck = [-lean * 0.4 - lp * 0.3, ly * 0.35 + GT.neY * tq, 0]; S.head = [-lean * 0.35 - lp * 0.4 + (cl ? -0.5 * cl : 0), ly * 0.45 + GT.heY * tq, 0]; this.pelRY = GT.pelY * tq; this.pelRZ = GT.pelZ * tq;
     S.hipL = [-hipL, 0, 0]; S.hipR = [-hipR, 0, 0]; S.kneeL = [kneeL, 0, 0]; S.kneeR = [kneeR, 0, 0];
-    S.ankleL = [hipL - kneeL, 0, 0]; S.ankleR = [hipR - kneeR, 0, 0];
+    S.ankleL = [hipL - kneeL + GT.anL * gk, 0, 0]; S.ankleR = [hipR - kneeR + GT.anR * gk, 0, 0];
     S.shoulderL = [-shL, inL, abL]; S.shoulderR = [-shR, inR, -abR]; S.elbowL = [-elL, 0, 0]; S.elbowR = [-elR, 0, 0]; S.wristL = [0, 0, 0]; S.wristR = [0, 0, 0];
     if (this.down > 0.01) { const d = this.down, sg = this.fallDir; S.shoulderL = [-0.5 * d, 0, 0.07 + 0.95 * d]; S.shoulderR = [-0.5 * d, 0, -(0.07 + 0.95 * d)]; S.elbowL = [-0.4 * d, 0, 0]; S.elbowR = [-0.5 * d, 0, 0]; S.hipL = [0.05 * d, 0, 0.22 * d]; S.hipR = [-0.08 * d, 0, -0.26 * d]; S.kneeL = [0.12 * d, 0, 0]; S.kneeR = [0.35 * d, 0, 0]; S.ankleL = [0, 0, 0]; S.ankleR = [0, 0, 0]; S.neck = [0.2 * d * -sg, 0, 0.15 * d]; S.head = [0, 0, 0]; S.lumbar = [0, 0, 0]; S.thoracic = [0, 0, 0]; }
     this.fk(true);
@@ -10047,6 +10178,15 @@ class Npc {
       if (kn > 0.1) { for (const nm of ['kneeL', 'kneeR']) { const pv = NPCK.pivot[nm]; _nv[0] = pv[0]; _nv[1] = pv[1] - 0.03; _nv[2] = pv[2]; this.xf(HNAMES.indexOf(nm === 'kneeL' ? 'shankL' : 'shankR'), _nv, _np); lo = Math.min(lo, _np[1] - 0.05); } }
       this.drop = lo; this.fk(false);
     }
+    if (npcHold(this)) {
+      this.fk(!this.free);
+      if (this.fpv) for (const hn of ['handL', 'handR']) {                  // Ego: eigene Haende schrumpfen, die Handschuhe an der Waffe uebernehmen
+        const m = this.mats[HNAMES.indexOf(hn)], w = NPCK.rest[hn], sc = 0.03, k = 1 - sc;
+        const tx = m[0] * w[0] + m[4] * w[1] + m[8] * w[2], ty = m[1] * w[0] + m[5] * w[1] + m[9] * w[2], tz = m[2] * w[0] + m[6] * w[1] + m[10] * w[2];
+        for (let i = 0; i < 12; i++) if (i % 4 < 3 || true) { if (i < 12 && (i >> 2) < 3) m[i] *= sc; }
+        m[12] += tx * k; m[13] += ty * k; m[14] += tz * k;
+      }
+    } else this.qo = null;
   }
   /* Trefferkugeln pro Knochen (Welt) */
   spheres(out) {
@@ -10059,11 +10199,16 @@ class Npc {
   /* FK: root dann Gelenkkette.  first = ohne Bodenkorrektur */
   fk(first) {
     const dy = first ? 0 : (this.y - (this.drop === undefined ? this.y : this.drop)), q = this.q;
-    qfromAxisAngle(_nq, 0, 1, 0, this.yaw); _np[0] = this.x; _np[1] = this.y + dy; _np[2] = this.z;
+    const hasPel = (this.pelRY || this.pelRZ) && !(this.down > 0.001); if (hasPel) qEul(_pq1, 0, this.pelRY || 0, this.pelRZ || 0);
+    qfromAxisAngle(_nq, 0, 1, 0, this.yaw); _np[0] = this.x; _np[1] = this.y + dy + (first ? 0 : (this.fly || 0)); _np[2] = this.z;
+    if (hasPel) {      // Becken dreht / kippt um die Huefte (Gangzyklus)
+      qrot(_pv1, _pq1, [0, 0.945, 0]); _pv2[0] = -_pv1[0]; _pv2[1] = 0.945 - _pv1[1]; _pv2[2] = -_pv1[2];
+      qrot(_pv1, _nq, _pv2); _np[0] += _pv1[0]; _np[1] += _pv1[1]; _np[2] += _pv1[2]; qmul(_nq, _nq, _pq1);
+    }
     if (this.down > 0.001) { const e = this.down * this.down * (3 - 2 * this.down); qfromAxisAngle(_nq2, 1, 0, 0, this.fallDir * e * 1.5708); qmul(_nq, _nq, _nq2); _np[1] += 0.14 * e; }
     M4.trs(this.mats[0], _np, _nq, 1, 1, 1);
     for (const J of NPCK.jb) {
-      const e = q[J.name] || [0, 0, 0]; qEul(_nq, e[0], e[1], e[2]);
+      const qq = this.qo && this.qo[J.name]; if (qq) { _nq[0] = qq[0]; _nq[1] = qq[1]; _nq[2] = qq[2]; _nq[3] = qq[3]; } else { const e = q[J.name] || [0, 0, 0]; qEul(_nq, e[0], e[1], e[2]); }
       const pv = NPCK.pivot[J.name]; qrot(_nr, _nq, pv); _nv[0] = pv[0] - _nr[0]; _nv[1] = pv[1] - _nr[1]; _nv[2] = pv[2] - _nr[2];
       M4.trs(_nL, _nv, _nq, 1, 1, 1); M4.mul(this.mats[J.c], this.mats[J.p], _nL);
     }
@@ -10444,7 +10589,7 @@ Object.assign(Game.prototype, {
     const g = this, br = this.brain, D = this.dummy.b;
     if (!this.dummy) return;
     const hand = HNAMES.indexOf('handR'); const gm = n.gun === 'rifle' ? V3(0, -0.86, 0.1) : V3(0, -0.2, 0.082), H = NPCK.rest.handR;
-    _nv[0] = H[0] + gm[0]; _nv[1] = H[1] + gm[1]; _nv[2] = H[2] + gm[2]; n.xf(hand, _nv, n.muzzle);
+    _nv[0] = H[0] + gm[0]; _nv[1] = H[1] + gm[1]; _nv[2] = H[2] + gm[2]; n.xf(hand, _nv, n.muzzle); if (n.gunOn) { n.muzzle[0] = n.gunMz[0]; n.muzzle[1] = n.gunMz[1]; n.muzzle[2] = n.gunMz[2]; }
     const mz = V3(n.muzzle[0], n.muzzle[1], n.muzzle[2]);
     const tg = D.chest.p, tx = tg[0] + (Math.random() - 0.5) * 0.12, ty = tg[1] + (Math.random() - 0.3) * 0.25, tz = tg[2] + (Math.random() - 0.5) * 0.12;
     const d = V3(tx - mz[0], ty - mz[1], tz - mz[2]); vnorm(d, d);
@@ -10538,10 +10683,10 @@ Object.assign(Game.prototype, {
         att(S.keys(), 'pelvis', [0.2, 0.96, 0.08], null, [1, 1, 1]);
       } else if (n.kind === 'prisoner') {
         if (!n.civ) att(S.numb(), 'chest', [0, 1.3, 0.155], null, [1, 1, 1]);
-        if (n.gun && !n.hm && !n.boarded && !n.sit) { const H = NPCK.rest.handR; att(S.wpn(n.wm || n.gun), 'handR', [H[0], H[1] + 0.005, H[2] + 0.062], null, [1, 1, 1]); }
+        if (n.gunOn && !n.hm) bd.push({ mesh: S.wpn(n.gunK), model: n.gunM, tint: [1, 1, 1] }); else if (n.gun && !n.hm && !n.boarded && !n.sit) { const H = NPCK.rest.handR; att(S.wpn(n.wm || n.gun), 'handR', [H[0], H[1] + 0.005, H[2] + 0.062], null, [1, 1, 1]); }
         if (n.cf > 0.5) { const HR = NPCK.rest.handR, HL = NPCK.rest.handL; att(S.cuff(), 'handR', [HR[0] + 0.07, HR[1] + 0.02, HR[2]], null, [1, 1, 1]); }
       } else {
-        if (n.gun && !n.hm && !n.boarded && !n.sit) { const H = NPCK.rest.handR; att(S.wpn(n.wm || n.gun), 'handR', [H[0], H[1] + 0.005, H[2] + 0.062], null, [1, 1, 1]); }
+        if (n.gunOn && !n.hm) bd.push({ mesh: S.wpn(n.gunK), model: n.gunM, tint: [1, 1, 1] }); else if (n.gun && !n.hm && !n.boarded && !n.sit) { const H = NPCK.rest.handR; att(S.wpn(n.wm || n.gun), 'handR', [H[0], H[1] + 0.005, H[2] + 0.062], null, [1, 1, 1]); }
       }
     }
   },
@@ -13236,7 +13381,168 @@ const W_MET = NC(0.075, 0.078, 0.085, 0.32, 0.85), W_DARK = NC(0.035, 0.037, 0.0
 /* Zylinder entlang Y (Lauf, Rohr), Mitte (cx,cz), Radius r */
 function wTube(mb, y0, y1, r, cx, cz, col, seg) { mbLathe(mb, [[y0, r, r, cx, cz], [y1, r, r, cx, cz]], seg || 10, col); }
 function wOval(mb, y0, y1, rx, rz, cx, cz, col) { mbLathe(mb, [[y0, rx * 0.8, rz * 0.8, cx, cz], [y0 + (y1 - y0) * 0.06, rx, rz, cx, cz], [y1 - (y1 - y0) * 0.06, rx, rz, cx, cz], [y1, rx * 0.8, rz * 0.8, cx, cz]], 12, col); }
-function wpnMesh(kind) {
+/* ---- guns28.js: neue Waffenmodelle mit Handschuhen in der Hand (v2.28) ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+/* Waffenrahmen: Mündung nach -Y, oben +Z, links +X; Ursprung = Mitte der rechten Griffhand (Handfläche am Pistolengriff).
+   Die Handschuhe beider Hände sind ins Modell eingebaut, damit die Waffe wirklich in der Hand liegt. */
+const G_MET = NC(0.10, 0.105, 0.115, 0.30, 0.85), G_DARK = NC(0.03, 0.032, 0.036, 0.40, 0.55), G_POLY = NC(0.052, 0.054, 0.058, 0.60), G_SLIDE = NC(0.075, 0.08, 0.09, 0.28, 0.9),
+  G_STEEL = NC(0.55, 0.57, 0.6, 0.22, 0.95), G_TAN = NC(0.30, 0.255, 0.18, 0.55), G_WOOD = NC(0.30, 0.17, 0.08, 0.5), G_OLV = NC(0.15, 0.17, 0.12, 0.55),
+  G_GLOVE = NC(0.045, 0.047, 0.052, 0.85), G_GLOVE2 = NC(0.075, 0.078, 0.085, 0.8), G_LENS = NC(0.04, 0.09, 0.16, 0.05, 0.6), G_RED = NC(0.9, 0.08, 0.05, 0.3), G_ORNG = NC(0.95, 0.4, 0.03, 0.35),
+  G_CYAN = NC(0.25, 0.9, 1.0, 0.2), G_BRASS = NC(0.72, 0.5, 0.18, 0.3, 0.8), G_WHITE = NC(0.86, 0.87, 0.88, 0.4, 0.3);
+const gB = (mb, x0, x1, y0, y1, z0, z1, c) => mbBox(mb, x0, y0, z0, x1, y1, z1, c);
+const gP = (mb, prof, xa, xb, c) => mbPrism(mb, prof, xa, xb, c);                 // prof = [[z, y], ...] (Seitenprofil), ueber x gezogen
+const gT = (mb, y0, y1, r, cx, cz, c, seg) => mbLathe(mb, [[y0, r, r, cx, cz], [y1, r, r, cx, cz]], seg || 14, c);
+const gTT = (mb, keys, c, seg) => mbLathe(mb, keys.map(k => [k[0], k[1], k[1], k[2], k[3]]), seg || 14, c);   // keys: [y, r, cx, cz]
+function gCap(mb, ax, a0, a1, p, q, rp, rq, c, seg) {                               // Kapsel entlang Achse ax ('x'|'y'|'z') von a0 nach a1, Mitte (p,q) in den uebrigen Achsen
+  const L = a1 - a0, e = Math.min(rp, rq) * 0.9, d = a1 > a0 ? 1 : -1;
+  const keys = [[a0, 0.12], [a0 + d * e * 0.35, 0.72], [a0 + d * e, 1], [a1 - d * e, 1], [a1 - d * e * 0.35, 0.72], [a1, 0.12]].map(k => [k[0], rp * k[1], rq * k[1], 0, 0]);
+  const xf = ax === 'x' ? (x, y, z) => [y, p + x, q + z] : ax === 'y' ? (x, y, z) => [p + x, y, q + z] : (x, y, z) => [p + x, q + z, y];
+  lathe(mb, keys, seg || 10, 1, () => c, xf, d < 0);
+}
+const gS = (mb, cx, cy, cz, rx, ry, rz, c, seg) => sphereMesh(mb, cx, cy, cz, rx, ry, rz, c, seg || 10);
+/* Handschuh am Pistolengriff. side: -1 rechts (Griffhand), +1 links (Stuetzhand). gy/gz = Mitte der Griffflaeche */
+function gGripHand(mb, side, gy, gz, o) {
+  o = o || {}; const gx = side * 0.034, W = o.w || 0.036, c = side < 0 ? G_GLOVE : G_GLOVE2, fy = gy + (o.fy === undefined ? -0.034 : o.fy), n = o.n || 4, sp = o.sp || 0.0235, z0 = gz + (o.z0 === undefined ? 0.03 : o.z0);
+  gS(mb, side * 0.029, gy + 0.012, gz - 0.005, 0.0135, 0.036, 0.052, c, 10);                          // Handballen
+  for (let i = 0; i < n; i++) { const z = z0 - i * sp; if (side < 0) gCap(mb, 'x', -0.034, 0.012 + (o.reach || 0), fy + i * 0.0015, z, 0.0115, 0.0115, c, 8); else gCap(mb, 'x', 0.034, -0.012 - (o.reach || 0), fy - 0.012 + i * 0.0012, z, 0.0115, 0.0115, c, 8); }
+  if (!o.noThumb) { if (side < 0) gCap(mb, 'y', 0.026, -0.03, 0.0125, gz + 0.034, 0.0095, 0.0095, c, 8); else gCap(mb, 'y', 0.026, -0.115, 0.0185, gz + 0.036, 0.0095, 0.0095, c, 8); }
+  gCap(mb, 'y', gy + 0.02, gy + 0.105, side * 0.03, gz + 0.0, 0.027, 0.026, c, 10);                  // Handschuh-Stulpe
+  gCap(mb, 'y', gy + 0.085, gy + 0.115, side * 0.03, gz + 0.0, 0.03, 0.029, G_GLOVE2, 10);          // Stulpenrand
+}
+/* ------------------------------------------------------------------ Pistole ------------------------------------------------------------------ */
+function gunPistol(mb, o) {
+  gP(mb, [[0.004, -0.188], [0.004, 0.012], [0.032, 0.012], [0.034, -0.01], [0.034, -0.17], [0.026, -0.188]], -0.0122, 0.0122, G_SLIDE);           // Schlitten
+  gP(mb, [[0.034, -0.16], [0.034, 0.008], [0.041, 0.006], [0.041, -0.15]], -0.0078, 0.0078, G_SLIDE);                                              // Schlittenrücken
+  for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) gB(mb, sx * 0.0121 - (sx < 0 ? 0.0012 : 0), sx * 0.0121 + (sx > 0 ? 0.0012 : 0), 0.0 - i * 0.0055, -0.0032 - i * 0.0055, 0.007, 0.03, G_DARK);   // Griffrillen hinten
+  for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) gB(mb, sx * 0.0121 - (sx < 0 ? 0.0012 : 0), sx * 0.0121 + (sx > 0 ? 0.0012 : 0), -0.158 - i * 0.0055, -0.1612 - i * 0.0055, 0.007, 0.028, G_DARK);
+  gB(mb, -0.0128, -0.0118, -0.118, -0.066, 0.019, 0.032, G_DARK);                                                                                 // Auswurffenster
+  gB(mb, -0.003, 0.003, -0.183, -0.176, 0.041, 0.048, G_RED); gB(mb, -0.0085, -0.003, 0.0, 0.006, 0.041, 0.047, G_DARK); gB(mb, 0.003, 0.0085, 0.0, 0.006, 0.041, 0.047, G_DARK);   // Korn, Kimme
+  gT(mb, -0.2, -0.184, 0.0058, 0, 0.02, G_STEEL, 10); gT(mb, -0.202, -0.2, 0.0035, 0, 0.02, G_DARK, 8);                                           // Laufmuendung
+  gP(mb, [[0.004, -0.156], [0.004, 0.011], [-0.012, 0.014], [-0.044, 0.02], [-0.044, -0.014], [-0.014, -0.044], [-0.011, -0.098], [-0.003, -0.156]], -0.0108, 0.0108, G_POLY);   // Rahmen + Griffstück
+  gP(mb, [[-0.014, -0.044], [-0.044, -0.014], [-0.122, -0.016], [-0.124, 0.036], [-0.044, 0.02]], -0.0148, 0.0148, G_POLY);                           // Griff (nach hinten geneigt)
+  for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) gB(mb, sx * 0.0147 - (sx < 0 ? 0.0009 : 0), sx * 0.0147 + (sx > 0 ? 0.0009 : 0), -0.012 + 0.002 * i, 0.03 - 0.0, -0.052 - i * 0.017, -0.047 - i * 0.017, G_DARK);   // Griffstruktur
+  gP(mb, [[-0.124, -0.016], [-0.124, 0.036], [-0.132, 0.037], [-0.132, -0.017]], -0.0155, 0.0155, G_DARK);                                        // Magazinboden
+  gP(mb, [[-0.014, -0.098], [-0.03, -0.1], [-0.036, -0.075], [-0.03, -0.05], [-0.016, -0.044], [-0.02, -0.052], [-0.026, -0.072], [-0.022, -0.092]], -0.0045, 0.0045, G_POLY);   // Abzugsbügel
+  gP(mb, [[-0.006, -0.086], [-0.026, -0.078], [-0.026, -0.072], [-0.006, -0.08]], -0.0028, 0.0028, G_STEEL);                                      // Abzug
+  gB(mb, -0.0125, 0.0125, -0.15, -0.098, -0.012, -0.004, G_DARK);                                                                                 // Lichtschiene
+  gB(mb, 0.0112, 0.0122, -0.056, -0.04, -0.001, 0.003, G_STEEL);                                                                                  // Schlittenfang
+  gHandsPistol(mb, o);
+}
+function gHandsPistol(mb, o) {
+  if (o && o.noHands) return;
+  gGripHand(mb, -1, -0.02, -0.06, { fy: -0.04, z0: -0.016, sp: 0.0235, reach: 0.002 });
+  gGripHand(mb, 1, -0.012, -0.06, { fy: -0.05, z0: -0.022, sp: 0.0235 });
+}
+/* ------------------------------------------------------------------ Gewehre ------------------------------------------------------------------ */
+function gunRifle(mb, kind, o) {
+  const sniper = kind === 'sniper', smg = kind === 'smg', sg = kind === 'shotgun', col = sniper ? G_OLV : sg ? G_MET : G_MET, zb = 0.06;
+  const front = sniper ? -0.46 : smg ? -0.17 : sg ? -0.2 : -0.17;       // Gehaeuse vorn
+  // Gehaeuse (oberes + unteres)
+  gP(mb, [[0.03, front], [0.03, 0.12], [0.093, 0.12], [0.093, front + 0.01], [0.082, front]], -0.0185, 0.0185, col);
+  gP(mb, [[-0.012, front + 0.03], [-0.012, 0.06], [0.03, 0.065], [0.03, front + 0.02]], -0.0175, 0.0175, G_POLY);                                  // Unterer Gehäuseteil
+  gB(mb, -0.0095, 0.0095, front + 0.02, 0.1, 0.093, 0.101, G_DARK);                                                                               // Schiene
+  for (let i = 0; i < 11; i++) gB(mb, -0.0098, 0.0098, front + 0.025 + i * 0.0105, front + 0.0305 + i * 0.0105, 0.0928, 0.0985, G_MET);
+  gB(mb, 0.0184, 0.0192, -0.09, -0.03, 0.05, 0.075, G_DARK);                                                                                     // Auswurf links? (rechts unten)
+  gB(mb, -0.0192, -0.0184, -0.09, -0.03, 0.05, 0.078, G_DARK);                                                                                    // Auswurffenster rechts
+  gB(mb, -0.0192, -0.0184, 0.0, 0.03, 0.065, 0.078, G_STEEL);                                                                                     // Schloss
+  if (!sniper && !sg) gT(mb, 0.07, 0.115, 0.012, 0.05, zb + 0.026, G_STEEL, 10);                                                                  // Spanngriff
+  // Pistolengriff + Abzugsbuegel
+  gP(mb, [[-0.003, -0.022], [-0.003, 0.026], [-0.108, 0.046], [-0.108, 0.002]], -0.0165, 0.0165, G_POLY);
+  gP(mb, [[-0.003, -0.034], [-0.022, -0.075], [-0.024, -0.048], [-0.015, -0.028]], -0.0035, 0.0035, G_POLY);
+  gP(mb, [[0.012, -0.01], [-0.012, -0.012], [-0.004, -0.06], [0.01, -0.05]], -0.003, 0.003, G_STEEL);
+  // Magazin
+  if (!sg || true) { if (sniper) gP(mb, [[0.03, -0.14], [-0.04, -0.14], [-0.04, -0.085], [0.03, -0.085]], -0.0155, 0.0155, G_DARK);
+    else if (smg) gP(mb, [[0.03, -0.12], [-0.06, -0.126], [-0.185, -0.128], [-0.186, -0.1], [-0.06, -0.094], [0.03, -0.09]], -0.0145, 0.0145, G_DARK);
+    else if (sg) gP(mb, [[0.03, -0.12], [-0.01, -0.12], [-0.012, -0.075], [0.03, -0.075]], -0.015, 0.015, G_DARK);
+    else gP(mb, [[0.03, -0.09], [-0.04, -0.09], [-0.12, -0.114], [-0.16, -0.14], [-0.158, -0.108], [-0.12, -0.082], [-0.04, -0.056], [0.03, -0.056]], -0.0155, 0.0155, G_DARK); }
+  // Schaft
+  if (sniper) {
+    gP(mb, [[0.093, 0.12], [0.093, 0.2], [0.098, 0.34], [0.03, 0.34], [-0.055, 0.332], [-0.06, 0.2], [-0.03, 0.1], [0.03, 0.095]], -0.0185, 0.0185, G_OLV);      // Lochschaft
+    gP(mb, [[0.098, 0.34], [-0.056, 0.334], [-0.058, 0.352], [0.098, 0.355]], -0.0195, 0.0195, G_DARK);
+    gP(mb, [[0.03, front + 0.04], [0.03, -0.12], [-0.03, -0.1], [-0.045, -0.4], [-0.02, front + 0.04]], -0.0215, 0.0215, G_OLV);                               // Vorderschaft
+  } else if (sg) {
+    gP(mb, [[0.093, 0.12], [0.098, 0.31], [-0.045, 0.34], [-0.05, 0.12], [0.0, 0.1]], -0.0185, 0.0185, G_WOOD); gP(mb, [[0.098, 0.31], [-0.045, 0.335], [-0.047, 0.35], [0.1, 0.325]], -0.0195, 0.0195, G_DARK);
+  } else if (smg) {
+    gT(mb, 0.12, 0.27, 0.0095, 0, 0.078, G_STEEL, 8); gP(mb, [[0.1, 0.27], [0.0, 0.27], [-0.06, 0.262], [-0.06, 0.28], [0.102, 0.282]], -0.0155, 0.0155, G_POLY);   // Schulterstütze
+  } else {
+    gT(mb, 0.12, 0.25, 0.0235, 0, 0.066, G_STEEL, 12);                                                                                            // Pufferrohr
+    gP(mb, [[0.092, 0.2], [0.095, 0.3], [-0.04, 0.305], [-0.065, 0.285], [-0.03, 0.21], [0.0, 0.14]], -0.0235, 0.0235, G_POLY); gP(mb, [[0.095, 0.3], [-0.04, 0.305], [-0.042, 0.32], [0.096, 0.318]], -0.0245, 0.0245, G_DARK);   // Schulterstütze
+  }
+  // Handschutz, Lauf, Zubehoer
+  if (sniper) {
+    gT(mb, -0.98, front, 0.0125, 0, zb + 0.026, G_MET, 14); gTT(mb, [[-1.03, 0.0185, 0, zb + 0.026], [-0.98, 0.016, 0, zb + 0.026]], G_DARK, 12); gT(mb, -1.04, -1.03, 0.0185, 0, zb + 0.026, G_DARK, 12);   // Lauf + Muendungsbremse
+    gT(mb, -0.28, 0.0, 0.0215, 0, 0.145, G_DARK, 16); gTT(mb, [[-0.4, 0.034, 0, 0.145], [-0.36, 0.031, 0, 0.145], [-0.28, 0.0215, 0, 0.145]], G_DARK, 16); gT(mb, -0.02, 0.06, 0.03, 0, 0.145, G_DARK, 16); gT(mb, -0.402, -0.4, 0.031, 0, 0.145, G_LENS, 16);   // Zielfernrohr
+    gB(mb, -0.012, 0.012, -0.23, -0.2, 0.093, 0.118, G_DARK); gB(mb, -0.012, 0.012, -0.11, -0.08, 0.093, 0.118, G_DARK);
+    gP(mb, [[0.065, 0.02], [0.065, 0.075], [0.047, 0.095], [0.04, 0.02]], -0.0055, 0.0055, G_STEEL); gCap(mb, 'x', -0.012, -0.046, 0.075, 0.056, 0.009, 0.009, G_STEEL, 8);                      // Kammerhebel
+    for (const sx of [-1, 1]) { gP(mb, [[0.0, -0.78], [-0.07, -0.8], [-0.074, -0.79], [-0.002, -0.76]], sx * 0.032 - 0.003, sx * 0.032 + 0.003, G_DARK); }   // Zweibein (angeklappt)
+  } else if (sg) {
+    gT(mb, -0.78, front, 0.0128, 0, zb + 0.026, G_DARK, 14); gT(mb, -0.74, front - 0.0, 0.0105, 0, zb + 0.0, G_MET, 12);                                    // Lauf + Magazinrohr
+    gP(mb, [[0.075, -0.4], [0.075, -0.22], [0.02, -0.21], [0.0, -0.3], [0.01, -0.4]], -0.027, 0.027, G_WOOD); for (let i = 0; i < 6; i++) gB(mb, -0.0272, 0.0272, -0.4 + i * 0.03, -0.395 + i * 0.03, 0.02, 0.07, G_DARK);   // Vorderschaft (Pumpe)
+    gB(mb, -0.003, 0.003, -0.79, -0.78, 0.098, 0.108, G_RED);
+  } else if (smg) {
+    gTT(mb, [[-0.36, 0.0095, 0, zb + 0.03], [-0.29, 0.0085, 0, zb + 0.03], [-0.17, 0.0085, 0, zb + 0.03]], G_DARK, 10);                          // Lauf
+    gTT(mb, [[-0.17, 0.027, 0, zb + 0.03], [-0.14, 0.03, 0, zb + 0.03], [-0.28, 0.027, 0, zb + 0.03]].sort((a, b) => a[0] - b[0]), G_POLY, 14);   // Handschutz rund
+    gB(mb, -0.003, 0.003, -0.3, -0.294, 0.1, 0.116, G_RED); gB(mb, -0.012, 0.012, -0.005, 0.02, 0.095, 0.108, G_DARK);
+    gB(mb, -0.021, 0.021, -0.32, -0.28, 0.038, 0.085, G_DARK);                                                                                    // Schalldaempfer-Stummel
+    gT(mb, -0.36, -0.3, 0.017, 0, zb + 0.03, G_DARK, 12);                                                                                         // Mündungsstück
+  } else {
+    gTT(mb, [[-0.58, 0.0075, 0, zb + 0.026], [-0.5, 0.0075, 0, zb + 0.026], [-0.17, 0.0075, 0, zb + 0.026]], G_STEEL, 10);                        // Lauf
+    gTT(mb, [[-0.62, 0.0135, 0, zb + 0.026], [-0.58, 0.0125, 0, zb + 0.026]], G_DARK, 12); gT(mb, -0.64, -0.62, 0.0135, 0, zb + 0.026, G_DARK, 12);   // Mündungsfeuerdämpfer
+    gTT(mb, [[-0.5, 0.0295, 0, zb + 0.026], [-0.35, 0.0295, 0, zb + 0.026], [-0.17, 0.0295, 0, zb + 0.026]], G_POLY, 14);                         // Handschutz
+    for (let i = 0; i < 9; i++) gB(mb, -0.0098, 0.0098, -0.485 + i * 0.0375, -0.47 + i * 0.0375, zb + 0.054, zb + 0.062, G_MET);                   // Schienen oben
+    gB(mb, -0.003, 0.003, -0.5, -0.495, zb + 0.062, zb + 0.092, G_DARK); gB(mb, -0.0125, 0.0125, -0.505, -0.495, zb + 0.058, zb + 0.07, G_DARK);   // Klappkorn
+    gB(mb, -0.0285, -0.0245, -0.43, -0.26, zb + 0.0, zb + 0.026, G_DARK);                                                                       // Handschutz-Details
+    gT(mb, -0.2, -0.0, 0.0245, 0, zb + 0.092, G_DARK, 14); gT(mb, -0.205, -0.2, 0.0255, 0, zb + 0.092, G_LENS, 14); gT(mb, -0.0, 0.02, 0.0225, 0, zb + 0.092, G_DARK, 14); gB(mb, -0.02, 0.02, -0.18, -0.02, zb + 0.058, zb + 0.07, G_DARK);   // Visier
+    gB(mb, -0.0195, -0.0165, -0.28, -0.26, zb + 0.012, zb + 0.03, G_RED);
+    gCap(mb, 'y', -0.24, -0.16, 0.0, zb - 0.036, 0.0125, 0.0125, G_POLY, 8);                                                                     // Vordergriff? (klein)
+  }
+  // Griffhaende
+  if (!(o && o.noHands)) {
+    gGripHand(mb, -1, 0.012, -0.064, { fy: -0.026, z0: -0.016, sp: 0.0215, n: 4, reach: 0.0 });
+    const hy = sniper ? -0.3 : sg ? -0.3 : smg ? -0.17 : -0.3, hz = zb + 0.026 - 0.028;
+    gS(mb, 0.0, hy, hz - 0.016, 0.027, 0.036, 0.02, G_GLOVE2, 10);                                                                                // Handballen unter dem Handschutz
+    for (let i = 0; i < 4; i++) { const yy = hy - 0.037 + i * 0.0245; gCap(mb, 'z', hz - 0.012, hz + 0.062, 0.034, yy, 0.0115, 0.0115, G_GLOVE2, 8); gCap(mb, 'x', 0.034, 0.004, yy, hz + 0.066, 0.0115, 0.0115, G_GLOVE2, 8); }   // Finger umgreifen
+    gCap(mb, 'z', hz - 0.004, hz + 0.062, -0.031, hy - 0.005, 0.0105, 0.0105, G_GLOVE2, 8);                                                       // Daumen
+    gCap(mb, 'y', hy + 0.02, hy + 0.115, 0.036, hz - 0.03, 0.025, 0.024, G_GLOVE2, 10); gCap(mb, 'y', hy + 0.09, hy + 0.12, 0.036, hz - 0.03, 0.028, 0.027, G_GLOVE, 10);   // Stulpe
+  }
+}
+/* ------------------------------------------------------------------ Greifer (Beta-Gravitationsgeraet) ------------------------------------------------------------------ */
+function gunGrab(mb, o) {
+  const zb = 0.06;
+  gP(mb, [[0.03, -0.08], [0.03, 0.1], [0.1, 0.1], [0.1, -0.12], [0.07, -0.16]], -0.026, 0.026, G_WHITE);                                           // Korpus
+  gP(mb, [[-0.003, -0.022], [-0.003, 0.026], [-0.108, 0.046], [-0.108, 0.002]], -0.0165, 0.0165, G_POLY);                                           // Griff
+  gTT(mb, [[-0.32, 0.016, 0, zb + 0.04], [-0.2, 0.026, 0, zb + 0.04], [-0.08, 0.031, 0, zb + 0.04]], G_MET, 16);                                       // Fokussierrohr
+  gTT(mb, [[-0.42, 0.05, 0, zb + 0.04], [-0.36, 0.046, 0, zb + 0.04], [-0.32, 0.02, 0, zb + 0.04]], G_DARK, 18);                                       // Trichter
+  gT(mb, -0.424, -0.4, 0.043, 0, zb + 0.04, G_CYAN, 18); gT(mb, -0.34, -0.32, 0.034, 0, zb + 0.04, G_CYAN, 18);                                       // Leuchtringe
+  for (const sx of [-1, 1]) { gCap(mb, 'y', -0.2, -0.0, sx * 0.036, zb + 0.082, 0.007, 0.007, G_CYAN, 8); gB(mb, sx * 0.03, sx * 0.038, -0.2, -0.0, zb + 0.064, zb + 0.08, G_MET); }   // seitliche Rippen mit Leuchtstreifen
+  gB(mb, -0.012, 0.012, -0.0, 0.08, 0.1, 0.116, G_DARK); gT(mb, -0.04, 0.05, 0.02, 0, 0.11, G_DARK, 14); gT(mb, -0.05, -0.04, 0.019, 0, 0.11, G_LENS, 14);   // Visier-Kappe
+  gP(mb, [[0.1, 0.08], [0.18, 0.04], [0.178, 0.0], [0.1, 0.0]], -0.02, 0.02, G_POLY);                                                              // Hinterer Block
+  gP(mb, [[0.03, -0.12], [-0.02, -0.12], [-0.03, -0.09], [0.03, -0.09]], -0.0155, 0.0155, G_DARK);                                                  // Akku
+  if (!(o && o.noHands)) {
+    gGripHand(mb, -1, 0.012, -0.064, { fy: -0.026, z0: -0.016, sp: 0.0215, n: 4 });
+    const hy = -0.2, hz = zb + 0.04 - 0.036;
+    gS(mb, 0.0, hy, hz - 0.016, 0.027, 0.036, 0.02, G_GLOVE2, 10);
+    for (let i = 0; i < 4; i++) { const yy = hy - 0.037 + i * 0.0245; gCap(mb, 'z', hz - 0.012, hz + 0.066, 0.034, yy, 0.0115, 0.0115, G_GLOVE2, 8); gCap(mb, 'x', 0.034, 0.004, yy, hz + 0.07, 0.0115, 0.0115, G_GLOVE2, 8); }
+    gCap(mb, 'z', hz - 0.004, hz + 0.066, -0.031, hy - 0.005, 0.0105, 0.0105, G_GLOVE2, 8);
+    gCap(mb, 'y', hy + 0.02, hy + 0.115, 0.036, hz - 0.03, 0.025, 0.024, G_GLOVE2, 10); gCap(mb, 'y', hy + 0.09, hy + 0.12, 0.036, hz - 0.03, 0.028, 0.027, G_GLOVE, 10);
+  }
+}
+const GUN_SPEC = {   // Handgelenk-Ziele (Waffenrahmen), Muendung, Zielfernrohr-Hoehe, Schulterlage (Abstand Griff -> Schaftkappe)
+  pistol:  { wR: [-0.03, 0.105, -0.022], wL: [0.034, 0.108, -0.034], mz: [0, -0.205, 0.02], lop: 0, sight: 0.044, hand2: true, fp: [0.0, 0.15, 0.66] },
+  rifle:   { wR: [-0.012, 0.115, -0.068], wL: [0.042, -0.22, -0.045], mz: [0, -0.645, 0.086], lop: 0.318, sight: 0.152, fp: [0.15, 0.21, 0.52] },
+  smg:     { wR: [-0.012, 0.115, -0.068], wL: [0.042, -0.1, -0.045], mz: [0, -0.37, 0.09], lop: 0.282, sight: 0.11, fp: [0.15, 0.2, 0.52] },
+  shotgun: { wR: [-0.012, 0.115, -0.068], wL: [0.042, -0.22, -0.045], mz: [0, -0.785, 0.086], lop: 0.35, sight: 0.11, fp: [0.15, 0.21, 0.5] },
+  sniper:  { wR: [-0.012, 0.115, -0.068], wL: [0.042, -0.22, -0.045], mz: [0, -1.045, 0.086], lop: 0.355, sight: 0.152, fp: [0.15, 0.21, 0.48] },
+  grab:    { wR: [-0.012, 0.115, -0.068], wL: [0.042, -0.12, -0.03], mz: [0, -0.43, 0.1], lop: 0.18, sight: 0.11, fp: [0.16, 0.26, 0.52] }
+};
+function gunMesh28(kind, o) {
+  const mb = new MB();
+  if (kind === 'pistol') gunPistol(mb, o); else if (kind === 'grab') gunGrab(mb, o); else gunRifle(mb, kind, o);
+  return mb.finish();
+}
+
+function wpnMesh(kind) { if (GUN_SPEC[kind]) return gunMesh28(kind); return wpnMeshOld(kind); }
+function wpnMeshOld(kind) {
   const mb = new MB();
   if (kind === 'pistol') {
     mbBox(mb, -0.0125, -0.195, 0.004, 0.0125, 0.012, 0.036, W_MET);                          // Schlitten
@@ -13336,6 +13642,7 @@ const PM_INV = [
   { id: 'smg', de: 'MP', en: 'SMG', gun: 'rifle', hm: 'smg', gm: [0, -0.56, 0.034] },
   { id: 'shotgun', de: 'Schrotflinte', en: 'Shotgun', gun: 'rifle', hm: 'shotgun', gm: [0, -0.86, 0.04] },
   { id: 'sniper', de: 'Scharfschütze', en: 'Sniper', gun: 'rifle', hm: 'sniper', gm: [0, -1.0, 0.06] },
+  { id: 'grab', de: 'Greifer', en: 'Grabber', gun: 'grab', hm: 'grab', gm: [0, -0.3, 0.05] },
   { id: 'grenade', de: 'Granate', en: 'Grenade', gun: null, hm: 'grenade', gm: [0, 0, 0] },
   { id: 'ball', de: 'Ball', en: 'Ball', gun: null, hm: 'ball', gm: [0, 0, 0] },
   { id: 'spawn', de: 'Spawn-Waffe', en: 'Spawn gun', gun: 'pistol', hm: 'spawn', gm: [0, -0.2, 0.02] },
@@ -13407,7 +13714,7 @@ Object.assign(Game.prototype, {
     this.fx.flash(V3(x, y + 1, z), 2, [0.6, 0.85, 1], 0.2);
   },
   pmExit(quiet) {
-    const P = this.pm; if (!P || !P.on) return; P.on = false;
+    const P = this.pm; if (!P || !P.on) return; this.pmGrabEnd(); P.on = false;
     const A = this.act; if (A) { const rm = new Set([P.p].concat(P.npcs)); A.npcs = A.npcs.filter(n => !rm.has(n)); if (A.corpses) A.corpses = A.corpses.filter(n => !rm.has(n)); }
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { }
     document.body.classList.remove('pm'); const h = document.getElementById('pmhud'); if (h) h.classList.remove('on');
@@ -13417,7 +13724,31 @@ Object.assign(Game.prototype, {
   },
   pmSelect(i) {
     const P = this.pm; if (!P) return; const n = PM_INV.length; i = ((i % n) + n) % n; P.sel = i; const it = PM_INV[i], p = P.p;
-    p.gun = it.gun; p.hm = it.hm; P.zoom = false; if (this.pmHud) this.pmHud();
+    p.gun = it.gun; p.hm = it.hm; P.zoom = false; if (it.id !== 'grab') this.pmGrabEnd(); if (this.pmHud) this.pmHud();
+  },
+  /* ---------- Greifer: Puppe greifen, halten, loslassen ---------- */
+  pmGrabEnd() { const P = this.pm; if (P && P.grab) { this.world.removePin(P.grab.pin); P.grab = null; this.sfx.play('whoosh', { vol: 0.25 }); } },
+  pmGrabStep(dt) {
+    const P = this.pm, it = PM_INV[P.sel], p = P.p;
+    if (it.id !== 'grab' || !P.fire) { if (P.grab) this.pmGrabEnd(); return; }
+    const o = this.camPos, d = this.pmFwd(P.yaw, P.pitch);
+    if (!P.grab) {
+      if (!P.fireEdge) return; P.fireEdge = false;
+      const res = this.world.raycast(o, d, 14, this.rayOpt());
+      if (!res || res.kind !== 'body' || !res.body.tag || !res.body.tag.dummy) { p.recoil = 0.5; this.sfx.play('whoosh', { vol: 0.2 }); return; }
+      const b = res.body, pt = V3(res.x, res.y, res.z), local = b.w2l(V3(), pt), depth = Math.max(1.0, Math.min(6, Math.hypot(pt[0] - o[0], pt[1] - o[1], pt[2] - o[2])));
+      const pin = new Pin(b, local, pt, 3e-5, 1800); pin.tag = 'drag'; this.world.addPin(pin);
+      P.grab = { pin, body: b, local, depth, tgt: V3(pt[0], pt[1], pt[2]) }; this.sfx.play('grab'); b.flash = 0.6; p.recoil = 1;
+      this.brain.setThreat(V3(o[0], o[1], o[2]), 0.0);
+    }
+    const g = P.grab; g.depth = Math.max(0.9, Math.min(7, g.depth));
+    const hold = p.gunMz || o;                                                 // Zielpunkt: vor der Mündung des Greifers (Hand), nicht vor der Kamera -> sieht in beiden Ansichten richtig aus
+    const px = o[0] + d[0] * g.depth, py = Math.max(0.12, o[1] + d[1] * g.depth), pz = o[2] + d[2] * g.depth;
+    let ex = px - g.tgt[0], ey = py - g.tgt[1], ez = pz - g.tgt[2]; const el = Math.hypot(ex, ey, ez), step = Math.min(el, 10 * dt);
+    if (el > 1e-6) { g.tgt[0] += ex / el * step; g.tgt[1] += ey / el * step; g.tgt[2] += ez / el * step; }
+    g.pin.target[0] = g.tgt[0]; g.pin.target[1] = g.tgt[1]; g.pin.target[2] = g.tgt[2];
+    const W = g.body.l2w(_wv3, g.local); this.fx.beam(hold, W, 0.012, [0.3, 0.9, 1]); this.fx.beam(hold, g.tgt, 0.004, [0.6, 1, 1]);
+    p.aim = 1;
   },
 
   /* ---------- NPCs spawnen ---------- */
@@ -13468,6 +13799,7 @@ Object.assign(Game.prototype, {
   /* ---------- Schiessen ---------- */
   pmFire() {
     const P = this.pm, it = PM_INV[P.sel], p = P.p; if (P.dead) return;
+    if (it.id === 'grab') return;
     if (it.id === 'spawn') { if (this.cool > 0) return; this.cool = 0.35; p.recoil = 1; this.pmSpawnGun(); return; }
     if (it.id === 'prop' || it.id === 'lighter') { if (this.cool > 0) return; this.cool = 0.4; p.recoil = 1; this.pmUse(it.id); return; }
     const W = WEAPONS[it.id] || (it.id === 'grenade' ? WEAPONS.grenade : it.id === 'ball' ? WEAPONS.ball : null); if (!W || this.cool > 0) return;
@@ -13530,6 +13862,7 @@ Object.assign(Game.prototype, {
     for (const n of A.npcs.concat(A.corpses || [])) {
       if (!n.vis) continue;
       if (n.hm && !n.boarded && !n.sit) {
+        if (n.gunOn) { bd.push({ mesh: this.sceneMeshes().wpn(n.gunK), model: n.gunM, tint: n.hm === 'spawn' ? [0.25, 1.6, 1.9] : [1, 1, 1] }); continue; }
         const H = NPCK.rest.handR, mm = M4.id(), loc = M4.id(), it = n.hm;
         const pos = it === 'grenade' ? [H[0], H[1] - 0.04, H[2] + 0.05] : it === 'ball' ? [H[0], H[1] - 0.08, H[2] + 0.07] : ('pistol,rifle,smg,shotgun,sniper,spawn'.indexOf(it) >= 0) ? [H[0], H[1] + 0.005, H[2] + 0.062] : [H[0] - 0.01, H[1] + 0.03, H[2] + 0.015];
         M4.trs(loc, pos, id, 1, 1, 1); M4.mul(mm, n.mats[HNAMES.indexOf('handR')], loc);
@@ -13649,6 +13982,7 @@ Object.assign(Game.prototype, {
     this.pmBloodStep(dt);
     if (P.p.wounds) { /* Spielerblut laeuft in pmBloodStep mit */ }
     if (P.dead) { P.deadT += dt; if (P.deadT > 4.2) this.pmRespawn(); return; }
+    this.pmGrabStep(dt);
     if (P.fire && !P.dead) { const it = PM_INV[P.sel], W = WEAPONS[it.id]; if (P.fireEdge || (W && W.auto && it.gun)) { P.fireEdge = false; this.pmFire(); } }
     // Hilfsfunktion: Spieler (nicht Teil von P.npcs) ist in A.npcs: Aufraeumen toter NPCs
     if (P.npcs.length > 24) { const old = P.npcs.find(n => n.dead); if (old) this.pmRemove(old); }
@@ -13659,9 +13993,10 @@ Object.assign(Game.prototype, {
     const p = P.p, h = this.pmHead(V3()), f = this.pmFwd(P.yaw, P.pitch), c = this.cam;
     const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), rx = -cy, rz = sy;
     let view = P.view; if (P.dead) view = 'tp';
+    p.fpv = (view === 'fp'); p.ads = (p.ads || 0) + ((P.zoom ? 1 : 0) - (p.ads || 0)) * Math.min(1, dt * 9);
     if (view === 'fp') {
       this.camPos[0] = h[0] + sy * 0.07; this.camPos[1] = h[1] + 0.04; this.camPos[2] = h[2] + cy * 0.07;
-      this.camTarget[0] = this.camPos[0] + f[0] * 6; this.camTarget[1] = this.camPos[1] + f[1] * 6; this.camTarget[2] = this.camPos[2] + f[2] * 6;
+      this.camTarget[0] = this.camPos[0] + f[0] * 6; this.camTarget[1] = this.camPos[1] + f[1] * 6; this.camTarget[2] = this.camPos[2] + f[2] * 6; p.eyeW = [this.camPos[0], this.camPos[1], this.camPos[2]];
     } else {
       let dist = P.dead ? 3.6 : 2.5, side = P.dead ? 0.0 : 0.55, up = 0.25;
       const bx = h[0], by = h[1], bz = h[2]; let k = 1;
@@ -13688,7 +14023,7 @@ Object.assign(Game.prototype, {
     const sd = PM_SPAWN[P.spawnSel];
     el.querySelector('#pmw').innerHTML = w;
     el.querySelector('#pmhp i').style.width = Math.max(0, P.hp) + '%'; el.querySelector('#pmhp i').style.background = P.hp < 30 ? '#e5473b' : P.hp < 60 ? '#e8b13a' : '#5fcf7e';
-    el.querySelector('#pmsp').innerHTML = PM_INV[P.sel].id === 'prop' ? '<b>' + tx2('Objekt', 'Object') + ':</b> ' + tx2(PROPS[PROP_ORDER[(P.propSel || 0) % PROP_ORDER.length]].de, PROPS[PROP_ORDER[(P.propSel || 0) % PROP_ORDER.length]].en) + '<br><small>' + tx2('R / Rechtsklick: Objekt wechseln – Klick: setzen', 'R / right click: change object – click: place') + '</small>' : PM_INV[P.sel].id === 'lighter' ? '<small>' + tx2('Klick auf Objekt: anzünden · auf Boden: Feuer setzen', 'Click object: ignite · ground: place fire') + '</small>' : PM_INV[P.sel].id === 'spawn' ? '<b>' + tx2('Spawn-Typ', 'Spawn type') + ':</b> ' + tx2(sd.de, sd.en) + (sd.hostile ? ' <em>' + tx2('feindlich', 'hostile') + '</em>' : '') + '<br><small>' + tx2('R / Rechtsklick: Typ wechseln – Klick: platzieren', 'R / right click: change type – click: place') + '</small>' : '';
+    el.querySelector('#pmsp').innerHTML = PM_INV[P.sel].id === 'prop' ? '<b>' + tx2('Objekt', 'Object') + ':</b> ' + tx2(PROPS[PROP_ORDER[(P.propSel || 0) % PROP_ORDER.length]].de, PROPS[PROP_ORDER[(P.propSel || 0) % PROP_ORDER.length]].en) + '<br><small>' + tx2('R / Rechtsklick: Objekt wechseln – Klick: setzen', 'R / right click: change object – click: place') + '</small>' : PM_INV[P.sel].id === 'grab' ? '<small>' + tx2('Gedrückt halten: Puppe greifen · Mausrad: Abstand · loslassen: fallen lassen', 'Hold: grab dummy · wheel: distance · release: drop') + '</small>' : PM_INV[P.sel].id === 'lighter' ? '<small>' + tx2('Klick auf Objekt: anzünden · auf Boden: Feuer setzen', 'Click object: ignite · ground: place fire') + '</small>' : PM_INV[P.sel].id === 'spawn' ? '<b>' + tx2('Spawn-Typ', 'Spawn type') + ':</b> ' + tx2(sd.de, sd.en) + (sd.hostile ? ' <em>' + tx2('feindlich', 'hostile') + '</em>' : '') + '<br><small>' + tx2('R / Rechtsklick: Typ wechseln – Klick: platzieren', 'R / right click: change type – click: place') + '</small>' : '';
     el.querySelector('#pmhint').textContent = tx2('V Verlassen · C ' + (P.view === 'fp' ? 'Außenansicht' : 'Egoansicht') + ' · Shift rennen · Leertaste springen · Rechtsklick zoomen', 'V leave · C ' + (P.view === 'fp' ? 'third person' : 'first person') + ' · Shift run · Space jump · right click zoom');
   }
 });
@@ -13788,7 +14123,7 @@ function pmPlayerUpdate(g, dt) {
     P.keys.add(e.code);
     if (e.repeat) return;
     if (e.code === 'KeyC') { P.view = P.view === 'fp' ? 'tp' : 'fp'; G.pmHud(true); }
-    else if (/^Digit[1-9]$/.test(e.code)) { const i = +e.code.slice(5) - 1; if (i < PM_INV.length) G.pmSelect(i); }
+    else if (/^Digit[0-9]$/.test(e.code)) { const i = (+e.code.slice(5) + 9) % 10; if (i < PM_INV.length) G.pmSelect(i); }
     else if (e.code === 'KeyQ') G.pmSelect(P.sel - 1);
     else if (e.code === 'KeyE') G.pmSelect(P.sel + 1);
     else if (e.code === 'KeyR' && PM_INV[P.sel].id === 'spawn') { P.spawnSel = (P.spawnSel + 1) % PM_SPAWN.length; G.pmHud(true); }
@@ -13809,7 +14144,7 @@ function pmPlayerUpdate(g, dt) {
     let dx = 0, dy = 0; if (document.pointerLockElement) { dx = e.movementX || 0; dy = e.movementY || 0; } else if (e.buttons & 2) { dx = e.movementX || 0; dy = e.movementY || 0; }
     if (!dx && !dy) return; const s = 0.0023 * (P.zoom ? 0.5 : 1); P.yaw -= dx * s; P.pitch = Math.max(-1.35, Math.min(1.35, P.pitch - dy * s));
   }, true);
-  addEventListener('wheel', e => { const G = gm(); if (!G || !onCanvas(e)) return; e.stopImmediatePropagation(); e.preventDefault(); G.pmSelect(G.pm.sel + (e.deltaY > 0 ? 1 : -1)); }, { capture: true, passive: false });
+  addEventListener('wheel', e => { const G = gm(); if (!G || !onCanvas(e)) return; e.stopImmediatePropagation(); e.preventDefault(); if (G.pm.grab) { G.pm.grab.depth *= Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.0025); return; } G.pmSelect(G.pm.sel + (e.deltaY > 0 ? 1 : -1)); }, { capture: true, passive: false });
   addEventListener('contextmenu', e => { if (gm()) e.preventDefault(); }, true);
 
   /* ---------- Touch-Steuerung (Joystick links, runde Tasten rechts, Pause-Ring + Kamera oben) ---------- */
@@ -14580,11 +14915,11 @@ Object.assign(DE, {
   'AGE RATING': 'ALTERSFREIGABE', 'From 18': 'Ab 18', 'Graphic violence against a fictional test dummy: blood, entrails and brain matter.': 'Drastische Gewaltdarstellung an einer fiktiven Testpuppe: Blut, Innereien und Gehirnmasse.',
   'Own age rating (self-assessment) – no official USK/PEGI test.': 'Eigene Einstufung (Selbsteinstufung) – keine offizielle USK-/PEGI-Prüfung.',
   'Beta: the graphics settings do not work properly yet.': 'Beta: Die Grafikeinstellungen funktionieren noch nicht richtig.',
-  'Graphics settings': 'Grafikeinstellungen', 'Open the (still unfinished) graphics settings.': 'Öffnet die (noch unfertigen) Grafikeinstellungen.'
+  'Graphics settings': 'Grafikeinstellungen', 'Open the graphics settings.': 'Öffnet die Grafikeinstellungen.'
 });
 /* ---------- Einstellungen umbauen ---------- */
 (function () {
-  const gi = SET_UI.findIndex(x => Array.isArray(x) && x[0] === 'Graphics'); if (gi >= 0) SET_UI[gi][0] = 'Graphics (Beta)';
+  const gi = SET_UI.findIndex(x => Array.isArray(x) && x[0] === 'Graphics'); /* Grafik ist nicht mehr Beta */
   const fi = SET_UI.findIndex(x => x && x.k === 'showFps'); if (fi >= 0) { const f = SET_UI.splice(fi, 1)[0]; SET_UI.splice(1, 0, f); }
   const bi = SET_UI.findIndex(x => x && x.k === 'blood'), blood = bi >= 0 ? SET_UI.splice(bi, 1)[0] : null;
   const ci = SET_UI.findIndex(x => Array.isArray(x) && x[0] === 'Character');
@@ -14592,14 +14927,13 @@ Object.assign(DE, {
     { k: 'gore', t: 'check', label: 'Organs and entrails', help: 'Several hits on the same spot tear a big hole: from the belly the intestines fall out, from the chest the heart (once per body part, instantly fatal). Cut bodies show all organs; a spear can take the heart with it. Off = like before' },
     { k: 'brainGore', t: 'check', label: 'Brain damage', help: 'Several hits on the same spot of the head tear a hole and the whole brain falls out (once, instantly fatal); cut heads show the brain' });
 })();
-if (typeof TAB_ICON !== 'undefined') { TAB_ICON['Age restriction'] = ico('t_info'); TAB_ICON['Graphics (Beta)'] = ico('t_monitor'); }
+if (typeof TAB_ICON !== 'undefined') { TAB_ICON['Age restriction'] = ico('t_info'); }
 function ageBadge(sz) { return '<span class="agebadge" style="display:inline-flex;align-items:center;justify-content:center;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5a5a,#b01616);border:' + Math.max(2, sz / 14) + 'px solid #4a0a0a;color:#fff;font:900 ' + Math.round(sz * 0.4) + 'px/1 system-ui,sans-serif;letter-spacing:-.02em;box-shadow:0 3px 14px rgba(0,0,0,.5);flex:none">18+</span>'; }
 {
   const bs = UI.prototype.buildSettings;
   UI.prototype.buildSettings = function () {
     const r = bs.apply(this, arguments);
     const ins = (key, html) => { const h = document.querySelector('h5[data-k="' + key + '"]'); const grp = h && h.parentNode && h.parentNode.querySelector('.grp'); if (!grp || grp.querySelector('.bnr')) return; const d = document.createElement('div'); d.className = 'bnr'; d.style.cssText = 'display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.5);color:#ffd88a;font:600 12.5px/1.45 system-ui,sans-serif'; d.innerHTML = html; grp.insertBefore(d, grp.firstChild); };
-    ins('Graphics (Beta)', '<b style="letter-spacing:.12em">BETA</b><span>' + T('Beta: the graphics settings do not work properly yet.') + '</span>');
     ins('Age restriction', ageBadge(46) + '<span><b>' + T('AGE RATING') + ': ' + T('From 18') + '</b><br>' + T('Graphic violence against a fictional test dummy: blood, entrails and brain matter.') + '<br><i style="opacity:.8">' + T('Own age rating (self-assessment) – no official USK/PEGI test.') + '</i></span>');
     try {
       const h = document.querySelector('h5[data-k="Age restriction"]'), grp = h && h.parentNode && h.parentNode.querySelector('.grp');
@@ -14613,9 +14947,9 @@ function ageBadge(sz) { return '<span class="agebadge" style="display:inline-fle
     return r;
   };
 }
-/* Labor > Beta: Eintrag fuer die Grafikeinstellungen */
-WEAPONS.gfxset = { name: 'Graphics settings', key: '', rate: 1, act: true, info: 'Open the (still unfinished) graphics settings.' };
-SBX_ITEMS.beta.push('gfxset');
+/* Labor > Werkzeuge: Eintrag fuer die Grafikeinstellungen */
+WEAPONS.gfxset = { name: 'Graphics settings', key: '', rate: 1, act: true, info: 'Open the graphics settings.' };
+SBX_ITEMS.tools.push('gfxset');
 Object.assign(ICON_P, { gfxset: '<rect x="8" y="14" width="48" height="32" rx="4"/><path d="M22 54h20M32 46v8"/><path d="M16 38l9-10 8 7 7-9 8 8" opacity=".8"/>' });
 {
   const ta = Game.prototype.triggerAction;
@@ -21796,9 +22130,16 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.27';
+const APP_VERSION = '2.28';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.28', date: '2026-12-15', title: ['Echte Gehanimation, bessere Waffen, Greifer, neue Grafik', 'Realistic walk animation, better weapons, grabber, new graphics'], items: [
+    ['Neue Geh- und Laufanimation für Personen und NPCs: Füße bleiben am Boden, Becken dreht und kippt, Oberkörper und Arme schwingen gegenläufig, Fersenabrollen und Knieschwung', 'New walk and run animation for people and NPCs: planted feet, pelvis rotation and tilt, counter-swinging torso and arms, heel-to-toe roll and knee drive'],
+    ['Alle Waffen neu gestaltet (Pistole, Gewehr, MP, Schrotflinte, Scharfschützengewehr) – mit Handschuhen, Visier und Details', 'All weapons redesigned (pistol, rifle, SMG, shotgun, sniper) with gloves, sights and details'],
+    ['Waffen liegen richtig in der Hand: beide Hände greifen die Waffe, Schulter-Anschlag, Ego-Ansicht mit Visierlinie beim Zielen (gilt auch für Polizisten)', 'Weapons sit properly in the hands: two-hand grip, shoulder stock, first-person view with sight line when aiming (cops too)'],
+    ['Neu im Personen-Modus: Greifer (Taste 6) – Puppe greifen, hochheben, Mausrad ändert den Abstand, loslassen lässt sie fallen', 'New in person mode: Grabber (key 6) – grab and lift the dummy, mouse wheel changes distance, release drops it'],
+    ['Grafik ist nicht mehr „Beta“: die Qualitätsstufen ändern jetzt Kontrast, Farbe, Vignette, Filmkorn, Ambient Occlusion, Reflexionen und mehr deutlich sichtbar', 'Graphics is no longer “Beta”: quality presets now visibly change contrast, colour, vignette, film grain, ambient occlusion, reflections and more']
+  ] },
   { v: '2.27', date: '2026-12-13', title: ['PC-Download in Arbeit', 'PC download in the works'], items: [
     ['Der PC-Reiter im Download-Fenster speichert keine Datei mehr; dort steht, dass der PC-Download noch in Arbeit ist', 'The PC tab in the Download window no longer saves a file; it says the PC download is still in the works']
   ] },
