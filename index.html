@@ -11105,7 +11105,7 @@ body.sbx-open #sbx{transform:none}body.sbx-open #sbx-back{opacity:1;pointer-even
     const g = this.g, box = this.box; this.tab.textContent = T('Lab');
     const slots = []; for (let i = 0; i < SBX_MAX; i++) { const id = this.load[i]; slots.push(id ? '<button class="slot f" data-id="' + id + '" title="' + esc_(T(WEAPONS[id].name)) + ' – ' + esc_(T('Unequip')) + '"><i>' + ((i + 1) % 10) + '</i>' + SBX_ICON[id] + '</button>' : '<div class="slot"><i>' + ((i + 1) % 10) + '</i></div>'); }
     let list = '';
-    for (const id of SBX_ITEMS[this.cat].filter(i_ => window.spxItemOk ? window.spxItemOk(i_, g) : true)) {
+    for (const id of (window.spxItems ? window.spxItems(this.cat, SBX_ITEMS, g) : SBX_ITEMS[this.cat])) {
       const W = WEAPONS[id], eq = this.load.indexOf(id) >= 0, kind = W.act ? 'scenario' : 'weapon';
       list += '<div class="it' + (eq ? ' eq' : '') + '"><div class="pv">' + SBX_ICON[id] + '</div><div class="t">' + esc_(T(W.name)) + '<u>' + T(kind) + '</u></div><p>' + esc_(T(W.info || '')) + '</p><div class="r"><button data-eq="' + id + '">' + T(eq ? 'Unequip' : 'Equip') + '</button>' + (W.act ? '<button data-use="' + id + '">' + T('Use now') + '</button>' : '') + '</div></div>';
     }
@@ -11116,7 +11116,7 @@ body.sbx-open #sbx{transform:none}body.sbx-open #sbx-back{opacity:1;pointer-even
       list += '<div class="ctl2"><h4>' + T('Bullet cam') + '</h4><p>' + T('Follows the round, shows it crossing the body, then lists what was hit.') + '</p><div class="seg two">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-bc="' + o[0] + '" class="' + ((g.bcamOn ? 1 : 0) === o[0] ? 'on' : '') + '">' + ico('bcam') + T(o[1]) + '</button>').join('') + '</div></div>';
       list += '<div class="ctl2"><h4>' + T('Costume') + '</h4><p>' + T('Dress the dummy: it keeps the clothes through resets.') + '</p><div class="seg cos">' + COSTUME_ORDER.map(id => '<button data-cos="' + id + '" class="' + ((g.costume || 'none') === id ? 'on' : '') + '">' + ico(COSTUMES[id].icon) + '<span>' + esc_(T(COSTUMES[id].name)) + '</span></button>').join('') + '</div></div>';
     }
-    box.innerHTML = '<h2>' + T('Lab') + '<small>' + T('Equipped') + ' ' + this.load.length + '/' + SBX_MAX + '</small><button class="x" id="sbx-x">' + T('Close') + '</button></h2><div class="sub">' + T('Pick the tab, then equip up to 10 weapons, scenarios and tools. Keys 1–9 and 0 trigger the slots.') + '</div><div class="slots">' + slots.join('') + '</div><div class="tabs">' + SBX_CATS.map(c => '<button data-cat="' + c[0] + '" class="' + (c[0] === this.cat ? 'on' : '') + '"><span>' + ico(c[2]) + '</span>' + T(c[1]) + '</button>').join('') + '</div><div class="list">' + list + '</div><div class="warn"></div>';
+    box.innerHTML = '<h2>' + T('Lab') + '<small>' + T('Equipped') + ' ' + this.load.length + '/' + SBX_MAX + '</small><button class="x" id="sbx-x">' + T('Close') + '</button></h2><div class="sub">' + T('Pick the tab, then equip up to 10 weapons, scenarios and tools. Keys 1–9 and 0 trigger the slots.') + '</div><div class="slots">' + slots.join('') + '</div><div class="tabs">' + (window.spxCats ? window.spxCats(SBX_CATS, g) : SBX_CATS).map(c => '<button data-cat="' + c[0] + '" class="' + (c[0] === this.cat ? 'on' : '') + '"><span>' + ico(c[2]) + '</span>' + T(c[1]) + '</button>').join('') + '</div><div class="list">' + list + '</div><div class="warn"></div>';
     box.querySelector('#sbx-x').onclick = () => this.toggle(false);
     for (const b of box.querySelectorAll('.slot.f')) b.onclick = () => this.toggleItem(b.dataset.id);
     for (const b of box.querySelectorAll('[data-cat]')) b.onclick = () => { this.cat = b.dataset.cat; this.render(); };
@@ -31388,8 +31388,18 @@ const SPC = (function () {
 
   /* ---------- Labor-Aktion ---------- */
   WEAPONS.moonlaunch = { name: 'Moon flight', key: '', rate: 1, act: true, info: 'Board the rocket and fly to the Moon (50 seconds, cannot be skipped). Only on the Space Center map.' };
-  SBX_ITEMS.map.push('moonlaunch');
-  { const c = SBX_CATS.find(x => x[0] === 'map'); if (c) c[1] = 'Action'; }
+  /* Eigener Labor-Tab "Aktion": wird beim Zeichnen eingesetzt (nur auf dem Raumfahrtzentrum), damit ihn der Mod-Filter nicht entfernen kann */
+  window.spxCats = (cats, g) => (g && g.spawnKey === 'spacecenter') ? [['action', 'Action', 'moonlaunch']].concat(cats.filter(c => c[0] !== 'action')) : cats.filter(c => c[0] !== 'action');
+  window.spxItems = (cat, items, g) => cat === 'action' ? ((g && g.spawnKey === 'spacecenter') ? ['moonlaunch'] : []) : (items[cat] || []).filter(i => i !== 'moonlaunch');
+  if (typeof Sandbox !== 'undefined') {
+    const rn = Sandbox.prototype.render, tg = Sandbox.prototype.toggle;
+    Sandbox.prototype.render = function () { if (this.cat === 'action' && this.g.spawnKey !== 'spacecenter') this.cat = 'weapons'; return rn.apply(this, arguments); };
+    Sandbox.prototype.toggle = function (on) {
+      const sc = this.g.spawnKey === 'spacecenter';
+      if (on !== false && sc && this._spxMap !== 'spacecenter') { this._spxMap = 'spacecenter'; this.cat = 'action'; } else if (!sc) this._spxMap = null;
+      const r = tg.apply(this, arguments); if (on !== false) { try { this.render(); } catch (e) { } } return r;
+    };
+  }
   Object.assign(ICON_P, { moonlaunch: '<path d="M32 3c7 8 9 18 8 30l-4 8H28l-4-8c-1-12 1-22 8-30z" fill="currentColor" fill-opacity=".1"/><circle cx="32" cy="21" r="3.6"/><path d="M24 33l-9 11 9-3M40 33l9 11-9-3"/><path d="M28 45l4 13 4-13" opacity=".7"/><path d="M50 10a7 7 0 1 0 6 9 5.5 5.5 0 0 1-6-9z" opacity=".8"/>' });
   Object.assign(DE, {
     'Action': 'Aktion', 'Moon flight': 'Mondflug',
