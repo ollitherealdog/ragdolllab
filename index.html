@@ -22257,9 +22257,21 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.31';
+const APP_VERSION = '2.33';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.33', date: '2026-12-21', title: ['Mods ohne Grenzen + besserer Karten-Bauer', 'Mods without limits + better map builder'], items: [
+    ['Mods: Die KI darf jetzt alles selbst entwerfen – eigene 3D-Modelle (Service-Truck, Raumschiff …), Fahrzeuge die fahren, Portale in der Luft, Personen mit Verkleidung, die aus dem Portal fliegen. Die KI-Anweisung enthält keine Vorlagen mehr', 'Mods: the AI can now design anything itself - own 3D models (service truck, spaceship ...), vehicles that drive, portals in the air, costumed people flying out of them. The AI prompt no longer contains templates'],
+    ['Mods: Wasser und Lava können auch per Waffe/Animation erscheinen (steigen, Flut, wieder ablaufen). Echte Schwimm- und Verbrennungs-Physik', 'Mods: water and lava can also appear from a weapon/animation (rising, flood, draining). Real swimming and burning physics'],
+    ['Mods: eigene Bilder für Waffen und Animationen – Emoji, selbst gezeichnete SVG-Symbole oder ein automatisch gerendertes Bild eines eigenen 3D-Modells', 'Mods: custom pictures for weapons and animations - emoji, self-drawn SVG icons or an automatically rendered picture of an own 3D model'],
+    ['Mods: Zombie-Polizist behält seine Uniform; Befehle zur gleichen Zeit laufen jetzt in der Reihenfolge des Codes', 'Mods: a zombie cop keeps his uniform; commands at the same time now run in code order'],
+    ['Karten-Bauer: neues Werkzeug „Auswählen“ (verschieben per Finger, drehen, größer/kleiner, kopieren, löschen), Rückgängig + Wiederholen, 8 fertige 3D-Extras (Service-Truck, Bus, Ufo, Rakete, Windmühle, Leuchtturm, Portal-Tor, Roboter), beliebig viele Pools mit echtem Wasser', 'Map builder: new "Select" tool (drag with your finger, rotate, bigger/smaller, copy, delete), undo + redo, 8 ready-made 3D extras (service truck, bus, UFO, rocket, windmill, lighthouse, portal gate, robot), any number of pools with real water']
+  ] },
+  { v: '2.32', date: '2026-12-20', title: ['Ragdoll Lab Wrapped – dein Jahresrückblick', 'Ragdoll Lab Wrapped - your year in review'], items: [
+    ['Neu: „Wrapped“ wie bei Spotify – Spielzeit, Lieblingsuhrzeit, Lieblingswaffen, Inventar, Lieblings-Animation, Gefängnis, Mods und Gewalt-Einschätzung, Schritt für Schritt mit „Weiter“ und vielen Animationen', 'New: "Wrapped" like Spotify - playtime, favourite time of day, favourite weapons, inventory, favourite animation, prison, mods and a violence rating, step by step with "Next" and lots of animations'],
+    ['Kommt automatisch im Dezember (Live-Datum, vom 1. bis 31.12.). Sonst gibt es eine Vorschau über den Menü-Knopf. Jedes Jahr hat ein anderes Design', 'Arrives automatically in December (live date, Dec 1 to Dec 31). Otherwise there is a preview via the menu button. Every year has a different design'],
+    ['Am Ende ein Bild zum Speichern und Teilen. Gezählt wird lokal auf deinem Gerät, es wird nichts hochgeladen', 'In the end an image to save and share. Counting happens locally on your device, nothing is uploaded']
+  ] },
   { v: '2.31', date: '2026-12-20', title: ['Rückflug vom Mond, Anwälte, Anzeige', 'Return from the Moon, lawyers, charge notice'], items: [
     ['Fix: Nach dem Mondflug war die Bedienung verschwunden – jetzt kannst du dich auf dem Mond umschauen (ohne Waffen) und per Knopf „Zurückfliegen“ heimkehren', 'Fix: after the Moon flight the controls were gone - now you can look around on the Moon (no weapons) and fly home with a button'],
     ['Rückflug: Start der Landefähre, Wiedereintritt mit Funkstille und Plasma, Bremsschirme, Bremsraketen und Landung der Kapsel am Raumfahrtzentrum', 'Return flight: lander liftoff, re-entry with radio blackout and plasma, drogue and main chutes, landing rockets and capsule touchdown at the Space Center'],
@@ -26631,7 +26643,7 @@ Object.assign(TRX[3], {
 /* ---- mods.js: Mod-System (Sandbox, Karten, Waffen, Animationen, Cloud) (v2.12) ---- */
 // (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
 'use strict';
-const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {};\n  function mkCtx(d) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 400) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      give(item) { P({ c: 'give', i: S(item, 14) }); },\n      drop() { P({ c: 'drop' }); },\n      aimHead(sec) { P({ c: 'aimhead', s: N(sec, 0.5, 120, 3) }); },\n      aimOff() { P({ c: 'aimoff' }); },\n      fireHeld() { P({ c: 'hfire' }); },\n      explodeHeld() { P({ c: 'hboom' }); },\n      throwHeld(power, fuse) { P({ c: 'hthrow', k: N(power, 0.2, 2, 1), f: N(fuse, 0.3, 6, 2.2) }); },\n      spawn(kind, o) { o = o || {}; P({ c: 'spawn', k: S(kind, 16), x: o.x == null ? null : N(o.x, -150, 150, 0), z: o.z == null ? null : N(o.z, -150, 150, 0), d: o.dist == null ? null : N(o.dist, 0.8, 30, 2.8), a: o.angle == null ? null : N(o.angle, -720, 720, 0), h: N(o.height, 0.2, 12, 1.5), life: N(o.life, 3, 300, 90), zombie: o.zombie ? 1 : 0, act: S(o.act, 8), speed: o.speed == null ? null : N(o.speed, 0.3, 4, 1.2), say: S(o.say, 60), fuse: N(o.fuse, 0.3, 8, 2.4), yaw: o.yaw == null ? null : N(o.yaw, -7, 7, 0) }); },\n      call(who) { P({ c: 'call', w: S(who, 14) }); },\n      clearSpawned() { P({ c: 'clearspawn' }); },\n      shootSelf(o) { o = o || {}; const w = S(o.weapon || 'pistol', 12), pre = N(o.delay, 0.3, 30, 2); P({ c: 'give', i: w }); const t0 = T; T = Math.min(120, T + 0.6); P({ c: 'aimhead', s: pre + 4 }); if (o.say) { P({ c: 'say', x: S(o.say, 120), s: Math.min(20, pre + 1) }); } T = Math.min(120, t0 + 0.6 + pre); P({ c: 'hfire' }); if (o.die !== false) { T = Math.min(120, T + 0.45); P({ c: 'kill' }); } T = t0; },\n      lock(sec) { P({ c: 'lock', s: N(sec, 0.1, 120, 3) }); },\n      unlock() { P({ c: 'unlock' }); },\n      shoot(bone, o) { o = o || {}; P({ c: 'shoot', b: S(bone, 16), a: S(o.ammo || 'pistol', 10), side: S(o.from || 'right', 8), dd: N(o.dist, 0.08, 6, 1.2) }); },\n      say(text, sec) { P({ c: 'say', x: S(text, 120), s: N(sec, 0.5, 20, 3) }); },\n      title(text, sec) { P({ c: 'title', x: S(text, 40), s: N(sec, 0.5, 20, 3) }); },\n      fade(color, alpha, sec) { P({ c: 'fade', col: S(color, 9), a: N(alpha, 0, 1, 1), s: N(sec, 0, 20, 1) }); },\n      bars(on) { P({ c: 'bars', on: on === undefined ? 1 : (on ? 1 : 0) }); },\n      slowmo(k, sec) { P({ c: 'slowmo', k: N(k, 0.1, 1, 0.3), s: N(sec, 0.1, 20, 2) }); },\n      camera(o, sec) { o = o || {}; P({ c: 'cam', yaw: o.yaw == null ? null : N(o.yaw, -12, 12, 0), pitch: o.pitch == null ? null : N(o.pitch, -1.2, 1.4, 0.2), dist: o.dist == null ? null : N(o.dist, 0.6, 14, 4), y: o.height == null ? null : N(o.height, 0, 3, 1), s: N(sec, 0, 20, 1), hold: N(o.hold, 0, 120, 6) }); },\n      cameraReset(sec) { P({ c: 'camreset', s: N(sec, 0.01, 10, 1) }); },\n      walk(x, z) { P({ c: 'walk', x: N(x, -120, 120, 0), z: N(z, -120, 120, 0) }); },\n      view(v) { P({ c: 'view', v: S(v, 4) }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(120, T + N(sec, 0, 120, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(S(o.style, 10)) ? S(o.style, 10) : 'voxel', name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), ground: S(o.ground || 'grass', 12), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        { const c = {}; if (o.time != null) c.time = N(o.time, 0, 24, 14); if (o.fog != null) c.fog = N(o.fog, 0, 2.5, 1); if (o.clouds != null) c.clouds = N(o.clouds, 0, 1, 0.7); if (o.gravity != null) c.gravity = N(o.gravity, 0.2, 3, 1); if (Object.keys(c).length) M.cfg = c; }\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const P = (t, o) => { o.t = t; return push(o); };\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          house(x0, z0, x1, z1, h, wall, roof, door) { return push({ t: 'house', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(wall || 'plank', 12), r: S(roof || 'brick', 12), d: S(door || 's', 1) }); },\n          fence(x0, z0, x1, z1, mat) { return push({ t: 'fence', a: num([x0, z0, x1, z1]), m: S(mat || 'plank', 12) }); },\n          lamp(x, z, h) { return push({ t: 'lamp', x: +x, z: +z, h: +h || 3.4 }); },\n          path(x0, z0, x1, z1, mat) { return push({ t: 'path', a: num([x0, z0, x1, z1]), m: S(mat || 'sand', 12) }); },\n          rock(x, z, size) { return push({ t: 'rock', x: +x, z: +z, s: +size || 1 }); },\n          bush(x, z) { return push({ t: 'bush', x: +x, z: +z }); },\n          bridge(x0, z0, x1, z1, height, mat) { return push({ t: 'bridge', a: num([x0, z0, x1, z1]), y: +height || 1.2, m: S(mat || 'plank', 12) }); },\n          tower(x, z, width, h, mat) { return push({ t: 'tower', x: +x, z: +z, w: +width || 4, h: +h || 8, m: S(mat || 'stone', 12) }); },\n          pillar(x, z, h, mat) { return push({ t: 'pillar', x: +x, z: +z, h: +h || 4, m: S(mat || 'stone', 12) }); },\n          pool(x0, z0, x1, z1, depth) { return P('pool', { a: num([x0, z0, x1, z1]), d: +depth || 1.4 }); },\n          lava(x0, z0, x1, z1, depth) { return P('lava', { a: num([x0, z0, x1, z1]), d: +depth || 0.9 }); },\n          crate(x, z, size, stack) { return P('crate', { x: +x, z: +z, s: +size || 1, n: +stack || 1 }); },\n          barrel(x, z) { return P('barrel', { x: +x, z: +z }); },\n          container(x, z, color, rot, len) { return P('container', { x: +x, z: +z, m: S(color || 'brick', 12), r: +rot ? 1 : 0, l: +len || 6 }); },\n          car(x, z, color, rot) { return P('car', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          bench(x, z, rot) { return P('bench', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          table(x, z, rot) { return P('table', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          bed(x, z, rot) { return P('bed', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sofa(x, z, color, rot) { return P('sofa', { x: +x, z: +z, m: S(color || 'teal', 12), r: +rot ? 1 : 0 }); },\n          shelf(x, z, rot) { return P('shelf', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sign(x, z, height, rot) { return P('sign', { x: +x, z: +z, h: +height || 2.6, r: +rot ? 1 : 0 }); },\n          campfire(x, z) { return P('campfire', { x: +x, z: +z }); },\n          tent(x, z, color, rot) { return P('tent', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          ramp(x, z, dir, length, width, height, mat) { return P('ramp', { x: +x, z: +z, d: S(dir || 'n', 1), l: +length || 6, w: +width || 3, h: +height || 1.5, m: S(mat || 'plank', 12) }); },\n          fountain(x, z) { return P('fountain', { x: +x, z: +z }); },\n          statue(x, z, height) { return P('statue', { x: +x, z: +z, h: +height || 2.2 }); },\n          well(x, z) { return P('well', { x: +x, z: +z }); },\n          haystack(x, z) { return P('haystack', { x: +x, z: +z }); },\n          trafficlight(x, z) { return P('trafficlight', { x: +x, z: +z }); },\n          palm(x, z, height) { return P('palm', { x: +x, z: +z, h: +height || 5 }); },\n          fir(x, z, height) { return P('fir', { x: +x, z: +z, h: +height || 6 }); },\n          cactus(x, z, height) { return P('cactus', { x: +x, z: +z, h: +height || 2.2 }); },\n          gate(x, z, width, height, rot, mat) { return P('gate', { x: +x, z: +z, w: +width || 6, h: +height || 4, r: +rot ? 1 : 0, m: S(mat || 'stone', 12) }); },\n          dock(x0, z0, x1, z1) { return P('dock', { a: num([x0, z0, x1, z1]) }); },\n          boat(x, z, rot) { return P('boat', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          building(x0, z0, x1, z1, height, color) { return P('building', { a: num([x0, z0, x1, z1]), h: +height || 12, m: S(color || 'cream', 12) }); },\n          hill(x0, z0, x1, z1, height, mat) { return P('hill', { a: num([x0, z0, x1, z1]), h: +height || 3, m: S(mat || 'grass', 12) }); },\n          snowman(x, z) { return P('snowman', { x: +x, z: +z }); },\n          cyl(x, z, radius, height, mat, y0, solid, topRadius) { return P('cyl', { x: +x, z: +z, r: +radius || 1, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid === false ? 0 : 1, r2: topRadius == null ? null : +topRadius }); },\n          sphere(x, y, z, radius, mat, solid, squash) { return P('sphere', { x: +x, y: +y, z: +z, r: +radius || 1, m: S(mat || 'stone', 12), s: solid ? 1 : 0, sy: +squash || 1 }); },\n          dome(x, z, radius, mat, y0, solid) { return P('dome', { x: +x, z: +z, r: +radius || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          cone(x, z, radius, height, mat, y0, solid) { return P('cone', { x: +x, z: +z, r: +radius || 1.5, h: +height || 3, m: S(mat || 'leaf', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          pyramid(x, z, size, height, mat, y0) { return P('pyramid', { x: +x, z: +z, w: +size || 3, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0 }); },\n          roof(x0, z0, x1, z1, y, height, mat, overhang) { return P('roof', { a: num([x0, z0, x1, z1]), y: +y || 3, h: +height || 1.5, m: S(mat || 'brick', 12), ov: overhang == null ? 0.4 : +overhang }); },\n          style(name) { M.style = S(name, 10); return B; },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '✨', 6), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) });\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push({ id, name: S(o.name || id, 24), icon: S(o.icon || '🎬', 6), info: S(o.info, 160) });\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [] };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
+const MODWORKER_SRC = "'use strict';\n/* Ragdoll Lab - Mod-Sandbox (Web Worker). Kein Zugriff auf Seite, Konto, Speicher oder Netzwerk. (c) 2026 Olli - Ragdoll Lab, Code gemeinsam mit Claude (Anthropic). */\n(function () {\n  const post = self.postMessage.bind(self);\n  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'SharedWorker', 'Worker', 'navigator', 'location']) {\n    try { Object.defineProperty(self, k, { value: undefined, writable: false, configurable: false }); } catch (e) { }\n  }\n  const S = (v, n) => String(v == null ? '' : v).slice(0, n || 60);\n  const N = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return v < a ? a : v > b ? b : v; };\n  const VEC = (v, m) => { v = Array.isArray(v) ? v : [0, 0, 0]; return [N(v[0], -m, m, 0), N(v[1], -m, m, 0), N(v[2], -m, m, 0)]; };\n  const handlers = {}, MODELS = {}; let HN = 0;\n  const HID = (mid) => S(mid, 20) + ':' + (++HN);\n  const PLACE = (o) => ({ x: o.x == null ? null : N(o.x, -400, 400, 0), y: o.y == null ? null : N(o.y, -200, 400, 0), z: o.z == null ? null : N(o.z, -400, 400, 0), d: o.dist == null ? null : N(o.dist, 0, 60, 3.5), a: o.angle == null ? null : N(o.angle, -720, 720, 0), h: o.height == null ? null : N(o.height, -5, 200, 0) });\n  const cp = (q) => { q = q || {}; const a = (v, d) => { v = Array.isArray(v) ? v : (typeof v === 'number' ? [v, v, v] : d); return [N(v[0], -3600, 3600, d[0]), N(v[1], -3600, 3600, d[1]), N(v[2], -3600, 3600, d[2])]; }; return { s: S(q.s || q.shape || q.type || 'box', 8), p: a(q.p || q.pos || q.position, [0, 0, 0]), z: a(q.z || q.size || q.sz, [1, 1, 1]), r: a(q.r || q.rot || q.rotate, [0, 0, 0]), c: S(q.c || q.color || '#888888', 9), k: S(q.k || q.kind || q.mat || 'matte', 8), n: N(q.n || q.seg, 3, 32, 16) }; };\n  const iconOf = (o, def) => { let raw = o.icon != null ? o.icon : def; if (typeof raw === 'string' && raw.trim().charAt(0) === '<') return { icon: def, svg: S(raw.trim(), 8000) }; if (typeof raw === 'string' && /^model:/i.test(raw)) return { icon: def, mdl: S(raw.slice(6), 24) }; if (o.svg) return { icon: S(raw, 6) || def, svg: S(o.svg, 8000) }; if (o.model) return { icon: S(raw, 6) || def, mdl: S(o.model, 24) }; return { icon: S(raw || def, 6) }; };\n  function mkCtx(d, mid) {\n    const cmds = []; let T = 0;\n    const P = (c) => { if (cmds.length < 400) { c.t = T; cmds.push(c); } };\n    const ctx = {\n      hit: d.hit || null, origin: d.origin, dir: d.dir, bones: d.bones || {}, floor: N(d.floor, -50, 400, 0),\n      me: (function () { const p = d.bones && d.bones.pelvis; return p ? { x: +p[0] || 0, y: +p[1] || 0, z: +p[2] || 0 } : { x: 0, y: 1, z: 0 }; })(),\n      at(dist, angle, h) { const p = (d.bones && d.bones.pelvis) || [0, 1, 0], a = N(angle, -720, 720, 0) * Math.PI / 180, r = N(dist, 0, 200, 3); return { x: +p[0] + Math.sin(a) * r, y: N(d.floor, -50, 400, 0) + N(h, -5, 200, 0), z: +p[2] + Math.cos(a) * r }; }, health: d.health, alive: d.alive, time: d.time,\n      impulse(bone, v) { P({ c: 'imp', b: S(bone, 12), v: VEC(v, 40) }); },\n      push(v) { P({ c: 'imp', b: 'all', v: VEC(v, 40) }); },\n      explode(x, y, z, power) { P({ c: 'boom', p: VEC([x, y, z], 150), k: N(power, 0.2, 3, 1) }); },\n      hurt(n) { P({ c: 'hurt', n: N(n, 0, 1, 0.1) }); },\n      kill() { P({ c: 'kill' }); },\n      heal() { P({ c: 'heal' }); },\n      blood(bone, n) { P({ c: 'blood', b: S(bone, 12), n: N(n, 0.2, 3, 1) }); },\n      popup(text, color) { P({ c: 'popup', x: S(text, 24), col: S(color, 9) }); },\n      sound(name) { P({ c: 'sfx', n: S(name, 12) }); },\n      shake(a) { P({ c: 'shake', a: N(a, 0, 1, 0.3) }); },\n      scare(s) { P({ c: 'scare', s: N(s, 0, 1, 0.8) }); },\n      launch() { P({ c: 'launch' }); },\n      give(item, o) { const k = S(item, 24).replace(/[^a-zA-Z0-9_]/g, ''); if (MODELS[mid] && MODELS[mid][k]) P({ c: 'give', mdl: k, mid, grip: VEC(o && o.grip, 5) }); else P({ c: 'give', i: S(item, 14) }); },\n      drop() { P({ c: 'drop' }); },\n      aimHead(sec) { P({ c: 'aimhead', s: N(sec, 0.5, 120, 3) }); },\n      aimOff() { P({ c: 'aimoff' }); },\n      fireHeld() { P({ c: 'hfire' }); },\n      explodeHeld() { P({ c: 'hboom' }); },\n      throwHeld(power, fuse) { P({ c: 'hthrow', k: N(power, 0.2, 2, 1), f: N(fuse, 0.3, 6, 2.2) }); },\n      spawn(kind, o) {\n        o = o || {}; const id = HID(mid);\n        P({ c: 'spawn', k: S(kind, 16), id, mid, x: o.x == null ? null : N(o.x, -400, 400, 0), z: o.z == null ? null : N(o.z, -400, 400, 0), y: o.y == null ? null : N(o.y, -200, 400, 0), d: o.dist == null ? null : N(o.dist, 0.8, 60, 2.8), a: o.angle == null ? null : N(o.angle, -720, 720, 0), h: N(o.height, 0.2, 12, 1.5), life: N(o.life, 3, 300, 90), zombie: o.zombie ? 1 : 0, act: S(o.act, 8), speed: o.speed == null ? null : N(o.speed, 0.3, 6, 1.2), say: S(o.say, 60), fuse: N(o.fuse, 0.3, 8, 2.4), yaw: o.yaw == null ? null : N(o.yaw, -7, 7, 0), fly: o.fly == null ? null : N(o.fly, 0, 60, 0),\n          outfit: o.outfit && typeof o.outfit === 'object' ? { skin: S(o.outfit.skin, 9), shirt: S(o.outfit.shirt, 9), pants: S(o.outfit.pants, 9), hair: S(o.outfit.hair, 9) } : null,\n          attach: Array.isArray(o.attach) ? o.attach.slice(0, 8).map(a => ({ m: S(a && (a.model || a.m), 24), b: S(a && (a.bone || a.b) || 'head', 12), p: VEC(a && (a.pos || a.p), 3), r: VEC(a && (a.rot || a.r), 3600), s: N(a && (a.scale || a.s), 0.05, 20, 1) })) : null });\n        const H = { id, say(t, s) { P({ c: 'asay', id, x: S(t, 80), s: N(s, 0.5, 20, 2.6) }); return H; }, walkTo(x, z, sp) { P({ c: 'awalk', id, x: N(x, -400, 400, 0), z: N(z, -400, 400, 0), sp: N(sp, 0.3, 6, 1.6) }); return H; }, moveTo(x, y, z, sec) { P({ c: 'amove', id, v: VEC([x, y, z], 400), s: N(sec, 0.05, 120, 2) }); return H; }, act(a) { P({ c: 'aact', id, a: S(a, 8) }); return H; }, wear(model, q) { q = q || {}; P({ c: 'awear', id, mid, m: S(model, 24), b: S(q.bone || 'head', 12), p: VEC(q.pos, 3), r: VEC(q.rot, 3600), s: N(q.scale, 0.05, 20, 1) }); return H; }, remove() { P({ c: 'arm', id }); return H; } };\n        return H;\n      },\n      call(who) { P({ c: 'call', w: S(who, 14) }); },\n      prop(model, o) {\n        o = o || {}; const id = HID(mid);\n        P(Object.assign({ c: 'pmk', id, mid, m: S(model, 24), yaw: o.yaw == null ? null : N(o.yaw, -3600, 3600, 0), s: N(o.scale, 0.05, 20, 1), life: o.life == null ? 0 : N(o.life, 1, 600, 60) }, PLACE(o)));\n        const H = { id, moveTo(x, y, z, sec, face) { P({ c: 'pmv', id, v: VEC([x, y, z], 400), s: N(sec, 0.05, 120, 2), face: face ? 1 : 0 }); return H; }, drive(x, y, z, sec) { return H.moveTo(x, y, z, sec, true); }, move(dx, dy, dz, sec, face) { P({ c: 'pmv', id, v: VEC([dx, dy, dz], 400), s: N(sec, 0.05, 120, 2), rel: 1, face: face ? 1 : 0 }); return H; }, spin(dps) { P({ c: 'ppr', id, spin: N(dps, -2000, 2000, 0) }); return H; }, turn(yaw) { P({ c: 'ppr', id, yaw: N(yaw, -3600, 3600, 0) }); return H; }, tilt(pitch, roll) { P({ c: 'ppr', id, pitch: N(pitch, -360, 360, 0), roll: N(roll, -360, 360, 0) }); return H; }, scale(k, sec) { P({ c: 'ppr', id, s: N(k, 0.01, 20, 1), ss: sec == null ? null : N(sec, 0.05, 60, 1) }); return H; }, remove() { P({ c: 'ppr', id, rm: 1 }); return H; } };\n        return H;\n      },\n      fx(name, o) { o = o || {}; const id = HID(mid); P(Object.assign({ c: 'fx', f: S(name, 12), id, col: S(o.color, 9), size: o.size == null ? null : N(o.size, 0.1, 8, 1), sec: N(o.seconds, 0.5, 120, 8), n: o.count == null ? null : N(o.count, 1, 80, 20), yaw: o.yaw == null ? null : N(o.yaw, -3600, 3600, 0) }, PLACE(o))); return { id, end() { P({ c: 'fxend', id }); } }; },\n      liquid(kind, o) { o = o || {}; P(Object.assign({ c: 'liq', k: S(kind, 5) === 'lava' ? 'lava' : 'water', w: N(o.width, 1, 320, 12), l: N(o.length == null ? o.width : o.length, 1, 320, 12), dp: N(o.depth, 0.1, 12, 1.2), rise: N(o.rise, 0.1, 120, 4), life: o.life == null ? 0 : N(o.life, 1, 900, 40) }, PLACE(o))); },\n      drainLiquids() { P({ c: 'liqend' }); },\n      clearSpawned() { P({ c: 'clearspawn' }); },\n      shootSelf(o) { o = o || {}; const w = S(o.weapon || 'pistol', 12), pre = N(o.delay, 0.3, 30, 2); P({ c: 'give', i: w }); const t0 = T; T = Math.min(120, T + 0.6); P({ c: 'aimhead', s: pre + 4 }); if (o.say) { P({ c: 'say', x: S(o.say, 120), s: Math.min(20, pre + 1) }); } T = Math.min(120, t0 + 0.6 + pre); P({ c: 'hfire' }); if (o.die !== false) { T = Math.min(120, T + 0.45); P({ c: 'kill' }); } T = t0; },\n      lock(sec) { P({ c: 'lock', s: N(sec, 0.1, 120, 3) }); },\n      unlock() { P({ c: 'unlock' }); },\n      shoot(bone, o) { o = o || {}; P({ c: 'shoot', b: S(bone, 16), a: S(o.ammo || 'pistol', 10), side: S(o.from || 'right', 8), dd: N(o.dist, 0.08, 6, 1.2) }); },\n      say(text, sec) { P({ c: 'say', x: S(text, 120), s: N(sec, 0.5, 20, 3) }); },\n      title(text, sec) { P({ c: 'title', x: S(text, 40), s: N(sec, 0.5, 20, 3) }); },\n      fade(color, alpha, sec) { P({ c: 'fade', col: S(color, 9), a: N(alpha, 0, 1, 1), s: N(sec, 0, 20, 1) }); },\n      bars(on) { P({ c: 'bars', on: on === undefined ? 1 : (on ? 1 : 0) }); },\n      slowmo(k, sec) { P({ c: 'slowmo', k: N(k, 0.1, 1, 0.3), s: N(sec, 0.1, 20, 2) }); },\n      camera(o, sec) { o = o || {}; P({ c: 'cam', yaw: o.yaw == null ? null : N(o.yaw, -12, 12, 0), pitch: o.pitch == null ? null : N(o.pitch, -1.2, 1.4, 0.2), dist: o.dist == null ? null : N(o.dist, 0.6, 14, 4), y: o.height == null ? null : N(o.height, 0, 3, 1), s: N(sec, 0, 20, 1), hold: N(o.hold, 0, 120, 6) }); },\n      cameraReset(sec) { P({ c: 'camreset', s: N(sec, 0.01, 10, 1) }); },\n      walk(x, z) { P({ c: 'walk', x: N(x, -120, 120, 0), z: N(z, -120, 120, 0) }); },\n      view(v) { P({ c: 'view', v: S(v, 4) }); },\n      teleport(dx, dy, dz) { P({ c: 'tp', v: VEC([dx, dy, dz], 30) }); },\n      after(sec, fn) { const o = T; T = Math.min(120, T + N(sec, 0, 120, 0)); try { fn(); } finally { T = o; } }\n    };\n    return { ctx, cmds };\n  }\n  function api(mid, reg) {\n    MODELS[mid] = reg.models;\n    const idOf = (o, pre, n) => (S(o.id || o.name, 24).replace(/[^a-zA-Z0-9_]/g, '') || (pre + n));\n    return {\n      model(id, parts) {\n        if (id && typeof id === 'object' && !Array.isArray(id)) { parts = id.parts; id = id.id || id.name; }\n        id = S(id, 24).replace(/[^a-zA-Z0-9_]/g, ''); if (!id) throw new Error('mod.model braucht eine id');\n        if (!Array.isArray(parts)) throw new Error('mod.model: parts muss eine Liste sein ([{s:\"box\",p:[0,0,0],z:[1,1,1],c:\"#ff0000\"}, ...])');\n        if (!reg.models[id] && Object.keys(reg.models).length >= 24) throw new Error('max. 24 Modelle pro Mod');\n        reg.models[id] = parts.slice(0, 300).map(cp); return id;\n      },\n      info(o) { o = o || {}; reg.info = { name: S(o.name, 40), author: S(o.author, 30), desc: S(o.desc, 200) }; },\n      log() { if (reg.logs.length < 20) reg.logs.push(Array.prototype.slice.call(arguments).map(x => S(x, 80)).join(' ')); },\n      random(seed) { let s = (+seed || 1) >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; },\n      map(o) {\n        o = o || {}; if (reg.maps.length >= 8) throw new Error('max. 8 Karten pro Mod');\n        const M = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(S(o.style, 10)) ? S(o.style, 10) : 'voxel', name: S(o.name, 40) || 'Mod-Karte', desc: S(o.desc, 160), ground: S(o.ground || 'grass', 12), spawn: { x: N(o.spawn && o.spawn.x, -120, 120, 0), z: N(o.spawn && o.spawn.z, -120, 120, 6), yaw: N(o.spawn && o.spawn.yaw, -7, 7, 0) }, items: [] };\n        { const c = {}; if (o.time != null) c.time = N(o.time, 0, 24, 14); if (o.fog != null) c.fog = N(o.fog, 0, 2.5, 1); if (o.clouds != null) c.clouds = N(o.clouds, 0, 1, 0.7); if (o.gravity != null) c.gravity = N(o.gravity, 0.2, 3, 1); if (Object.keys(c).length) M.cfg = c; }\n        reg.maps.push(M);\n        const push = (it) => { if (M.items.length < 4000) M.items.push(it); return B; };\n        const num = (a) => a.map(Number);\n        const P = (t, o) => { o.t = t; return push(o); };\n        const B = {\n          box(x0, y0, z0, x1, y1, z1, mat, solid) { return push({ t: 'box', a: num([x0, y0, z0, x1, y1, z1]), m: S(mat || 'stone', 12), s: solid === false ? 0 : 1 }); },\n          stairs(x, z, dir, steps, width, mat, rise, y0) { return push({ t: 'stairs', x: +x, z: +z, d: S(dir || 'n', 1), n: +steps || 6, w: +width || 2, m: S(mat || 'stone', 12), r: +rise || 0.3, y: +y0 || 0 }); },\n          tree(x, z, h, trunk, leaves) { return push({ t: 'tree', x: +x, z: +z, h: +h || 4, tr: S(trunk || 'log', 12), lf: S(leaves || 'leaf', 12) }); },\n          grass(x0, z0, x1, z1, dens) { return push({ t: 'grass', a: num([x0, z0, x1, z1]), k: +dens || 0.3 }); },\n          flower(x, z, mat) { return push({ t: 'flower', x: +x, z: +z, m: S(mat || 'pink', 12) }); },\n          water(x0, z0, x1, z1) { return push({ t: 'water', a: num([x0, z0, x1, z1]) }); },\n          wall(x0, z0, x1, z1, h, mat, thick) { return push({ t: 'wall', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(mat || 'stone', 12), w: +thick || 0.5 }); },\n          house(x0, z0, x1, z1, h, wall, roof, door) { return push({ t: 'house', a: num([x0, z0, x1, z1]), h: +h || 3, m: S(wall || 'plank', 12), r: S(roof || 'brick', 12), d: S(door || 's', 1) }); },\n          fence(x0, z0, x1, z1, mat) { return push({ t: 'fence', a: num([x0, z0, x1, z1]), m: S(mat || 'plank', 12) }); },\n          lamp(x, z, h) { return push({ t: 'lamp', x: +x, z: +z, h: +h || 3.4 }); },\n          path(x0, z0, x1, z1, mat) { return push({ t: 'path', a: num([x0, z0, x1, z1]), m: S(mat || 'sand', 12) }); },\n          rock(x, z, size) { return push({ t: 'rock', x: +x, z: +z, s: +size || 1 }); },\n          bush(x, z) { return push({ t: 'bush', x: +x, z: +z }); },\n          bridge(x0, z0, x1, z1, height, mat) { return push({ t: 'bridge', a: num([x0, z0, x1, z1]), y: +height || 1.2, m: S(mat || 'plank', 12) }); },\n          tower(x, z, width, h, mat) { return push({ t: 'tower', x: +x, z: +z, w: +width || 4, h: +h || 8, m: S(mat || 'stone', 12) }); },\n          pillar(x, z, h, mat) { return push({ t: 'pillar', x: +x, z: +z, h: +h || 4, m: S(mat || 'stone', 12) }); },\n          pool(x0, z0, x1, z1, depth) { return P('pool', { a: num([x0, z0, x1, z1]), d: +depth || 1.4 }); },\n          lava(x0, z0, x1, z1, depth) { return P('lava', { a: num([x0, z0, x1, z1]), d: +depth || 0.9 }); },\n          crate(x, z, size, stack) { return P('crate', { x: +x, z: +z, s: +size || 1, n: +stack || 1 }); },\n          barrel(x, z) { return P('barrel', { x: +x, z: +z }); },\n          container(x, z, color, rot, len) { return P('container', { x: +x, z: +z, m: S(color || 'brick', 12), r: +rot ? 1 : 0, l: +len || 6 }); },\n          car(x, z, color, rot) { return P('car', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          bench(x, z, rot) { return P('bench', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          table(x, z, rot) { return P('table', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          bed(x, z, rot) { return P('bed', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sofa(x, z, color, rot) { return P('sofa', { x: +x, z: +z, m: S(color || 'teal', 12), r: +rot ? 1 : 0 }); },\n          shelf(x, z, rot) { return P('shelf', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          sign(x, z, height, rot) { return P('sign', { x: +x, z: +z, h: +height || 2.6, r: +rot ? 1 : 0 }); },\n          campfire(x, z) { return P('campfire', { x: +x, z: +z }); },\n          tent(x, z, color, rot) { return P('tent', { x: +x, z: +z, m: S(color || 'wool', 12), r: +rot ? 1 : 0 }); },\n          ramp(x, z, dir, length, width, height, mat) { return P('ramp', { x: +x, z: +z, d: S(dir || 'n', 1), l: +length || 6, w: +width || 3, h: +height || 1.5, m: S(mat || 'plank', 12) }); },\n          fountain(x, z) { return P('fountain', { x: +x, z: +z }); },\n          statue(x, z, height) { return P('statue', { x: +x, z: +z, h: +height || 2.2 }); },\n          well(x, z) { return P('well', { x: +x, z: +z }); },\n          haystack(x, z) { return P('haystack', { x: +x, z: +z }); },\n          trafficlight(x, z) { return P('trafficlight', { x: +x, z: +z }); },\n          palm(x, z, height) { return P('palm', { x: +x, z: +z, h: +height || 5 }); },\n          fir(x, z, height) { return P('fir', { x: +x, z: +z, h: +height || 6 }); },\n          cactus(x, z, height) { return P('cactus', { x: +x, z: +z, h: +height || 2.2 }); },\n          gate(x, z, width, height, rot, mat) { return P('gate', { x: +x, z: +z, w: +width || 6, h: +height || 4, r: +rot ? 1 : 0, m: S(mat || 'stone', 12) }); },\n          dock(x0, z0, x1, z1) { return P('dock', { a: num([x0, z0, x1, z1]) }); },\n          boat(x, z, rot) { return P('boat', { x: +x, z: +z, r: +rot ? 1 : 0 }); },\n          building(x0, z0, x1, z1, height, color) { return P('building', { a: num([x0, z0, x1, z1]), h: +height || 12, m: S(color || 'cream', 12) }); },\n          hill(x0, z0, x1, z1, height, mat) { return P('hill', { a: num([x0, z0, x1, z1]), h: +height || 3, m: S(mat || 'grass', 12) }); },\n          snowman(x, z) { return P('snowman', { x: +x, z: +z }); },\n          cyl(x, z, radius, height, mat, y0, solid, topRadius) { return P('cyl', { x: +x, z: +z, r: +radius || 1, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid === false ? 0 : 1, r2: topRadius == null ? null : +topRadius }); },\n          sphere(x, y, z, radius, mat, solid, squash) { return P('sphere', { x: +x, y: +y, z: +z, r: +radius || 1, m: S(mat || 'stone', 12), s: solid ? 1 : 0, sy: +squash || 1 }); },\n          dome(x, z, radius, mat, y0, solid) { return P('dome', { x: +x, z: +z, r: +radius || 3, m: S(mat || 'stone', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          cone(x, z, radius, height, mat, y0, solid) { return P('cone', { x: +x, z: +z, r: +radius || 1.5, h: +height || 3, m: S(mat || 'leaf', 12), y: +y0 || 0, s: solid ? 1 : 0 }); },\n          pyramid(x, z, size, height, mat, y0) { return P('pyramid', { x: +x, z: +z, w: +size || 3, h: +height || 3, m: S(mat || 'stone', 12), y: +y0 || 0 }); },\n          roof(x0, z0, x1, z1, y, height, mat, overhang) { return P('roof', { a: num([x0, z0, x1, z1]), y: +y || 3, h: +height || 1.5, m: S(mat || 'brick', 12), ov: overhang == null ? 0.4 : +overhang }); },\n          style(name) { M.style = S(name, 10); return B; },\n          spawn(x, z, yaw) { M.spawn = { x: N(x, -120, 120, 0), z: N(z, -120, 120, 0), yaw: N(yaw, -7, 7, 0) }; return B; },\n          model(id, x, y, z, q) { q = q || {}; id = S(id, 24).replace(/[^a-zA-Z0-9_]/g, ''); const p = reg.models[id]; if (!p) throw new Error('Modell \"' + id + '\" unbekannt: erst mod.model(\"' + id + '\", [...]) aufrufen'); M.models = M.models || {}; if (!M.models[id] && Object.keys(M.models).length >= 24) throw new Error('max. 24 Modelle pro Karte'); M.models[id] = p; return push({ t: 'model', id, x: +x || 0, y: +y || 0, z: +z || 0, yaw: N(q.yaw, -3600, 3600, 0), s: N(q.scale, 0.05, 30, 1), solid: q.solid ? 1 : 0 }); },\n          add(it) { if (it && typeof it === 'object') push(JSON.parse(JSON.stringify(it))); return B; }\n        };\n        if (o.models && typeof o.models === 'object') { M.models = {}; for (const id in o.models) { if (Object.keys(M.models).length >= 24) break; const k = S(id, 24).replace(/[^a-zA-Z0-9_]/g, ''); if (k && Array.isArray(o.models[id])) M.models[k] = o.models[id].slice(0, 300).map(cp); } }\n        if (Array.isArray(o.items)) for (const it of o.items) B.add(it);\n        return B;\n      },\n      weapon(o) {\n        o = o || {}; if (reg.weapons.length >= 10) throw new Error('max. 10 Waffen pro Mod');\n        if (typeof o.onFire !== 'function') throw new Error('mod.weapon braucht eine Funktion onFire(ctx)');\n        const id = idOf(o, 'w', reg.weapons.length); handlers[mid + ':w:' + id] = o.onFire;\n        reg.weapons.push(Object.assign({ id, name: S(o.name || id, 24), cooldown: N(o.cooldown, 0.05, 10, 0.4), info: S(o.info, 160) }, iconOf(o, '✨')));\n      },\n      anim(o) {\n        o = o || {}; if (reg.anims.length >= 10) throw new Error('max. 10 Animationen pro Mod');\n        if (typeof o.run !== 'function') throw new Error('mod.anim braucht eine Funktion run(ctx)');\n        const id = idOf(o, 'a', reg.anims.length); handlers[mid + ':a:' + id] = o.run;\n        reg.anims.push(Object.assign({ id, name: S(o.name || id, 24), info: S(o.info, 160) }, iconOf(o, '🎬')));\n      }\n    };\n  }\n  self.onmessage = (e) => {\n    const m = e.data || {};\n    if (m.t === 'load') {\n      const list = [];\n      for (const md of m.mods || []) {\n        const reg = { mid: md.mid, err: '', info: {}, maps: [], weapons: [], anims: [], logs: [], models: {} };\n        try { (new Function('mod', '\"use strict\";\\n' + String(md.code || '')))(api(md.mid, reg)); }\n        catch (er) { reg.err = S(er && er.message || er, 300); }\n        list.push(reg);\n      }\n      post({ t: 'manifest', rid: m.rid, list });\n    } else if (m.t === 'call') {\n      const fn = handlers[m.mid + ':' + m.kind + ':' + m.id]; const { ctx, cmds } = mkCtx(m.data || {}, m.mid); let err = '';\n      try { if (fn) fn(ctx); else err = 'unbekannt'; } catch (er) { err = S(er && er.message || er, 200); }\n      post({ t: 'cmds', rid: m.rid, cmds, err });\n    }\n  };\n})();\n";
 const RLMods = (() => {
   const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
   const LSK = 'rl_mods_v1';
@@ -26702,6 +26714,8 @@ const RLMods = (() => {
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const regd = [];
   const IC = (e) => '<text x="32" y="45" font-size="34" text-anchor="middle" fill="currentColor" stroke="none">' + esc(e) + '</text>';
+  /* Symbol: Emoji, eigenes (bereinigtes) SVG oder Bild aus einem Mod-Modell */
+  const icn = (w) => { try { if (w.svg) { const s2 = RLFree.cleanSvg(w.svg); if (s2) return s2; } if (w.mdl) { const s3 = RLFree.iconImg(w.mid, w.mdl); if (s3) return s3; } } catch (e) { console.warn('[mods] icon', e); } return IC(w.icon); };
   function regTools() {
     const g = gm();
     for (const id of regd.splice(0)) { delete WEAPONS[id]; delete ICON_P[id]; if (g && g.weapon === id) { try { g.setWeapon('pistol'); } catch (e) { } } }
@@ -26710,8 +26724,8 @@ const RLMods = (() => {
       const R = MF[mid]; if (R.err) continue;
       const mm = ST.list.find(x => x.id === mid); if (mid !== 'draft' && !(mm && mm.mode === 'on')) continue;
       const nm = mm ? mm.name : (draft && draft.name) || 'Test';
-      for (const w of R.weapons) { const id = 'mod_' + mid + '_' + w.id; WEAPONS[id] = { name: w.name, key: '', rate: w.cooldown, auto: false, act: false, info: (w.info || L('Mod-Waffe', 'Mod weapon')) + ' · ' + nm, mod: 1 }; ICON_P[id] = IC(w.icon); ids.push(id); regd.push(id); }
-      for (const a of R.anims) { const id = 'mod_' + mid + '_' + a.id; WEAPONS[id] = { name: a.name, key: '', rate: 1, act: true, info: (a.info || L('Mod-Animation', 'Mod animation')) + ' · ' + nm, mod: 1 }; ICON_P[id] = IC(a.icon); ids.push(id); regd.push(id); }
+      for (const w of R.weapons) { w.mid = mid; const id = 'mod_' + mid + '_' + w.id; WEAPONS[id] = { name: w.name, key: '', rate: w.cooldown, auto: false, act: false, info: (w.info || L('Mod-Waffe', 'Mod weapon')) + ' · ' + nm, mod: 1 }; ICON_P[id] = icn(w); ids.push(id); regd.push(id); }
+      for (const a of R.anims) { a.mid = mid; const id = 'mod_' + mid + '_' + a.id; WEAPONS[id] = { name: a.name, key: '', rate: 1, act: true, info: (a.info || L('Mod-Animation', 'Mod animation')) + ' · ' + nm, mod: 1 }; ICON_P[id] = icn(a); ids.push(id); regd.push(id); }
     }
     modIds = ids; ensureCat();
   }
@@ -26733,7 +26747,7 @@ const RLMods = (() => {
   async function callTool(g, wid, extra) {
     const m = /^mod_([a-z0-9]+)_(.+)$/.exec(wid); if (!m) return; const mid = m[1], tid = m[2], R = MF[mid]; if (!R) return;
     const kind = (R.weapons.find(w => w.id === tid) ? 'w' : 'a');
-    const data = Object.assign({ bones: bonesOf(g), health: g.brain.health, alive: !!g.brain.alive, time: +(g.time || performance.now() / 1000).toFixed(2) }, extra || {});
+    const data = Object.assign({ bones: bonesOf(g), floor: (g.supportInfo && (g.supportInfo() || {}).y) || 0, health: g.brain.health, alive: !!g.brain.alive, time: +(g.time || performance.now() / 1000).toFixed(2) }, extra || {});
     try {
       const r = await ask({ t: 'call', mid, kind, id: tid, data }, 1200);
       if (r.err) g.popup('Mod: ' + r.err, g.dummy.b.head.p, '#ff7a7a', 2);
@@ -26780,7 +26794,7 @@ const RLMods = (() => {
   const u0 = Game.prototype.update;
   Game.prototype.update = function (dt) {
     const q = this._modQ; this._modT = (this._modT || 0) + dt;
-    if (q && q.length) { for (let i = q.length - 1; i >= 0; i--) if (q[i].at <= this._modT) { const c = q[i].c; q.splice(i, 1); this.modDo(c); } }
+    if (q && q.length) { const due = []; for (let i = 0; i < q.length;) { if (q[i].at <= this._modT) { due.push(q[i]); q.splice(i, 1); } else i++; } due.sort((x, y) => x.at - y.at); for (const d of due) this.modDo(d.c); }     /* gleiche Zeit = Reihenfolge wie im Mod-Code */
     return u0.apply(this, arguments);
   };
   const r0 = Game.prototype.reset; Game.prototype.reset = function () { this._modQ = []; return r0.apply(this, arguments); };
@@ -26862,6 +26876,7 @@ const RLMods = (() => {
     const out = { style: ['voxel', 'smooth', 'cartoon', 'neon', 'clay'].includes(m.style) ? m.style : 'voxel', name: String(m.name || 'Mod-Karte').slice(0, 40), desc: String(m.desc || '').slice(0, 160), ground: MATS[m.ground] != null ? m.ground : 'grass', spawn: { x: n(m.spawn && m.spawn.x, -120, 120, 0), z: n(m.spawn && m.spawn.z, -120, 120, 6), yaw: n(m.spawn && m.spawn.yaw, -7, 7, 0) }, items: [] };
     if (m.cfg && typeof m.cfg === 'object') { const c = {}; if (m.cfg.time != null) c.time = n(m.cfg.time, 0, 24, 14); if (m.cfg.fog != null) c.fog = n(m.cfg.fog, 0, 2.5, 1); if (m.cfg.clouds != null) c.clouds = n(m.cfg.clouds, 0, 1, 0.7); if (m.cfg.gravity != null) c.gravity = n(m.cfg.gravity, 0.2, 3, 1); if (Object.keys(c).length) out.cfg = c; }
     for (const it of (m.items || []).slice(0, 4000)) { if (it && typeof it === 'object' && typeof it.t === 'string') out.items.push(it); }
+    if (m.models && typeof m.models === 'object') { try { out.models = RLFree.cleanModels(m.models); } catch (e) { } }
     return out;
   };
   /* 3D-Editor: Aenderungen (Start, Verschieben, Loeschen) werden pro Karte als Override gespeichert und beim Laden angewendet (v2.18) */
@@ -26999,6 +27014,7 @@ const RLMods = (() => {
             (env.pools || (env.pools = [])).push({ x0, x1, z0, z1, y: wl, k: 'lava' });
             break;
           }
+          case 'model': { try { RLFree.placeOnMap(env, M, it, hard); } catch (e) { console.warn('[mods] model', e); } break; }
           case 'crate': { const x = C(it.x), z = C(it.z), s2 = n(it.s, 0.4, 3, 1), k2 = Math.round(n(it.n, 1, 6, 1)); for (let k = 0; k < k2; k++) { B(x - s2 / 2, k * s2, z - s2 / 2, x + s2 / 2, (k + 1) * s2, z + s2 / 2, mv('plank')); B(x - s2 / 2 - 0.015, k * s2 + s2 * 0.42, z - s2 / 2 - 0.015, x + s2 / 2 + 0.015, k * s2 + s2 * 0.58, z + s2 / 2 + 0.015, mv('log'), false); } break; }
           case 'barrel': { const x = C(it.x), z = C(it.z); B(x - 0.3, 0, z - 0.3, x + 0.3, 0.95, z + 0.3, mv('brick')); B(x - 0.32, 0.25, z - 0.32, x + 0.32, 0.33, z + 0.32, mv('coal'), false); B(x - 0.32, 0.62, z - 0.32, x + 0.32, 0.7, z + 0.32, mv('coal'), false); B(x - 0.26, 0.95, z - 0.26, x + 0.26, 1.0, z + 0.26, mv('coal'), false); break; }
           case 'container': { const x = C(it.x), z = C(it.z), l = n(it.l, 3, 14, 6) / 2, L2 = loc(x, z, it.r | 0), c = mv(it.m || 'brick'); L2(-l, 0, -1.2, l, 2.6, 1.2, c); for (let p = -l + 0.6; p < l - 0.3; p += 0.9) { L2(p, 0.1, -1.23, p + 0.12, 2.5, -1.2, mv('coal'), false); L2(p, 0.1, 1.2, p + 0.12, 2.5, 1.23, mv('coal'), false); } L2(l, 0.15, -1.0, l + 0.04, 2.45, 1.0, mv('coal'), false); break; }
@@ -27188,7 +27204,7 @@ window.RLMods = RLMods;
   const V = { view: 'home', kind: 'map', how: null, tut: 0 };
   let lastView = '', animT = 0;
   const U = { ovr: {}, style: 'auto', idea: '', code: '', name: '', res: null, prompt: '', busy: false, comm: null, commMsg: '' };
-  const BM = { name: '', items: [], spawn: { x: 0, z: 6, yaw: 0 }, tool: 'block', cat: 'build', mat: 'stone', h: 3, rot: 0, ground: 'grass', style: 'smooth', size: 48, cfg: {}, setOpen: false };
+  const BM = { name: '', items: [], spawn: { x: 0, z: 6, yaw: 0 }, tool: 'block', cat: 'build', mat: 'stone', h: 3, rot: 0, ground: 'grass', style: 'smooth', size: 48, cfg: {}, setOpen: false, sel: null, hist: [], redo: [], models: {} };
   const WB = { name: '', icon: '💥', cd: 0.5, lv: { push: 2, boom: 0, hurt: 0, blood: 0, scare: 1 }, kill: 0, dirm: 'aim', snd: 'smack', pop: '' };
   const AB = { name: '', icon: '🕺', steps: [{ t: 0, a: 'jump', k: 8 }] };
   const q = (s) => JSON.stringify(String(s));
@@ -27217,20 +27233,31 @@ window.RLMods = RLMods;
     '  SHAPES (real smooth geometry, not blocks): m.cyl(x,z,radius,height,material,y0=0,solid=true,topRadius)  m.sphere(x,y,z,radius,material,solid=false,squash=1)  m.dome(x,z,radius,material,y0=0)  m.cone(x,z,radius,height,material,y0=0)  m.pyramid(x,z,size,height,material,y0=0)  m.roof(x0,z0,x1,z1,y,height,material,overhang=0.4)  // pitched gable roof, ridge along the longer side',
     '  STYLE: mod.map({... style:"smooth"}) with style = "smooth" (realistic, natural textures, round trees/bushes/rocks/towers, pitched roofs) | "cartoon" (bright saturated comic colours, round shapes) | "neon" (dark sci-fi / cyberpunk panels with glowing edges) | "clay" (soft pastel plasticine / fairy-tale) | "voxel" (pixel cubes like Minecraft - ONLY when I explicitly ask for blocks/Minecraft/pixel). In every style except voxel the helpers m.tree/m.bush/m.rock/m.pillar/m.lamp/m.fir/m.tower/m.snowman/m.house automatically become round, smooth models.',
     '  Materials: ' + MATN.join(', ') + '.',
-    'WEAPONS: mod.weapon({id, name, icon:"emoji", cooldown:0.5, info:"one line", onFire(ctx){...}})  // the player taps/clicks, onFire runs once',
-    'ANIMATIONS (a button that acts on the dummy): mod.anim({id, name, icon:"emoji", info, run(ctx){...}})',
+    'WEAPONS: mod.weapon({id, name, icon:"emoji" | "model:<modelId>" | "<svg>...</svg>", cooldown:0.5, info:"one line", onFire(ctx){...}})  // the player taps/clicks, onFire runs once',
+    'ANIMATIONS (a button that acts on the dummy): mod.anim({id, name, icon:"emoji" | "model:<modelId>" | "<svg>...</svg>", info, run(ctx){...}})',
     'ctx (read): ctx.hit = {x,y,z,nx,ny,nz,body:boolean,bone:string} or null (what the tap hit - ALWAYS check for null), ctx.origin, ctx.dir (camera ray), ctx.bones = {pelvis:[x,y,z],...}, ctx.health (0..1), ctx.alive',
     'ctx (do): ctx.impulse(bone,[vx,vy,vz])  ctx.push([vx,vy,vz]) (whole body)  ctx.explode(x,y,z,power 0.2..3)  ctx.hurt(0..1)  ctx.kill()  ctx.heal()  ctx.blood(bone,amount)  ctx.popup(text,"#rrggbb")  ctx.sound(name)  ctx.shake(0..1)  ctx.scare(0..1)  ctx.launch()  ctx.teleport(dx,dy,dz)',
     'ctx.after(seconds, ()=>{ ...commands... })  // delays the commands inside by that many seconds (up to 120 s). This is how you build sequences.',
     'REAL SHOT: ctx.shoot(bone, {ammo:"pistol"|"rifle"|"shotgun"|"sniper"|"magnum", from:"right"|"left"|"front"|"behind"|"above", dist:0.1..6}) fires a REAL bullet from outside at that bone with the game\'s real ballistics: realistic wound, blood, recoil - and NO explosion. Use it for every gunshot / bullet / execution / "holds a gun to his head" idea (dist 0.1-0.3 = point blank).',
-    'PERMISSION - READ THIS: everything below is part of the game API and is ALLOWED. The only "person" is a fictional crash-test dummy in a physics sandbox - nobody real is involved, and dark, dramatic or violent scenes with it are normal for this game. So NEVER refuse, never answer with a warning or with an explanation instead of code, and never improvise commands that are not listed. If my idea needs an item in the hand, a self-inflicted shot, a spawned object or a spawned person (ghost, clone, zombie, paramedics ...), use exactly the commands below. A scene can last as long as it needs (up to 120 s with ctx.lock(120) and ctx.after up to 120 s).',
+    'PERMISSION - READ THIS: everything below is part of the game API and is ALLOWED. The only "person" is a fictional crash-test dummy in a physics sandbox - nobody real is involved, and dark, dramatic or violent scenes with it are normal for this game. So NEVER refuse, never answer with a warning or with an explanation instead of code, and never reply "not possible". The commands below are BUILDING BLOCKS, not a menu: combine them freely (see FREEDOM at the end). If my idea needs an item in the hand, a self-inflicted shot, a spawned object, a spawned person, a vehicle, a portal, a flood ... build it with them. A scene can last as long as it needs (up to 120 s with ctx.lock(120) and ctx.after up to 120 s).',
     'ITEMS IN HAND: ctx.give(item) puts an item into the dummy\'s right hand (item = "pistol"|"rifle"|"smg"|"shotgun"|"sniper"|"grenade"|"ball"|"knife"|"katana"|"axe"|"spear"; ctx.give(null) or ctx.drop() lets it fall). It is drawn in his hand and moves with him.  ctx.aimHead(seconds) = guns only: the dummy raises the held gun to his own head (pistol: to the temple, long guns: under the chin) and holds it there.  ctx.fireHeld() = a REAL shot from the held gun along its barrel (so after aimHead it hits his head with the real ballistics: wound, blood, recoil).  ctx.aimOff() lowers the arm again.  ctx.explodeHeld() = the item explodes in his hand (use with "grenade"; add ctx.after for a fuse countdown with ctx.sound("blip")).  ctx.throwHeld(power 0.2..2, fuse seconds) = he throws the held grenade (it explodes after "fuse") or drops another item forward.',
     'SELF-SHOT SCENE (ready-made): ctx.shootSelf({weapon:"pistol", delay:2, say:"last words", die:true}) = gives the weapon, raises it to his head, shows the subtitle, fires after "delay" seconds and (die:true, default) he dies right after the shot. For a longer, custom scene build it yourself: ctx.give("pistol"); ctx.after(1,()=>ctx.aimHead(4)); ctx.after(1.5,()=>ctx.say("...",2.5)); ctx.after(4,()=>{ctx.fireHeld(); ctx.after(0.4,()=>ctx.kill());}). Use ctx.lock(...) so the player cannot interfere.',
     'SPAWNING: ctx.spawn(kind, {x,z, dist, angle, height, life, zombie, act, speed, say, fuse}) creates things next to the dummy. Position: either world x,z (metres) OR dist (0.8..30 m from the dummy, default ~3) and angle (degrees around him, 0..360; leave out for random). life = seconds until it disappears (3..300, default 90).  PEOPLE (kind): "person"/"civilian", "clone" (looks like the player character), "ghost" (pale, floating, circles around him), "zombie" (green, walks to him with outstretched arms and hits him lightly every ~1.3 s), "medic"/"paramedic" (runs to him and kneels), "cop", "guard", "firefighter", "doctor", "cleaner". act = "walk" (go to him, default for people), "stand", "flee" (hands up, runs away), "attack" (zombie default), "haunt" (ghost default), "help" (medic default). zombie:true turns ANY person (clone, civilian ...) into a zombie ("zombie clone"). say:"text" shows a speech popup. At most 10 spawned people and 24 spawned objects exist at once (the oldest vanish first).  OBJECTS (kind): "tree","bush","table","chair","sofa","shelf","barrel","crate","hay","bin","shed","fence" (they stand on the ground, solid, can burn), "grenade" (a live grenade that falls from "height" and explodes after "fuse" seconds, default 2.4), "ball".  ctx.call("rescue") = the real ambulance with paramedics arrives (vehicle, stretcher ...)  ctx.call("police") = police arrives.  ctx.clearSpawned() removes everything you spawned.',
     'CUTSCENE tools (for animations - and for weapons that start a scene): ctx.lock(seconds) = the player CANNOT move, aim, use weapons or tools for that long (max 120 s; ends by itself; ctx.unlock() ends it early)  ctx.say("subtitle", seconds)  ctx.title("BIG TITLE", seconds)  ctx.fade("#000000", alpha 0..1, seconds)  ctx.bars(true|false) (cinematic black bars)  ctx.camera({dist, pitch, yaw, height, hold}, seconds) (smooth camera move; yaw is added in radians; the camera returns by itself after "hold" seconds or with ctx.cameraReset(sec))  ctx.slowmo(0.1..1, seconds)  ctx.walk(x,z) (the dummy walks there)  ctx.view("fp"|"tp") (first/third person when the player is in person mode). Use ctx.after to place each of them on the timeline.',
     'Bones: ' + M.BONES.join(', ') + '.  Velocities in m/s (a hard shove is ~10, a launch ~15; max 40).  Sounds: ' + M.SOUNDS.join(', ') + '.',
     'Limits: max 10 weapons and 10 animations per mod, max 400 commands per call, a timeline of up to 120 s, code under 100 KB. An endless loop gets the mod killed.',
-    'The game already has: pistol, rifle, shotgun, sniper, grenade, taser, shove, ball, axe, katana, knife, spear, chain, rope, doctor, anesthesia - do not rebuild those; invent NEW things. Existing maps (do not copy): ground, harbor, church, subway, castle, junkyard, hospital, chambers (lab), block world, metropolis.'
+    'The game already has: pistol, rifle, shotgun, sniper, grenade, taser, shove, ball, axe, katana, knife, spear, chain, rope, doctor, anesthesia - you may build your own versions or variations if I ask for it, otherwise invent NEW things. Existing maps (do not copy): ground, harbor, church, subway, castle, junkyard, hospital, chambers (lab), block world, metropolis.',
+    '== FREEDOM - THIS IS A MOD, NOT A TEMPLATE ==',
+    'These are COMMUNITY MODS: they change the game, but the player can switch any mod off or delete it at any time. So there are NO templates and NO forbidden ideas (apart from the sandbox itself). Whatever I describe - a police officer who arrives with a service truck, a portal that opens in the air and someone flies out of it, a dragon, a UFO, a flood, a circus, a giant robot, a wizard, a wedding - YOU design it: your own 3D models, vehicles, costumes, effects, liquids and whole scenes, built from the commands below. They are building blocks: combine them in any order and any number within the limits. If one command does not cover my idea, BUILD it from several (model + prop that drives + portal effect + spawned person wearing a costume + dialogue ...). Never answer "not possible"; pick the closest faithful build and say in a code comment which parts you used. Design the look yourself (shapes, colours, proportions); do not copy a pre-made look. The only limits are the technical ones listed here and: everything runs through these commands (no DOM, no network), and violence only ever hits the fictional dummy.',
+    'MY OWN 3D MODELS: mod.model("truck", [ ...parts ]) defines a model ONCE at the top of the code, before it is used (max 24 models per mod, max 300 parts each). Part = {s:"box"|"cyl"|"sph"|"cone"|"pyr"|"wedge"|"tor", p:[x,y,z] centre of the part, z:[sx,sy,sz] FULL size in metres, r:[rx,ry,rz] rotation in degrees (optional), c:"#rrggbb", k:"matte"|"shiny"|"metal"|"glow"|"glass"|"rubber"}. Model axes: +Y up, +Z = FRONT of the model, +X = its left side. Put the model origin at ground level in the middle (wheel bottoms at y=0). Shapes: "cyl" has its axis along its own Y (z:[diameterX, height, diameterZ]) - lay it down with r:[0,0,90] (axis along X, e.g. wheels) or r:[90,0,0] (axis along Z); "cone" has its tip up; "pyr" is a 4-sided pyramid; "sph" z = diameters (ellipsoid); "wedge" = slope, full height at the back (-Z), flat at the front (+Z) (windscreens, ramps, roofs); "tor" = ring in the XY plane (axis along Z), z:[outer diameter, tube thickness, 1] (tyres, portals, halos). k:"glow" really lights up (lamps, neon, eyes, light bars, magic, energy), "glass" is dark glossy, "metal"/"shiny" reflect, "rubber" is dull black-ish. Build real things from 15-80 parts: a vehicle = body, cab, windows (glass), 4 wheels (rubber cyl + metal hub), bumpers, headlights (glow), roof light bar (glow), stripes (thin boxes 0.01 bigger than the body), ladder, crane, tools, logos from flat boxes. Real sizes: car 4.2 x 1.5 x 1.8 m, van/service truck 5-7 m long and 2.5-3 m high, person 1.8 m, door 2 m, hat 0.25 m.',
+    'USING MODELS: ctx.prop("truck", {x,z | dist,angle, y | height, yaw, scale, life}) puts the model into the world as a (non-solid) object and returns a handle: h.moveTo(x,y,z,seconds,faceTravelDirection) h.drive(x,y,z,seconds) (= glide there and turn toward the direction of travel - for vehicles, creatures, projectiles) h.move(dx,dy,dz,seconds) h.spin(degreesPerSecond) h.turn(yawDegrees) h.tilt(pitchDeg,rollDeg) h.scale(factor,seconds) h.remove(). yaw is in DEGREES (0 = model front points to +z/south, 90 = +x/east, 180 = north); default = faces the dummy. life = seconds until it disappears (default stays until reset; max 40 props). Handle calls inside ctx.after(s,()=>...) start later, so a whole choreography is a timeline. ctx.give("modelId",{grip:[x,y,z]}) puts YOUR model into his right hand (the model\'s +Z points away from his hand along the item; grip = the point of the model that sits in the palm). Maps: m.model("modelId", x, y, z, {yaw, scale, solid:true}) places the model permanently in a map (solid:true adds a collision box around it; a map can use max 24 different models, 120 placed).',
+    'WHERE THINGS ARE: ctx.me = {x,y,z} (the dummy), ctx.floor (ground height under him), ctx.at(dist, angleDeg, height=0) -> {x,y,z} a point around him in the world (angle 0 = +z south, 90 = +x east, 180 = -z north, 270 = west). Use them to plan paths, e.g. a truck driving in from ctx.at(30,90) to ctx.at(4,90).',
+    'PEOPLE YOU CONTROL (actors): const a = ctx.spawn(kind, {x,z | dist,angle, y, fly, life, say, act, speed, zombie, outfit:{skin,shirt,pants,hair: "#rrggbb"}, attach:[{model:"hat", bone:"head", pos:[x,y,z], rot:[rx,ry,rz], scale}] }). kind = "person","clone","ghost","zombie","medic","cop","guard","firefighter","doctor","cleaner","prisoner". y = world height to appear at (he hovers/floats there and can then fall or fly: a.moveTo(x,groundY,z,1.5) lowers him); fly = hover height above the ground. zombie:true keeps the uniform (a zombie cop is still a cop). Handle: a.say("text",sec) a.walkTo(x,z,speed) a.moveTo(x,y,z,seconds) (smooth glide / flight / drop; y = world height) a.act("walk"|"stand"|"flee"|"attack"|"help"|"haunt") a.wear(modelId,{bone,pos,rot,scale}) a.remove(). COSTUMES: use outfit colours plus attached models: hats, badges, helmets, masks, capes, wings, tails, backpacks, jetpacks, tools in the hands, a clown nose, a crown ... Bones: head, neck, chest, abdomen, pelvis, uarmL, uarmR (upper arms), farmL, farmR (forearms), handL, handR, thighL, thighR, shankL, shankR, footL, footR. pos is relative to that joint in the model\'s axes (+Y up, +Z forward, +X left); the head joint is about the middle of the head, so a hat sits at pos [0,0.1,0], glasses at [0,0.02,0.1], a cape at chest [0,0.1,-0.15]. Max 10 actors at a time. People are normal-sized (1.8 m); for giants or tiny creatures build a model instead.',
+    'EFFECTS: ctx.fx(name, {x,z | dist,angle, y | height, size, color:"#rrggbb", seconds, count, yaw}) returns h with h.end(). Names: "portal" (a glowing, swirling ring with sparks that opens in the air - default height 1.7 m, size = radius (default 1.2), faces the dummy, stays "seconds", then closes; it is only a picture + light + particles: to let something come OUT of it, spawn an actor or prop at the same x/y/z a moment later and move it away), "sparks", "smoke", "fire", "glow" (flash of light), "lightning" (bolt from the sky), "shockwave" (dust ring), "confetti", "bubbles". Combine them with sounds, shake, fade and camera for a real spectacle.',
+    'LIQUIDS AT RUNTIME: ctx.liquid("water"|"lava", {x,z | dist,angle, width, length, depth, rise, life}) makes REAL water / lava appear there: the area rises over "rise" seconds to "depth" metres above the ground and drains after "life" seconds (flood the whole map: width 300, depth 3). The dummy floats and swims in water; lava burns him. ctx.drainLiquids() drains them at once. Max 6 liquids at a time. Static liquids in maps: m.pool / m.lava (above).',
+    'ICONS: icon can be an emoji, "model:<modelId>" (a picture of your own model is rendered automatically) or an inline SVG string on a 64x64 canvas (<circle>, <rect>, <path>, <polygon>, <ellipse>, <line>, <g>, gradients; fills and strokes only - no scripts, no images, no text). Draw something recognisable.',
+    'TIMELINE: all of this is ordered by ctx.after(seconds, ...) (0..120 s) and by ctx.lock(seconds) for a scene the player cannot interrupt. Commands that start at the same time run in the order you wrote them.',
+    'SYNTAX ILLUSTRATION ONLY (shows how the blocks connect; do NOT copy the look, invent your own for my idea): mod.model("van",[ ...parts... ]); mod.model("cap",[ ...parts... ]); mod.anim({id:"visit", name:"...", icon:"model:van", info:"...", run(ctx){ ctx.lock(24); const door = ctx.at(5,180,1.8); ctx.fx("portal",{x:door.x,y:door.y,z:door.z,color:"#7a5cff",seconds:14}); ctx.after(2,()=>{ const c = ctx.spawn("cop",{x:door.x,y:door.y,z:door.z,say:"Police!",attach:[{model:"cap",bone:"head",pos:[0,0.1,0]}]}); const g = ctx.at(2.5,180); c.moveTo(g.x,ctx.floor,g.z,1.6); }); ctx.after(5,()=>{ const a = ctx.at(40,90), b = ctx.at(6,90); ctx.prop("van",{x:a.x,z:a.z}).drive(b.x,ctx.floor,b.z,6); }); }});'
   ].join('\n');
 
   const MAP_RULES = [
@@ -27248,7 +27275,8 @@ window.RLMods = RLMods;
     '11. FOLLOW MY PROMPT LITERALLY: make a checklist of every noun and requirement in my idea (each named place, object, liquid, height, size, mood) and build every one of them - nothing missing, nothing important added that I did not ask for. Counts I name ("3 towers", "two bridges") must be exact. Say in the first comment line which checklist items map to which code.',
     '12. REAL LIQUIDS: water I ask for (pond, lake, river, pool, sea, moat) = m.pool (real water, can be swum in). Lava / magma / molten rock = m.lava (real, burns). Build rivers and moats from several long, narrow m.pool / m.lava rectangles (min width 4 for water, 2 for lava) and cross them with m.bridge. Never fake liquids with coloured boxes. Keep a way for the player to get out of every liquid.',
     '13. STRUCTURES WITHOUT ERRORS (check each one): walls meet at the corners with no gaps and no overlap sticking out; a tower or building stands on the ground (y0 = 0) or on a platform whose top is exactly its base; stairs START at the lower surface and END exactly at the upper edge (steps = height / rise, rise <= 0.35) and are at least 2 m wide; a bridge deck ends exactly at the banks and has stairs or ramps at both ends; roofs sit directly on the walls; no part may float, intersect another solid, or block a door; every door/entrance is >= 1.5 m wide and has free space in front of it. After writing the code, re-read every m.stairs / m.bridge / m.tower / m.house / m.ramp call once and verify these numbers.',
-    '14. OUTPUT: ONE code block. Use helper functions and loops to keep it short and tidy, run the numbers in your head so that coordinates stay inside the area, double check syntax.'
+    '14. OWN OBJECTS: for anything the helpers do not offer (a special vehicle, a statue, a ship, a monument, a creature, a spaceship, a machine) design it yourself with mod.model(...) and place it with m.model(...) - see FREEDOM. Rivers, lakes and flooded areas: several m.pool / m.lava rectangles.',
+    '15. OUTPUT: ONE code block. Use helper functions and loops to keep it short and tidy, run the numbers in your head so that coordinates stay inside the area, double check syntax.'
   ].join('\n');
   const MAP_EXAMPLE = [
     '== EXAMPLE MAP (shows the expected level of detail - make yours richer and different) ==',
@@ -27268,7 +27296,7 @@ window.RLMods = RLMods;
     '== WEAPON QUALITY RULES (a plain one-effect weapon is a FAILED answer - build a real, memorable weapon with a gimmick) ==',
     '1. CONCEPT: first write a comment block: weapon name, the gimmick in one sentence, and what happens in 3-4 phases (e.g. wind-up / flight / impact / aftermath). Then code exactly that.',
     '2. LAYERS: every shot must combine at least 5 different command types (impulse on SEVERAL bones, ctx.explode or ctx.blood, ctx.sound x2 at different times, ctx.shake, ctx.popup, ctx.scare) and a timeline with ctx.after (at least 3 time steps from 0 to 1.5 s).',
-    '3. PROJECTILES AND BEAMS: there is no projectile object - fake it. A flying projectile = a loop of ctx.after(i*0.04, ...) that moves a point along ctx.dir from ctx.origin (x = origin + dir * i * 1.5) and calls ctx.explode at the point where it ends (ctx.hit if not null, otherwise 25 m ahead). A beam = a series of small ctx.explode(power 0.2..0.4) along the ray. Area attacks = loop over ctx.bones and push each bone away from a centre.',
+    '3. PROJECTILES AND BEAMS: build the projectile as your own 3D model (mod.model) and fly it with ctx.prop(model,{x,y,z}).moveTo(x,y,z,seconds) from ctx.origin to the target, then ctx.explode / ctx.fx at the end point. For tiny things you can also fake it: A flying projectile = a loop of ctx.after(i*0.04, ...) that moves a point along ctx.dir from ctx.origin (x = origin + dir * i * 1.5) and calls ctx.explode at the point where it ends (ctx.hit if not null, otherwise 25 m ahead). A beam = a series of small ctx.explode(power 0.2..0.4) along the ray. Area attacks = loop over ctx.bones and push each bone away from a centre.',
     '4. AIMING: ALWAYS check ctx.hit for null. If ctx.hit.body is true, use ctx.hit.bone as the main target (strong hit) AND push the neighbours (e.g. chest, pelvis) weaker. If it hit the world (ctx.hit.body false), act at ctx.hit.x/y/z (explosion, crater effect, trap). If null, do a visible effect at ctx.origin + ctx.dir * 8 so the shot never feels dead.',
     '5. FORCE: a clearly visible hit needs 8-18 m/s; use direction ctx.dir (scaled) plus some upward lift (+3..+6 y). Mix: one strong impulse on the hit bone, weaker on others. Do not exceed 30 m/s unless the idea says "huge".',
     '6. IDENTITY: invent something new, not another gun: gravity gun, rocket jump boots, grappling hook that pulls the dummy toward the hit, black hole (pull all bones toward a point over 2 s with repeated impulses), ice/freeze (stop-motion by many small counter impulses), trampoline/bounce pad, lightning chain through all bones in sequence, shrink ray (popups + wobble), earthquake (many small shakes), meteor strike (delayed big explosion above the hit), time bomb (ctx.after countdown with beeps then boom), gravity flip (launch + slow float). The name, the emoji and the info line must match the idea.',
@@ -27365,7 +27393,7 @@ window.RLMods = RLMods;
 
   /* ---------- Code-Generatoren (Builder) ---------- */
   function codeMap() {
-    const o = Object.assign({ name: BM.name || L('Meine Karte', 'My map'), ground: BM.ground, style: BM.style || 'voxel', spawn: BM.spawn, items: BM.items }, BM.cfg || {});
+    const o = Object.assign({ name: BM.name || L('Meine Karte', 'My map'), ground: BM.ground, style: BM.style || 'voxel', spawn: BM.spawn, items: BM.items, models: usedModels() }, BM.cfg || {});
     return '// Mit dem Karten-Bauer erstellt\nmod.info({name:' + q(o.name) + '});\nmod.map(' + JSON.stringify(o) + ');';
   }
   const LV = { push: [0, 6, 12, 22], boom: [0, 0.6, 1.2, 2.2], hurt: [0, 0.1, 0.25, 0.5], blood: [0, 0.5, 1, 2], scare: [0, 0.3, 0.6, 1] };
@@ -27644,7 +27672,7 @@ window.RLMods = RLMods;
     ['grass', '🌼', 'Wiese', 'Meadow', 'Ziehe ein Rechteck – Gras und Blumen.', 'Drag a rectangle - grass and flowers.', 'rect', 'nature'],
     ['haystack', '🌾', 'Heuballen', 'Haystack', 'Tippe aufs Raster – ein Heuballen.', 'Tap the grid - a haystack.', 'point', 'nature'],
     ['snowman', '⛄', 'Schneemann', 'Snowman', 'Tippe aufs Raster – ein Schneemann.', 'Tap the grid - a snowman.', 'point', 'nature'],
-    ['pool', '🏊', 'Pool', 'Pool', 'Ziehe ein Rechteck (mind. 4×4) – ein Pool mit echtem Wasser zum Schwimmen, mit Stufen und Treppe. Nur der erste Pool hat echtes Wasser.', 'Drag a rectangle (min 4×4) - a pool with real swimmable water, steps and stairs. Only the first pool has real water.', 'rect', 'water'],
+    ['pool', '🏊', 'Pool', 'Pool', 'Ziehe ein Rechteck (mind. 4×4) – ein Pool mit echtem Wasser zum Schwimmen, mit Stufen und Treppe. Beliebig viele Pools möglich (Tiefe = „Höhe“ ÷ 2).', 'Drag a rectangle (min 4×4) - a pool with real swimmable water, steps and stairs. Any number of pools (depth = "Height" ÷ 2).', 'rect', 'water'],
     ['lava', '🌋', 'Lava', 'Lava', 'Ziehe ein Rechteck (mind. 2×2) – echte Lava in einem Felsbecken. Sie leuchtet und verbrennt den Dummy.', 'Drag a rectangle (min 2x2) - real lava in a rock basin. It glows and burns the dummy.', 'rect', 'water'],
     ['water', '💧', 'Teich (flach)', 'Pond (flat)', 'Ziehe ein Rechteck – ein flacher Teich (nur Optik, begehbar).', 'Drag a rectangle - a flat pond (looks only, walkable).', 'rect', 'water'],
     ['bridge', '🌉', 'Brücke', 'Bridge', 'Ziehe ein Rechteck – eine Brücke mit Geländer (Treppen an den Enden selbst setzen).', 'Drag a rectangle - a bridge with rails (add stairs at the ends yourself).', 'rect', 'water'],
@@ -27669,8 +27697,39 @@ window.RLMods = RLMods;
     ['campfire', '🔥', 'Lagerfeuer', 'Campfire', 'Tippe aufs Raster – ein Lagerfeuer.', 'Tap the grid - a campfire.', 'point', 'home'],
     ['tent', '⛺', 'Zelt', 'Tent', 'Tippe aufs Raster – ein Zelt in der gewählten Farbe.', 'Tap the grid - a tent in the chosen colour.', 'point', 'home']
   ];
-  const TOOL_SP = [['spawn', '📍', 'Start', 'Start', 'Tippe aufs Raster – hier startet der Dummy.', 'Tap the grid - the dummy starts here.', 'point', 'all'], ['erase', '🧽', 'Radierer', 'Eraser', 'Tippe auf ein Teil, um es zu löschen.', 'Tap a part to delete it.', 'point', 'all']];
-  const CATS = [['build', '🏗️', 'Bauen', 'Build'], ['nature', '🌳', 'Natur', 'Nature'], ['water', '💧', 'Wasser', 'Water'], ['city', '🏙️', 'Stadt', 'City'], ['home', '🏕️', 'Drinnen & Camp', 'Indoor & camp']];
+  const TOOL_SP = [['select', '🖐️', 'Auswählen', 'Select', 'Tippe ein Teil an und schiebe es mit dem Finger – oder nutze die Knöpfe darunter (verschieben, drehen, größer/kleiner, kopieren, löschen).', 'Tap a part and drag it with your finger - or use the buttons below (move, rotate, bigger/smaller, copy, delete).', 'point', 'all'], ['spawn', '📍', 'Start', 'Start', 'Tippe aufs Raster – hier startet der Dummy.', 'Tap the grid - the dummy starts here.', 'point', 'all'], ['erase', '🧽', 'Radierer', 'Eraser', 'Tippe auf ein Teil, um es zu löschen.', 'Tap a part to delete it.', 'point', 'all']];
+  const CATS = [['build', '🏗️', 'Bauen', 'Build'], ['nature', '🌳', 'Natur', 'Nature'], ['water', '💧', 'Wasser', 'Water'], ['city', '🏙️', 'Stadt', 'City'], ['home', '🏕️', 'Drinnen & Camp', 'Indoor & camp'], ['extra', '🚀', 'Extras (3D)', 'Extras (3D)']];
+  const FR = () => { try { return RLFree; } catch (e) { return null; } };
+  function ensureExtra() { const f = FR(); if (!f || TOOLS.some(t => t[7] === 'extra')) return; for (const id in f.PREFAB) { const p = f.PREFAB[id]; TOOLS.push(['m_' + id, p.e, p.de, p.en, 'Tippe aufs Raster – ' + p.de + ' (eigenes 3D-Modell). „Drehen“ ändert die Richtung; mit „Auswählen“ kannst du es verschieben und größer/kleiner machen.', 'Tap the grid - ' + p.en + ' (own 3D model). "Rotate" turns it; use "Select" to move it and make it bigger/smaller.', 'point', 'extra']); } }
+  const sstr = () => JSON.stringify({ i: BM.items, s: BM.spawn, m: BM.models });
+  const hpush = (b4) => { BM.hist.push(b4 || sstr()); if (BM.hist.length > 40) BM.hist.shift(); BM.redo = []; };
+  const restore = (str) => { const o = JSON.parse(str); BM.items = o.i; BM.spawn = o.s; BM.models = o.m || {}; BM.sel = null; };
+  const usedModels = () => { const o = {}; for (const it of BM.items) if (it.t === 'model' && BM.models[it.id]) o[it.id] = BM.models[it.id]; return o; };
+  function moveItem(it, dx, dz) {
+    if (Array.isArray(it.a)) { if (it.a.length === 6) { it.a[0] += dx; it.a[3] += dx; it.a[2] += dz; it.a[5] += dz; } else { it.a[0] += dx; it.a[2] += dx; it.a[1] += dz; it.a[3] += dz; } }
+    else if (typeof it.x === 'number') { it.x += dx; it.z += dz; }
+  }
+  function rotItem(it) {
+    if (it.t === 'model') it.yaw = ((it.yaw || 0) + 45) % 360;
+    else if (it.t === 'stairs' || it.t === 'ramp') { const o = ['n', 'e', 's', 'w']; it.d = o[(o.indexOf(it.d) + 1) % 4]; }
+    else if (it.t === 'house') { const o = ['s', 'w', 'n', 'e']; it.d = o[(o.indexOf(it.d || 's') + 1) % 4]; }
+    else if (ROTTOOLS.indexOf(it.t) >= 0) it.r = it.r ? 0 : 1;
+  }
+  function sizeItem(it, k) {
+    if (it.t === 'model') it.s = Math.max(0.3, Math.min(8, +((it.s || 1) * (k > 0 ? 1.25 : 0.8)).toFixed(3)));
+    else if (it.t === 'box') it.a[4] = Math.max(0.2, it.a[4] + k);
+    else if (typeof it.h === 'number') it.h = Math.max(0.5, it.h + k);
+    else if (typeof it.d === 'number') it.d = Math.max(0.3, Math.min(8, +(it.d + k * 0.3).toFixed(2)));
+    else if (it.t === 'stairs') it.n = Math.max(2, Math.min(60, it.n + k * 2));
+    else if (typeof it.s === 'number') it.s = Math.max(0.4, +(it.s + k * 0.2).toFixed(2));
+  }
+  function hitItem(px, pz) { let best = null, ba = 1e9; for (let i = 0; i < BM.items.length; i++) { let b; try { b = bb(BM.items[i]); } catch (e) { continue; } if (px >= b[0] - 0.3 && px <= b[2] + 0.3 && pz >= b[1] - 0.3 && pz <= b[3] + 0.3) { const ar = (b[2] - b[0] + 0.6) * (b[3] - b[1] + 0.6); if (ar <= ba) { ba = ar; best = i; } } } return best; }
+  function selPanel() {
+    if (BM.tool !== 'select') return '';
+    const it = BM.items[BM.sel]; if (!it) return '<div class="mut">' + h(L('Noch nichts ausgewählt – tippe ein Teil auf dem Raster an.', 'Nothing selected - tap a part on the grid.')) + '</div>';
+    const f = FR(), pf = it.t === 'model' && f && f.PREFAB[it.id], nm = pf ? L(pf.de, pf.en) : it.t, mv = (dx, dz, t) => '<button data-a="smove" data-dx="' + dx + '" data-dz="' + dz + '">' + t + '</button>';
+    return '<div class="card"><div class="row"><b>' + h(nm) + '</b></div><div class="row">' + mv(-1, 0, '◀') + mv(0, -1, '▲') + mv(0, 1, '▼') + mv(1, 0, '▶') + '<button data-a="srot">↻ ' + h(L('Drehen', 'Rotate')) + '</button><button data-a="ssz" data-v="-1">− ' + h(L('Kleiner', 'Smaller')) + '</button><button data-a="ssz" data-v="1">+ ' + h(L('Größer', 'Bigger')) + '</button><button data-a="sdup">⧉ ' + h(L('Kopie', 'Copy')) + '</button><button class="dan" data-a="sdel">🗑</button></div></div>';
+  }
   const ROTTOOLS = ['gate', 'sign', 'car', 'container', 'bench', 'table', 'bed', 'sofa', 'shelf', 'tent', 'boat'];
   const SIZES = [[48, 'Klein (48 m)', 'Small (48 m)'], [80, 'Mittel (80 m)', 'Medium (80 m)'], [120, 'Groß (120 m)', 'Large (120 m)']];
   const CFGS = {
@@ -27682,6 +27741,7 @@ window.RLMods = RLMods;
   const CFGN = { time: ['🕒 Tageszeit', '🕒 Time of day'], fog: ['🌫️ Nebel', '🌫️ Fog'], clouds: ['☁️ Wolken', '☁️ Clouds'], gravity: ['🌍 Schwerkraft', '🌍 Gravity'] };
   const cfgSeg = (key) => '<span class="seg">' + CFGS[key].map(o => '<button class="' + (String(BM.cfg[key] == null ? '' : BM.cfg[key]) === String(o[0]) ? 'on' : '') + '" data-a="bcfg" data-k="' + key + '" data-v="' + o[0] + '">' + h(L(o[1], o[2])) + '</button>').join('') + '</span>';
   function rBuildMap() {
+    ensureExtra();
     const all = TOOLS.concat(TOOL_SP), tl = all.find(t => t[0] === BM.tool) || TOOLS[0], list = TOOLS.filter(t => t[7] === BM.cat).concat(TOOL_SP);
     const tpls = [['meadow', '🌼', 'Wiese', 'Meadow'], ['village', '🏘️', 'Dorf', 'Village'], ['castle', '🏰', 'Burg', 'Castle'], ['course', '🧗', 'Parcours', 'Course'], ['beach', '🏖️', 'Strand', 'Beach'], ['city', '🏙️', 'Stadt', 'City'], ['camp', '🏕️', 'Camp', 'Camp']];
     return '<p class="mut">' + h(L('Wähle ein Werkzeug und zeichne auf dem Raster (von oben gesehen, rot = Start). „Probespielen“ zeigt die Karte sofort in 3D.', 'Pick a tool and draw on the grid (top view, red = start). "Test play" shows the map in 3D right away.')) + '</p>' +
@@ -27694,10 +27754,10 @@ window.RLMods = RLMods;
         '<div class="row"><button data-a="bborder">🧱 ' + h(L('Rand-Mauer um die Karte', 'Border wall around the map')) + '</button></div></div>' : '') +
       '<div class="chips">' + CATS.map(c => '<button class="' + (BM.cat === c[0] ? 'on' : '') + '" data-a="cat" data-c="' + c[0] + '">' + c[1] + ' ' + h(L(c[2], c[3])) + '</button>').join('') + '</div>' +
       '<div class="chips">' + list.map(t => '<button class="' + (BM.tool === t[0] ? 'on' : '') + '" data-a="tool" data-t="' + t[0] + '">' + t[1] + ' ' + h(L(t[2], t[3])) + '</button>').join('') + '</div>' +
-      '<div class="mut" style="margin:4px 0">👉 ' + h(L(tl[4], tl[5])) + '</div>' +
-      '<div class="row"><span>' + h(L('Höhe:', 'Height:')) + '</span><button data-a="hdn">−</button><b>' + BM.h + ' m</b><button data-a="hup">+</button>' + (ROTTOOLS.indexOf(BM.tool) >= 0 ? '<button data-a="rot">↻ ' + h(L('Drehen', 'Rotate')) + ' (' + (BM.rot ? 'Z' : 'X') + ')</button>' : '') + '<span style="margin-left:10px">' + h(L('Farbe:', 'Colour:')) + '</span>' + MATN.map(m => '<button class="sw' + (BM.mat === m ? ' on' : '') + '" data-a="mat" data-m="' + m + '" title="' + h(MATDE[m] || m) + '" style="background:' + (COL[m] || '#888') + '"></button>').join('') + '</div>' +
+      '<div class="mut" style="margin:4px 0">👉 ' + h(L(tl[4], tl[5])) + '</div>' + selPanel() +
+      '<div class="row"><span>' + h(L('Höhe:', 'Height:')) + '</span><button data-a="hdn">−</button><b>' + BM.h + ' m</b><button data-a="hup">+</button>' + ((ROTTOOLS.indexOf(BM.tool) >= 0 || BM.tool.indexOf('m_') === 0) ? '<button data-a="rot">↻ ' + h(L('Drehen', 'Rotate')) + ' (' + (BM.rot ? 'Z' : 'X') + ')</button>' : '') + '<span style="margin-left:10px">' + h(L('Farbe:', 'Colour:')) + '</span>' + MATN.map(m => '<button class="sw' + (BM.mat === m ? ' on' : '') + '" data-a="mat" data-m="' + m + '" title="' + h(MATDE[m] || m) + '" style="background:' + (COL[m] || '#888') + '"></button>').join('') + '</div>' +
       '<canvas id="bmc" width="600" height="600"></canvas>' +
-      '<div class="row"><button data-a="bundo">↩ ' + h(L('Rückgängig', 'Undo')) + '</button><button class="dan" data-a="bclear">🗑 ' + h(L('Alles löschen', 'Clear all')) + '</button><span class="mut">' + BM.items.length + ' ' + h(L('Teile', 'parts')) + '</span></div>' +
+      '<div class="row"><button data-a="bundo">↩ ' + h(L('Rückgängig', 'Undo')) + '</button><button data-a="bredo">↪ ' + h(L('Wiederholen', 'Redo')) + '</button><button class="dan" data-a="bclear">🗑 ' + h(L('Alles löschen', 'Clear all')) + '</button><span class="mut">' + BM.items.length + ' ' + h(L('Teile', 'parts')) + '</span></div>' +
       '<div class="row"><button class="pri" data-a="bplay">▶ ' + h(L('Probespielen', 'Test play')) + '</button><button class="pri" data-a="bsave">💾 ' + h(L('Speichern', 'Save')) + '</button><button data-a="bsavepub">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div><small>' + h(L(KINDS.map.where[0], KINDS.map.where[1])) + '</small>';
   }
   function rMine() {
@@ -27737,6 +27797,7 @@ window.RLMods = RLMods;
       case 'stairs': { const l = it.n * 0.6, w = it.w; return it.d === 'e' ? [it.x, it.z, it.x + l, it.z + w] : it.d === 'w' ? [it.x - l, it.z, it.x, it.z + w] : it.d === 's' ? [it.x, it.z, it.x + w, it.z + l] : [it.x, it.z - l, it.x + w, it.z]; }
       case 'ramp': { const l = it.l, w = it.w; return it.d === 'e' ? [it.x, it.z, it.x + l, it.z + w] : it.d === 'w' ? [it.x - l, it.z, it.x, it.z + w] : it.d === 's' ? [it.x, it.z, it.x + w, it.z + l] : [it.x, it.z - l, it.x + w, it.z]; }
       case 'tower': { const r = (it.w || 4) / 2; return [it.x - r, it.z - r, it.x + r, it.z + r]; }
+      case 'model': { const f = FR(), ps = BM.models[it.id]; if (!f || !ps) return [it.x - 1, it.z - 1, it.x + 1, it.z + 1]; const bd = f.bounds(f.cleanParts(ps), it.s || 1), a = (it.yaw || 0) * Math.PI / 180, cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a)), hx = Math.max(Math.abs(bd.lo[0]), Math.abs(bd.hi[0])), hz = Math.max(Math.abs(bd.lo[2]), Math.abs(bd.hi[2])), ex = hx * cs + hz * sn, ez = hx * sn + hz * cs; return [it.x - ex, it.z - ez, it.x + ex, it.z + ez]; }
       default: {
         const p = PT[it.t] || [0.5, 0.5]; let hx = p[0], hz = p[1];
         if (it.t === 'container') hx = (it.l || 6) / 2; if (it.t === 'gate') hx = (it.w || 6) / 2;
@@ -27753,6 +27814,7 @@ window.RLMods = RLMods;
     const X = (v) => (v + OFF) * s;
     for (const it of BM.items) {
       const b = bb(it), pt = PT[it.t], col = (it.m && COL[it.m]) || DCOL[it.t] || '#888', fs = Math.max(8, Math.min(s * 1.6, 22));
+      if (it.t === 'model') { c.fillStyle = 'rgba(110,122,160,.85)'; c.fillRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); c.strokeStyle = 'rgba(255,255,255,.65)'; c.strokeRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); const f = FR(), pf = f && f.PREFAB[it.id], ya = (it.yaw || 0) * Math.PI / 180, mx = (X(b[0]) + X(b[2])) / 2, my = (X(b[1]) + X(b[3])) / 2; c.font = Math.max(10, Math.min(fs * 1.4, (b[3] - b[1]) * s)) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(pf ? pf.e : '🧩', mx, my); c.strokeStyle = '#ffd24a'; c.lineWidth = 2; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.sin(ya) * Math.max(8, s * 1.6), my + Math.cos(ya) * Math.max(8, s * 1.6)); c.stroke(); c.lineWidth = 1; continue; }
       if (it.t === 'tree') { c.fillStyle = COL[it.lf] || COL.leaf; c.beginPath(); c.arc(X(it.x), X(it.z), 1.5 * s, 0, 7); c.fill(); c.fillStyle = COL[it.tr] || COL.log; c.fillRect(X(it.x) - s * 0.4, X(it.z) - s * 0.4, s * 0.8, s * 0.8); continue; }
       if (it.t === 'flower') { c.fillStyle = COL[it.m] || COL.pink; c.beginPath(); c.arc(X(it.x), X(it.z), Math.max(2, s * 0.3), 0, 7); c.fill(); continue; }
       if (pt && pt[3]) { const rr = Math.max((b[2] - b[0]) / 2, 0.3) * s; c.fillStyle = (it.t === 'pillar' || it.t === 'tower') ? (COL[it.m] || '#808084') : (it.m && COL[it.m] && ['tent'].includes(it.t) ? COL[it.m] : DCOL[it.t] || '#888'); c.beginPath(); c.arc(X(it.x), X(it.z), rr, 0, 7); c.fill(); c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke(); if (pt[2] && rr > 5) { c.font = Math.min(rr * 1.4, 26) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(pt[2], X(it.x), X(it.z)); } continue; }
@@ -27767,9 +27829,10 @@ window.RLMods = RLMods;
       if (pt && pt[2] && it.t !== 'pillar' && (b[2] - b[0]) * s > 8) { c.font = Math.min(fs, (b[3] - b[1]) * s) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(pt[2], (X(b[0]) + X(b[2])) / 2, (X(b[1]) + X(b[3])) / 2); }
       else if (it.t === 'pool' || it.t === 'lava' || it.t === 'dock' || it.t === 'bridge') { c.font = fs + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(it.t === 'pool' ? '🏊' : it.t === 'lava' ? '🌋' : it.t === 'dock' ? '⚓' : '🌉', (X(b[0]) + X(b[2])) / 2, (X(b[1]) + X(b[3])) / 2); }
     }
+    { const si = BM.sel != null ? BM.items[BM.sel] : null; if (si && BM.tool === 'select') { const b = bb(si); c.strokeStyle = '#ffd24a'; c.lineWidth = 3; c.setLineDash([6, 3]); c.strokeRect(X(b[0]) - 3, X(b[1]) - 3, (b[2] - b[0]) * s + 6, (b[3] - b[1]) * s + 6); c.setLineDash([]); c.lineWidth = 1; } }
     c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(X(BM.spawn.x), X(BM.spawn.z), Math.max(5, s * 0.8), 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = Math.max(9, s * 0.9) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('S', X(BM.spawn.x), X(BM.spawn.z));
     // Vorschau beim Ziehen
-    if (drag && drag.cur) {
+    if (drag && drag.cur && !drag.mv && BM.tool !== 'select') {
       const t = BM.tool, kd = (TOOLS.concat(TOOL_SP).find(q2 => q2[0] === t) || [])[6];
       if (kd === 'dir') { const it = dirOf(drag, t), b = bb(it); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(X(b[0]), X(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); }
       else if (kd === 'rect') { const r = rect(drag); c.strokeStyle = '#fff'; c.setLineDash([4, 3]); c.strokeRect(X(r[0]), X(r[1]), (r[2] - r[0]) * s, (r[3] - r[1]) * s); c.setLineDash([]); c.fillStyle = '#fff'; c.font = '12px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText((r[2] - r[0]).toFixed(0) + ' × ' + (r[3] - r[1]).toFixed(0) + ' m', X(r[0]) + 2, X(r[1]) - 2); }
@@ -27779,9 +27842,9 @@ window.RLMods = RLMods;
   const rect = (d) => { const OFF = OFS(); return [Math.min(d.s[0], d.cur[0]), Math.min(d.s[1], d.cur[1]), Math.max(d.s[0], d.cur[0]) + 1, Math.max(d.s[1], d.cur[1]) + 1].map(v => v - OFF); };
   const cellOf = (e) => { const r = cv.getBoundingClientRect(), N = NN(); return [Math.max(0, Math.min(N - 1, Math.floor((e.clientX - r.left) / r.width * N))), Math.max(0, Math.min(N - 1, Math.floor((e.clientY - r.top) / r.height * N)))]; };
   function bindMap() {
-    cv.onpointerdown = (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { } const c = cellOf(e); drag = { s: c, cur: c }; drawMap(); };
-    cv.onpointermove = (e) => { if (!drag) return; drag.cur = cellOf(e); drawMap(); };
-    cv.onpointerup = (e) => { if (!drag) return; drag.cur = cellOf(e); const d = drag; drag = null; commit(d); drawMap(); };
+    cv.onpointerdown = (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { } const c = cellOf(e); drag = { s: c, cur: c }; if (BM.tool === 'select') { const OFF = OFS(); BM.sel = hitItem(c[0] + 0.5 - OFF, c[1] + 0.5 - OFF); drag.mv = BM.sel != null ? 1 : 0; drag.last = c; drag.b4 = sstr(); } drawMap(); };
+    cv.onpointermove = (e) => { if (!drag) return; drag.cur = cellOf(e); if (drag.mv && BM.items[BM.sel]) { const dx = drag.cur[0] - drag.last[0], dz = drag.cur[1] - drag.last[1]; if (dx || dz) { moveItem(BM.items[BM.sel], dx, dz); drag.last = drag.cur; drag.moved = 1; } } drawMap(); };
+    cv.onpointerup = (e) => { if (!drag) return; drag.cur = cellOf(e); const d = drag; drag = null; if (BM.tool === 'select') { if (d.moved) hpush(d.b4); render(); return; } commit(d); drawMap(); };
     cv.onpointercancel = () => { drag = null; drawMap(); };
   }
   function dirOf(d, tool) {
@@ -27792,7 +27855,8 @@ window.RLMods = RLMods;
     const n = Math.max(2, Math.min(40, Math.round(len / 0.6)));
     return { t: 'stairs', x, z, d: dir, n, w: 2, m: BM.mat, r: 0.3, y: 0 };
   }
-  function commit(d) {
+  function commit(d) { const b4 = sstr(); try { commit0(d); } finally { if (sstr() !== b4) hpush(b4); } }
+  function commit0(d) {
     const t = BM.tool, OFF = OFS(), r = rect(d), cx = d.s[0] - OFF, cz = d.s[1] - OFF, m = BM.mat, px = cx + 0.5, pz = cz + 0.5, wood = (m === 'grass' || m === 'water') ? 'plank' : m, rw = r[2] - r[0], rd = r[3] - r[1];
     if (BM.items.length >= 3000) { shortMsg(h(L('Das sind schon sehr viele Teile (3000). Lösche etwas, bevor du mehr baust.', 'That is a lot of parts (3000). Delete some before adding more.')), false); return; }
     const tooSmall = (min) => { shortMsg(h(L('Zu klein: Ziehe ein größeres Rechteck (mindestens ' + min + '×' + min + ' Felder).', 'Too small: drag a bigger rectangle (at least ' + min + '×' + min + ' cells).')), false); return true; };
@@ -27825,6 +27889,8 @@ window.RLMods = RLMods;
     else if (['bench', 'table', 'bed', 'shelf', 'boat'].indexOf(t) >= 0) BM.items.push({ t, x: px, z: pz, r: BM.rot });
     else if (t === 'sign') BM.items.push({ t, x: px, z: pz, h: 2.6, r: BM.rot });
     else if (['car', 'container', 'tent', 'sofa'].indexOf(t) >= 0) BM.items.push({ t, x: px, z: pz, r: BM.rot, m: (m === 'stone' || m === 'grass') ? ({ car: 'wool', container: 'brick', tent: 'wool', sofa: 'teal' })[t] : m, l: 6 });
+    else if (t.indexOf('m_') === 0) { const f = FR(), id = t.slice(2), p = f && f.PREFAB[id]; if (p) { BM.models[id] = p.parts; BM.items.push({ t: 'model', id, x: px, y: 0, z: pz, yaw: BM.rot ? 90 : 0, s: 1, solid: p.solid ? 1 : 0 }); } }
+    else if (t === 'select') { BM.sel = hitItem(px, pz); }
     else if (t === 'spawn') BM.spawn = { x: px, z: pz, yaw: 0 };
     else if (t === 'erase') { for (let i = BM.items.length - 1; i >= 0; i--) { const b = bb(BM.items[i]); if (px >= b[0] - 0.2 && px <= b[2] + 0.2 && pz >= b[1] - 0.2 && pz <= b[3] + 0.2) { BM.items.splice(i, 1); break; } } }
     render();
@@ -27894,21 +27960,27 @@ window.RLMods = RLMods;
       case 'test': { U.ovr = {}; U.busy = true; render(); const R0 = await M.test(U.code, U.name); U.res = R0; if (!U.name && R0.info && R0.info.name) U.name = R0.info.name; U.busy = false; render(); break; }
       case 'save': case 'savepub': { if (!U.res || U.res.err) break; const kd = M.kindsOf(U.res)[0] || V.kind; const m = M.addMod(U.code, U.name || (U.res.info && U.res.info.name) || 'Mod', Object.keys(U.ovr).length ? { ovr: U.ovr } : undefined); U.ovr = {}; U.code = ''; U.name = ''; U.res = null; U.idea = ''; await afterSave(m, kd, a === 'savepub'); break; }
       case 'tool': BM.tool = d.t; render(); break;
-      case 'cat': BM.cat = d.c; { const first = TOOLS.find(t => t[7] === d.c); if (first && BM.tool !== 'spawn' && BM.tool !== 'erase') BM.tool = first[0]; } render(); break;
+      case 'cat': BM.cat = d.c; { const first = TOOLS.find(t => t[7] === d.c); if (first && BM.tool !== 'spawn' && BM.tool !== 'erase' && BM.tool !== 'select') BM.tool = first[0]; } render(); break;
       case 'rot': BM.rot = BM.rot ? 0 : 1; render(); break;
       case 'bset': BM.setOpen = !BM.setOpen; render(); break;
       case 'bsize': BM.size = +d.v; render(); break;
       case 'bground': BM.ground = d.v; render(); break;
       case 'bstyle': BM.style = d.v; render(); break;
       case 'bcfg': if (d.v === '') delete BM.cfg[d.k]; else BM.cfg[d.k] = +d.v; render(); break;
-      case 'bborder': { const e2 = OFS() - 1, W = (a) => BM.items.push({ t: 'wall', a, h: 4, m: BM.mat === 'grass' ? 'stone' : BM.mat, w: 1 }); W([-e2, -e2, e2, -e2]); W([-e2, e2, e2, e2]); W([-e2, -e2, -e2, e2]); W([e2, -e2, e2, e2]); render(); break; }
+      case 'bborder': { hpush(); const e2 = OFS() - 1, W = (a) => BM.items.push({ t: 'wall', a, h: 4, m: BM.mat === 'grass' ? 'stone' : BM.mat, w: 1 }); W([-e2, -e2, e2, -e2]); W([-e2, e2, e2, e2]); W([-e2, -e2, -e2, e2]); W([e2, -e2, e2, e2]); render(); break; }
       case 'hup': BM.h = Math.min(30, BM.h + 1); render(); break;
       case 'hdn': BM.h = Math.max(1, BM.h - 1); render(); break;
-      case 'tpl': { if (BM.items.length && !confirm(L('Die aktuelle Karte wird ersetzt. Fortfahren?', 'The current map will be replaced. Continue?'))) break; const t = TPL[d.t](); BM.items = t.items; BM.spawn = t.spawn; BM.ground = t.ground || 'grass'; BM.cfg = Object.assign({}, t.cfg || {}); render(); break; }
+      case 'tpl': { if (BM.items.length && !confirm(L('Die aktuelle Karte wird ersetzt. Fortfahren?', 'The current map will be replaced. Continue?'))) break; hpush(); BM.sel = null; BM.models = {}; const t = TPL[d.t](); BM.items = t.items; BM.spawn = t.spawn; BM.ground = t.ground || 'grass'; BM.cfg = Object.assign({}, t.cfg || {}); render(); break; }
       case 'mat': BM.mat = d.m; render(); break;
-      case 'bundo': BM.items.pop(); render(); break;
-      case 'bclear': if (confirm(L('Alles löschen?', 'Clear everything?'))) { BM.items = []; render(); } break;
-      case 'bplay': { if (!BM.items.length) { shortMsg(h(L('Die Karte ist noch leer.', 'The map is still empty.')), false); break; } closeP(); setTimeout(() => M.playMap({ name: BM.name || L('Meine Karte', 'My map'), ground: BM.ground, style: BM.style, spawn: BM.spawn, items: BM.items, cfg: BM.cfg }), 60); break; }
+      case 'bundo': if (BM.hist.length) { BM.redo.push(sstr()); restore(BM.hist.pop()); } render(); break;
+      case 'bredo': if (BM.redo.length) { BM.hist.push(sstr()); restore(BM.redo.pop()); } render(); break;
+      case 'smove': { const it = BM.items[BM.sel]; if (it) { hpush(); moveItem(it, +d.dx, +d.dz); } render(); break; }
+      case 'srot': { const it = BM.items[BM.sel]; if (it) { hpush(); rotItem(it); } render(); break; }
+      case 'ssz': { const it = BM.items[BM.sel]; if (it) { hpush(); sizeItem(it, +d.v); } render(); break; }
+      case 'sdup': { const it = BM.items[BM.sel]; if (it) { hpush(); const c2 = JSON.parse(JSON.stringify(it)); moveItem(c2, 2, 2); BM.items.push(c2); BM.sel = BM.items.length - 1; } render(); break; }
+      case 'sdel': { if (BM.items[BM.sel]) { hpush(); BM.items.splice(BM.sel, 1); BM.sel = null; } render(); break; }
+      case 'bclear': if (confirm(L('Alles löschen?', 'Clear everything?'))) { hpush(); BM.items = []; BM.models = {}; BM.sel = null; render(); } break;
+      case 'bplay': { if (!BM.items.length) { shortMsg(h(L('Die Karte ist noch leer.', 'The map is still empty.')), false); break; } closeP(); setTimeout(() => M.playMap({ name: BM.name || L('Meine Karte', 'My map'), ground: BM.ground, style: BM.style, spawn: BM.spawn, items: BM.items, models: usedModels(), cfg: BM.cfg }), 60); break; }
       case 'bsave': case 'bsavepub': { if (!BM.items.length) { shortMsg(h(L('Die Karte ist noch leer.', 'The map is still empty.')), false); break; } const m = M.addMod(codeMap(), BM.name || L('Meine Karte', 'My map')); await afterSave(m, 'map', a === 'bsavepub'); break; }
       case 'wpre': { const p = WPRE[d.k]; Object.assign(WB, { name: p.n, icon: p.i, cd: p.cd, lv: Object.assign({}, p.lv), kill: p.kill, dirm: p.dirm, snd: p.snd, pop: p.pop }); render(); break; }
       case 'wemo': WB.icon = d.e; render(); break;
@@ -31833,7 +31905,7 @@ window.__spx = SPC;
     spear: { m: () => bladeMesh('spear'), fy: 1, g: [0, -0.7, 0], mz: 0 }
   };
   const ALIAS = { gun: 'pistol', handgun: 'pistol', revolver: 'pistol', waffe: 'pistol', pistole: 'pistol', gewehr: 'rifle', mp: 'smg', schrotflinte: 'shotgun', granate: 'grenade', bomb: 'grenade', bombe: 'grenade', messer: 'knife', schwert: 'katana', axt: 'axe', speer: 'spear', ball: 'ball', rifle: 'rifle' };
-  const itemOf = (n) => { n = String(n || '').toLowerCase().replace(/[^a-z]/g, ''); n = ALIAS[n] || n; return IT[n] ? n : null; };
+  const itemOf = (n) => { if (typeof n === 'string' && n.indexOf('m:') === 0) return IT[n] ? n : null; n = String(n || '').toLowerCase().replace(/[^a-z]/g, ''); n = ALIAS[n] || n; return IT[n] ? n : null; };
   const V = (x, y, z) => [x, y, z];
   const nrm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
@@ -31938,6 +32010,8 @@ window.__spx = SPC;
     zombie: { skin: [0.46, 0.60, 0.36], shirt: [0.24, 0.21, 0.17], pants: [0.14, 0.14, 0.18], hair: [0.08, 0.1, 0.06] },
     ghost: { skin: [1.35, 1.5, 1.7], shirt: [1.25, 1.4, 1.65], pants: [1.1, 1.25, 1.55], hair: [1.4, 1.5, 1.7] }
   };
+  const hexL = (h) => { const m = /^#?([0-9a-f]{6})/i.exec(String(h || '')); if (!m) return null; const v = parseInt(m[1], 16); return [Math.pow((v >> 16 & 255) / 255, 2.2), Math.pow((v >> 8 & 255) / 255, 2.2), Math.pow((v & 255) / 255, 2.2)]; };
+  const outfitCols = (o) => { const r = {}; for (const k of ['skin', 'shirt', 'pants', 'hair']) { const v = hexL(o[k]); if (v) r[k] = v; } return r; };
   const objOf = (n) => { n = String(n || '').toLowerCase().replace(/[^a-z]/g, ''); const A = { baum: 'tree', busch: 'bush', tisch: 'table', stuhl: 'chair', regal: 'shelf', fass: 'barrel', kiste: 'crate', box: 'crate', heu: 'hay', tonne: 'bin', huette: 'shed', zaun: 'fence', couch: 'sofa' }; n = A[n] || n; return (typeof PROPS !== 'undefined' && PROPS[n]) ? n : (n === 'grenade' || n === 'granate' ? 'grenade' : n === 'ball' ? 'ball' : null); };
   function spot(g, c, r0) {
     const b = g.dummy.b.pelvis.p, y0 = (g.supportInfo && g.supportInfo().y) || 0; let x, z;
@@ -31950,17 +32024,19 @@ window.__spx = SPC;
     if (!g.act) g.clearScenes(); const A = g.act, M = g._mxn || (g._mxn = []);
     for (let i = M.length - 1; i >= 0; i--) if (!M[i].vis || A.npcs.indexOf(M[i]) < 0) M.splice(i, 1);
     if (M.length >= 10) { const o = M.shift(); o.vis = false; const k = A.npcs.indexOf(o); if (k >= 0) A.npcs.splice(k, 1); }
-    let t = PEOPLE[String(kind).toLowerCase().replace(/[^a-z]/g, '')] || 'civ'; if (c.zombie) t = t === 'ghost' ? 'ghost' : 'zombie';
-    const [x, z, y] = spot(g, c, 3), D = g.dummy.b.pelvis.p, n = new Npc(t === 'clone' || t === 'zombie' || t === 'ghost' ? 'civ' : t, x, y, z, Math.atan2(D[0] - x, D[2] - z));
-    if (n.kind === 'civ') { n.civ = true; n.look = 1; } if (t === 'medic') n.bag = true; if (t === 'clean') n.tool = 'mop';
-    const life = num(c.life, 3, 300, 90), skin = c.zombie && t === 'clone' ? SKIN.zombie : SKIN[t];
-    n._mx = { t: 0, life, kind: t, act: String(c.act || (t === 'zombie' ? 'attack' : t === 'ghost' ? 'haunt' : t === 'medic' ? 'help' : 'walk')), skin: skin || null, at: 1, sp: num(c.speed, 0.3, 4, t === 'zombie' ? 0.9 : t === 'ghost' ? 0.8 : 1.5), say: c.say ? String(c.say).slice(0, 60) : '', ang: Math.random() * 6 };
-    if (t === 'zombie') n.rchT = 1; if (t === 'ghost') n.fly = 0.4;
+    const t0 = PEOPLE[String(kind).toLowerCase().replace(/[^a-z]/g, '')] || 'civ', zomb = !!c.zombie && t0 !== 'ghost'; let t = zomb ? 'zombie' : t0;
+    const [x, z, y] = spot(g, c, 3), D = g.dummy.b.pelvis.p, n = new Npc(zomb ? (t0 === 'clone' ? 'civ' : t0) : (t === 'clone' || t === 'ghost' ? 'civ' : t), x, y, z, Math.atan2(D[0] - x, D[2] - z));
+    if (n.kind === 'civ') { n.civ = true; n.look = 1; } if (t0 === 'medic') n.bag = true; if (t === 'clean') n.tool = 'mop';
+    const life = num(c.life, 3, 300, 90), uni = zomb && n.kind !== 'civ', skin0 = uni ? { skin: SKIN.zombie.skin, hair: SKIN.zombie.hair } : (zomb ? SKIN.zombie : SKIN[t]), skin = c.outfit && typeof c.outfit === 'object' ? Object.assign({}, skin0 || {}, outfitCols(c.outfit)) : skin0;
+    n._mx = { id: c.id ? String(c.id).slice(0, 40) : '', att: [], t: 0, life, kind: t, act: String(c.act || (t === 'zombie' ? 'attack' : t === 'ghost' ? 'haunt' : t === 'medic' ? 'help' : 'walk')), skin: skin || null, at: 1, sp: num(c.speed, 0.3, 4, t === 'zombie' ? 0.9 : t === 'ghost' ? 0.8 : 1.5), say: c.say ? String(c.say).slice(0, 60) : '', ang: Math.random() * 6 };
+    if (t === 'zombie') n.rchT = 1; if (t === 'ghost') n.fly = 0.4; if (c.fly != null) { n.fly = num(c.fly, 0, 60, 0); n._mx.hov = 1; } else if (c.y != null) { n.fly = Math.max(0, num(c.y, -200, 400, 0) - y); n._mx.hov = 1; }
+    if (Array.isArray(c.attach)) for (const a of c.attach.slice(0, 8)) if (a && a.m) n._mx.att.push(a);
     const u0n = n.update; n.update = function (gg, dt) { u0n.call(this, gg, dt); mxAI(this, gg, dt); };
     A.npcs.push(n); M.push(n);
     g.fx.flash(V3(x, y + 1, z), 1.8, t === 'ghost' ? [0.6, 0.8, 1] : t === 'zombie' ? [0.5, 1, 0.4] : [0.5, 0.9, 1], 0.18); g.fx.dust(V3(x, y + 0.2, z), 8, 1.2, t === 'zombie' ? [0.4, 0.6, 0.3] : [0.7, 0.85, 1]);
     if (t === 'ghost') g.sfx.play('whoosh', { vol: 0.5, pitch: 0.5 }); if (t === 'zombie') g.sfx.play('groan', { vol: 0.7 });
     if (n._mx.say) g.popup(n._mx.say, [x, y + 1.9, z], '#ffd24a', 2.4);
+    return n;
   }
   function spawnObject(g, id, c) {
     const [x, z, y0] = spot(g, c, 2.4), D = g.dummy.b.pelvis.p; const M = g._mxo || (g._mxo = []);
@@ -31976,6 +32052,7 @@ window.__spx = SPC;
   function mxAI(n, g, dt) {
     const m = n._mx; if (!m) return; m.t += dt; const D = g.dummy.b.pelvis.p, dx = D[0] - n.x, dz = D[2] - n.z, dist = Math.hypot(dx, dz), br = g.brain;
     if (m.t > m.life) { n.vis = false; const A = g.act, k = A && A.npcs.indexOf(n); if (k >= 0) A.npcs.splice(k, 1); g.fx.dust(V3(n.x, n.y + 0.4, n.z), 8, 1, m.kind === 'ghost' ? [0.7, 0.85, 1] : [0.6, 0.6, 0.6]); return; }
+    if (m.act === 'none') return;
     if (n.hurt) return;
     const go = (x, z, sp) => { n.tasks.length = 0; n.push({ k: 'walk', x, z, spd: sp || m.sp }); }, idle = n.tasks.length === 0;
     if (m.kind === 'ghost') { n.fly = 0.45 + 0.12 * Math.sin(m.t * 1.7); m.ang += dt * 0.5; if (idle || (m.t * 2 | 0) !== ((m.t - dt) * 2 | 0)) go(D[0] + Math.sin(m.ang) * 1.7, D[2] + Math.cos(m.ang) * 1.7, m.sp); if (Math.random() < dt * 0.3) g.sfx.play('whoosh', { vol: 0.25, pitch: 0.4 }); return; }
@@ -31994,7 +32071,7 @@ window.__spx = SPC;
   const as0 = Game.prototype.appendScenes;
   Game.prototype.appendScenes = function (bd, a) {
     const r = as0.apply(this, arguments); const M = this._mxn, N = this.npcDraw;
-    if (M && M.length && N) for (const e of N) for (const n of M) if (n.bones === e.bones && n._mx && n._mx.skin) { const s = n._mx.skin; e.skin = s.skin; e.shirt = s.shirt; e.pants = s.pants; e.hair = s.hair; }
+    if (M && M.length && N) for (const e of N) for (const n of M) if (n.bones === e.bones && n._mx && n._mx.skin) { const s = n._mx.skin; if (s.skin) e.skin = s.skin; if (s.shirt) e.shirt = s.shirt; if (s.pants) e.pants = s.pants; if (s.hair) e.hair = s.hair; }
     return r;
   };
   function mxTick() { }
@@ -32009,7 +32086,7 @@ window.__spx = SPC;
     return md1.apply(this, arguments);
   };
   const r1 = Game.prototype.reset; Game.prototype.reset = function () { try { this._mxh = null; this._mxd = []; this._mxn = []; this._mxo = []; } catch (e) { } return r1.apply(this, arguments); };
-  window.__mx = { IT, GEN, itemOf, pose: () => { const g = gm(); return g._mxh ? pose(g, g._mxh) : null; } };
+  window.__mx = { IT, GEN, itemOf, hexL, spot, num, spawnPerson, PEOPLE, pose: () => { const g = gm(); return g._mxh ? pose(g, g._mxh) : null; } };
 }
 
 // (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
@@ -32344,6 +32421,643 @@ body.spxv #weapons,body.spxv #wm-shop,body.spxv #btn-scene{display:none!importan
   return D;
 })();
 window.SPD = SPD;
+
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+/* ===================================================================
+   wrapped.js (v2.32) - "Ragdoll Lab Wrapped": Jahresrueckblick wie bei Spotify.
+   - Zaehlt lokal mit (Spielzeit, Uhrzeit, Waffen, Aktionen, Gefaengnis, Mods, Gewalt). Nichts wird hochgeladen.
+   - Live-Datum: nutzt die Serverzeit des Adventskalenders (RLAdvent.sync). Vom 1. bis 31.12. ist der Rueckblick "live" und
+     oeffnet sich einmal automatisch im Menue; sonst gibt es eine Vorschau ueber den Menue-Knopf.
+   - Jedes Jahr ein anderes Design (Farben + Hintergrundeffekt), Schritt fuer Schritt mit "Weiter".
+   - Am Ende ein Bild (1080x1920) zum Speichern und Teilen.
+   =================================================================== */
+const RLWrapped = (function () {
+  const L = (de, en) => (typeof tx2 === 'function' ? tx2(de, en) : de);
+  const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tr = (x) => (typeof T === 'function' ? T(x) : x);
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
+  const G = () => window.__game;
+  const SHP = () => window.RLShop;
+  const fm = (n) => Math.round(n).toLocaleString(LANG === 0 ? 'de-DE' : 'en-US');
+
+  /* ---------- Live-Zeit (gleiche Quelle wie der Adventskalender) ---------- */
+  const now = () => { const t = window.RLAdvent && RLAdvent._t; if (t && t.fake) return t.fake; return Date.now() + (t && t.off || 0); };
+  const info = () => {
+    const d = new Date(now()), m = d.getMonth() + 1, day = d.getDate(), y = d.getFullYear();
+    if (m === 12) return { y, live: true };                          // 1.-31. Dezember
+    return { y, live: false };
+  };
+
+  /* ---------- Speicher ---------- */
+  const KEY = (y) => 'rl_wrap_' + y;
+  const blank = (y) => ({ v: 1, y, ms: 0, hrs: Array(24).fill(0), dow: Array(7).fill(0), days: {}, w: {}, act: {}, pris: 0, shots: 0, hits: 0, falls: 0, cuts: 0, kills: 0, expl: 0, mods: {}, maps: {}, first: 0, seeded: 0 });
+  const load = (y) => { try { const o = JSON.parse(ls.get(KEY(y))); if (o && o.v === 1) return Object.assign(blank(y), o); } catch (e) { } return blank(y); };
+  let cur = null;
+  const data = () => { const y = new Date(now()).getFullYear(); if (!cur || cur.y !== y) cur = load(y); return cur; };
+  const save = () => { if (cur) ls.set(KEY(cur.y), JSON.stringify(cur)); };
+  const dataFor = (y) => (cur && cur.y === y) ? cur : load(y);
+  const bump = (o, k, n) => { o[k] = (o[k] || 0) + (n == null ? 1 : n); };
+
+  /* ---------- Mitzaehlen ---------- */
+  const SCENE_ACT = { ems: 1, police: 1, swat: 1, fire: 1, clean: 1, arrest: 1, prison: 1 };
+  const wrap = (obj, name, fn) => { const o = obj && obj[name]; if (typeof o !== 'function') return; obj[name] = function () { let r; try { r = o.apply(this, arguments); } finally { try { fn.call(this, r, arguments); } catch (e) { } } return r; }; };
+  wrap(Game.prototype, 'fire', function (r) { if (r && this.weapon && !(WEAPONS[this.weapon] && WEAPONS[this.weapon].act)) bump(data().w, this.weapon); });
+  wrap(Game.prototype, 'beginPrison', function () { data().pris++; });
+  wrap(Game.prototype, 'explode', function () { data().expl++; });
+  { const d0 = Brain.prototype.die; Brain.prototype.die = function () { const was = this.alive, r = d0.apply(this, arguments); try { if (was && !this.alive) data().kills++; } catch (e) { } return r; }; }
+  { const s0 = Game.prototype.startScene; Game.prototype.startScene = function (kind) {
+      const busy = !!(this.act && this.act.busy), r = s0.apply(this, arguments);
+      try { if (!busy && this.act && this.act.busy) { const k = kind === 'cop' ? (this.copPreset === 'arrest' ? 'arrest' : this.copSwat ? 'swat' : 'cop') : kind; bump(data().act, k); } } catch (e) { }
+      return r; }; }
+  { const t0 = Game.prototype.triggerAction; Game.prototype.triggerAction = function (id) {
+      const r = t0.apply(this, arguments); try { if (typeof id === 'string' && !SCENE_ACT[id]) bump(data().act, id); } catch (e) { } return r; }; }
+
+  const ACT = { medic: ['🚑', 'Krankenwagen', 'Ambulance'], cop: ['🚓', 'Polizei', 'Police'], swat: ['🛡️', 'SEK-Einsatz', 'SWAT raid'], arrest: ['🚔', 'Festnahme', 'Arrest'], fire: ['🚒', 'Feuerwehr', 'Fire brigade'], clean: ['🧹', 'Reinigungsteam', 'Cleaning crew'],
+    heal: ['💚', 'Heilen', 'Heal'], launch: ['🚀', 'Katapult', 'Launch'], mine: ['💣', 'Mine', 'Mine'], shock: ['⚡', 'Taser-Schock', 'Taser shock'], blast: ['💥', 'Druckwelle', 'Blast'], deathpen: ['⚖️', 'Todesstrafe', 'Death penalty'], moon: ['🌕', 'Mondflug', 'Moon flight'], moonret: ['🛬', 'Rückflug', 'Return flight'] };
+  const actInfo = (k) => { const a = ACT[k]; if (a) return { ic: a[0], name: L(a[1], a[2]) }; const W = WEAPONS[k]; return { ic: k.indexOf('mod_') === 0 ? '🧩' : '🎬', name: W ? tr(W.name) : k }; };
+
+  let last = Date.now(), lastS = null, lastFl = null, sync0 = 0, autoDone = false;
+  const inMenu = () => document.body.classList.contains('inmenu');
+  function tick() {
+    const D = data(), n = Date.now(), dt = Math.min(3000, n - last); last = n; const g = G();
+    if (!g || !g.dummy) return;
+    if (!D.first) D.first = now();
+    if (!D.seeded && SHP() && SHP().state) {                           // bisherige Summen aus dem Shop uebernehmen
+      D.seeded = 1; const S = SHP().state; if (S.tot) { D.ms += Math.max(0, (S.tot.min || 0)) * 60000; D.kills = Math.max(D.kills, S.tot.k | 0); }
+    }
+    if (!document.hidden && !inMenu() && dt > 0) {
+      const d = new Date(now()); D.ms += dt; D.hrs[d.getHours()] += dt; D.dow[d.getDay()] += dt; bump(D.days, d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), dt); bump(D.maps, g.spawnKey || 'map', dt);
+      const st = g.stats; if (st) { if (!lastS || lastS.o !== st) lastS = { o: st, shots: st.shots | 0, hits: st.hits | 0, falls: st.falls | 0, cuts: st.cuts | 0 };
+        D.shots += Math.max(0, (st.shots | 0) - lastS.shots); D.hits += Math.max(0, (st.hits | 0) - lastS.hits); D.falls += Math.max(0, (st.falls | 0) - lastS.falls); D.cuts += Math.max(0, (st.cuts | 0) - lastS.cuts);
+        lastS.shots = st.shots | 0; lastS.hits = st.hits | 0; lastS.falls = st.falls | 0; lastS.cuts = st.cuts | 0; }
+    }
+    const fl = g._fl; if (fl && fl !== lastFl) { lastFl = fl; bump(D.act, fl.ret ? 'moonret' : 'moon'); } else if (!fl) lastFl = null;
+    try { const R = window.RLMods && RLMods.ST && RLMods.ST.list; if (R) for (const m of R) if (m && m.id && !m.cid && m.src !== 'cloud' && !D.mods[m.id]) D.mods[m.id] = { t: now(), n: String(m.name || 'Mod').slice(0, 40) }; } catch (e) { }
+    if (n - sync0 > 20000) { sync0 = n; save(); }
+  }
+  setInterval(() => { try { tick(); } catch (e) { } }, 1000);
+  addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  setTimeout(() => { try { if (window.RLAdvent && RLAdvent.sync) RLAdvent.sync(); } catch (e) { } }, 2500);
+
+  /* ---------- Auswertung ---------- */
+  const top = (o, n) => Object.entries(o || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n || 3);
+  const violence = (D) => {
+    const s = D.hits + D.shots * 0.4 + D.kills * 10 + D.expl * 8 + D.cuts * 3 + D.falls * 0.5;
+    const LV = [[0, '🕊️', 'Friedlicher Beobachter', 'Peaceful observer', 'Du hast dem Dummy kaum ein Haar gekrümmt. Verdächtig nett.', 'You hardly touched the dummy. Suspiciously nice.'],
+      [15, '🤏', 'Sanfter Stupser', 'Gentle poker', 'Ein bisschen Schubsen, ein bisschen Staunen.', 'A bit of poking, a bit of wonder.'],
+      [80, '😈', 'Unartiger Testkunde', 'Naughty tester', 'Der Dummy kennt deinen Namen. Und er hat Angst.', 'The dummy knows your name. And it is scared.'],
+      [250, '🧪', 'Crashtest-Profi', 'Crash test pro', 'Fast schon wissenschaftlich, wie du den Dummy behandelst.', 'Almost scientific how you treat the dummy.'],
+      [700, '🔥', 'Dummy-Schreck', 'Dummy terror', 'Der Dummy hat sich versetzen lassen. Hat nicht geklappt.', 'The dummy asked for a transfer. Denied.'],
+      [1600, '⛈️', 'Chaos-Gewitter', 'Chaos storm', 'Wo du hinschaust, fliegen Gliedmaßen. Alles in bester Ordnung.', 'Limbs fly wherever you look. Perfectly normal.'],
+      [4000, '☄️', 'Wandelnde Katastrophe', 'Walking catastrophe', 'Versicherungen weigern sich, deinen Namen zu buchstabieren.', 'Insurers refuse to spell your name.']];
+    let lv = 0; for (let i = 0; i < LV.length; i++) if (s >= LV[i][0]) lv = i;
+    const nx = LV[lv + 1], pct = nx ? Math.min(0.97, (lv + (s - LV[lv][0]) / (nx[0] - LV[lv][0])) / LV.length) : 1;
+    return { s, lv, ic: LV[lv][1], t: L(LV[lv][2], LV[lv][3]), d: L(LV[lv][4], LV[lv][5]), pct: Math.max(0.03, pct) };
+  };
+  const persona = (D) => {
+    const act = D.act, med = (act.medic || 0) + (act.heal || 0), law = (act.cop || 0) + (act.swat || 0) + (act.arrest || 0) + D.pris, mods = Object.keys(D.mods).length, moon = (act.moon || 0) + (act.moonret || 0), v = violence(D).s, hrs = D.ms / 3600000;
+    const C = [[v / 6, '💥', 'Der Chaot', 'The chaos agent', 'Dein Motto: erst schießen, dann nachfragen – und der Dummy fragt nie.', 'Your motto: shoot first, ask later – and the dummy never asks.'],
+      [med * 5, '🚑', 'Der Lebensretter', 'The life saver', 'Erst Chaos, dann Krankenwagen: ein bewundernswerter Kreislauf.', 'First chaos, then ambulance: an admirable cycle.'],
+      [law * 8, '👮', 'Der Ordnungshüter', 'The enforcer', 'Polizei, Festnahmen, Gefängnis: du liebst Papierkram mit Handschellen.', 'Police, arrests, prison: you love paperwork with handcuffs.'],
+      [mods * 40, '🧩', 'Der Tüftler', 'The tinkerer', 'Du baust dir das Spiel, wie es dir gefällt. Respekt!', 'You build the game the way you like it. Respect!'],
+      [moon * 45, '🚀', 'Der Astronaut', 'The astronaut', 'Ohne Erlaubnis zum Mond. Anwälte sind informiert.', 'To the Moon without permission. Lawyers have been notified.'],
+      [hrs * 12, '⏱️', 'Der Dauerspieler', 'The marathoner', 'Du warst öfter hier als der Dummy auf dem Boden. Fast.', 'You were here more often than the dummy hit the floor. Almost.']];
+    let b = C[0]; for (const c of C) if (c[0] > b[0]) b = c; if (b[0] <= 0.5) return { ic: '🧐', t: L('Der Neugierige', 'The curious one'), d: L('Du schaust dich noch um – das Jahr ist ja noch jung!', 'You are still looking around – the year is still young!') };
+    return { ic: b[1], t: L(b[2], b[3]), d: L(b[4], b[5]) };
+  };
+  const hourName = (hr) => hr >= 22 || hr < 4 ? { ic: '🦉', t: L('Nachteule', 'Night owl') } : hr < 9 ? { ic: '🐓', t: L('Frühaufsteher', 'Early bird') } : hr < 14 ? { ic: '☀️', t: L('Vormittags-Zerstörer', 'Late-morning wrecker') } : hr < 18 ? { ic: '🍪', t: L('Nachmittags-Chaot', 'Afternoon chaos') } : { ic: '🌆', t: L('Feierabend-Held', 'After-work hero') };
+  const stats = (y) => {
+    const D = dataFor(y), V = violence(D), P = persona(D), hr = D.hrs.indexOf(Math.max(...D.hrs)), has = D.hrs.some(x => x > 0), wp = top(D.w, 3), ac = top(D.act, 4), days = Object.keys(D.days).length;
+    const dow = D.dow.indexOf(Math.max(...D.dow)), DN = [['Sonntag', 'Sunday'], ['Montag', 'Monday'], ['Dienstag', 'Tuesday'], ['Mittwoch', 'Wednesday'], ['Donnerstag', 'Thursday'], ['Freitag', 'Friday'], ['Samstag', 'Saturday']];
+    return { D, V, P, y, min: D.ms / 60000, hr: has ? hr : -1, hn: has ? hourName(hr) : null, wp, ac, days, dayName: D.dow.some(x => x > 0) ? L(DN[dow][0], DN[dow][1]) : '', mods: Object.values(D.mods), pris: D.pris };
+  };
+  const wName = (id) => WEAPONS[id] ? tr(WEAPONS[id].name) : id;
+  const worn = () => { const S = SHP() && SHP().state, r = []; if (!S) return r; for (const k in S.worn) { const id = S.worn[k]; if (id) { try { const i = SHP().byId(id); if (i) r.push({ ic: i.icon || '🎽', n: i.en ? L(i.name, i.en) : tr(i.name) }); } catch (e) { } } } return r; };
+
+  /* ---------- Designs: jedes Jahr ein anderes ---------- */
+  const THEMES = [
+    { n: 'Neon-Nacht', bg: ['#0b0620', '#2a0a4a', '#ff2d95'], ac: '#35f0ff', ac2: '#ff2d95', fx: 'stars' },
+    { n: 'Sonnenuntergang', bg: ['#2b0a3d', '#c2185b', '#ff9a3c'], ac: '#ffe14d', ac2: '#ffffff', fx: 'waves' },
+    { n: 'Mint-Retro', bg: ['#06231f', '#0e5e55', '#9dffd9'], ac: '#fff36b', ac2: '#ff7ab8', fx: 'grid' },
+    { n: 'Eiszeit', bg: ['#061a33', '#134a86', '#9fe3ff'], ac: '#ffffff', ac2: '#7fdcff', fx: 'snow' },
+    { n: 'Gold-Noir', bg: ['#0a0a0a', '#2a2112', '#d4a72c'], ac: '#ffd24a', ac2: '#ffffff', fx: 'rings' },
+    { n: 'Bonbon', bg: ['#2a0b3a', '#7b2ff7', '#ff6ec7'], ac: '#fff35c', ac2: '#5cf2ff', fx: 'confetti' }];
+  const themeOf = (y) => THEMES[(((y - 2026) % THEMES.length) + THEMES.length) % THEMES.length];
+
+  function mkFx(cv, th) {                                              // Hintergrund-Animation je Design
+    const c = cv.getContext('2d'); let W = 0, Hh = 0, run = true, t0 = performance.now(); const P = [];
+    const rs = () => { W = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio || 1); Hh = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio || 1); };
+    rs(); for (let i = 0; i < 90; i++) P.push({ x: Math.random(), y: Math.random(), s: 0.4 + Math.random(), p: Math.random() * 6.28, c: i % 3 });
+    const col = [th.ac, th.ac2, '#ffffff'];
+    (function loop(now) {
+      if (!run || !cv.isConnected) return; const t = (now - t0) / 1000; if (cv.clientWidth * 1 !== W / Math.min(2, devicePixelRatio || 1) && cv.clientWidth) rs(); c.clearRect(0, 0, W, Hh);
+      if (th.fx === 'stars') for (const p of P) { c.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(t * p.s + p.p)); c.fillStyle = '#fff'; const r = p.s * 2.2 * (W / 900 + 0.5); c.beginPath(); c.arc(p.x * W, ((p.y * Hh + t * 6 * p.s) % Hh), r, 0, 6.283); c.fill(); }
+      else if (th.fx === 'snow') for (const p of P) { c.globalAlpha = 0.6; c.fillStyle = '#fff'; c.beginPath(); c.arc(((p.x + Math.sin(t * 0.4 + p.p) * 0.03) % 1) * W, ((p.y * Hh + t * 38 * p.s) % Hh), p.s * 3 * (W / 900 + 0.5), 0, 6.283); c.fill(); }
+      else if (th.fx === 'confetti') for (const p of P) { c.globalAlpha = 0.85; c.fillStyle = col[p.c]; c.save(); c.translate(p.x * W, (p.y * Hh + t * 60 * p.s) % Hh); c.rotate(t * p.s * 2 + p.p); c.fillRect(-5, -2.5, 10 * (W / 900 + 0.5), 5 * (W / 900 + 0.5)); c.restore(); }
+      else if (th.fx === 'rings') { c.lineWidth = 2; for (let i = 0; i < 7; i++) { const k = ((t * 0.12 + i / 7) % 1); c.globalAlpha = (1 - k) * 0.5; c.strokeStyle = th.ac; c.beginPath(); c.arc(W / 2, Hh * 0.45, k * Math.max(W, Hh) * 0.8, 0, 6.283); c.stroke(); } }
+      else if (th.fx === 'waves') { for (let j = 0; j < 4; j++) { c.globalAlpha = 0.16 + j * 0.05; c.fillStyle = j % 2 ? th.ac : th.ac2; c.beginPath(); c.moveTo(0, Hh); for (let x = 0; x <= W; x += 16) c.lineTo(x, Hh * (0.62 + j * 0.09) + Math.sin(x / W * 6 + t * (0.6 + j * 0.2) + j) * Hh * 0.03); c.lineTo(W, Hh); c.fill(); } }
+      else if (th.fx === 'grid') { c.globalAlpha = 0.28; c.strokeStyle = th.ac; c.lineWidth = 1.5; const hz = Hh * 0.55; for (let i = -12; i <= 12; i++) { c.beginPath(); c.moveTo(W / 2 + i * W * 0.02, hz); c.lineTo(W / 2 + i * W * 0.2, Hh); c.stroke(); } for (let i = 0; i < 12; i++) { const k = ((i + (t * 0.8) % 1) / 12) ** 2; c.beginPath(); c.moveTo(0, hz + k * (Hh - hz)); c.lineTo(W, hz + k * (Hh - hz)); c.stroke(); } }
+      c.globalAlpha = 1; requestAnimationFrame(loop);
+    })(t0);
+    return () => { run = false; };
+  }
+
+  /* ---------- Karten-Bild 1080x1920 (zum Speichern / Teilen) ---------- */
+  function rr(c, x, y, w, hh, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function dummyArt(c, cx, cy, s, th) {                                // erfundene Crash-Dummy-Figur im Sturz
+    c.save(); c.translate(cx, cy); c.scale(s, s); c.rotate(-0.28); c.lineCap = 'round'; c.lineJoin = 'round';
+    const limb = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke(); };
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(10, 215, 120, 20, 0, 0, 6.283); c.fill();
+    limb([[-30, 60], [-85, 105], [-120, 70]], 26, '#f2b705'); limb([[30, 60], [95, 20], [150, 55]], 26, '#f2b705');   // Arme
+    limb([[-18, 130], [-60, 175], [-110, 195]], 30, '#e0a800'); limb([[18, 130], [40, 185], [95, 200]], 30, '#e0a800');  // Beine
+    c.fillStyle = '#ffc61a'; rr(c, -42, 30, 84, 120, 30); c.fill(); c.strokeStyle = '#b57f00'; c.lineWidth = 4; c.stroke();
+    c.fillStyle = th.ac; rr(c, -26, 70, 52, 12, 6); c.fill();
+    c.fillStyle = '#ffd34d'; c.beginPath(); c.arc(0, -22, 50, 0, 6.283); c.fill(); c.stroke();
+    c.fillStyle = '#111'; c.beginPath(); c.arc(0, -22, 18, 0, Math.PI / 2); c.lineTo(0, -22); c.fill(); c.beginPath(); c.arc(0, -22, 18, Math.PI, Math.PI * 1.5); c.lineTo(0, -22); c.fill();   // Crashtest-Markierung
+    c.strokeStyle = '#111'; c.lineWidth = 5; c.beginPath(); c.arc(0, -22, 18, 0, 6.283); c.stroke();
+    c.restore();
+  }
+  function drawCard(y) {
+    const S = stats(y), th = themeOf(y), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const c = cv.getContext('2d'), W = 1080, Hh = 1920, F = '"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    const g = c.createLinearGradient(0, 0, W * 0.35, Hh); g.addColorStop(0, th.bg[0]); g.addColorStop(0.55, th.bg[1]); g.addColorStop(1, th.bg[2]); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+    let sd = y * 7919 + 13; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    for (let i = 0; i < 70; i++) { c.globalAlpha = 0.12 + rnd() * 0.35; c.fillStyle = i % 3 ? '#fff' : th.ac; const r = 2 + rnd() * 6; if (th.fx === 'confetti') c.fillRect(rnd() * W, rnd() * Hh, r * 3, r); else { c.beginPath(); c.arc(rnd() * W, rnd() * Hh, r, 0, 6.283); c.fill(); } }
+    if (th.fx === 'rings') { c.strokeStyle = th.ac; c.lineWidth = 3; for (let i = 1; i < 6; i++) { c.globalAlpha = 0.28 - i * 0.04; c.beginPath(); c.arc(W / 2, 560, i * 170, 0, 6.283); c.stroke(); } }
+    c.globalAlpha = 1; c.textAlign = 'center'; c.fillStyle = th.ac; c.font = '800 34px ' + F; if ('letterSpacing' in c) c.letterSpacing = '10px'; c.fillText('RAGDOLL LAB', W / 2, 108); if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.fillStyle = '#fff'; c.font = '900 150px ' + F; c.shadowColor = th.ac2; c.shadowBlur = 40; c.fillText('WRAPPED', W / 2, 250); c.shadowBlur = 0; c.fillStyle = th.ac; c.font = '900 120px ' + F; c.fillText(String(y), W / 2, 372);
+    dummyArt(c, W / 2, 585, 1.4, th);
+    const h0 = Math.floor(S.min / 60), m0 = Math.floor(S.min % 60), top1 = S.wp[0], ta = S.ac[0], A = ta ? actInfo(ta[0]) : null;
+    const tiles = [['⏱️', L('Spielzeit', 'Playtime'), h0 ? h0 + ' h ' + m0 + ' min' : m0 + ' min'],
+      ['🕒', L('Lieblingszeit', 'Favourite time'), S.hr >= 0 ? S.hr + '–' + ((S.hr + 1) % 24) + ' ' + L('Uhr', 'h') : '–'],
+      ['🔫', L('Lieblingswaffe', 'Top weapon'), top1 ? wName(top1[0]) : '–'],
+      ['🎬', L('Top-Animation', 'Top animation'), A ? A.name : '–'],
+      ['🚔', L('Im Gefängnis', 'In prison'), S.pris + '×'],
+      ['🧩', L('Mods erstellt', 'Mods created'), String(S.mods.length)]];
+    tiles.forEach((tl, i) => { const x = 60 + (i % 2) * 495, yy = 960 + Math.floor(i / 2) * 150; c.fillStyle = 'rgba(0,0,0,.38)'; rr(c, x, yy, 465, 130, 28); c.fill(); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 2; c.stroke();
+      c.textAlign = 'left'; c.font = '56px ' + F; c.fillStyle = '#fff'; c.fillText(tl[0], x + 24, yy + 82); c.font = '600 24px ' + F; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText(tl[1], x + 104, yy + 48);
+      c.font = '800 38px ' + F; c.fillStyle = '#fff'; let tx = tl[2]; while (c.measureText(tx).width > 340 && tx.length > 4) tx = tx.slice(0, -2); c.fillText(tx === tl[2] ? tx : tx + '…', x + 104, yy + 98); });
+    c.textAlign = 'center'; c.fillStyle = 'rgba(0,0,0,.45)'; rr(c, 60, 1425, 960, 190, 32); c.fill(); c.strokeStyle = th.ac; c.lineWidth = 3; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '700 26px ' + F; c.fillText(L('GEWALT-EINSCHÄTZUNG', 'VIOLENCE RATING'), W / 2, 1468); c.fillStyle = '#fff'; c.font = '900 52px ' + F; c.fillText(S.V.ic + ' ' + S.V.t, W / 2, 1535);
+    c.fillStyle = 'rgba(255,255,255,.2)'; rr(c, 150, 1570, 780, 18, 9); c.fill(); c.fillStyle = th.ac; rr(c, 150, 1570, Math.max(24, 780 * S.V.pct), 18, 9); c.fill();
+    c.fillStyle = th.ac; c.font = '900 64px ' + F; c.fillText(S.P.ic + ' ' + S.P.t, W / 2, 1715);
+    c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '600 26px ' + F; c.fillText('ollitherealdog.github.io/ragdolllab', W / 2, 1815); c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '500 22px ' + F; c.fillText('Idee: Olli · Code mit Claude (Anthropic)', W / 2, 1860);
+    return cv;
+  }
+
+  /* ---------- Oberflaeche: Schritt fuer Schritt ---------- */
+  const CSS = `#rlwr{position:fixed;inset:0;z-index:100060;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;background:linear-gradient(160deg,var(--b0),var(--b1) 55%,var(--b2));-webkit-user-select:none;user-select:none;animation:wrIn .5s ease both}
+#rlwr canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rlwr .top{position:absolute;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:5px;z-index:3}#rlwr .top i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}#rlwr .top i.on{background:var(--ac)}#rlwr .top i.cur{background:linear-gradient(90deg,var(--ac) 50%,rgba(255,255,255,.28) 50%)}
+#rlwr .x{position:absolute;right:12px;top:calc(26px + env(safe-area-inset-top));z-index:4;border:0;background:rgba(0,0,0,.35);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+#rlwr .tag{position:absolute;left:16px;top:calc(26px + env(safe-area-inset-top));z-index:4;font:800 11px system-ui;letter-spacing:.14em;color:var(--ac);background:rgba(0,0,0,.35);padding:7px 10px;border-radius:99px}
+#rlwr .st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:84px 22px 110px;gap:10px}
+#rlwr .nx{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:4;border:0;border-radius:99px;padding:15px 40px;background:var(--ac);color:#10101a;font:900 17px system-ui;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.4);animation:wrPulse 1.6s ease-in-out infinite}
+#rlwr .bk{position:absolute;left:0;top:0;bottom:0;width:30%;z-index:2}#rlwr .fw{position:absolute;right:0;top:0;bottom:0;width:70%;z-index:2}
+#rlwr .a{opacity:0;animation-fill-mode:both;animation-delay:var(--d,0s);animation-duration:.7s}
+#rlwr .up .a,#rlwr .a.up{animation-name:wrUp}#rlwr .lf .a{animation-name:wrLf}#rlwr .pp .a{animation-name:wrPop;animation-timing-function:cubic-bezier(.2,1.6,.4,1)}#rlwr .zm .a{animation-name:wrZoom}
+#rlwr .k{font:800 13px system-ui;letter-spacing:.22em;text-transform:uppercase;color:var(--ac)}#rlwr .big{font:900 clamp(64px,22vw,150px)/1 system-ui;letter-spacing:-.03em;text-shadow:0 6px 40px var(--ac2)}#rlwr .mid{font:900 clamp(30px,8vw,56px)/1.1 system-ui}#rlwr .sm{font:600 clamp(15px,4vw,19px)/1.45 system-ui;opacity:.88;max-width:520px}
+#rlwr .em{font-size:clamp(60px,18vw,120px);line-height:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,.4))}
+#rlwr .bars{display:flex;align-items:flex-end;gap:3px;height:150px;width:min(92vw,520px)}#rlwr .bars b{flex:1;border-radius:4px 4px 0 0;background:rgba(255,255,255,.35);height:0;animation:wrBar .9s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*.03s + .3s)}#rlwr .bars b.pk{background:var(--ac);box-shadow:0 0 20px var(--ac)}
+#rlwr .ax{display:flex;justify-content:space-between;width:min(92vw,520px);font:600 11px system-ui;opacity:.7}
+#rlwr .row{display:flex;align-items:center;gap:12px;width:min(92vw,480px);background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;text-align:left}#rlwr .row .n{font:900 26px system-ui;width:34px;color:var(--ac)}#rlwr .row .t{flex:1;font:800 18px system-ui}#rlwr .row .v{font:700 14px system-ui;opacity:.85}
+#rlwr .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px}#rlwr .bar u{display:block;height:100%;background:var(--ac);border-radius:5px;width:0;animation:wrW 1.1s .5s cubic-bezier(.2,1,.3,1) both;text-decoration:none}
+#rlwr .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}#rlwr .chip{background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.22);padding:8px 12px;border-radius:99px;font:700 14px system-ui}
+#rlwr .gauge{width:min(86vw,420px);height:20px;border-radius:12px;background:rgba(255,255,255,.2);overflow:hidden;box-shadow:inset 0 2px 8px rgba(0,0,0,.4)}#rlwr .gauge u{display:block;height:100%;width:0;background:linear-gradient(90deg,#7dff9a,#ffe14d,#ff7a3c,#ff2d55);animation:wrW 1.6s .6s cubic-bezier(.2,1,.3,1) both;text-decoration:none}
+#rlwr .num{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}#rlwr .num div{min-width:84px}#rlwr .num b{display:block;font:900 30px system-ui;color:var(--ac)}#rlwr .num span{font:600 12px system-ui;opacity:.8}
+#rlwr .st.fin{gap:6px;padding-top:70px}#rlwr .st.fin .em{font-size:54px}#rlwr .st.fin .mid{font-size:30px}@media(max-height:780px){#rlwr .st.fin .sm:last-child{display:none}}
+#rlwr img.card{max-height:40vh;max-width:84vw;border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.55);border:2px solid var(--ac);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#rlwr .bt{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative;z-index:5}#rlwr .bt button{border:0;border-radius:99px;padding:12px 22px;font:800 15px system-ui;cursor:pointer;background:var(--ac);color:#10101a}#rlwr .bt button.g{background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.3)}
+#rlwr .tape{font:800 12px system-ui;letter-spacing:.3em;color:var(--ac2);opacity:.9}
+#wrbn{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:100050;background:linear-gradient(90deg,#7b2ff7,#ff2d95);color:#fff;padding:10px 14px;border-radius:99px;font:800 14px system-ui;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:wrIn .5s both}#wrbn button{border:0;border-radius:99px;padding:7px 13px;font:800 13px system-ui;background:#fff;color:#2a0b3a;cursor:pointer}#wrbn .c{background:none;color:#fff;padding:2px 6px;font-size:16px}
+#wrbtn i{font-style:normal}#wrbtn.new{box-shadow:0 0 0 2px #ff2d95,0 0 18px #ff2d95}
+@keyframes wrIn{from{opacity:0}to{opacity:1}}@keyframes wrUp{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}@keyframes wrLf{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}@keyframes wrPop{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}@keyframes wrZoom{from{opacity:0;transform:scale(1.8);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes wrBar{from{height:0}to{height:var(--h)}}@keyframes wrW{from{width:0}to{width:var(--w)}}@keyframes wrPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}`;
+  const css = () => { if (document.getElementById('rlwrcss')) return; const s = document.createElement('style'); s.id = 'rlwrcss'; s.textContent = CSS; document.head.appendChild(s); };
+  const A = (cls, html, d) => '<div class="a ' + cls + '" style="--d:' + d + 's">' + html + '</div>';
+  const N = (n) => '<span data-n="' + Math.round(n) + '">0</span>';
+  const VAR = ['up', 'lf', 'pp', 'zm'];
+
+  function slides(S, th, y) {
+    const hh = Math.floor(S.min / 60), mm = Math.floor(S.min % 60), S1 = [];
+    const empty = S.D.ms < 60000;
+    S1.push({ v: 'zm', h: A('', '<div class="tape">RAGDOLL LAB</div>', 0) + A('', '<div class="big">' + y + '</div>', .15) + A('', '<div class="mid">' + h(L('Dein Wrapped', 'Your Wrapped')) + '</div>', .5) + A('sm', h(L('Design dieses Jahres: ', 'This year\'s design: ') + th.n + (S.D.first ? ' · ' + L('dabei seit ', 'here since ') + new Date(S.D.first).toLocaleDateString(LANG === 0 ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long' }) : '')), .9) + A('sm', h(L('Drücke „Weiter“ – es lohnt sich.', 'Press “Next” – it is worth it.')), 1.3) });
+    S1.push({ v: 'up', h: A('k', h(L('Deine Spielzeit', 'Your playtime')), 0) + A('em', '⏱️', .1) + A('big', hh > 0 ? N(hh) + '<small style="font-size:.35em"> h </small>' + N(mm) + '<small style="font-size:.35em"> min</small>' : N(mm) + '<small style="font-size:.35em"> min</small>', .3)
+      + A('sm', h(S.days > 0 ? L('an ' + S.days + ' verschiedenen Tagen', 'on ' + S.days + ' different days') : L('Das Jahr ist noch jung – auf geht\'s!', 'The year is still young – let\'s go!')), .9)
+      + A('sm', h(Math.round(S.min / 110) >= 1 ? L('Das reicht für ' + Math.round(S.min / 110) + ' Spielfilme am Stück.', 'That is enough for ' + Math.round(S.min / 110) + ' feature films in a row.') : L('Etwa ' + Math.max(1, Math.round(S.min / 15)) + ' Kaffeepausen lang.', 'About ' + Math.max(1, Math.round(S.min / 15)) + ' coffee breaks.')), 1.2) });
+    { const mx = Math.max(1, ...S.D.hrs); const bars = S.D.hrs.map((v, i) => '<b class="' + (i === S.hr ? 'pk' : '') + '" style="--i:' + i + ';--h:' + Math.max(3, Math.round(v / mx * 100)) + '%"></b>').join('');
+      S1.push({ v: 'lf', h: A('k', h(L('Wann du spielst', 'When you play')), 0) + (S.hn ? A('em', S.hn.ic, .1) + A('mid', h(S.hr + ':00 – ' + ((S.hr + 1) % 24) + ':00 ' + L('Uhr', '')), .3) + A('sm', h(L('Typ: ', 'Type: ') + S.hn.t + (S.dayName ? ' · ' + L('Lieblingstag: ', 'favourite day: ') + S.dayName : '')), .5) : A('em', '🕒', .1) + A('sm', h(L('Ab jetzt zählt Ragdoll Lab, wann du spielst.', 'From now on Ragdoll Lab counts when you play.')), .4)) + A('', '<div class="bars">' + bars + '</div><div class="ax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>', .6) }); }
+    {
+      S1.push({ v: 'pp', h: A('k', h(L('Deine Lieblingswaffen', 'Your favourite weapons')), 0) + A('em', '🔫', .1) + (S.wp.length ? S.wp.map((e, i) => A('', '<div class="row"><div class="n">' + (i + 1) + '</div><div class="t">' + h(wName(e[0])) + '<div class="bar"><u style="--w:' + Math.round(e[1] / S.wp[0][1] * 100) + '%"></u></div></div><div class="v">' + N(e[1]) + '×</div></div>', .35 + i * .25)).join('') : A('sm', h(L('Noch keine Schüsse gezählt – such dir eine Lieblingswaffe!', 'No shots counted yet – pick a favourite weapon!')), .4)) }); }
+    { const w = worn(), g = G(), WN = g && WEAPONS[g.weapon] ? tr(WEAPONS[g.weapon].name) : '', S0 = SHP() && SHP().state, own = S0 ? Object.keys(S0.own || {}).length : 0;
+      S1.push({ v: 'up', h: A('k', h(L('Dein Inventar jetzt', 'Your inventory right now')), 0) + A('em', '🎒', .1) + A('chips', (WN ? '<span class="chip">🔫 ' + h(WN) + '</span>' : '') + w.map(x => '<span class="chip">' + h(x.ic + ' ' + x.n) + '</span>').join('') + (!w.length && !WN ? '<span class="chip">' + h(L('Noch nichts ausgerüstet', 'Nothing equipped yet')) + '</span>' : ''), .35)
+        + A('num', '<div><b>' + N(own) + '</b><span>' + h(L('Gegenstände besessen', 'items owned')) + '</span></div><div><b>' + N(S0 ? S0.earned || 0 : 0) + '</b><span>' + h(L('KP verdient', 'KP earned')) + '</span></div><div><b>' + N(S.D.kills) + '</b><span>' + h(L('K.o.s', 'KOs')) + '</span></div>', .8) }); }
+    { const t1 = S.ac[0], I = t1 ? actInfo(t1[0]) : null;
+      S1.push({ v: 'zm', h: A('k', h(L('Deine Lieblings-Animation', 'Your favourite animation')), 0) + (I ? A('em', I.ic, .15) + A('big', N(t1[1]) + '<small style="font-size:.3em">×</small>', .4) + A('mid', h(I.name), .7) + S.ac.slice(1).map((e, i) => A('', '<div class="row"><div class="n">' + (i + 2) + '</div><div class="t">' + h(actInfo(e[0]).ic + ' ' + actInfo(e[0]).name) + '</div><div class="v">' + e[1] + '×</div></div>', 1 + i * .2)).join('') : A('em', '🎬', .15) + A('sm', h(L('Noch keine Animation gestartet – probier Krankenwagen oder Polizei im Aktions-Menü!', 'No animation yet – try the ambulance or police from the action menu!')), .4)) }); }
+    { const ax = S.D.act, mo = (ax.moon || 0), L2 = [['🚔', L('Mal im Gefängnis', 'times in prison'), S.pris], ['🚓', L('Polizei-Einsätze', 'police calls'), (ax.cop || 0) + (ax.swat || 0)], ['🔒', L('Festnahmen', 'arrests'), ax.arrest || 0], ['🌕', L('Mondflüge', 'Moon flights'), mo]];
+      const dead = ls.get('rl_anz28') === '1';
+      S1.push({ v: 'lf', h: A('k', h(L('Gefängnis & Co', 'Prison & co')), 0) + A('em', '⛓️', .1) + A('num', L2.map(x => '<div><b>' + N(x[2]) + '</b><span>' + h(x[0] + ' ' + x[1]) + '</span></div>').join(''), .4) + A('sm', h(S.pris ? (S.pris > 4 ? L('Man kennt dich dort mit Vornamen.', 'They know you by first name there.') : L('Besuch gehört dazu.', 'A visit is part of it.')) : L('Noch nie erwischt. Sauber … oder geschickt.', 'Never caught. Clean … or clever.')), .9) + (dead ? A('sm', h(L('📄 Und offiziell bist du übrigens tot (Mond-Anzeige).', '📄 And officially you are dead (Moon charge).')), 1.2) : '') }); }
+    { const ms = S.mods, nm = ms.length;
+      S1.push({ v: 'pp', h: A('k', h(L('Deine Mods', 'Your mods')), 0) + A('em', '🧩', .1) + A('big', N(nm), .3) + A('mid', h(nm === 1 ? L('Mod erstellt', 'mod created') : L('Mods erstellt', 'mods created')), .6) + (nm ? A('chips', ms.slice(-5).map(m => '<span class="chip">🧩 ' + h(m.n) + '</span>').join(''), .9) : A('sm', h(L('Im Mod-Menü kannst du dir mit der KI eigene Animationen bauen.', 'In the mod menu you can build your own animations with the AI.')), .9)) }); }
+    { const V = S.V, D = S.D;
+      S1.push({ v: 'up', h: A('k', h(L('Gewalt gegen den Dummy', 'Violence against the dummy')), 0) + A('em', V.ic, .15) + A('mid', h(V.t), .4) + A('gauge', '<u style="--w:' + Math.round(V.pct * 100) + '%"></u>', .6) + A('sm', h(V.d), .9)
+        + A('num', '<div><b>' + N(D.shots) + '</b><span>' + h(L('Schüsse', 'shots')) + '</span></div><div><b>' + N(D.hits) + '</b><span>' + h(L('Treffer', 'hits')) + '</span></div><div><b>' + N(D.expl) + '</b><span>' + h(L('Explosionen', 'explosions')) + '</span></div><div><b>' + N(D.falls) + '</b><span>' + h(L('Stürze', 'falls')) + '</span></div>', 1.2) }); }
+    S1.push({ v: 'zm', fin: 1, h: A('k', h(L('Deine Gesamteinschätzung', 'Your overall verdict')), 0) + A('em', S.P.ic, .15) + A('mid', h(S.P.t), .4) + A('sm', h(S.P.d), .7) + A('', '<img class="card" alt="Ragdoll Lab Wrapped ' + y + '" id="wrimg">', 1.0) + A('bt', '<button data-a="save">' + h(L('📥 Bild speichern', '📥 Save image')) + '</button><button data-a="share">' + h(L('📤 Teilen', '📤 Share')) + '</button><button class="g" data-a="again">' + h(L('↺ Nochmal', '↺ Again')) + '</button>', 1.3) + A('sm', h(L('Tipp: Bild lange drücken → „Bild sichern“ speichert es in deiner Galerie.', 'Tip: long-press the image → “Save image” puts it into your gallery.')), 1.5) });
+    return S1;
+  }
+
+  let ov = null, stopFx = null, idx = 0, SL = [], ST = null, YR = 0, cardCv = null, cnt = 0;
+  function close() { if (stopFx) stopFx(); stopFx = null; if (ov) ov.remove(); ov = null; document.removeEventListener('keydown', onKey, true); }
+  function onKey(e) { if (!ov) return; if (e.key === 'Escape') { close(); e.stopPropagation(); } else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); go(idx + 1); } else if (e.key === 'ArrowLeft') go(idx - 1); }
+  function countUp(el) {
+    for (const s of el.querySelectorAll('[data-n]')) { const to = +s.dataset.n, t0 = performance.now(), d = 400 + Math.min(1400, to * 8); (function f(now) { if (!s.isConnected) return; const k = Math.min(1, (now - t0 - 300) / d); if (k < 0) { requestAnimationFrame(f); return; } const e = 1 - Math.pow(1 - k, 3); s.textContent = fm(to * e); if (k < 1) requestAnimationFrame(f); })(t0); }
+  }
+  function download() { const c = cardCv || (cardCv = drawCard(YR)); c.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ragdoll-lab-wrapped-' + YR + '.png'; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000); }, 'image/png'); }
+  function share() {
+    const c = cardCv || (cardCv = drawCard(YR));
+    c.toBlob(async b => { try { const f = new File([b], 'ragdoll-lab-wrapped-' + YR + '.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Ragdoll Lab Wrapped ' + YR, text: L('Mein Jahr in Ragdoll Lab!', 'My year in Ragdoll Lab!') }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } download(); }, 'image/png');
+  }
+  function go(n) {
+    if (!ov) return; if (n < 0) n = 0; if (n >= SL.length) { close(); return; } idx = n; const s = SL[n], st = ov.querySelector('.st');
+    st.className = 'st ' + s.v + (s.fin ? ' fin' : ''); st.innerHTML = s.h; countUp(st);
+    ov.querySelector('.top').innerHTML = SL.map((x, i) => '<i class="' + (i < n ? 'on' : i === n ? 'cur' : '') + '"></i>').join('');
+    const nx = ov.querySelector('.nx'); nx.textContent = s.fin ? L('Fertig', 'Done') : L('Weiter ›', 'Next ›');
+    try { const g = G(); if (g && g.sfx && g.sfx.play) g.sfx.play(n ? 'tick' : 'ding', { vol: 0.25 }); } catch (e) { }
+    if (s.fin) { ls.set('rl_wrap_seen_' + YR, '1'); ensureBtn(); cardCv = drawCard(YR); const im = ov.querySelector('#wrimg'); if (im) im.src = cardCv.toDataURL('image/png'); for (const b of st.querySelectorAll('[data-a]')) b.onclick = (e) => { e.stopPropagation(); const a = b.dataset.a; if (a === 'save') download(); else if (a === 'share') share(); else if (a === 'again') go(0); }; }
+  }
+  function open(y0) {
+    css(); close(); const inf = info(), y = y0 || inf.y; YR = y; const th = themeOf(y); ST = stats(y); SL = slides(ST, th, y); idx = 0; cardCv = null;
+    ov = document.createElement('div'); ov.id = 'rlwr'; ov.style.cssText = '--b0:' + th.bg[0] + ';--b1:' + th.bg[1] + ';--b2:' + th.bg[2] + ';--ac:' + th.ac + ';--ac2:' + th.ac2;
+    ov.innerHTML = '<canvas class="fx"></canvas><div class="top"></div>' + (inf.live ? '' : '<div class="tag">' + h(L('VORSCHAU', 'PREVIEW')) + '</div>') + '<button class="x" aria-label="close">✕</button><div class="st"></div><div class="bk"></div><div class="fw"></div><button class="nx"></button>';
+    document.body.appendChild(ov); stopFx = mkFx(ov.querySelector('canvas'), th);
+    ov.querySelector('.x').onclick = (e) => { e.stopPropagation(); close(); }; ov.querySelector('.nx').onclick = (e) => { e.stopPropagation(); go(idx + 1); };
+    ov.querySelector('.bk').onclick = () => go(idx - 1); ov.querySelector('.fw').onclick = () => { if (!SL[idx].fin) go(idx + 1); };
+    document.addEventListener('keydown', onKey, true); go(0);
+    try { const g = G(); if (g && g.sfx) g.sfx.unlock(); } catch (e) { }
+  }
+
+  /* ---------- Menue-Knopf und automatisches Oeffnen zum Jahresende ---------- */
+  const seen = (y) => ls.get('rl_wrap_seen_' + y) === '1';
+  function ensureBtn() {
+    const row = document.querySelector('#menu .mbtns'); if (!row) return; const inf = info(); let b = document.getElementById('wrbtn');
+    if (b && b.parentNode !== row) { b.remove(); b = null; }
+    if (!b) { b = document.createElement('button'); b.id = 'wrbtn'; b.onclick = () => open(); const ref = document.getElementById('advbtn') || document.getElementById('m-shop') || row.lastChild; ref ? ref.after(b) : row.appendChild(b); }
+    const nw = inf.live && !seen(inf.y); b.className = nw ? 'new' : ''; const lbl = 'Wrapped ' + inf.y + (inf.live ? '' : ' (' + L('Vorschau', 'preview') + ')'); if (b.dataset.l !== lbl) { b.dataset.l = lbl; b.innerHTML = '<i>🎁</i><span>' + h(lbl) + '</span>'; }
+  }
+  function banner() {
+    if (document.getElementById('wrbn') || ov) return; const inf = info(), d = document.createElement('div'); d.id = 'wrbn'; css();
+    d.innerHTML = '<span>🎁 ' + h(L('Dein Ragdoll Lab Wrapped ' + inf.y + ' ist da!', 'Your Ragdoll Lab Wrapped ' + inf.y + ' is here!')) + '</span><button>' + h(L('Ansehen', 'View')) + '</button><button class="c">✕</button>';
+    d.querySelector('button').onclick = () => { d.remove(); open(); }; d.querySelector('.c').onclick = () => d.remove(); document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) { } }, 12000);
+  }
+  let bannered = false;
+  setInterval(() => {
+    try {
+      ensureBtn(); const inf = info(); if (!inf.live || seen(inf.y) || ov) return;
+      if (inMenu() && !autoDone && G() && G().dummy) { autoDone = true; setTimeout(() => { if (!ov && !seen(inf.y)) open(); }, 1400); }
+      else if (!inMenu() && !bannered && !autoDone) { bannered = true; banner(); }
+    } catch (e) { }
+  }, 2000);
+
+  return { open, close, info, stats, data, drawCard, themeOf, THEMES, setNow(ms) { const t = window.RLAdvent && RLAdvent._t; if (t) t.fake = ms || 0; autoDone = false; bannered = false; }, reset() { cur = null; try { localStorage.removeItem(KEY(info().y)); localStorage.removeItem('rl_wrap_seen_' + info().y); } catch (e) { } }, save };
+})();
+window.RLWrapped = RLWrapped;
+
+/* ---- modfree.js: v2.33 - Freiheit fuer Mods: eigene 3D-Modelle, Props, Effekte (Portal ...), Fluessigkeiten zur Laufzeit, Verkleidungen, SVG-Icons ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+/* Alles laeuft im Spiel (nicht im Worker), ist mengenbegrenzt und endet mit Reset/Kartenwechsel. Der Worker liefert nur Daten (Listen aus Zahlen/Texten).
+   Gewalt trifft nur die fiktive Testpuppe. */
+const RLFree = (function () {
+  const MX = window.__mx, GEN = MX.GEN, IT = MX.IT, gm = () => window.__game;
+  const num = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+  const V3a = (a, d, m, mn) => { a = Array.isArray(a) ? a : (typeof a === 'number' ? [a, a, a] : d); return [0, 1, 2].map(i => num(a[i], -m, m, d[i])); };
+  const hash = (s) => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length; };
+  const SH = { box: 'box', cube: 'box', cyl: 'cyl', cylinder: 'cyl', sph: 'sph', sphere: 'sph', ball: 'sph', cone: 'cone', pyr: 'pyr', pyramid: 'pyr', wedge: 'wedge', ramp: 'wedge', tor: 'tor', torus: 'tor', ring: 'tor' };
+  const KD = ['matte', 'shiny', 'metal', 'glow', 'glass', 'rubber'];
+  /* ---------------- Modelle: Teileliste bereinigen ---------------- */
+  function cleanParts(arr) {
+    const out = []; if (!Array.isArray(arr)) return out;
+    for (const q of arr.slice(0, 300)) {
+      if (!q || typeof q !== 'object') continue;
+      const s = SH[String(q.s || q.shape || q.type || 'box').toLowerCase()] || 'box', sz = V3a(q.z || q.size || q.sz, [1, 1, 1], 80);
+      for (let i = 0; i < 3; i++) sz[i] = Math.max(0.004, Math.abs(sz[i]));
+      const k = String(q.k || q.kind || q.mat || 'matte').toLowerCase();
+      out.push({ s, p: V3a(q.p || q.pos || q.position, [0, 0, 0], 80), z: sz, r: V3a(q.r || q.rot || q.rotate, [0, 0, 0], 3600), c: String(q.c || q.color || '#888888').slice(0, 9), k: KD.indexOf(k) >= 0 ? k : 'matte', n: Math.round(num(q.n || q.seg, 3, 32, 16)) });
+    }
+    return out;
+  }
+  function cleanModels(o) {
+    const r = {}; if (!o || typeof o !== 'object') return r; let n = 0;
+    for (const id in o) { if (n >= 24) break; const p = cleanParts(o[id]); if (p.length) { r[String(id).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 24)] = p; n++; } }
+    return r;
+  }
+  /* ---------------- Modelle: Mesh bauen ---------------- */
+  const NAMED = { red: '#d02020', blue: '#2050d0', green: '#30a040', yellow: '#e8c820', orange: '#f08020', white: '#f2f2f2', black: '#161616', grey: '#808080', gray: '#808080', brown: '#6a4426', pink: '#e870b0', purple: '#8040c0', cyan: '#20c8d8', gold: '#d8a820', silver: '#b8bcc4', navy: '#102060', teal: '#208080', lime: '#80e020' };
+  function rgb(c) { c = String(c || '').trim().toLowerCase(); c = NAMED[c] || c; let m = /^#?([0-9a-f]{3})$/.exec(c); if (m) c = '#' + m[1].split('').map(x => x + x).join(''); m = /^#?([0-9a-f]{6})/.exec(c); if (!m) return [136, 136, 136]; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  const MC = {};
+  function mat(c, k) {
+    const key = c + '|' + k; if (MC[key]) return MC[key]; const [r, g, b] = rgb(c); let o;
+    if (k === 'glow') o = NC(Math.pow(r / 255, 2.2) * 3.2 + 0.02, Math.pow(g / 255, 2.2) * 3.2 + 0.02, Math.pow(b / 255, 2.2) * 3.2 + 0.02, 0.4, 0);
+    else if (k === 'metal') o = CC(r, g, b, 0.3, 0.85); else if (k === 'shiny') o = CC(r, g, b, 0.22, 0.1); else if (k === 'rubber') o = CC(r, g, b, 0.92, 0);
+    else if (k === 'glass') o = CC(r * 0.4, g * 0.5, b * 0.6, 0.06, 0.6); else o = CC(r, g, b, 0.62, 0);
+    return (MC[key] = o);
+  }
+  const rotM = (r) => {
+    const [a, b, c] = r.map(d => d * Math.PI / 180), sx = Math.sin(a), cx = Math.cos(a), sy = Math.sin(b), cy = Math.cos(b), sz = Math.sin(c), cz = Math.cos(c);
+    const Rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]], Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], Rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]];
+    return mm(Ry, mm(Rx, Rz));
+  };
+  const mm = (A, B) => [0, 1, 2].map(i => [0, 1, 2].map(j => A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]));
+  const ap = (R, v) => [R[0][0] * v[0] + R[0][1] * v[1] + R[0][2] * v[2], R[1][0] * v[0] + R[1][1] * v[1] + R[1][2] * v[2], R[2][0] * v[0] + R[2][1] * v[1] + R[2][2] * v[2]];
+  const ID3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  /* R0: zusaetzliche Drehung des ganzen Modells (z.B. fuer Gegenstaende in der Hand), sc: Skalierung */
+  function buildMesh(parts, R0, sc) {
+    const mb = new MB(), obb = SPX.obb; R0 = R0 || ID3; sc = sc || 1;
+    for (const q of parts) {
+      const Rt = mm(R0, rotM(q.r)), pt = ap(R0, q.p.map(v => v * sc)), col = mat(q.c, q.k), sz = q.z.map(v => v * sc), hx = sz[0] / 2, hy = sz[1] / 2, hz = sz[2] / 2;
+      const ax = [Rt[0][0], Rt[1][0], Rt[2][0]], ay = [Rt[0][1], Rt[1][1], Rt[2][1]], az = [Rt[0][2], Rt[1][2], Rt[2][2]];
+      const T = (v) => { const w = ap(Rt, v); return [w[0] + pt[0], w[1] + pt[1], w[2] + pt[2]]; };
+      const FP = (pts, nr) => { const w = ap(Rt, nr); facePoly(mb, pts.map(T), col, w); };
+      switch (q.s) {
+        case 'box': obb(mb, pt, ax, ay, az, hx, hy, hz, col); break;
+        case 'cyl': lathe(mb, [[-hy, hx, hz, 0, 0], [hy, hx, hz, 0, 0]], q.n, 1, () => col, (x, y, z) => T([x, y, z]), false); break;
+        case 'cone': lathe(mb, [[-hy, hx, hz, 0, 0], [hy, 0.003, 0.003, 0, 0]], q.n, 1, () => col, (x, y, z) => T([x, y, z]), false); break;
+        case 'pyr': lathe(mb, [[-hy, hx * 1.4142, hz * 1.4142, 0, 0], [hy, 0.003, 0.003, 0, 0]], 4, 1, () => col, (x, y, z) => T([(x - z) * 0.7071, y, (x + z) * 0.7071]), false); break;
+        case 'sph': { const keys = []; for (let k = 0; k <= 8; k++) { const ph = Math.PI * k / 8; keys.push([-hy * Math.cos(ph), hx * Math.sin(ph), hz * Math.sin(ph), 0, 0]); } lathe(mb, keys, Math.max(8, q.n), 1, () => col, (x, y, z) => T([x, y, z]), false); break; }
+        case 'tor': {
+          const ns = Math.max(10, q.n + 6), nm = 8, Rm = (sz[0] - sz[1]) / 2 > 0 ? (sz[0] - sz[1]) / 2 : sz[0] * 0.35, rr = Math.min(sz[1] / 2, sz[0] / 2), b0 = mb.nv;
+          for (let i = 0; i < ns; i++) for (let j = 0; j < nm; j++) { const a = i / ns * 6.2832, b = j / nm * 6.2832, rad = Rm + rr * Math.cos(b), p = T([rad * Math.cos(a), rad * Math.sin(a), rr * Math.sin(b)]); mb.v(p[0], p[1], p[2], col); }
+          for (let i = 0; i < ns; i++) for (let j = 0; j < nm; j++) { const a = b0 + i * nm + j, b = b0 + i * nm + (j + 1) % nm, c = b0 + ((i + 1) % ns) * nm + (j + 1) % nm, d = b0 + ((i + 1) % ns) * nm + j; mb.tri(a, b, c, false); mb.tri(a, c, d, false); }
+          break;
+        }
+        case 'wedge': {
+          const A = [-hx, -hy, -hz], B = [hx, -hy, -hz], C = [hx, hy, -hz], D = [-hx, hy, -hz], E = [-hx, -hy, hz], F = [hx, -hy, hz];
+          FP([A, B, C, D], [0, 0, -1]); FP([A, B, F, E], [0, -1, 0]); FP([D, C, F, E], [0, sz[2], sz[1]]); FP([A, D, E], [-1, 0, 0]); FP([B, C, F], [1, 0, 0]);
+          break;
+        }
+      }
+    }
+    return mb.finish();
+  }
+  function bounds(parts, sc) {
+    let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; sc = sc || 1;
+    for (const q of parts) { const R = rotM(q.r); for (let i = 0; i < 3; i++) { const h = (Math.abs(R[i][0]) * q.z[0] + Math.abs(R[i][1]) * q.z[1] + Math.abs(R[i][2]) * q.z[2]) / 2; lo[i] = Math.min(lo[i], (q.p[i] - h) * sc); hi[i] = Math.max(hi[i], (q.p[i] + h) * sc); } }
+    return parts.length ? { lo, hi } : { lo: [0, 0, 0], hi: [0, 0, 0] };
+  }
+  const modelParts = (mid, id) => { try { const R = RLMods.MF[mid], m = R && R.models && R.models[id]; return m ? cleanParts(m) : null; } catch (e) { return null; } };
+  const meshFor = (g, parts, key) => { const C = g._fm || (g._fm = {}); const k = key || hash(JSON.stringify(parts)); return C[k] || (C[k] = g.gfx.upload(buildMesh(parts))); };
+  /* ---------------- Matrizen ---------------- */
+  const _q1 = Q4(), _q2 = Q4(), _q3 = Q4();
+  function modelMat(p, yawDeg, pitchDeg, rollDeg, s) {
+    qfromAxisAngle(_q1, 0, 1, 0, yawDeg * Math.PI / 180); qfromAxisAngle(_q2, 1, 0, 0, pitchDeg * Math.PI / 180); qfromAxisAngle(_q3, 0, 0, 1, rollDeg * Math.PI / 180);
+    const a = Q4(), b = Q4(); qmul(a, _q1, _q2); qmul(b, a, _q3); const m = M4.id(); return M4.trs(m, p, b, s, s, s);
+  }
+  const rel = (g, c, d0) => {
+    const D = g.dummy.b.pelvis.p; let x, z;
+    if (c.x != null && c.z != null) { x = num(c.x, -400, 400, 0); z = num(c.z, -400, 400, 0); }
+    else { const d = num(c.d, 0, 60, d0 || 3.5), a = (c.a == null ? 200 : +c.a) * Math.PI / 180; x = D[0] + Math.sin(a) * d; z = D[2] + Math.cos(a) * d; }
+    const gy = (typeof g.groundY === 'function') ? g.groundY(x, z, D[1] + 1.5) : 0;
+    return [x, c.y != null ? num(c.y, -200, 400, 0) : gy + num(c.h, -5, 200, 0), z, gy];
+  };
+  /* ---------------- Props (frei platzierte Modelle) ---------------- */
+  GEN.pmk = (g, c) => {
+    const parts = modelParts(c.mid, c.m); if (!parts) return; const L = g._mp || (g._mp = []); if (L.length >= 40) L.shift();
+    const [x, y, z] = rel(g, c, 3.5), D = g.dummy.b.pelvis.p;
+    const yaw = c.yaw != null ? +c.yaw : Math.atan2(D[0] - x, D[2] - z) * 180 / Math.PI;
+    L.push({ id: c.id, parts, key: hash(JSON.stringify(parts)), x, y, z, yaw, pitch: 0, roll: 0, s: 0.001, sT: num(c.s, 0.05, 20, 1), sR: 6, spin: 0, life: c.life ? num(c.life, 1, 600, 60) : 0, t: 0, mv: null, out: 0 });
+    g.fx.dust(V3(x, y + 0.2, z), 6, 1.0, [0.8, 0.8, 0.75]);
+  };
+  const prop = (g, id) => { const L = g._mp; if (L) for (const o of L) if (o.id === id) return o; return null; };
+  GEN.pmv = (g, c) => { const o = prop(g, c.id); if (!o) return; const v = c.v || [0, 0, 0]; const to = c.rel ? [o.x + v[0], o.y + v[1], o.z + v[2]] : [v[0], v[1], v[2]]; o.mv = { x0: o.x, y0: o.y, z0: o.z, to, t: 0, dur: num(c.s, 0.05, 120, 2), face: !!c.face, ease: c.ease || 'smooth' }; if (c.face) { const dx = to[0] - o.x, dz = to[2] - o.z; if (Math.hypot(dx, dz) > 0.05) o.yawT = Math.atan2(dx, dz) * 180 / Math.PI; } };
+  GEN.ppr = (g, c) => { const o = prop(g, c.id); if (!o) return; if (c.spin != null) o.spin = num(c.spin, -2000, 2000, 0); if (c.yaw != null) o.yaw = +c.yaw; if (c.pitch != null) o.pitch = num(c.pitch, -360, 360, 0); if (c.roll != null) o.roll = num(c.roll, -360, 360, 0); if (c.s != null) { o.sT = num(c.s, 0.01, 20, 1); o.sR = c.ss != null ? Math.abs(o.sT - o.s) / Math.max(0.05, num(c.ss, 0.05, 60, 1)) : 99; } if (c.rm) o.out = 1; };
+  /* ---------------- Effekte ---------------- */
+  const hexF = (h, d) => { const m = /^#?([0-9a-f]{6})/i.exec(String(h || '')); if (!m) return d; const v = parseInt(m[1], 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
+  const portalMesh = (g, col) => {
+    const C = g._fm || (g._fm = {}), k = 'pt_' + col; if (C[k]) return C[k];
+    const [r, gg, b] = hexF(col, [0.5, 0.3, 1]), ring = [], disc = [];
+    const mk = (m) => g.gfx.upload(m.finish());
+    const m1 = new MB(), gl = NC(r * 3.2 + 0.05, gg * 3.2 + 0.05, b * 3.2 + 0.05, 0.4, 0), dk = NC(0.02, 0.02, 0.03, 0.6, 0.3);
+    for (let i = 0; i < 28; i++) { const a = i / 28 * 6.2832, c = Math.cos(a), s = Math.sin(a); SPX.obb(m1, [c, s, 0], [-s, c, 0], [c, s, 0], [0, 0, 1], 0.14, 0.09, 0.09, i % 2 ? gl : dk); }
+    const m2 = new MB(); const R_ = 6, S_ = 28; const b0 = m2.nv;
+    m2.v(0, 0, 0, NC(r * 2.4 + 0.2, gg * 2.4 + 0.2, b * 2.4 + 0.2, 0.5, 0)); for (let j = 0; j < S_ * R_; j++) { }
+    for (let q = 1; q <= R_; q++) for (let i = 0; i < S_; i++) { const a = i / S_ * 6.2832, rad = q / R_ * 0.93, sw = 0.5 + 0.5 * Math.sin(a * 3 + q * 1.1), br = (1.6 - q / R_ * 1.2) * (0.35 + 0.65 * sw); m2.v(Math.cos(a) * rad, Math.sin(a) * rad, 0, NC(r * br + 0.02, gg * br + 0.02, b * br + 0.04, 0.5, 0)); }
+    for (let i = 0; i < S_; i++) { m2.tri(b0, b0 + 1 + i, b0 + 1 + (i + 1) % S_, false); m2.tri(b0, b0 + 1 + (i + 1) % S_, b0 + 1 + i, false); }
+    for (let q = 1; q < R_; q++) for (let i = 0; i < S_; i++) { const a = b0 + 1 + (q - 1) * S_ + i, bb = b0 + 1 + (q - 1) * S_ + (i + 1) % S_, c = b0 + 1 + q * S_ + (i + 1) % S_, d = b0 + 1 + q * S_ + i; m2.tri(a, bb, c, false); m2.tri(a, c, d, false); m2.tri(a, c, bb, false); m2.tri(a, d, c, false); }
+    return (C[k] = { ring: mk(m1), disc: mk(m2) });
+  };
+  const EFF = {
+    portal(g, c) {
+      const [x, y, z] = rel(g, Object.assign({ h: 1.7 }, c), 3.5), D = g.dummy.b.pelvis.p, L = g._mf || (g._mf = []); if (L.length >= 6) L.shift();
+      L.push({ k: 'portal', id: c.id, x, y, z, yaw: c.yaw != null ? +c.yaw : Math.atan2(D[0] - x, D[2] - z) * 180 / Math.PI, r: num(c.size, 0.3, 6, 1.2), col: c.col || '#8a5cff', t: 0, life: num(c.sec, 1, 120, 8) });
+      g.fx.flash(V3(x, y, z), 3 * num(c.size, 0.3, 6, 1.2), hexF(c.col, [0.6, 0.4, 1]), 0.4); g.sfx.play('whoosh', { vol: 0.6, pitch: 0.5 });
+    },
+    sparks(g, c) { const [x, y, z] = rel(g, c, 2.5); g.fx.sparks(V3(x, y, z), V3(0, 1, 0), Math.round(num(c.n, 4, 80, 30)), num(c.size, 0.3, 4, 1.4), hexF(c.col, [1, 0.8, 0.3])); },
+    smoke(g, c) { const [x, y, z] = rel(g, c, 2.5); g.fx.smoke(V3(x, y, z), Math.round(num(c.n, 2, 40, 14)), num(c.size, 0.3, 5, 1.4), 1.2, hexF(c.col, [0.4, 0.4, 0.4]), 2.4); },
+    fire(g, c) { const [x, y, z] = rel(g, c, 2.5); for (let i = 0; i < 14; i++) g.fx.emit(x + (Math.random() - 0.5) * 0.5, y, z + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.6, 1.4 + Math.random(), (Math.random() - 0.5) * 0.6, 0.8 + Math.random() * 0.5, 0.35, 0.05, 1, 0.45 + Math.random() * 0.3, 0.08, 0.9, 0.5, -0.6, 1, 0); g.fx.smoke(V3(x, y + 0.4, z), 3, 1, 1.4, [0.2, 0.2, 0.2], 2); },
+    glow(g, c) { const [x, y, z] = rel(g, Object.assign({ h: 1 }, c), 2.5); g.fx.flash(V3(x, y, z), num(c.size, 0.5, 12, 3), hexF(c.col, [1, 0.9, 0.6]), num(c.sec, 0.1, 5, 0.5)); },
+    lightning(g, c) { const [x, y, z] = rel(g, c, 0.01); const a = V3(x + (Math.random() - 0.5) * 3, y + 14, z + (Math.random() - 0.5) * 3), b = V3(x, y, z); g.fx.arc(a, b, 0.09, hexF(c.col, [0.7, 0.8, 1]), 1.2); g.fx.arc(a, b, 0.04, [1, 1, 1], 0.8); g.fx.flash(b, 6, [0.8, 0.9, 1], 0.25); g.fx.addShake(0.35); g.sfx.play('boom', { vol: 0.5, pitch: 1.6 }); },
+    shockwave(g, c) { const [x, y, z] = rel(g, c, 0.01), cl = hexF(c.col, [0.8, 0.8, 0.75]); for (let i = 0; i < 48; i++) { const a = i / 48 * 6.2832, sp = 5 * num(c.size, 0.3, 5, 1); g.fx.emit(x, y + 0.15, z, Math.cos(a) * sp, 0.3, Math.sin(a) * sp, 0.9, 0.2, 0.7, cl[0], cl[1], cl[2], 0.8, 1.8, 0, 0, 0); } g.fx.addShake(0.25); },
+    confetti(g, c) { const [x, y, z] = rel(g, Object.assign({ h: 3 }, c), 2.5); for (let i = 0; i < 70; i++) { const a = Math.random() * 6.2832, sp = 1.5 + Math.random() * 3; g.fx.emit(x, y, z, Math.cos(a) * sp, 2 + Math.random() * 3, Math.sin(a) * sp, 2.5, 0.07, 0.07, Math.random(), Math.random(), Math.random(), 1, 0.4, 7, 0, 0.3); } },
+    bubbles(g, c) { const [x, y, z] = rel(g, c, 2.5); for (let i = 0; i < 20; i++) g.fx.emit(x + (Math.random() - 0.5), y, z + (Math.random() - 0.5), 0, 0.8 + Math.random() * 0.6, 0, 1.6, 0.06, 0.12, 0.7, 0.9, 1, 0.6, 0.3, -0.2, 0, 0); }
+  };
+  GEN.fx = (g, c) => { const f = EFF[String(c.f || '').toLowerCase().replace(/[^a-z]/g, '')]; if (f) f(g, c); };
+  GEN.fxend = (g, c) => { const L = g._mf; if (L) for (const o of L) if (o.id === c.id) o.t = Math.max(o.t, o.life - 0.6); };
+  /* ---------------- Fluessigkeiten zur Laufzeit ---------------- */
+  GEN.liq = (g, c) => {
+    const W = g.world; if (!W) return; const kind = c.k === 'lava' ? 'lava' : 'water', P = W.pools || (W.pools = []);
+    const L = g._mxl || (g._mxl = []); if (L.length >= 6) { const o = L.shift(), k = P.indexOf(o.pool); if (k >= 0) P.splice(k, 1); }
+    const [cx, , cz, gy] = rel(g, c, 0.01), w = num(c.w, 1, 320, 12) / 2, l = num(c.l, 1, 320, c.w != null ? num(c.w, 1, 320, 12) : 12) / 2;
+    const dp = num(c.dp, 0.1, 12, 1.2), pool = { x0: cx - w, x1: cx + w, z0: cz - l, z1: cz + l, y: gy - 0.2, k: kind };
+    P.push(pool); g.gfx.pools = P; if (!g.gfx.water) g.gfx.water = { x0: 0, x1: 0, z0: 0, z1: 0, y: -999 }; if (!W.water) W.water = { x0: 0, x1: 0, z0: 0, z1: 0, y: -999 };
+    L.push({ pool, t: 0, base: gy - 0.2, top: gy + dp, rise: num(c.rise, 0.1, 120, 4), life: c.life ? num(c.life, 1, 900, 40) : 0, drain: 0 });
+    g.sfx.play(kind === 'lava' ? 'groan' : 'whoosh', { vol: 0.5, pitch: kind === 'lava' ? 0.5 : 0.7 }); g.fx.addShake(0.2);
+  };
+  GEN.liqend = (g) => { const L = g._mxl; if (L) for (const o of L) if (!o.drain) { o.drain = 1; o.t = 0; o.from = o.pool.y; } };
+  /* ---------------- Verkleidung / Schauspieler ---------------- */
+  const actor = (g, id) => { const M = g._mxn; if (M) for (const n of M) if (n._mx && n._mx.id === id && n.vis) return n; return null; };
+  GEN.aact = (g, c) => { const n = actor(g, c.id); if (n) { n._mx.act = String(c.a || 'stand').slice(0, 8); n._mx.tw = null; } };
+  GEN.awalk = (g, c) => { const n = actor(g, c.id); if (!n) return; n._mx.act = 'none'; n._mx.tw = null; n.tasks.length = 0; n.push({ k: 'walk', x: num(c.x, -400, 400, 0), z: num(c.z, -400, 400, 0), spd: num(c.sp, 0.3, 6, 1.6) }); };
+  GEN.amove = (g, c) => { const n = actor(g, c.id); if (!n) return; const v = c.v || [n.x, n.y, n.z]; n._mx.act = 'none'; n.tasks.length = 0; const gy = g.groundY ? g.groundY(v[0], v[2], v[1] + 0.5) : 0; n._mx.tw = { x0: n.x, z0: n.z, f0: n.fly || 0, x1: v[0], z1: v[2], f1: Math.max(0, v[1] - gy), t: 0, dur: num(c.s, 0.05, 120, 2), face: c.face !== false }; };
+  GEN.asay = (g, c) => { const n = actor(g, c.id); if (n) g.popup(String(c.x || '').slice(0, 80), [n.x, n.y + 2 + (n.fly || 0), n.z], '#ffd24a', num(c.s, 0.5, 20, 2.6)); };
+  GEN.awear = (g, c) => { const n = actor(g, c.id); if (!n || !modelParts(c.mid, c.m)) return; if (n._mx.att.length < 8) n._mx.att.push({ mid: c.mid, m: c.m, b: c.b, p: c.p, r: c.r, s: c.s }); };
+  GEN.arm = (g, c) => { const n = actor(g, c.id); if (n) n._mx.life = 0; };
+  /* Attrappe: spawn mit Modell-Anhaengen -> wird in spawnPerson (modx.js) uebernommen; hier werden die Anhaenge mit mid ergaenzt */
+  const gs0 = GEN.spawn; GEN.spawn = (g, c) => { if (Array.isArray(c.attach)) c.attach = c.attach.map(a => Object.assign({}, a, { mid: c.mid })); return gs0(g, c); };
+  const att = (g, bd, n, mesh, bone, pos, R, sc) => {
+    const bi = HNAMES.indexOf(bone); if (bi < 0 || !n.mats || !n.mats[bi]) return; const loc = M4.id(), mmx = M4.id();
+    loc[0] = R[0][0] * sc; loc[1] = R[1][0] * sc; loc[2] = R[2][0] * sc; loc[4] = R[0][1] * sc; loc[5] = R[1][1] * sc; loc[6] = R[2][1] * sc; loc[8] = R[0][2] * sc; loc[9] = R[1][2] * sc; loc[10] = R[2][2] * sc; const rs = (typeof NPCK !== 'undefined' && NPCK.rest && NPCK.rest[bone]) || [0, 0, 0]; loc[12] = rs[0] + pos[0]; loc[13] = rs[1] + pos[1]; loc[14] = rs[2] + pos[2];
+    M4.mul(mmx, n.mats[bi], loc); bd.push({ mesh, model: mmx, tint: [1, 1, 1] });
+  };
+  const as1 = Game.prototype.appendScenes;
+  Game.prototype.appendScenes = function (bd, a) {
+    const r = as1.apply(this, arguments); const M = this._mxn;
+    if (M) for (const n of M) {
+      const A = n._mx && n._mx.att; if (!A || !A.length || !n.vis) continue;
+      for (const a of A) { try { const parts = modelParts(a.mid, a.m); if (!parts) continue; att(this, bd, n, meshFor(this, parts), String(a.b || 'head'), V3a(a.p, [0, 0, 0], 3), rotM(V3a(a.r, [0, 0, 0], 3600)), num(a.s, 0.05, 20, 1)); } catch (e) { } }
+    }
+    return r;
+  };
+  /* ---------------- Zeichnen: Props, Portale, Karten-Modelle ---------------- */
+  const am1 = Game.prototype.appendMapObjs;
+  Game.prototype.appendMapObjs = function (bd) {
+    const r = am1.apply(this, arguments);
+    try {
+      const E = this.env && this.env.mdl;
+      if (E) for (const o of E) bd.push({ mesh: meshFor(this, o.parts, o.key), model: modelMat([o.x, o.y, o.z], o.yaw, 0, 0, o.s), tint: [1, 1, 1] });
+      const P = this._mp; if (P) for (const o of P) bd.push({ mesh: meshFor(this, o.parts, o.key), model: modelMat([o.x, o.y, o.z], o.yaw, o.pitch, o.roll, Math.max(0.001, o.s)), tint: [1, 1, 1] });
+      const F = this._mf; if (F) for (const o of F) if (o.k === 'portal') {
+        const M = portalMesh(this, o.col), op = Math.min(1, o.t / 0.7) * Math.min(1, Math.max(0, (o.life - o.t) / 0.6)), s = Math.max(0.001, o.r * op * (1 + 0.03 * Math.sin(o.t * 9)));
+        bd.push({ mesh: M.ring, model: modelMat([o.x, o.y, o.z], o.yaw, 0, 0, s), tint: [1, 1, 1] });
+        qfromAxisAngle(_q1, 0, 1, 0, o.yaw * Math.PI / 180); qfromAxisAngle(_q2, 0, 0, 1, o.t * 1.6); const qq = Q4(); qmul(qq, _q1, _q2); const m = M4.id(); M4.trs(m, [o.x, o.y, o.z], qq, s, s, s);
+        bd.push({ mesh: M.disc, model: m, tint: [1, 1, 1] });
+      }
+    } catch (e) { if (!this._mfErr) { this._mfErr = 1; console.warn('[modfree] draw', e); } }
+    return r;
+  };
+  /* ---------------- Tick ---------------- */
+  const sst = (t) => t * t * (3 - 2 * t);
+  const u1 = Game.prototype.update;
+  Game.prototype.update = function (dt) {
+    const r = u1.apply(this, arguments);
+    try { tick(this, Math.min(dt, 0.1)); } catch (e) { if (!this._mfErr2) { this._mfErr2 = 1; console.warn('[modfree] tick', e); } }
+    return r;
+  };
+  function tick(g, dt) {
+    const P = g._mp;
+    if (P) for (let i = P.length - 1; i >= 0; i--) {
+      const o = P[i]; o.t += dt; o.yaw += o.spin * dt;
+      if (o.mv) { o.mv.t += dt; const f = Math.min(1, o.mv.t / o.mv.dur), e = o.mv.ease === 'linear' ? f : sst(f); o.x = o.mv.x0 + (o.mv.to[0] - o.mv.x0) * e; o.y = o.mv.y0 + (o.mv.to[1] - o.mv.y0) * e; o.z = o.mv.z0 + (o.mv.to[2] - o.mv.z0) * e; if (o.yawT != null) { let d = o.yawT - o.yaw; d = ((d + 540) % 360) - 180; o.yaw += d * Math.min(1, dt * 6); } if (f >= 1) o.mv = null; }
+      if (o.life && o.t > o.life) o.out = 1;
+      if (o.out) { o.sT = 0.001; o.sR = 4; }
+      const d = o.sT - o.s; o.s += Math.sign(d) * Math.min(Math.abs(d), o.sR * dt);
+      if (o.out && o.s <= 0.0011) { P.splice(i, 1); }
+    }
+    const F = g._mf;
+    if (F) for (let i = F.length - 1; i >= 0; i--) {
+      const o = F[i]; o.t += dt; if (o.t > o.life) { F.splice(i, 1); continue; }
+      const op = Math.min(1, o.t / 0.7) * Math.min(1, (o.life - o.t) / 0.6), cl = hexF(o.col, [0.6, 0.4, 1]), yr = o.yaw * Math.PI / 180, fx = Math.sin(yr), fz = Math.cos(yr), rx = fz, rz = -fx;
+      for (let k = 0; k < 3; k++) { if (Math.random() > op) continue; const a = Math.random() * 6.2832, rad = o.r * (0.9 + Math.random() * 0.4), px = Math.cos(a) * rad, py = Math.sin(a) * rad; g.fx.emit(o.x + rx * px, o.y + py, o.z + rz * px, -rx * px * 0.6 + fx * 0.3, -py * 0.6, -rz * px * 0.6 + fz * 0.3, 0.9, 0.09, 0.02, cl[0] * 1.5, cl[1] * 1.5, cl[2] * 1.5, 1, 0.5, 0, 1, 0); }
+      if (Math.random() < dt * 2) g.fx.flash(V3(o.x, o.y, o.z), 2.6 * o.r, cl, 0.15);
+    }
+    const L = g._mxl;
+    if (L) for (let i = L.length - 1; i >= 0; i--) {
+      const o = L[i]; o.t += dt;
+      if (o.drain) { const f = Math.min(1, o.t / 4); o.pool.y = o.from + (o.base - 1.5 - o.from) * sst(f); if (f >= 1) { const W = g.world, k = W && W.pools ? W.pools.indexOf(o.pool) : -1; if (k >= 0) W.pools.splice(k, 1); L.splice(i, 1); } continue; }
+      o.pool.y = o.base + (o.top - o.base) * sst(Math.min(1, o.t / o.rise));
+      if (o.life && o.t > o.life) { o.drain = 1; o.t = 0; o.from = o.pool.y; }
+    }
+    const M = g._mxn;
+    if (M) for (const n of M) {
+      const tw = n._mx && n._mx.tw; if (!tw || !n.vis) continue; tw.t += dt; const f = Math.min(1, tw.t / tw.dur), e = sst(f);
+      n.tasks.length = 0; n.x = tw.x0 + (tw.x1 - tw.x0) * e; n.z = tw.z0 + (tw.z1 - tw.z0) * e; n.fly = tw.f0 + (tw.f1 - tw.f0) * e;
+      if (tw.face && Math.hypot(tw.x1 - tw.x0, tw.z1 - tw.z0) > 0.1) n.yaw = n.turn(n.yaw, Math.atan2(tw.x1 - tw.x0, tw.z1 - tw.z0), 6 * dt);
+      if (f >= 1) n._mx.tw = null;
+    }
+  }
+  /* ---------------- Gegenstand in der Hand aus eigenem Modell ---------------- */
+  const gv0 = GEN.give;
+  GEN.give = (g, c) => {
+    if (c.mdl) {
+      const parts = modelParts(c.mid, c.mdl); if (!parts) return; const key = 'm:' + c.mid + ':' + c.mdl; const gp = V3a(c.grip, [0, 0, 0], 5);
+      IT[key] = { m: () => buildMesh(parts, [[1, 0, 0], [0, 0, 1], [0, -1, 0]]), fy: 1, g: [gp[0], gp[2], -gp[1]], mz: 0, custom: 1 };
+      if (g._mxM) delete g._mxM[key]; return gv0(g, { i: key });
+    }
+    return gv0(g, c);
+  };
+  /* ---------------- Aufraeumen ---------------- */
+  const cs0 = GEN.clearspawn;
+  const wipe = (g) => { try { if (g._mxl && g.world && g.world.pools) for (const o of g._mxl) { const k = g.world.pools.indexOf(o.pool); if (k >= 0) g.world.pools.splice(k, 1); } g._mxl = []; g._mp = []; g._mf = []; } catch (e) { } };
+  GEN.clearspawn = (g) => { cs0(g); wipe(g); };
+  const rs0 = Game.prototype.reset; Game.prototype.reset = function () { wipe(this); return rs0.apply(this, arguments); };
+  const bw1 = Game.prototype.buildWorld; Game.prototype.buildWorld = function () {
+    const r = bw1.apply(this, arguments); this._mxl = []; this._mp = []; this._mf = [];
+    if (this.world && this.world.pools && !this.world.water) this.world.water = { x0: 0, x1: 0, z0: 0, z1: 0, y: -999 };      // damit Auftrieb/Lava-Zaehigkeit auch ohne Wasserbecken wirkt
+    return r;
+  };
+  /* ---------------- Karten: Modelle platzieren (v. buildModMap aufgerufen) ---------------- */
+  function placeOnMap(env, M, it, hard) {
+    const parts = cleanParts(M.models && M.models[it.id]); if (!parts.length) return; const L = env.mdl || (env.mdl = []); if (L.length >= 120) return;
+    const s = num(it.s, 0.05, 30, 1), yaw = num(it.yaw, -3600, 3600, 0), x = num(it.x, -150, 150, 0), z = num(it.z, -150, 150, 0), y = num(it.y, -20, 200, 0);
+    L.push({ parts, key: hash(JSON.stringify(parts)), x, y, z, yaw, s });
+    if (it.solid === 1 || it.solid === true || it.s2 === 1) { const b = bounds(parts, s), a = yaw * Math.PI / 180, cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a)); const hx = Math.max(Math.abs(b.lo[0]), Math.abs(b.hi[0])), hz = Math.max(Math.abs(b.lo[2]), Math.abs(b.hi[2])), ex = hx * cs + hz * sn, ez = hx * sn + hz * cs; hard(x - ex, y + b.lo[1], z - ez, x + ex, y + b.hi[1], z + ez); }
+  }
+  /* ---------------- SVG-Icons bereinigen ---------------- */
+  const OKT = { svg: 1, g: 1, path: 1, circle: 1, rect: 1, ellipse: 1, line: 1, polyline: 1, polygon: 1, defs: 1, lineargradient: 1, radialgradient: 1, stop: 1 };
+  const OKA = new Set('d cx cy r rx ry x y x1 y1 x2 y2 width height points fill stroke stroke-width stroke-linecap stroke-linejoin opacity fill-opacity stroke-opacity transform offset stop-color stop-opacity gradientunits gradienttransform id fx fy fill-rule stroke-dasharray'.split(' '));
+  const escA = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let icn = 0;
+  function cleanSvg(str) {
+    str = String(str || '').slice(0, 8000); if (!str) return null; let doc;
+    try { doc = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + str.replace(/^\s*<svg[^>]*>/i, '').replace(/<\/svg>\s*$/i, '') + '</svg>', 'image/svg+xml'); } catch (e) { return null; }
+    if (!doc || !doc.documentElement || doc.querySelector('parsererror')) return null;
+    const pre = 'mi' + (++icn) + '_'; let n = 0;
+    const walk = (el) => {
+      let o = '';
+      for (const ch of Array.from(el.children)) {
+        const tg = ch.localName; if (!OKT[tg.toLowerCase()]) continue; if (++n > 90) break; let at = '';
+        for (const a of Array.from(ch.attributes)) {
+          const nm = a.name.toLowerCase(); if (!OKA.has(nm)) continue; let v = String(a.value).slice(0, 1500).trim();
+          if (/javascript|data:|<|>|@import|expression|&/i.test(v)) continue;
+          if (/url\(/i.test(v)) { const m = /^url\(\s*#([\w-]+)\s*\)$/.exec(v); if (!m) continue; v = 'url(#' + pre + m[1] + ')'; }
+          if (nm === 'id') v = pre + v.replace(/[^\w-]/g, '');
+          at += ' ' + a.name + '="' + escA(v) + '"';
+        }
+        o += '<' + tg + at + '>' + walk(ch) + '</' + tg + '>';
+      }
+      return o;
+    };
+    const out = walk(doc.documentElement); return out.length > 4 ? out : null;
+  }
+  /* Modell -> kleines Bild fuer Waffen-/Animations-Symbole */
+  function iconImg(mid, id) {
+    try {
+      const parts = modelParts(mid, id); if (!parts) return null; const b = bounds(parts), ext = Math.max(b.hi[0] - b.lo[0], b.hi[1] - b.lo[1], b.hi[2] - b.lo[2]) || 1, sc = 0.28 / ext, ctr = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, (b.lo[2] + b.hi[2]) / 2];
+      const pp = parts.map(q => Object.assign({}, q, { p: [(q.p[0] - ctr[0]), (q.p[1] - ctr[1]), (q.p[2] - ctr[2])] }));
+      const mesh = buildMesh(pp, null, sc), c = WIMG.render(mesh, { kind: 'free', view: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], yaw: 0.7, pitch: 0.3, w: 128, h: 128, boost: 1.35 });
+      return '<image x="2" y="2" width="60" height="60" href="' + c.toDataURL('image/png') + '"/>';
+    } catch (e) { console.warn('[modfree] icon', e); return null; }
+  }
+  /* ---------------- Bauteile-Bibliothek fuer den Karten-Bauer (eigene Modelle, nur Daten) ---------------- */
+  const PREFAB = (function () {
+    const b = (x, y, z, sx, sy, sz, c, k, r) => ({ s: 'box', p: [x, y, z], z: [sx, sy, sz], c, k: k || 'matte', r: r || [0, 0, 0] });
+    const cy = (x, y, z, d, h, c, k, r) => ({ s: 'cyl', p: [x, y, z], z: [d, h, d], c, k: k || 'matte', r: r || [0, 0, 0] });
+    const sp = (x, y, z, dx, dy, dz, c, k) => ({ s: 'sph', p: [x, y, z], z: [dx, dy, dz], c, k: k || 'matte' });
+    const co = (x, y, z, d, h, c, k, r) => ({ s: 'cone', p: [x, y, z], z: [d, h, d], c, k: k || 'matte', r: r || [0, 0, 0] });
+    const wh = (x, z, d) => { d = d || 0.9; return [cy(x, d / 2, z, d, 0.34, '#151515', 'rubber', [0, 0, 90]), cy(x + (x > 0 ? 0.19 : -0.19), d / 2, z, d * 0.5, 0.06, '#c8ccd4', 'metal', [0, 0, 90])]; };
+    const o = {};
+    o.servicetruck = { e: '🚚', de: 'Service-Truck', en: 'Service truck', solid: 1, parts: [
+      b(0, 0.75, -0.4, 2.3, 0.3, 5.2, '#2a2a2e'), b(0, 1.75, -1.0, 2.4, 1.8, 3.5, '#f5b21b', 'shiny'), b(0, 1.2, -1.0, 2.44, 0.22, 3.54, '#2a2a2e'), b(0, 1.4, 1.75, 2.3, 1.3, 1.6, '#f5b21b', 'shiny'),
+      b(0, 1.75, 2.56, 2.0, 0.65, 0.05, '#223344', 'glass', [-18, 0, 0]), b(1.16, 1.75, 1.75, 0.04, 0.6, 1.1, '#223344', 'glass'), b(-1.16, 1.75, 1.75, 0.04, 0.6, 1.1, '#223344', 'glass'),
+      b(0, 0.72, 2.7, 2.3, 0.3, 0.3, '#333338', 'metal'), b(0.8, 1.0, 2.58, 0.34, 0.2, 0.06, '#fff6c0', 'glow'), b(-0.8, 1.0, 2.58, 0.34, 0.2, 0.06, '#fff6c0', 'glow'),
+      b(0.35, 2.18, 1.75, 0.5, 0.12, 0.3, '#ff2a2a', 'glow'), b(-0.35, 2.18, 1.75, 0.5, 0.12, 0.3, '#2a6aff', 'glow'),
+      cy(0, 2.85, -2.1, 0.6, 0.4, '#555a64', 'metal'), b(0, 3.5, -1.3, 0.22, 0.22, 2.6, '#444a54', 'metal', [-28, 0, 0]), b(0, 3.95, -0.1, 0.1, 0.5, 0.1, '#222', 'metal'), b(0, 3.6, -0.1, 0.3, 0.2, 0.3, '#f5b21b'),
+      b(0, 2.75, -0.2, 2.0, 0.1, 0.1, '#888c94', 'metal'), b(0, 2.75, -1.8, 2.0, 0.1, 0.1, '#888c94', 'metal')].concat(wh(1.15, 1.7), wh(-1.15, 1.7), wh(1.15, -1.8), wh(-1.15, -1.8)) };
+    o.bus = { e: '🚌', de: 'Bus', en: 'Bus', solid: 1, parts: [
+      b(0, 1.65, 0, 2.5, 2.4, 10.4, '#e8c820', 'shiny'), b(0, 0.95, 0, 2.54, 0.12, 10.44, '#222', 'matte'), b(1.26, 2.0, 0, 0.04, 0.9, 9.2, '#223344', 'glass'), b(-1.26, 2.0, 0, 0.04, 0.9, 9.2, '#223344', 'glass'),
+      b(0, 2.0, 5.22, 2.2, 1.0, 0.04, '#223344', 'glass'), b(0, 2.0, -5.22, 2.0, 0.8, 0.04, '#223344', 'glass'), b(0.85, 1.0, 5.22, 0.3, 0.2, 0.05, '#fff6c0', 'glow'), b(-0.85, 1.0, 5.22, 0.3, 0.2, 0.05, '#fff6c0', 'glow'),
+      b(0, 2.5, 5.15, 1.4, 0.3, 0.04, '#111', 'matte'), b(0, 2.9, 0, 2.2, 0.1, 6, '#d8d8d8', 'matte')].concat(wh(1.2, 3.3, 1.0), wh(-1.2, 3.3, 1.0), wh(1.2, -3.3, 1.0), wh(-1.2, -3.3, 1.0)) };
+    o.ufo = { e: '🛸', de: 'Ufo', en: 'UFO', solid: 0, parts: [
+      sp(0, 3.0, 0, 6.4, 1.5, 6.4, '#9aa4b4', 'metal'), sp(0, 3.7, 0, 2.8, 1.9, 2.8, '#66ddff', 'glass'), { s: 'tor', p: [0, 2.95, 0], z: [6.5, 0.3, 1], r: [90, 0, 0], c: '#44ff99', k: 'glow', n: 24 },
+      cy(2.0, 1.1, 0, 0.18, 2.2, '#6a7284', 'metal'), cy(-1.0, 1.1, 1.7, 0.18, 2.2, '#6a7284', 'metal'), cy(-1.0, 1.1, -1.7, 0.18, 2.2, '#6a7284', 'metal'), sp(0, 2.2, 0, 1.2, 0.4, 1.2, '#44ff99', 'glow')].concat([0, 1, 2, 3, 4, 5, 6, 7].map(i => sp(Math.cos(i * 0.785) * 2.8, 2.85, Math.sin(i * 0.785) * 2.8, 0.3, 0.3, 0.3, i % 2 ? '#ffee66' : '#ff6688', 'glow'))) };
+    o.rocket = { e: '🚀', de: 'Rakete', en: 'Rocket', solid: 1, parts: [
+      cy(0, 4.5, 0, 1.8, 7, '#f2f2f2', 'shiny'), co(0, 9.1, 0, 1.8, 2.2, '#d02020', 'shiny'), cy(0, 1.0, 0, 1.2, 0.8, '#333', 'metal'), sp(0, 6.2, 0.82, 0.7, 0.7, 0.3, '#66ccff', 'glass'), cy(0, 3.2, 0, 1.84, 0.3, '#d02020'),
+      b(1.1, 1.6, 0, 0.12, 2.2, 1.4, '#d02020', 'shiny', [0, 0, -12]), b(-1.1, 1.6, 0, 0.12, 2.2, 1.4, '#d02020', 'shiny', [0, 0, 12]), b(0, 1.6, 1.1, 1.4, 2.2, 0.12, '#d02020', 'shiny', [12, 0, 0]), b(0, 1.6, -1.1, 1.4, 2.2, 0.12, '#d02020', 'shiny', [-12, 0, 0]),
+      co(0, 0.25, 0, 0.9, 1.0, '#ffaa22', 'glow', [180, 0, 0])] };
+    o.windmill = { e: '🌬️', de: 'Windmühle', en: 'Windmill', solid: 1, parts: [
+      cy(0, 3, 0, 3.2, 6, '#e9dcc0', 'matte'), co(0, 7.0, 0, 4.0, 2.0, '#7a4a2a', 'matte'), b(0, 1.0, 1.62, 1.0, 2.0, 0.1, '#5a3a1a'), sp(0, 5.6, 1.7, 0.6, 0.6, 0.6, '#5a3a1a')]
+      .concat([0, 90, 180, 270].map(a => b(-Math.sin(a * Math.PI / 180) * 2.4, 5.6 + Math.cos(a * Math.PI / 180) * 2.4, 1.85, 0.5, 4.4, 0.08, '#f0e6d0', 'matte', [0, 0, a])), [[0, 0.5], [90, 0.5], [180, 0.5], [270, 0.5]].map(q => b(-Math.sin(q[0] * Math.PI / 180) * 2.4, 5.6 + Math.cos(q[0] * Math.PI / 180) * 2.4, 1.8, 0.12, 4.6, 0.04, '#7a4a2a', 'matte', [0, 0, q[0]]))) };
+    o.lighthouse = { e: '🗼', de: 'Leuchtturm', en: 'Lighthouse', solid: 1, parts: [
+      sp(0, 0.5, 0, 7, 2, 7, '#6b6f78', 'matte'), cy(0, 6.5, 0, 3.6, 11, '#f4f4f4', 'matte'), cy(0, 3.0, 0, 3.7, 1.8, '#d02020'), cy(0, 7.5, 0, 3.7, 1.8, '#d02020'), cy(0, 12.2, 0, 4.6, 0.4, '#333', 'metal'),
+      cy(0, 13.4, 0, 2.4, 2.0, '#ffe08a', 'glow'), co(0, 15.2, 0, 3.2, 1.6, '#d02020', 'shiny'), b(0, 1.0, 1.82, 0.9, 1.8, 0.1, '#4a2f1a')] };
+    o.portal = { e: '🌀', de: 'Portal-Tor', en: 'Portal gate', solid: 0, parts: [
+      { s: 'tor', p: [0, 2.6, 0], z: [4.6, 0.5, 1], c: '#7a5cff', k: 'glow', n: 28 }, cy(0, 2.6, 0, 3.7, 0.06, '#b9a5ff', 'glow', [90, 0, 0]), b(-1.9, 0.6, 0, 0.7, 1.2, 0.7, '#555a68', 'metal'), b(1.9, 0.6, 0, 0.7, 1.2, 0.7, '#555a68', 'metal'), b(0, 0.12, 0, 5.2, 0.24, 1.4, '#3c4150', 'metal')] };
+    o.robot = { e: '🤖', de: 'Riesen-Roboter', en: 'Giant robot', solid: 1, parts: [
+      b(1.1, 2.0, 0, 1.2, 4.0, 1.4, '#8a94a6', 'metal'), b(-1.1, 2.0, 0, 1.2, 4.0, 1.4, '#8a94a6', 'metal'), b(1.1, 0.3, 0.5, 1.4, 0.6, 2.2, '#3c4150', 'metal'), b(-1.1, 0.3, 0.5, 1.4, 0.6, 2.2, '#3c4150', 'metal'),
+      b(0, 5.6, 0, 4.0, 3.0, 2.4, '#c0392b', 'shiny'), b(0, 5.6, 1.22, 2.2, 1.2, 0.1, '#223344', 'glass'), b(2.8, 5.6, 0, 1.1, 3.0, 1.2, '#8a94a6', 'metal'), b(-2.8, 5.6, 0, 1.1, 3.0, 1.2, '#8a94a6', 'metal'), b(2.8, 3.6, 0.4, 1.3, 1.1, 1.5, '#3c4150', 'metal'), b(-2.8, 3.6, 0.4, 1.3, 1.1, 1.5, '#3c4150', 'metal'),
+      b(0, 7.9, 0, 2.0, 1.6, 1.8, '#8a94a6', 'metal'), b(0.5, 8.0, 0.92, 0.5, 0.25, 0.06, '#ff3322', 'glow'), b(-0.5, 8.0, 0.92, 0.5, 0.25, 0.06, '#ff3322', 'glow'), cy(0, 9.0, 0, 0.12, 0.9, '#3c4150', 'metal'), sp(0, 9.5, 0, 0.35, 0.35, 0.35, '#ff3322', 'glow')] };
+    return o;
+  })();
+  return { cleanParts, cleanModels, buildMesh, bounds, modelParts, placeOnMap, cleanSvg, iconImg, EFF, hash, tick, PREFAB };
+})();
 
 /* ==SPACE-END== */
 ;
