@@ -22263,9 +22263,11 @@ body.sann-open #sann-b{display:flex}
    changelog.js — Versionsnummer, Update-Protokoll (Einstellungen) und kurzes Update-Fenster beim ersten Start nach einer neuen Version.
    Neue Version: APP_VERSION hochzaehlen und oben in APP_LOG einen Eintrag ergaenzen.
    =================================================================== */
-const APP_VERSION = '2.36';
+const APP_VERSION = '2.37';
 const APP_ICON = 'data:image/png;base64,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';
 const APP_LOG = [
+  { v: '2.37', date: '2026-12-23', title: ['Mods: Spracheingabe', 'Mods: voice input'], items: [
+    ['Bei der Mod-Idee gibt es jetzt einen Mikrofon-Knopf: Live-Wellenleiste, der gesprochene Text steht darüber. Mit dem Viereck stoppst du und kannst den Text prüfen, mit dem Pfeil schickst du ihn direkt ab', 'The mod idea now has a microphone button: live waveform bar with the spoken text above it. The square stops and lets you check the text, the arrow sends it straight away']] },
   { v: '2.36', date: '2026-12-23', title: ['Wrapped: Hinweis & Fun Facts', 'Wrapped: note & fun facts'], items: [
     ['Wrapped: Beim Start steht jetzt, dass dieses Jahr als Ausnahme bis 31. Dezember weitergemessen wird und ab 1. Januar alles frisch zählt', 'Wrapped: at the start it now says that this year is measured until December 31 as an exception and everything counts fresh from January 1'],
     ['Neue Fun-Facts-Seite im Wrapped', 'New fun facts page in Wrapped']] },
@@ -27586,6 +27588,28 @@ window.RLMods = RLMods;
 .mddl .bu{position:absolute;left:50%;top:92px;width:10px;height:10px;border-radius:3px;background:var(--c);animation:mdBu 1.3s cubic-bezier(.1,.7,.3,1) both;animation-delay:var(--d)}
 @keyframes mdBu{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .mddl button{margin-top:14px;border:0;border-radius:999px;padding:12px 28px;font:800 15px system-ui;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2fa862,#1e8f9a)}
+#modp .idw{position:relative}#modp .idw textarea{padding-right:58px}
+#modp button.micb{position:absolute!important;right:8px;bottom:8px;width:40px!important;height:40px!important;flex:none!important;border-radius:50%!important;padding:0!important;display:flex;align-items:center;justify-content:center;border:0!important;background:linear-gradient(135deg,#6a5cff,#35a7ff)!important;color:#fff;box-shadow:0 4px 14px #4a6cff66;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+#modp .micb:hover{transform:scale(1.1);box-shadow:0 6px 20px #4a6cffaa}#modp .micb:active{transform:scale(.92)}#modp .micb svg{width:20px;height:20px}
+.vsheet{position:fixed;left:0;right:0;bottom:0;z-index:100120;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(5,7,14,.78) 28%);font:15px/1.45 system-ui,sans-serif;color:#eef3fb;animation:vsUp .3s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes vsUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.vsheet *{box-sizing:border-box}
+.vtx,.vedit{width:min(680px,100%);max-height:34vh;overflow:auto;background:#1b2230;border:1px solid #3b4a63;border-radius:18px;padding:12px 16px;box-shadow:0 8px 30px #0008;white-space:pre-wrap;word-break:break-word;font:16px/1.45 system-ui,sans-serif;color:#f1f5fb}
+.vtx .vi{color:#8fa3c0}.vtx .vph{color:#8fa3c0;font-style:italic}.vtx .vcur{display:inline-block;width:2px;height:1em;background:#6fb1ff;vertical-align:-2px;margin-left:2px;animation:vBl 1s steps(1) infinite}
+@keyframes vBl{50%{opacity:0}}
+.vedit{min-height:110px;resize:vertical;outline:0;border-color:#6a8cff}
+.vmsg{width:min(680px,100%);font-size:13px;color:#ffc46b;text-align:center}
+.vbar{width:min(680px,100%);display:flex;align-items:center;gap:10px;background:#1b2230;border:1px solid #3b4a63;border-radius:999px;padding:7px 8px;box-shadow:0 8px 30px #0008}
+.vbar button{flex:0 0 auto;width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:#2c3648;transition:transform .15s cubic-bezier(.3,1.6,.5,1),background .2s}
+.vbar button:hover{transform:scale(1.1)}.vbar button:active{transform:scale(.9)}.vbar button svg{width:21px;height:21px}
+.vbar .vstop{background:#e8edf6;color:#171d29}.vbar .vsend{background:linear-gradient(135deg,#6a5cff,#35a7ff)}
+.vwave{flex:1 1 auto;height:44px;display:flex;align-items:center;justify-content:center;gap:3px;overflow:hidden}
+.vwave i{display:block;width:3px;min-height:3px;height:3px;border-radius:3px;background:linear-gradient(#8fd0ff,#8f7bff);transition:height .09s linear}
+.vtime{flex:0 0 auto;font:600 13px ui-monospace,monospace;color:#9fb0c6;min-width:34px;text-align:right}
+.vrev{width:min(680px,100%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.vrev button{border:0;border-radius:999px;padding:11px 18px;font:700 14px system-ui;color:#fff;background:#2c3648;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+.vrev button:hover{transform:translateY(-2px) scale(1.04)}.vrev button svg{width:18px;height:18px}.vrev .vok{background:linear-gradient(135deg,#2fa862,#1e8f9a)}.vrev .vgo{background:linear-gradient(135deg,#6a5cff,#35a7ff)}
+.vlive .vwave i{animation:none}
 @media (prefers-reduced-motion:reduce){.mdov *{animation:none!important;transition:none!important}.mdbox li{opacity:1}}
 
 `;
@@ -27647,7 +27671,7 @@ window.RLMods = RLMods;
     } catch (e) { }
   }
   function openP(view, quiet) { mount(); if (view) V.view = view; open_ = true; lastView = ''; panel.classList.add('on'); if (!quiet) intro(); render(); try { const g = gm(); if (g && g.sfx) g.sfx.unlock(); } catch (e) { } }
-  function closeP() { open_ = false; if (panel) panel.classList.remove('on'); M.clearDraft(); }
+  function closeP() { try { Voice.close(); } catch (e) { } open_ = false; if (panel) panel.classList.remove('on'); M.clearDraft(); }
   const kindTxt = (ks) => (ks || []).map(k => ({ map: L('Karte', 'Map'), weapon: L('Waffe', 'Weapon'), anim: L('Animation', 'Animation') }[k])).join(' · ') || '–';
 
   /* ---------- Seiten ---------- */
@@ -27697,9 +27721,112 @@ window.RLMods = RLMods;
       ((R.weapons.length || R.anims.length) ? '<small>' + h(L('Zum Ausprobieren: Schließe dieses Fenster, öffne das Labor und wähle den Reiter „Mods“.', 'To try it: close this window, open the Lab and pick the "Mods" tab.')) + '</small>' : '') + '</div>';
   };
   const saveRow = (nameId, nameVal, ph, ids) => '<div class="row"><input type="text" id="' + nameId + '" class="grow" placeholder="' + h(ph) + '" value="' + h(nameVal) + '" maxlength="40"></div><div class="row"><button class="pri" data-a="' + ids[0] + '">💾 ' + h(L('Speichern', 'Save')) + '</button><button data-a="' + ids[1] + '">🌍 ' + h(L('Speichern & veröffentlichen', 'Save & publish')) + '</button></div>';
+  /* ---------- Spracheingabe fuer die Idee: SVG-Mikro, Live-Wellenform, Text ueber der Leiste ---------- */
+  const SVG_ = (b) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>';
+  const IC = { mic: SVG_('<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7"/>'), x: SVG_('<path d="M6 6l12 12M18 6L6 18"/>'), stop: SVG_('<rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor" stroke="none"/>'), send: SVG_('<path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/>'), check: SVG_('<path d="M5 12.5l4.5 4.5L19 7.5"/>') };
+  const Voice = (() => {
+    const getSR = () => window.SpeechRecognition || window.webkitSpeechRecognition, LC = ['de-DE', 'en-US', 'fr-FR', 'es-ES'];
+    let st = null;                                             // laufende Sitzung
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    const fix = (t) => {                                       // Nachbearbeitung: gesprochene Satzzeichen, Fachwoerter, Gross-/Kleinschreibung
+      t = ' ' + t + ' ';
+      const P = LANG === 1 ? [[/\s(period|full stop)\s*$/i, '.'], [/\scomma\b/gi, ','], [/\squestion mark\b/gi, '?'], [/\sexclamation (mark|point)\b/gi, '!'], [/\s(new line|new paragraph)\b/gi, '\n']]
+        : LANG === 0 ? [[/\sPunkt\s*$/i, '.'], [/\sKomma\b/gi, ','], [/\sFragezeichen\b/gi, '?'], [/\sAusrufezeichen\b/gi, '!'], [/\sDoppelpunkt\b/gi, ':'], [/\s(neue Zeile|neuer Absatz|Absatz)\b/gi, '\n']] : [];
+      for (const [r, v] of P) t = t.replace(r, v);
+      t = t.replace(/\b(rag ?doll|rack ?doll|ragdol)\b/gi, 'Ragdoll').replace(/\s+([.,!?:])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/ *\n */g, '\n').trim();
+      return t;
+    };
+    const cap = (t, prev) => { if (!t) return t; const need = !prev || /[.!?…\n]\s*$/.test(prev); return need ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
+    function close() { if (!st) return; const q = st; st = null; q.dead = true; try { q.rec && q.rec.abort(); } catch (e) { } try { q.stream && q.stream.getTracks().forEach(t => t.stop()); } catch (e) { } try { q.ac && q.ac.close(); } catch (e) { } clearInterval(q.tm); cancelAnimationFrame(q.raf); q.el.remove(); }
+    function open(cb) {
+      if (st) return;
+      const q = st = { text: '', interim: '', mode: 'listen', t0: Date.now(), lvl: 0, speak: 0, restarts: 0, cb };
+      const el = q.el = document.createElement('div'); el.className = 'vsheet vlive'; document.body.appendChild(el);
+      const bars = 34;
+      const draw = () => {
+        if (q.mode === 'listen') {
+          const tx = (q.text ? h(q.text) : '') + (q.interim ? '<span class="vi">' + (q.text ? ' ' : '') + h(q.interim) + '</span>' : '');
+          el.querySelector('.vtx').innerHTML = (tx || '<span class="vph">' + h(q.err ? '' : L('Sprich jetzt … ich höre zu.', 'Speak now … I am listening.')) + '</span>') + '<span class="vcur"></span>';
+          el.querySelector('.vtx').scrollTop = 1e6;
+        }
+      };
+      const shell = () => {
+        if (q.mode === 'listen') {
+          el.innerHTML = '<div class="vtx"></div><div class="vmsg"></div><div class="vbar"><button class="vx" aria-label="' + h(L('Abbrechen', 'Cancel')) + '">' + IC.x + '</button><div class="vwave">' + '<i></i>'.repeat(bars) + '</div><span class="vtime">0:00</span><button class="vstop" aria-label="' + h(L('Stopp – Text ansehen', 'Stop - review text')) + '">' + IC.stop + '</button><button class="vsend" aria-label="' + h(L('Direkt abschicken', 'Send right away')) + '">' + IC.send + '</button></div>';
+          el.querySelector('.vx').onclick = () => close(); el.querySelector('.vstop').onclick = () => review(); el.querySelector('.vsend').onclick = () => finish(true);
+          if (q.err) el.querySelector('.vmsg').textContent = q.err; draw();
+        } else {
+          el.className = 'vsheet';
+          el.innerHTML = '<textarea class="vedit" spellcheck="true"></textarea><div class="vmsg">' + h(q.err || L('Prüfe den Text – du kannst ihn noch ändern. „Übernehmen + kopieren“ legt ihn in die Idee und kopiert die KI-Anweisung.', 'Check the text - you can still edit it. "Use + copy" puts it into the idea and copies the AI instruction.')) + '</div><div class="vrev"><button class="vd" type="button">' + IC.x + h(L('Verwerfen', 'Discard')) + '</button><button class="vm" type="button">' + IC.mic + h(L('Weiter sprechen', 'Keep talking')) + '</button><button class="vok" type="button">' + IC.check + h(L('Übernehmen', 'Use text')) + '</button><button class="vgo" type="button">' + IC.send + h(L('Übernehmen + kopieren', 'Use + copy')) + '</button></div>';
+          const ta = el.querySelector('.vedit'); ta.value = q.text; ta.oninput = () => { q.text = ta.value; };
+          el.querySelector('.vd').onclick = () => close(); el.querySelector('.vok').onclick = () => finish(false); el.querySelector('.vgo').onclick = () => finish(true);
+          el.querySelector('.vm').onclick = () => { q.mode = 'listen'; q.err = ''; q.dead = false; el.className = 'vsheet vlive'; shell(); listen(); meter(); q.t0 = Date.now(); };
+          setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) { } }, 60);
+        }
+      };
+      function finish(send) { const txt = (q.mode === 'listen' ? (q.text + (q.interim ? ' ' + q.interim : '')) : q.text); const ta = el.querySelector('.vedit'); const t = (ta ? ta.value : txt).replace(/\s+/g, ' ').trim(); const out = t && !/[.!?…]$/.test(t) ? t + '.' : t; const f = q.cb; close(); if (out && f) f(out, send); }
+      function review() { q.text = (q.text + (q.text && q.interim ? ' ' : '') + q.interim).trim(); q.interim = ''; q.mode = 'review'; stopRec(); stopMeter(); shell(); }
+      function stopRec() { q.dead = true; try { q.rec && q.rec.stop(); } catch (e) { } }
+      function stopMeter() { cancelAnimationFrame(q.raf); try { q.stream && q.stream.getTracks().forEach(t => t.stop()); } catch (e) { } q.stream = null; try { q.ac && q.ac.close(); } catch (e) { } q.ac = null; q.an = null; }
+      function listen() {
+        const SR = getSR(); if (!SR) { q.err = L('Dein Browser kann keine Spracheingabe. Nimm Chrome, Edge oder Safari – oder das Mikrofon deiner Handy-Tastatur.', 'Your browser has no speech input. Use Chrome, Edge or Safari - or your phone keyboard microphone.'); review(); return; }
+        const rec = q.rec = new SR(); rec.lang = LC[LANG] || 'de-DE'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+        rec.onspeechstart = () => { q.speak = Date.now(); }; rec.onsoundstart = () => { q.speak = Date.now(); };
+        rec.onresult = (e) => {
+          q.speak = Date.now(); let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const r = e.results[i];
+            if (r.isFinal) { let best = r[0]; for (let k = 1; k < r.length; k++) if ((r[k].confidence || 0) > (best.confidence || 0) + 0.12) best = r[k]; const t = cap(fix(best.transcript), q.text); if (t) q.text = (q.text ? q.text + ' ' : '') + t; }
+            else interim += r[0].transcript;
+          }
+          q.interim = fix(interim); draw();
+        };
+        rec.onerror = (e) => {
+          const c = e && e.error;
+          if (c === 'no-speech' || c === 'aborted') return;
+          q.dead = true;
+          q.err = c === 'not-allowed' || c === 'service-not-allowed' ? L('Das Mikrofon ist gesperrt. Erlaube es in der Adressleiste (Schloss-Symbol) und versuche es nochmal.', 'The microphone is blocked. Allow it in the address bar (lock icon) and try again.')
+            : c === 'audio-capture' ? L('Kein Mikrofon gefunden.', 'No microphone found.')
+            : c === 'network' ? L('Die Spracherkennung braucht eine Internetverbindung.', 'Speech recognition needs an internet connection.')
+            : L('Spracherkennung gestoppt (' + c + ').', 'Speech recognition stopped (' + c + ').');
+          if (q.mode === 'listen') review();
+        };
+        rec.onend = () => {                                       // Browser beendet nach Stille von selbst -> nahtlos neu starten
+          if (q.dead || st !== q) return; q.restarts++;
+          if (q.restarts > 60) { q.err = L('Die Aufnahme wurde beendet.', 'Recording ended.'); review(); return; }
+          setTimeout(() => { if (!q.dead && st === q) { try { rec.start(); } catch (e) { } } }, 120);
+        };
+        try { rec.start(); } catch (e) { q.err = String(e.message || e); review(); }
+      }
+      function meter() {                                          // Pegel: echte Lautstaerke (Desktop) oder Aktivitaet der Erkennung (Handy)
+        const W = () => Array.from(el.querySelectorAll('.vwave i'));
+        let hs = Array(bars).fill(0);
+        const frame = () => {
+          if (q.mode !== 'listen' || st !== q) return;
+          const tm = Math.floor((Date.now() - q.t0) / 1000); const tt = el.querySelector('.vtime'); if (tt) tt.textContent = Math.floor(tm / 60) + ':' + String(tm % 60).padStart(2, '0');
+          let lv = 0;
+          if (q.an) { const d = q.an; d.getByteFrequencyData(q.buf); let sum = 0; for (let i = 2; i < 40; i++) sum += q.buf[i]; lv = Math.min(1, (sum / 38 / 255) * 2.6); }
+          else lv = Date.now() - q.speak < 1400 ? 0.35 + Math.random() * 0.55 : 0.05;
+          q.lvl = q.lvl * 0.5 + lv * 0.5; hs.shift(); hs.push(q.lvl * (0.75 + Math.random() * 0.5));
+          const bs = W(); for (let i = 0; i < bs.length; i++) bs[i].style.height = Math.max(3, Math.min(40, 3 + hs[i] * 38)) + 'px';
+          q.raf = requestAnimationFrame(frame);
+        };
+        if (!mobile && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then((s) => {
+            if (st !== q || q.mode !== 'listen') { s.getTracks().forEach(t => t.stop()); return; }
+            q.stream = s; const AC = window.AudioContext || window.webkitAudioContext; q.ac = new AC(); const src = q.ac.createMediaStreamSource(s); const an = q.ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.6; src.connect(an); q.an = an; q.buf = new Uint8Array(an.frequencyBinCount);
+          }).catch(() => { });
+        }
+        q.raf = requestAnimationFrame(frame);
+      }
+      shell(); listen(); meter();
+    }
+    return { open, close };
+  })();
+
   function rAI() {
     const k = KINDS[V.kind], ex = IDEAS[V.kind], R = U.res, can = R && !R.err && (R.maps.length || R.weapons.length || R.anims.length);
-    return '<div class="card"><div class="step"><i>1</i><div><h3>' + h(L('Deine Idee', 'Your idea')) + '</h3><textarea id="u-idea" rows="3" placeholder="' + h(L('Beschreibe in ein paar Sätzen, was du dir wünschst …', 'Describe in a few sentences what you want …')) + '">' + h(U.idea) + '</textarea>' + (V.kind === 'map' ? '<div class="mut" style="margin:8px 0 4px">' + h(L('Stil der Karte', 'Map style')) + '</div><span class="seg">' + [['auto', L('🤖 Passend', '🤖 Fitting')], ['smooth', L('🌿 Realistisch', '🌿 Realistic')], ['cartoon', '🎨 Cartoon'], ['neon', '🌃 Neon'], ['clay', L('🧸 Knete', '🧸 Clay')], ['voxel', L('🧱 Blöcke', '🧱 Blocks')]].map(x => '<button class="' + (U.style === x[0] ? 'on' : '') + '" data-a="mstyle" data-v="' + x[0] + '">' + h(x[1]) + '</button>').join('') + '</span>' : '') + '<div class="chips">' + ex.map((e, i) => '<button data-a="idea" data-i="' + i + '">' + h(e[0]) + '</button>').join('') + '</div></div></div></div>' +
+    return '<div class="card"><div class="step"><i>1</i><div><h3>' + h(L('Deine Idee', 'Your idea')) + '</h3><div class="idw"><textarea id="u-idea" rows="3" placeholder="' + h(L('Beschreibe in ein paar Sätzen, was du dir wünschst …', 'Describe in a few sentences what you want …')) + '">' + h(U.idea) + '</textarea><button class="micb" data-a="mic" type="button" title="' + h(L('Idee einsprechen', 'Speak your idea')) + '" aria-label="' + h(L('Idee einsprechen', 'Speak your idea')) + '">' + IC.mic + '</button></div>' + (V.kind === 'map' ? '<div class="mut" style="margin:8px 0 4px">' + h(L('Stil der Karte', 'Map style')) + '</div><span class="seg">' + [['auto', L('🤖 Passend', '🤖 Fitting')], ['smooth', L('🌿 Realistisch', '🌿 Realistic')], ['cartoon', '🎨 Cartoon'], ['neon', '🌃 Neon'], ['clay', L('🧸 Knete', '🧸 Clay')], ['voxel', L('🧱 Blöcke', '🧱 Blocks')]].map(x => '<button class="' + (U.style === x[0] ? 'on' : '') + '" data-a="mstyle" data-v="' + x[0] + '">' + h(x[1]) + '</button>').join('') + '</span>' : '') + '<div class="chips">' + ex.map((e, i) => '<button data-a="idea" data-i="' + i + '">' + h(e[0]) + '</button>').join('') + '</div></div></div></div>' +
       '<div class="card"><div class="step"><i>2</i><div><h3>' + h(L('Anweisung kopieren', 'Copy the instruction')) + '</h3><div class="row"><button class="pri" data-a="prompt">📋 ' + h(L('Anweisung für die KI kopieren', 'Copy instruction for the AI')) + '</button></div><small>' + h(L('Füge sie dann bei Claude, ChatGPT oder einer anderen KI ein und schicke sie ab. Die Anweisung ist schon extra für diese Art gemacht, damit das Ergebnis richtig gut wird.', 'Then paste it into Claude, ChatGPT or another AI and send it. The instruction is already made for this kind, so the result turns out really good.')) + '</small>' + (U.prompt ? '<details><summary class="mut">' + h(L('Anweisung ansehen', 'View instruction')) + '</summary><textarea id="u-prompt" class="code" readonly>' + h(U.prompt) + '</textarea></details>' : '') + '</div></div></div>' +
       '<div class="card"><div class="step"><i>3</i><div><h3>' + h(L('Antwort der KI einfügen', 'Paste the AI’s answer')) + '</h3><textarea id="u-code" class="code" placeholder="' + h(L('Hier den Code einfügen, den die KI geschrieben hat …', 'Paste the code the AI wrote here …')) + '">' + h(U.code) + '</textarea></div></div></div>' +
       '<div class="card"><div class="step"><i>4</i><div><h3>' + h(L('Testen & speichern', 'Test & save')) + '</h3><div class="row"><button class="pri" data-a="test"' + (U.busy ? ' disabled' : '') + '>🧪 ' + h(U.busy ? L('Teste …', 'Testing …') : L('Testen', 'Test')) + '</button></div>' + resHtml(R) + (can ? saveRow('u-name', U.name, L('Name der Mod', 'Name of the mod'), ['save', 'savepub']) + '<small>' + h(L(k.where[0], k.where[1])) + '</small>' : '') + '</div></div></div>';
@@ -28086,6 +28213,7 @@ window.RLMods = RLMods;
       }
       case 'pub': { const m = M.ST.list.find(x => x.id === d.id); if (m) await doPublish(m); break; }
       case 'unpub': { const m = M.ST.list.find(x => x.id === d.id); if (m) { const ok = await M.unpublish(m); shortMsg(ok ? h(L('Zurückgezogen.', 'Withdrawn.')) : '❌ ' + h(L('Fehlgeschlagen.', 'Failed.')), ok); } break; }
+      case 'mic': { Voice.open((txt, send) => { const cur = String(U.idea || '').trim(); U.idea = cur ? cur + (/[.!?…]$/.test(cur) ? ' ' : '. ') + txt : txt; const ta = document.getElementById('u-idea'); if (ta) ta.value = U.idea; else render(); if (send) { const b = panel.querySelector('[data-a="prompt"]'); if (b) b.click(); } }); break; }
       case 'prompt': { U.prompt = buildPrompt(V.kind, U.idea); let ok = false; try { await navigator.clipboard.writeText(U.prompt); ok = true; } catch (x) { } msg = ok ? '<span class="ok">📋 ' + h(L('Kopiert! Füge die Anweisung jetzt bei Claude oder einer anderen KI ein.', 'Copied! Now paste the instruction into Claude or another AI.')) + '</span>' : '<span class="bad">' + h(L('Automatisches Kopieren ging nicht – öffne unten „Anweisung ansehen“ und kopiere den Text von Hand.', 'Automatic copy failed – open "View instruction" below and copy the text by hand.')) + '</span>'; render(); if (!ok) { const dt = panel.querySelector('details'); if (dt) dt.open = true; const ta = panel.querySelector('#u-prompt'); if (ta) { ta.focus(); ta.select(); } } break; }
       case 'test': { U.ovr = {}; U.busy = true; render(); const R0 = await M.test(U.code, U.name); U.res = R0; if (!U.name && R0.info && R0.info.name) U.name = R0.info.name; U.busy = false; render(); break; }
       case 'save': case 'savepub': { if (!U.res || U.res.err) break; const kd = M.kindsOf(U.res)[0] || V.kind; const m = M.addMod(U.code, U.name || (U.res.info && U.res.info.name) || 'Mod', Object.keys(U.ovr).length ? { ovr: U.ovr } : undefined); U.ovr = {}; U.code = ''; U.name = ''; U.res = null; U.idea = ''; await afterSave(m, kd, a === 'savepub'); break; }
