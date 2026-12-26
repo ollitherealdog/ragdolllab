@@ -21943,7 +21943,76 @@ body.shop-open #shop{transform:none}
     }
     refresh();
   }
-  function openShop(t) { mount(); sticky(); if (t) tab = t; open_ = true; document.body.classList.add('shop-open'); const g = gameOf(); if (g && g.ui && g.ui.$ && document.body.classList.contains('wm-open')) document.body.classList.remove('wm-open'); render(); }
+  /* ---------- Nach Weihnachten: nicht gekaufte Weihnachtssachen verschwinden (Gekauftes bleibt) ---------- */
+  const xmasOver = () => !!(SE && SE.xmasOn && !SE.xmasOn());
+  const xmasGone = (i) => i.season === 'xmas' && !ST.own[i.id] && xmasOver();
+  const XS = 'rl_xmasshopbye';
+  const xsSeen = () => { try { if (localStorage.getItem(XS) === '1') return true; } catch (e) { } return !!(ST.adv && ST.adv.shopbye); };
+  const xsMark = (v) => { try { localStorage.setItem(XS, v ? '1' : '0'); } catch (e) { } ST.adv = ST.adv || {}; if (!!ST.adv.shopbye !== !!v) { ST.adv.shopbye = v ? 1 : 0; save(); } };
+  if (typeof TRX !== 'undefined') {
+    if (TRX[2]) Object.assign(TRX[2], { 'The Christmas items are leaving the shop …': 'Les articles de Noël quittent la boutique …', 'The Christmas items are gone!': 'Les articles de Noël sont partis !', 'What you already own stays yours.': 'Ce que tu possèdes déjà reste à toi.' });
+    if (TRX[3]) Object.assign(TRX[3], { 'The Christmas items are leaving the shop …': 'Los artículos de Navidad se van de la tienda …', 'The Christmas items are gone!': '¡Los artículos de Navidad se han ido!', 'What you already own stays yours.': 'Lo que ya tienes sigue siendo tuyo.' });
+  }
+  const xsCss = document.createElement('style'); xsCss.textContent = `
+#xshop{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px;box-sizing:border-box;background:rgba(4,8,18,.92);backdrop-filter:blur(6px);font-family:system-ui,sans-serif;color:#fff;text-align:center;overflow:hidden;animation:xsin .4s both}
+@keyframes xsin{from{opacity:0}}
+#xshop h2{margin:0;font-size:22px;max-width:460px;line-height:1.35}
+#xshop p{margin:0;opacity:.75;font-size:14px}
+#xshop .gr{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;width:min(560px,100%);min-height:0}
+#xshop .it{width:76px;height:86px;border-radius:14px;background:linear-gradient(160deg,#7a1622,#123f2a);box-shadow:0 0 0 1px rgba(255,212,107,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;box-sizing:border-box}
+#xshop .it img{width:54px;height:54px;object-fit:contain}
+#xshop .it span{font-size:34px;line-height:54px}
+#xshop .it small{font-size:9.5px;line-height:1.2;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xshop .fk{position:fixed;pointer-events:none}
+#xshop button{min-width:140px;min-height:46px;border:0;border-radius:99px;background:#fff;color:#111a2e;font:800 16px system-ui,sans-serif;cursor:pointer}
+@media (max-height:560px){#xshop{gap:10px}#xshop .it{width:54px;height:54px}#xshop .it img{width:44px;height:44px}#xshop .it span{font-size:28px;line-height:44px}#xshop .it small{display:none}}
+`; document.head.appendChild(xsCss);
+  function xsShow(list) {
+    const o = document.createElement('div'); o.id = 'xshop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.innerHTML = '<h2>🛍️ ' + h(L('Die Weihnachtssachen verschwinden aus dem Shop …', 'The Christmas items are leaving the shop …')) + '</h2><div class="gr">' + list.map(i => { let u = ''; try { u = preview(i); } catch (e) { } return '<div class="it">' + (u ? '<img alt="" src="' + u + '">' : '<span>' + h(i.icon || '🎁') + '</span>') + '<small>' + h(i.x ? i.name : nm(i)) + '</small></div>'; }).join('') + '</div>';
+    for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'wheel']) o.addEventListener(ev, (e) => e.stopPropagation());
+    document.body.appendChild(o);
+    const tiles = [...o.querySelectorAll('.it')], calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = Math.min(140, 2400 / Math.max(1, tiles.length)), start = calm ? 0 : 1100;
+    if (!calm) tiles.forEach((t, k) => {
+      if (!t.animate) return;
+      t.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: k * 20, fill: 'backwards' });
+      setTimeout(() => {                                   // jede Sache friert ein und zerfaellt zu Schnee
+        if (!o.isConnected) return;
+        const q = t.getBoundingClientRect();
+        t.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.15) rotate(-7deg)', filter: 'brightness(2) saturate(.2)', opacity: 1, offset: .35 }, { transform: 'translateY(46px) scale(0) rotate(160deg)', filter: 'brightness(3) saturate(0)', opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' });
+        for (let j = 0; j < 6; j++) {
+          const f = document.createElement('span'); f.className = 'fk'; f.textContent = j % 3 ? '❄️' : '✨'; f.style.left = (q.left + q.width / 2 - 8) + 'px'; f.style.top = (q.top + q.height / 2 - 8) + 'px'; f.style.fontSize = (10 + Math.random() * 12) + 'px'; f.style.opacity = '0'; o.appendChild(f);
+          const x = (Math.random() - .5) * 140;
+          f.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + x + 'px,' + (50 + Math.random() * 110) + 'px) rotate(220deg)', opacity: 0 }], { duration: 1100 + Math.random() * 500, delay: 220, easing: 'ease-out' });
+        }
+      }, start + k * step);
+    });
+    setTimeout(() => {
+      if (!o.isConnected) return;
+      o.innerHTML = '<div style="font-size:64px">❄️</div><h2>' + h(L('Die Weihnachtssachen sind weg!', 'The Christmas items are gone!')) + '</h2><p>' + h(L('Was du schon hast, bleibt dir.', 'What you already own stays yours.')) + '</p><button type="button">OK</button>';
+      const b = o.querySelector('button'); b.onclick = () => { xsMark(true); o.remove(); render(true); }; b.focus();
+    }, calm ? 0 : start + tiles.length * step + 1300);
+  }
+  addEventListener('keydown', (e) => {                    // solange offen: Spiel bekommt keine Tasten
+    const o = document.getElementById('xshop'); if (!o) return;
+    e.stopPropagation();
+    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); const b = o.querySelector('button'); if (b) b.click(); }
+  }, true);
+  function xsCheck() {
+    const o = document.getElementById('xshop');
+    if (!SE || !SE.synced) return;
+    if (!xmasOver()) { if (o) o.remove(); try { if (xsSeen()) xsMark(false); } catch (e) { } return; }
+    if (tryOn) { const i = byId(tryOn); if (i && xmasGone(i)) { tryOn = null; wearAll(); } }
+    if (!open_ || o || xsSeen() || document.getElementById('xbye')) return;
+    let cal = ''; try { cal = localStorage.getItem('rl_xmasbye') || ''; } catch (e) { }
+    if (window.RLAdvent && cal !== '1' && !(ST.adv && ST.adv.bye)) return;                  // zuerst der Kalender-Abschied
+    const list = items().filter(xmasGone);
+    if (list.length) xsShow(list); else xsMark(true);
+  }
+  setInterval(xsCheck, 700);
+  addEventListener('rl-season', () => { xsCheck(); if (open_ && panel) render(true); });
+  function openShop(t) { mount(); sticky(); if (t) tab = t; open_ = true; setTimeout(xsCheck, 150); document.body.classList.add('shop-open'); const g = gameOf(); if (g && g.ui && g.ui.$ && document.body.classList.contains('wm-open')) document.body.classList.remove('wm-open'); render(); }
   function closeShop() { const had = tryOn; open_ = false; tryOn = null; document.body.classList.remove('shop-open'); if (had) wearAll(); }
   let rq = 0;
   function refresh(full) {
@@ -21970,7 +22039,7 @@ body.shop-open #shop{transform:none}
     let html = '<header><h2>🛍️ ' + h(L('Shop', 'Shop')) + '</h2><span class="kpb"><i>🪙</i> ' + ST.kp + ' KP</span><button data-a="close">' + h(L('Schließen', 'Close')) + '</button></header><nav id="shtabs">';
     for (const t of TABS) html += '<button data-a="tab" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + (t[0] === 'task' && n ? '<span class="n">' + n + '</span>' : t[0] === 'profile' && achN() ? '<span class="n">' + achN() + '</span>' : '') + '</button>';
     html += '</nav><div id="shbody">';
-    const all = items(), sid = seasonId();
+    const all = items().filter(i => !xmasGone(i)), sid = seasonId();
     if (tab === 'task') {
       html += '<h4>' + h(L('KP verdienen', 'Earn KP')) + '</h4>';
       for (const t of TASKS) {
@@ -31031,7 +31100,7 @@ body.inmenu #advisl{bottom:30px}
   /* ---------- Schnittstelle ---------- */
   window.RLAdvent = {
     open, close, today, claimableDays, sync, DAYS, AURAS,
-    merge(c) { if (!c) return; const a = A(); for (const k in (c.d || {})) if (!a.d[k]) a.d[k] = c.d[k]; for (const k in (c.au || {})) a.au[k] = 1; if (a.on == null && c.on) a.on = c.on; if (c.bye) a.bye = 1; if (c.boost && c.boost.left > 0 && (!a.boost || c.boost.left > a.boost.left)) a.boost = c.boost; ensureBtn(); },
+    merge(c) { if (!c) return; const a = A(); for (const k in (c.d || {})) if (!a.d[k]) a.d[k] = c.d[k]; for (const k in (c.au || {})) a.au[k] = 1; if (a.on == null && c.on) a.on = c.on; if (c.bye) a.bye = 1; if (c.shopbye) a.shopbye = 1; if (c.boost && c.boost.left > 0 && (!a.boost || c.boost.left > a.boost.left)) a.boost = c.boost; ensureBtn(); },
     setNow(ms) { TM.fake = ms || 0; render(); ensureBtn(); },
     reset() { const a = A(); a.d = {}; a.au = {}; delete a.on; delete a.boost; render(); ensureBtn(); },
     _t: TM
@@ -33102,7 +33171,7 @@ const RLWrapped = (function () {
   setInterval(() => {
     try {
       ensureBtn(); const inf = info(); if (!inf.live || seen(inf.y) || ov) return;
-      if (inMenu() && !autoDone && !document.getElementById('xbye') && G() && G().dummy) { autoDone = true; setTimeout(() => { if (document.getElementById('xbye')) { autoDone = false; return; } if (!ov && !seen(inf.y)) open(); }, 1400); }
+      if (inMenu() && !autoDone && !document.getElementById('xbye') && !document.getElementById('xshop') && G() && G().dummy) { autoDone = true; setTimeout(() => { if (document.getElementById('xbye') || document.getElementById('xshop')) { autoDone = false; return; } if (!ov && !seen(inf.y)) open(); }, 1400); }
       else if (!inMenu() && !bannered && !autoDone) { bannered = true; banner(); }
     } catch (e) { }
   }, 2000);
