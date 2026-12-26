@@ -17966,6 +17966,8 @@ body.inmenu #devb{display:none!important}
   const valid = v => v && SEASONS[v.id] && (!v.until || v.until > now());
   const active = () => { if (SE.off) return null; const p = SE.preview ? { id: SE.preview } : SE.cur; return valid(p) ? SEASONS[p.id] && Object.assign({ id: p.id, until: p.until || 0 }, SEASONS[p.id]) : null; };
   SE.active = active;
+  SE.synced = false;                                                                  // true, sobald der Server den Stand geschickt hat
+  SE.xmasOn = () => !!(valid(SE.cur) && SE.cur.id === 'xmas');                        // echtes Weihnachts-Event (Admin-Vorschau zaehlt nicht)
   window.RLSeason = SE;
 
   /* ---------- CSS ---------- */
@@ -18112,17 +18114,19 @@ body.se-halloween #mload .rag{filter:hue-rotate(-12deg) drop-shadow(0 0 18px rgb
     clearTimeout(tmr); const a = active();
     for (const k of Object.keys(SEASONS)) document.body.classList.toggle('se-' + k, !!a && a.id === k);
     fxStart(a ? a.fx : ''); applySnow(); badge();
-    const c = SE.preview ? null : SE.cur; if (c && c.until) tmr = setTimeout(() => { if (!valid(SE.cur)) { SE.cur = DEFAULT; try { localStorage.removeItem(LS); } catch (e) { } } apply(); }, Math.min(2147483000, Math.max(1000, c.until - now() + 600)));
+    const c = SE.preview ? null : SE.cur; if (c && c.until) tmr = setTimeout(() => { if (!valid(SE.cur)) { SE.cur = null; try { localStorage.setItem(LS, JSON.stringify({ id: 'none' })); } catch (e) { } } apply(); }, Math.min(2147483000, Math.max(1000, c.until - now() + 600)));
     if (R && R.hooks && R.hooks.refresh) R.hooks.refresh();
+    try { window.dispatchEvent(new CustomEvent('rl-season')); } catch (e) { }
   }
   SE.setPreview = id => { SE.preview = id || null; apply(); };
   function setCur(v) {
-    SE.cur = valid(v) ? { id: v.id, until: v.until || 0 } : (v && v.id === 'none' ? null : DEFAULT);      // 'none' = Entwickler hat alles beendet; sonst gilt Weihnachten
+    SE.cur = valid(v) ? { id: v.id, until: v.until || 0 } : (v && v.id ? null : DEFAULT);      // beendet/abgelaufen bleibt aus; Weihnachten nur als Standard, wenn noch nie etwas gesetzt wurde
+    SE.synced = true;
     try { localStorage.setItem(LS, JSON.stringify(SE.cur || { id: 'none' })); } catch (e) { }
     apply();
   }
   /* beim Start: zuletzt bekannte Season sofort anwenden (Intro), dann live abonnieren */
-  try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (valid(c)) SE.cur = { id: c.id, until: c.until || 0 }; else if (c && c.id === 'none') SE.cur = null; } catch (e) { }
+  try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (valid(c)) SE.cur = { id: c.id, until: c.until || 0 }; else if (c && c.id) SE.cur = null; } catch (e) { }
   { const a = active(); for (const k of Object.keys(SEASONS)) document.body.classList.toggle('se-' + k, !!a && a.id === k); dressLoader(a); if (document.readyState !== 'loading') apply(); else document.addEventListener('DOMContentLoaded', apply); }
   if (!window.__fastLoad || window.__fbMock) { setTimeout(() => { try { FB.listen('site/season', v => { setCur(v); }); } catch (e) { console.warn(e); } }, window.__fbMock ? 300 : 0); }
 
@@ -22106,7 +22110,7 @@ body.sann-open #sann-b{display:flex}
     document.body.classList.add('sann-open');
   }
   const tick = () => {
-    if (document.body.classList.contains('inmenu') || document.body.classList.contains('intro') || document.body.classList.contains('cining') || !window.__game || !window.__game.dummy) return;
+    if (document.body.classList.contains('inmenu') || document.body.classList.contains('intro') || document.body.classList.contains('cining') || document.body.classList.contains('xbye-open') || !window.__game || !window.__game.dummy) return;
     let a = null; try { a = SE.active(); } catch (e) { } if (!a || SE.preview) return; if (key(a) !== seen) show(a);
   };
   setInterval(tick, 2500);
@@ -30838,8 +30842,9 @@ body.inmenu #advisl{bottom:30px}
       else if (e.target === rv) rv.classList.remove('on');
     };
   }
+  const xmasOn = () => !window.RLSeason || window.RLSeason.xmasOn();
   function open() {
-    if (!SH()) return; build(); const ad = box.querySelector('#adv'); ad.classList.add('ent'); clearTimeout(open._t); open._t = setTimeout(() => ad.classList.remove('ent'), 2200); box.querySelector('.gd').dataset.s = ''; render(); box.classList.add('on'); document.body.classList.add('adv-open');
+    if (!SH() || !xmasOn()) return; build(); const ad = box.querySelector('#adv'); ad.classList.add('ent'); clearTimeout(open._t); open._t = setTimeout(() => ad.classList.remove('ent'), 2200); box.querySelector('.gd').dataset.s = ''; render(); box.classList.add('on'); document.body.classList.add('adv-open');
     clearInterval(tick); tick = setInterval(() => { updCd(); if (new Date(nowMs()).getDate() !== lastDay) { lastDay = new Date(nowMs()).getDate(); render(); } }, 1000);
     let lastDay = new Date(nowMs()).getDate();
     sync().then(() => { if (box && box.classList.contains('on')) { lastDay = new Date(nowMs()).getDate(); render(); } ensureBtn(); });
@@ -30849,7 +30854,7 @@ body.inmenu #advisl{bottom:30px}
   /* ---------- Knopf im Menue ---------- */
   function ensureBtn() {
     const st = today(); let b = document.getElementById('advbtn');
-    if (!st.active || !SH()) { if (b) b.remove(); return; }
+    if (!st.active || !SH() || !xmasOn()) { if (b) { const q = b.getBoundingClientRect(); if (q.width) byeFrom = { x: q.left + q.width / 2, y: q.top + q.height / 2 }; b.remove(); } return; }
     const row = document.querySelector('#menu .mbtns');
     if (!row) return;
     if (b && b.parentNode !== row) { b.remove(); b = null; }
@@ -30931,6 +30936,7 @@ body.inmenu #advisl{bottom:30px}
       if (!document.body.classList.contains('inmenu')) return;
       if (document.getElementById('upd') || document.body.classList.contains('sann-open') || (document.getElementById('updov') || {}).className === 'on') return;
       if (document.querySelector('#acc-b.on,#acc.on,.rl-login.on')) return;
+      if (!xmasOn() || (window.RLSeason && !window.RLSeason.synced && autoTries < 10)) return;
       autoDone = true; clearInterval(autoT); await sync(); if (!claimableDays().length) { ensureBtn(); return; }
       if (ls.get('rl_adv_seen') === ymd()) { ensureBtn(); return; }
       ls.set('rl_adv_seen', ymd()); setTimeout(() => { if (document.body.classList.contains('inmenu')) open(); }, 1200);
@@ -30939,10 +30945,93 @@ body.inmenu #advisl{bottom:30px}
   setTimeout(() => { sync().then(ensureBtn); }, 3000);
   setInterval(ensureBtn, 30000);
 
+  /* ---------- Abschied: Weihnachten ist vorbei (einmal pro Spieler) ---------- */
+  if (typeof TRX !== 'undefined') {
+    if (TRX[2]) Object.assign(TRX[2], { 'Christmas is over – that went really fast, didn’t it?': 'Noël est fini – c’est passé vraiment vite, non ?', 'See you next Christmas!': 'À Noël prochain !' });
+    if (TRX[3]) Object.assign(TRX[3], { 'Christmas is over – that went really fast, didn’t it?': 'La Navidad se ha acabado: qué rápido ha pasado, ¿verdad?', 'See you next Christmas!': '¡Hasta la próxima Navidad!' });
+  }
+  const BYE = 'rl_xmasbye';
+  var byeFrom = null;                                   // letzte Position des Knopfs im Menue (var: wird schon in ensureBtn benutzt)
+  const byeCss = document.createElement('style'); byeCss.textContent = `
+#xbye{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(4,8,18,0);backdrop-filter:blur(0);transition:background .6s,backdrop-filter .6s;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+#xbye.on{background:rgba(4,8,18,.86);backdrop-filter:blur(6px)}
+#xbye .tile{position:absolute;left:50%;top:50%;width:210px;margin:-70px 0 0 -105px;height:140px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#c3202c,#7a0f1c 55%,#0f5a34);box-shadow:0 0 0 2px #ffd46b,0 0 50px rgba(255,200,80,.45);font-weight:800;font-size:17px}
+#xbye .tile i{font-style:normal;font-size:56px;line-height:1}
+#xbye .p{position:absolute;left:50%;top:50%;font-size:var(--s);opacity:0;pointer-events:none}
+#xbye .msg{position:relative;width:min(420px,calc(100% - 32px));box-sizing:border-box;padding:28px 24px 24px;border-radius:24px;text-align:center;background:linear-gradient(160deg,#17233f,#0d1426);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.16) inset;display:none}
+#xbye .msg.on{display:block;animation:xbyein .6s cubic-bezier(.2,1.4,.4,1) both}
+#xbye .msg .em{font-size:64px;line-height:1.1}
+#xbye .msg h2{margin:12px 0 6px;font-size:23px;line-height:1.35}
+#xbye .msg p{margin:0 0 20px;opacity:.7;font-size:14px}
+#xbye .msg button{min-width:140px;min-height:46px;border:0;border-radius:99px;background:#fff;color:#111a2e;font:800 16px system-ui,sans-serif;cursor:pointer}
+@keyframes xbyein{from{opacity:0;transform:translateY(30px) scale(.85)}to{opacity:1;transform:none}}
+`; document.head.appendChild(byeCss);
+  const byeSeen = () => ls.get(BYE) === '1' || !!(SH() && SH().state && SH().state.adv && SH().state.adv.bye);
+  const byeMark = (v) => { ls.set(BYE, v ? '1' : '0'); try { const a = A(); if (!!a.bye !== !!v) { a.bye = v ? 1 : 0; SH().save(); } } catch (e) { } };
+  function byeShow() {
+    close();
+    const o = document.createElement('div'); o.id = 'xbye'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.innerHTML = '<div class="tile"><i>🎄</i><span>' + h(L('Adventskalender', 'Advent calendar')) + '</span></div><div class="msg"><div class="em">🎅👋</div><h2>' + h(L('Weihnachten ist vorbei, es ging echt schnell, oder?', 'Christmas is over – that went really fast, didn’t it?')) + '</h2><p>' + h(L('Bis zum nächsten Weihnachten!', 'See you next Christmas!')) + '</p><button type="button">OK</button></div>';
+    for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'wheel']) o.addEventListener(ev, (e) => e.stopPropagation());
+    document.body.appendChild(o); document.body.classList.add('xbye-open');
+    void o.offsetWidth; o.classList.add('on');
+    const tile = o.querySelector('.tile'), msg = o.querySelector('.msg');
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const done = () => {
+      if (!o.isConnected || msg.classList.contains('on')) return;
+      tile.style.display = 'none'; msg.classList.add('on'); msg.querySelector('button').focus();
+    };
+    msg.querySelector('button').onclick = () => { byeMark(true); o.remove(); document.body.classList.remove('xbye-open'); };
+    if (calm || !tile.animate) { done(); return; }
+    const dx = byeFrom ? byeFrom.x - innerWidth / 2 : 0, dy = byeFrom ? byeFrom.y - innerHeight / 2 : 160;
+    tile.animate([                                        // Feld fliegt in die Mitte, wackelt, friert ein, verschwindet
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.45)', opacity: 0, offset: 0 },
+      { transform: 'translate(0,0) scale(1.12)', opacity: 1, offset: .24 },
+      { transform: 'scale(1)', opacity: 1, offset: .4 },
+      { transform: 'rotate(-6deg)', offset: .48 }, { transform: 'rotate(6deg)', offset: .55 }, { transform: 'rotate(-8deg)', offset: .62 }, { transform: 'rotate(8deg) scale(1.04)', offset: .69 },
+      { transform: 'scale(1.18)', opacity: 1, filter: 'brightness(2) saturate(.2)', offset: .82 },
+      { transform: 'rotate(200deg) scale(0)', opacity: 0, filter: 'brightness(3) saturate(0)', offset: 1 }
+    ], { duration: 2600, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(() => {                                    // zerplatzt in Schnee und Sterne
+      if (!o.isConnected) return;
+      try { if (window.__game && __game.sfx) __game.sfx.play('ding', { vol: 0.5, pitch: 0.8 }); } catch (e) { }
+      for (let i = 0; i < 44; i++) {
+        const p = document.createElement('span'), a = i / 44 * 6.283 + Math.random() * .3, r = 80 + Math.random() * 230;
+        p.className = 'p'; p.textContent = ['❄️', '✨', '⭐', '❄️', '🎄', '🎁'][i % 6]; p.style.setProperty('--s', (12 + Math.random() * 20) + 'px'); o.insertBefore(p, msg);
+        const x = Math.cos(a) * r, y = Math.sin(a) * r;
+        p.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: 'translate(' + x + 'px,' + y + 'px) rotate(180deg)', opacity: 1, offset: .55 }, { transform: 'translate(' + x + 'px,' + (y + 140) + 'px) rotate(320deg)', opacity: 0 }], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'forwards' });
+      }
+    }, 2150);
+    setTimeout(done, 2900);
+  }
+  addEventListener('keydown', (e) => {                    // solange offen: Spiel bekommt keine Tasten
+    const o = document.getElementById('xbye'); if (!o) return;
+    e.stopPropagation();
+    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); const m = o.querySelector('.msg'); if (m.classList.contains('on')) m.querySelector('button').click(); }
+  }, true);
+  function byeCheck() {
+    const SE = window.RLSeason; if (!SE || !SE.synced || !SH()) return;
+    const o = document.getElementById('xbye');
+    if (SE.xmasOn()) {                                    // Event laeuft (wieder): beim naechsten Ende darf der Abschied erneut kommen
+      if (o) { o.remove(); document.body.classList.remove('xbye-open'); }
+      if (byeSeen()) byeMark(false);
+      return;
+    }
+    if (o || byeSeen()) return;
+    const m = document.getElementById('mload'), bc = document.body.classList;
+    if (m && !m.classList.contains('hide') && m.style.display !== 'none') return;          // erst nach dem Laden
+    if (bc.contains('intro') || bc.contains('cining') || bc.contains('sann-open')) return;
+    if (document.getElementById('upd') || document.getElementById('rlwr') || (document.getElementById('updov') || {}).className === 'on') return;   // nach Update-Fenster und Wrapped
+    if (document.querySelector('#acc-b.on,#acc.on,.rl-login.on')) return;
+    byeShow();
+  }
+  setInterval(byeCheck, 700);
+  addEventListener('rl-season', () => { if (!xmasOn()) close(); ensureBtn(); byeCheck(); });
+
   /* ---------- Schnittstelle ---------- */
   window.RLAdvent = {
     open, close, today, claimableDays, sync, DAYS, AURAS,
-    merge(c) { if (!c) return; const a = A(); for (const k in (c.d || {})) if (!a.d[k]) a.d[k] = c.d[k]; for (const k in (c.au || {})) a.au[k] = 1; if (a.on == null && c.on) a.on = c.on; if (c.boost && c.boost.left > 0 && (!a.boost || c.boost.left > a.boost.left)) a.boost = c.boost; ensureBtn(); },
+    merge(c) { if (!c) return; const a = A(); for (const k in (c.d || {})) if (!a.d[k]) a.d[k] = c.d[k]; for (const k in (c.au || {})) a.au[k] = 1; if (a.on == null && c.on) a.on = c.on; if (c.bye) a.bye = 1; if (c.boost && c.boost.left > 0 && (!a.boost || c.boost.left > a.boost.left)) a.boost = c.boost; ensureBtn(); },
     setNow(ms) { TM.fake = ms || 0; render(); ensureBtn(); },
     reset() { const a = A(); a.d = {}; a.au = {}; delete a.on; delete a.boost; render(); ensureBtn(); },
     _t: TM
@@ -33013,7 +33102,7 @@ const RLWrapped = (function () {
   setInterval(() => {
     try {
       ensureBtn(); const inf = info(); if (!inf.live || seen(inf.y) || ov) return;
-      if (inMenu() && !autoDone && G() && G().dummy) { autoDone = true; setTimeout(() => { if (!ov && !seen(inf.y)) open(); }, 1400); }
+      if (inMenu() && !autoDone && !document.getElementById('xbye') && G() && G().dummy) { autoDone = true; setTimeout(() => { if (document.getElementById('xbye')) { autoDone = false; return; } if (!ov && !seen(inf.y)) open(); }, 1400); }
       else if (!inMenu() && !bannered && !autoDone) { bannered = true; banner(); }
     } catch (e) { }
   }, 2000);
