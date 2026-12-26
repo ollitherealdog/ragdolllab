@@ -11103,6 +11103,7 @@ body.sbx-open #sbx{transform:none}body.sbx-open #sbx-back{opacity:1;pointer-even
   warn(t) { const w = this.box.querySelector('.warn'); if (w) w.textContent = t; }
   render() {
     const g = this.g, box = this.box; this.tab.textContent = T('Lab');
+    const xo = !!(window.RLXmasOver && window.RLXmasOver()); if (xo && this.cat === 'xmas') this.cat = 'weapons';
     const slots = []; for (let i = 0; i < SBX_MAX; i++) { const id = this.load[i]; slots.push(id ? '<button class="slot f" data-id="' + id + '" title="' + esc_(T(WEAPONS[id].name)) + ' – ' + esc_(T('Unequip')) + '"><i>' + ((i + 1) % 10) + '</i>' + SBX_ICON[id] + '</button>' : '<div class="slot"><i>' + ((i + 1) % 10) + '</i></div>'); }
     let list = '';
     for (const id of (window.spxItems ? window.spxItems(this.cat, SBX_ITEMS, g) : SBX_ITEMS[this.cat])) {
@@ -11116,7 +11117,7 @@ body.sbx-open #sbx{transform:none}body.sbx-open #sbx-back{opacity:1;pointer-even
       list += '<div class="ctl2"><h4>' + T('Bullet cam') + '</h4><p>' + T('Follows the round, shows it crossing the body, then lists what was hit.') + '</p><div class="seg two">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-bc="' + o[0] + '" class="' + ((g.bcamOn ? 1 : 0) === o[0] ? 'on' : '') + '">' + ico('bcam') + T(o[1]) + '</button>').join('') + '</div></div>';
       list += '<div class="ctl2"><h4>' + T('Costume') + '</h4><p>' + T('Dress the dummy: it keeps the clothes through resets.') + '</p><div class="seg cos">' + COSTUME_ORDER.map(id => '<button data-cos="' + id + '" class="' + ((g.costume || 'none') === id ? 'on' : '') + '">' + ico(COSTUMES[id].icon) + '<span>' + esc_(T(COSTUMES[id].name)) + '</span></button>').join('') + '</div></div>';
     }
-    box.innerHTML = '<h2>' + T('Lab') + '<small>' + T('Equipped') + ' ' + this.load.length + '/' + SBX_MAX + '</small><button class="x" id="sbx-x">' + T('Close') + '</button></h2><div class="sub">' + T('Pick the tab, then equip up to 10 weapons, scenarios and tools. Keys 1–9 and 0 trigger the slots.') + '</div><div class="slots">' + slots.join('') + '</div><div class="tabs">' + (window.spxCats ? window.spxCats(SBX_CATS, g) : SBX_CATS).map(c => '<button data-cat="' + c[0] + '" class="' + (c[0] === this.cat ? 'on' : '') + '"><span>' + ico(c[2]) + '</span>' + T(c[1]) + '</button>').join('') + '</div><div class="list">' + list + '</div><div class="warn"></div>';
+    box.innerHTML = '<h2>' + T('Lab') + '<small>' + T('Equipped') + ' ' + this.load.length + '/' + SBX_MAX + '</small><button class="x" id="sbx-x">' + T('Close') + '</button></h2><div class="sub">' + T('Pick the tab, then equip up to 10 weapons, scenarios and tools. Keys 1–9 and 0 trigger the slots.') + '</div><div class="slots">' + slots.join('') + '</div><div class="tabs">' + (window.spxCats ? window.spxCats(SBX_CATS, g) : SBX_CATS).filter(c => !(xo && c[0] === 'xmas')).map(c => '<button data-cat="' + c[0] + '" class="' + (c[0] === this.cat ? 'on' : '') + '"><span>' + ico(c[2]) + '</span>' + T(c[1]) + '</button>').join('') + '</div><div class="list">' + list + '</div><div class="warn"></div>';
     box.querySelector('#sbx-x').onclick = () => this.toggle(false);
     for (const b of box.querySelectorAll('.slot.f')) b.onclick = () => this.toggleItem(b.dataset.id);
     for (const b of box.querySelectorAll('[data-cat]')) b.onclick = () => { this.cat = b.dataset.cat; this.render(); };
@@ -18921,7 +18922,7 @@ function vexit(v, sc) {
     }
   };
   const ta0 = Game.prototype.triggerAction;
-  Game.prototype.triggerAction = function (id) { if (XM[id] && ACT[id]) { this.sfx.unlock(); try { ACT[id](this); } catch (e) { console.error('xmas', id, e); } if (this.ui && this.ui.flashAction) this.ui.flashAction(id); return; } return ta0.apply(this, arguments); };
+  Game.prototype.triggerAction = function (id) { if (XM[id] && window.RLXmasOver && window.RLXmasOver()) return; if (XM[id] && ACT[id]) { this.sfx.unlock(); try { ACT[id](this); } catch (e) { console.error('xmas', id, e); } if (this.ui && this.ui.flashAction) this.ui.flashAction(id); return; } return ta0.apply(this, arguments); };
   window.RLXmas = { place: () => { const g = window.__game; if (g) place(g); } };
 }
 
@@ -21943,77 +21944,57 @@ body.shop-open #shop{transform:none}
     }
     refresh();
   }
-  /* ---------- Nach Weihnachten: nicht gekaufte Weihnachtssachen verschwinden (Gekauftes bleibt) ---------- */
+  /* ---------- Nach Weihnachten: alles Weihnachtliche verschwindet (Besitz bleibt gespeichert, nur unsichtbar) ---------- */
   const xmasOver = () => !!(SE && SE.xmasOn && !SE.xmasOn());
-  const xmasGone = (i) => i.season === 'xmas' && !ST.own[i.id] && xmasOver();
-  const XS = 'rl_xmasshopbye';
-  const xsSeen = () => { try { if (localStorage.getItem(XS) === '1') return true; } catch (e) { } return !!(ST.adv && ST.adv.shopbye); };
-  const xsMark = (v) => { try { localStorage.setItem(XS, v ? '1' : '0'); } catch (e) { } ST.adv = ST.adv || {}; if (!!ST.adv.shopbye !== !!v) { ST.adv.shopbye = v ? 1 : 0; save(); } };
-  if (typeof TRX !== 'undefined') {
-    if (TRX[2]) Object.assign(TRX[2], { 'The Christmas items are leaving the shop …': 'Les articles de Noël quittent la boutique …', 'The Christmas items are gone!': 'Les articles de Noël sont partis !', 'What you already own stays yours.': 'Ce que tu possèdes déjà reste à toi.' });
-    if (TRX[3]) Object.assign(TRX[3], { 'The Christmas items are leaving the shop …': 'Los artículos de Navidad se van de la tienda …', 'The Christmas items are gone!': '¡Los artículos de Navidad se han ido!', 'What you already own stays yours.': 'Lo que ya tienes sigue siendo tuyo.' });
-  }
-  const xsCss = document.createElement('style'); xsCss.textContent = `
-#xshop{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px;box-sizing:border-box;background:rgba(4,8,18,.92);backdrop-filter:blur(6px);font-family:system-ui,sans-serif;color:#fff;text-align:center;overflow:hidden;animation:xsin .4s both}
-@keyframes xsin{from{opacity:0}}
-#xshop h2{margin:0;font-size:22px;max-width:460px;line-height:1.35}
-#xshop p{margin:0;opacity:.75;font-size:14px}
-#xshop .gr{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;width:min(560px,100%);min-height:0}
-#xshop .it{width:76px;height:86px;border-radius:14px;background:linear-gradient(160deg,#7a1622,#123f2a);box-shadow:0 0 0 1px rgba(255,212,107,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;box-sizing:border-box}
-#xshop .it img{width:54px;height:54px;object-fit:contain}
-#xshop .it span{font-size:34px;line-height:54px}
-#xshop .it small{font-size:9.5px;line-height:1.2;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#xshop .fk{position:fixed;pointer-events:none}
-#xshop button{min-width:140px;min-height:46px;border:0;border-radius:99px;background:#fff;color:#111a2e;font:800 16px system-ui,sans-serif;cursor:pointer}
-@media (max-height:560px){#xshop{gap:10px}#xshop .it{width:54px;height:54px}#xshop .it img{width:44px;height:44px}#xshop .it span{font-size:28px;line-height:44px}#xshop .it small{display:none}}
-`; document.head.appendChild(xsCss);
-  function xsShow(list) {
-    const o = document.createElement('div'); o.id = 'xshop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-    o.innerHTML = '<h2>🛍️ ' + h(L('Die Weihnachtssachen verschwinden aus dem Shop …', 'The Christmas items are leaving the shop …')) + '</h2><div class="gr">' + list.map(i => { let u = ''; try { u = preview(i); } catch (e) { } return '<div class="it">' + (u ? '<img alt="" src="' + u + '">' : '<span>' + h(i.icon || '🎁') + '</span>') + '<small>' + h(i.x ? i.name : nm(i)) + '</small></div>'; }).join('') + '</div>';
-    for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'wheel']) o.addEventListener(ev, (e) => e.stopPropagation());
-    document.body.appendChild(o);
-    const tiles = [...o.querySelectorAll('.it')], calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const step = Math.min(140, 2400 / Math.max(1, tiles.length)), start = calm ? 0 : 1100;
-    if (!calm) tiles.forEach((t, k) => {
-      if (!t.animate) return;
-      t.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: k * 20, fill: 'backwards' });
-      setTimeout(() => {                                   // jede Sache friert ein und zerfaellt zu Schnee
-        if (!o.isConnected) return;
-        const q = t.getBoundingClientRect();
-        t.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.15) rotate(-7deg)', filter: 'brightness(2) saturate(.2)', opacity: 1, offset: .35 }, { transform: 'translateY(46px) scale(0) rotate(160deg)', filter: 'brightness(3) saturate(0)', opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' });
-        for (let j = 0; j < 6; j++) {
-          const f = document.createElement('span'); f.className = 'fk'; f.textContent = j % 3 ? '❄️' : '✨'; f.style.left = (q.left + q.width / 2 - 8) + 'px'; f.style.top = (q.top + q.height / 2 - 8) + 'px'; f.style.fontSize = (10 + Math.random() * 12) + 'px'; f.style.opacity = '0'; o.appendChild(f);
-          const x = (Math.random() - .5) * 140;
-          f.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + x + 'px,' + (50 + Math.random() * 110) + 'px) rotate(220deg)', opacity: 0 }], { duration: 1100 + Math.random() * 500, delay: 220, easing: 'ease-out' });
-        }
-      }, start + k * step);
-    });
-    setTimeout(() => {
-      if (!o.isConnected) return;
-      o.innerHTML = '<div style="font-size:64px">❄️</div><h2>' + h(L('Die Weihnachtssachen sind weg!', 'The Christmas items are gone!')) + '</h2><p>' + h(L('Was du schon hast, bleibt dir.', 'What you already own stays yours.')) + '</p><button type="button">OK</button>';
-      const b = o.querySelector('button'); b.onclick = () => { xsMark(true); o.remove(); render(true); }; b.focus();
-    }, calm ? 0 : start + tiles.length * step + 1300);
-  }
-  addEventListener('keydown', (e) => {                    // solange offen: Spiel bekommt keine Tasten
-    const o = document.getElementById('xshop'); if (!o) return;
-    e.stopPropagation();
-    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); const b = o.querySelector('button'); if (b) b.click(); }
-  }, true);
-  function xsCheck() {
-    const o = document.getElementById('xshop');
-    if (!SE || !SE.synced) return;
-    if (!xmasOver()) { if (o) o.remove(); try { if (xsSeen()) xsMark(false); } catch (e) { } return; }
-    if (tryOn) { const i = byId(tryOn); if (i && xmasGone(i)) { tryOn = null; wearAll(); } }
-    if (!open_ || o || xsSeen() || document.getElementById('xbye')) return;
+  const XG = 'rl_xmasgone';
+  const goneLocal = () => { try { return JSON.parse(localStorage.getItem(XG) || '{}') || {}; } catch (e) { return {}; } };
+  const goneSeen = (t) => !!(goneLocal()[t] || (ST.adv && ST.adv.gone && ST.adv.gone[t]));
+  const goneMark = (t) => { const o = goneLocal(); o[t] = 1; try { localStorage.setItem(XG, JSON.stringify(o)); } catch (e) { } ST.adv = ST.adv || {}; ST.adv.gone = Object.assign({}, ST.adv.gone, { [t]: 1 }); save(); };
+  const goneReset = () => { if (!Object.keys(goneLocal()).length && !(ST.adv && ST.adv.gone && Object.keys(ST.adv.gone).length)) return; try { localStorage.removeItem(XG); } catch (e) { } if (ST.adv) ST.adv.gone = {}; save(); };
+  var vanishing = null;                                    // var: render() kann schon frueher laufen
+  function stopVanish(done) { if (!vanishing) return; const v = vanishing; vanishing = null; clearTimeout(v.t); if (done) goneMark(v.tab); }
+  function vanish() {
+    if (vanishing || !open_ || !panel || !SE.synced || !xmasOver() || goneSeen(tab) || document.getElementById('xbye')) return;
     let cal = ''; try { cal = localStorage.getItem('rl_xmasbye') || ''; } catch (e) { }
     if (window.RLAdvent && cal !== '1' && !(ST.adv && ST.adv.bye)) return;                  // zuerst der Kalender-Abschied
-    const list = items().filter(xmasGone);
-    if (list.length) xsShow(list); else xsMark(true);
+    const cards = [...panel.querySelectorAll('.shc.xm')]; if (!cards.length) return;
+    const calm = !cards[0].animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (calm) { goneMark(tab); render(true); return; }
+    const v = vanishing = { tab, t: 0 }, step = Math.min(160, 1500 / cards.length);
+    cards.forEach((c, k) => {                              // jedes Feld leuchtet kurz auf und loest sich auf
+      c.style.pointerEvents = 'none';
+      c.animate([{ transform: 'none', opacity: 1, filter: 'none' }, { transform: 'scale(1.05) rotate(-2deg)', opacity: 1, filter: 'brightness(1.8) saturate(.3)', offset: .35 }, { transform: 'translateY(30px) scale(.2) rotate(14deg)', opacity: 0, filter: 'brightness(3) saturate(0) blur(6px)' }], { duration: 900, delay: 700 + k * step, easing: 'ease-in', fill: 'forwards' });
+    });
+    v.t = setTimeout(() => {                               // uebrige Felder ruecken nach
+      if (vanishing !== v) return;
+      const key = (c) => c.querySelector('b').textContent, old = {};
+      for (const c of panel.querySelectorAll('.shc:not(.xm)')) old[key(c)] = c.getBoundingClientRect();
+      stopVanish(true); render(true);
+      for (const c of panel.querySelectorAll('.shc')) { const a = old[key(c)]; if (!a) continue; const b = c.getBoundingClientRect(); if (a.left !== b.left || a.top !== b.top) c.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.3,1)' }); }
+    }, 700 + cards.length * step + 950);
   }
-  setInterval(xsCheck, 700);
-  addEventListener('rl-season', () => { xsCheck(); if (open_ && panel) render(true); });
-  function openShop(t) { mount(); sticky(); if (t) tab = t; open_ = true; setTimeout(xsCheck, 150); document.body.classList.add('shop-open'); const g = gameOf(); if (g && g.ui && g.ui.$ && document.body.classList.contains('wm-open')) document.body.classList.remove('wm-open'); render(); }
-  function closeShop() { const had = tryOn; open_ = false; tryOn = null; document.body.classList.remove('shop-open'); if (had) wearAll(); }
+  /* Angezogenes, Sticker und Labor-Werkzeuge gehen ohne Meldung weg */
+  const XTOOLS = ['snowball', 'gift', 'wine', 'lights'];
+  window.RLXmasOver = xmasOver;
+  function xmasClean() {
+    if (!SE || !SE.synced) return;
+    if (!xmasOver()) { goneReset(); return; }
+    const isX = (id) => { const i = id && byId(id); return !!(i && i.season === 'xmas'); };
+    let ch = false;
+    for (const k in ST.worn) if (isX(ST.worn[k])) { ST.worn[k] = ''; ch = true; }
+    for (const p in ST.stk) if (isX(ST.stk[p].id)) { delete ST.stk[p]; ch = true; }
+    if (tryOn && isX(tryOn)) { tryOn = null; ch = true; }
+    const g = gameOf();
+    if (ch) { save(); wearAll(); refresh(true); }
+    if (g && g.sbx && g.sbx.load.some(id => XTOOLS.includes(id))) {
+      const keep = g.sbx.load.filter(id => !XTOOLS.includes(id));
+      g.sbx.load.splice(0, g.sbx.load.length, ...(keep.length ? keep : SBX_DEFAULT)); g.sbx.apply(); g.sbx.render();
+    }
+  }
+  setInterval(() => { xmasClean(); vanish(); }, 500);
+  addEventListener('rl-season', () => { if (!xmasOver()) stopVanish(false); xmasClean(); if (open_ && panel) render(true); const g = gameOf(); if (g && g.sbx && g.sbx.box && g.sbx.box.offsetParent) g.sbx.render(); });
+  function openShop(t) { stopVanish(false); mount(); sticky(); if (t) tab = t; open_ = true; setTimeout(vanish, 150); document.body.classList.add('shop-open'); const g = gameOf(); if (g && g.ui && g.ui.$ && document.body.classList.contains('wm-open')) document.body.classList.remove('wm-open'); render(); }
+  function closeShop() { stopVanish(false); const had = tryOn; open_ = false; tryOn = null; document.body.classList.remove('shop-open'); if (had) wearAll(); }
   let rq = 0;
   function refresh(full) {
     const kp = document.getElementById('shopkp'); if (kp) kp.textContent = ST.kp; if (btn) btn.classList.toggle('has', claimN() + achN() > 0); try { markWorlds(); } catch (e) { }
@@ -22035,11 +22016,11 @@ body.shop-open #shop{transform:none}
     return '<div class="shc' + (own ? ' own' : '') + (worn ? ' worn' : '') + (lk ? ' lk' : '') + (i.season === 'xmas' ? ' xm' : '') + (i.x ? ' sp' : '') + '"><div class="shp">' + art + (worn ? '<span class="sbd w">' + h(L('Aktiv', 'Active')) + '</span>' : i.season ? '<span class="sbd s">' + h(seasonName(i.season)) + '</span>' : i.until ? '<span class="sbd s">⏳ ' + h(left(i.until)) + '</span>' : i.ach ? '<span class="sbd s">🏅 ' + h(L('Erfolg', 'Reward')) + '</span>' : i.x ? '<span class="sbd">' + h(L('Spezial', 'Special')) + '</span>' : '') + '</div><b>' + h(i.x ? i.name : nm(i)) + '</b><small>' + h(i.x || i.en ? (i.info || '') : T(i.info || '')) + '</small><div class="shb">' + btnFor(i) + '</div></div>';
   }
   function render(keepScroll) {
-    if (!panel) return; const sc = panel.querySelector('#shbody'), top = keepScroll && sc ? sc.scrollTop : 0, n = claimN();
+    if (!panel || vanishing) return; const sc = panel.querySelector('#shbody'), top = keepScroll && sc ? sc.scrollTop : 0, n = claimN();
     let html = '<header><h2>🛍️ ' + h(L('Shop', 'Shop')) + '</h2><span class="kpb"><i>🪙</i> ' + ST.kp + ' KP</span><button data-a="close">' + h(L('Schließen', 'Close')) + '</button></header><nav id="shtabs">';
     for (const t of TABS) html += '<button data-a="tab" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + h(L(t[2], t[3])) + (t[0] === 'task' && n ? '<span class="n">' + n + '</span>' : t[0] === 'profile' && achN() ? '<span class="n">' + achN() + '</span>' : '') + '</button>';
     html += '</nav><div id="shbody">';
-    const all = items().filter(i => !xmasGone(i)), sid = seasonId();
+    const all = items().filter(i => !(i.season === 'xmas' && xmasOver() && goneSeen(tab))), sid = seasonId();
     if (tab === 'task') {
       html += '<h4>' + h(L('KP verdienen', 'Earn KP')) + '</h4>';
       for (const t of TASKS) {
@@ -22068,7 +22049,7 @@ body.shop-open #shop{transform:none}
           return '<div class="ms"><img alt="" src="' + cv.toDataURL() + '"><div class="pl">' + ['chest', 'back', 'belly'].map(p => '<button data-a="stk" data-id="' + m.id + '" data-p="' + p + '" class="' + (ST.stk[p] && ST.stk[p].id === m.id ? 'on' : '') + '">' + h({ chest: L('Br', 'Ch'), back: L('Rü', 'Bk'), belly: L('Ba', 'Be') }[p]) + '</button>').join('') + '<button data-a="delmine" data-id="' + m.id + '">✕</button></div></div>'; }).join('') + '</div>';
         html += '<h4>' + h(L('Sticker', 'Stickers')) + '</h4>';
       }
-      if (tab === 'outfit' || tab === 'acc' || tab === 'sticker') { const w = list.filter(i => ((i.season && i.season === sid) || i.until) && !ST.own[i.id]), rest = list.filter(i => !w.includes(i)); list = w.concat(rest); }
+      if (tab === 'outfit' || tab === 'acc' || tab === 'sticker') { const w = list.filter(i => (((i.season && i.season === sid) || i.until) && !ST.own[i.id]) || (i.season === 'xmas' && xmasOver())), rest = list.filter(i => !w.includes(i)); list = w.concat(rest); }
       if (tab === 'world') html += '<div class="shn" style="margin-top:0">' + h(L('Gekaufte Welten erscheinen im Kartenmenü und sind sofort spielbar.', 'Bought worlds appear in the map menu and are playable right away.')) + '</div>';
       if (tab === 'weapon') html += '<div class="shn" style="margin-top:0">' + h(L('Gekaufte Waffen landen in deiner Leiste (max. 10 Plätze) und im Labor.', 'Bought weapons go into your bar (max 10 slots) and the Lab.')) + '</div>';
       html += '<div class="shg">' + list.map(card).join('') + '</div>';
@@ -22079,7 +22060,7 @@ body.shop-open #shop{transform:none}
   }
   function onClick(e) {
     const t = e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a, id = t.dataset.id, g = gameOf(); if (g && g.sfx) g.sfx.unlock();
-    if (a === 'close') closeShop(); else if (a === 'tab') { tab = t.dataset.t; tryOn = null; render(); }
+    if (a === 'close') closeShop(); else if (a === 'tab') { stopVanish(true); tab = t.dataset.t; tryOn = null; render(); }
     else if (a === 'buy') buy(id); else if (a === 'wear') wear(id);
     else if (a === 'try') { tryOn = tryOn === id ? null : id; const i = byId(id); if (i && i.cat === 'outfit') { if (tryOn) { regAll(); if (g) g.setCostume(id); } else wearAll(); } else if (g && g.set.look === 0) { g.set.look = 1; g.applySettings(); } render(true); }
     else if (a === 'stk') placeSticker(id, t.dataset.p); else if (a === 'bar') toggleBar(id); else if (a === 'photo') pickPhoto();
@@ -30940,7 +30921,7 @@ body.inmenu #advisl{bottom:30px}
     const r = u0.apply(this, arguments);
     try {
       const a = SH() && SH().state && SH().state.adv;
-      if (a && a.on && a.au && a.au[a.on] && this.dummy && this.fx && !this.menuOn && !this.paused && dt > 0) {
+      if (a && a.on && a.au && a.au[a.on] && !(a.on === 'snow' && !xmasOn()) && this.dummy && this.fx && !this.menuOn && !this.paused && dt > 0) {
         const p = this.dummy.b.pelvis.p, t = performance.now() / 1000; acc += dt * (a.on === "snow" ? 34 : a.on === "gold" ? 30 : 42);
         for (; acc >= 1; acc--) {
           if (a.on === 'snow') { const an = Math.random() * 6.283, rd = 0.3 + Math.random() * 1.1; this.fx.emit(p[0] + Math.cos(an) * rd, p[1] + 0.4 + Math.random() * 1.7, p[2] + Math.sin(an) * rd, (Math.random() - 0.5) * 0.25, -0.35 - Math.random() * 0.3, (Math.random() - 0.5) * 0.25, 2.0, 0.05, 0.03, 0.96, 0.98, 1, 0.9, 0.6, 0, false, 0); }
@@ -30981,13 +30962,13 @@ body.inmenu #advisl{bottom:30px}
     const txt = b ? '⚡ ' + L('Booster ×' + b.mult + ' · noch ', 'Booster ×' + b.mult + ' · ') + fmt(b.left) + L(' Spielzeit', ' play time left') : '';
     if (b) { if (!bs) { bs = document.createElement('div'); bs.className = 'advbst'; sb.querySelector('.slots').before(bs); } if (bs.textContent !== txt) bs.textContent = txt; } else if (bs) bs.remove();
     if (!list.querySelector('[data-cos]')) return;
-    let ct = list.querySelector('.advau'); const have = Object.keys(AURAS).filter(k => a.au[k]), sig = have.join() + '|' + (a.on || '') + '|' + (SH() ? 1 : 0);
+    let ct = list.querySelector('.advau'); const have = Object.keys(AURAS).filter(k => a.au[k]), sig = have.join() + '|' + (a.on || '') + '|' + (SH() ? 1 : 0) + '|' + (xmasOn() ? 1 : 0);
     if (ct && ct.dataset.sig === sig) return;
     if (!ct) { ct = document.createElement('div'); ct.className = 'ctl2 advau'; list.appendChild(ct); }
     ct.dataset.sig = sig;
     let hh = '<h4>' + h(L('Aura', 'Aura')) + '</h4><p>' + h(L('Auren aus dem Adventskalender – anziehen oder ablegen.', 'Auras from the Advent calendar – put on or take off.')) + '</p><div class="seg cos">';
     hh += '<button data-au="" class="' + (!a.on ? 'on' : '') + '"><span style="font-size:20px">🚫</span><span>' + h(L('Keine', 'None')) + '</span></button>';
-    for (const k in AURAS) { const own = !!a.au[k]; hh += '<button data-au="' + k + '"' + (own ? '' : ' disabled style="opacity:.4"') + ' class="' + (a.on === k && own ? 'on' : '') + '"><span style="font-size:20px">' + (own ? AURAS[k].icon : '🔒') + '</span><span>' + h(L(AURAS[k].de, AURAS[k].en)) + '</span></button>'; }
+    for (const k in AURAS) { if (k === 'snow' && !xmasOn()) continue; const own = !!a.au[k]; hh += '<button data-au="' + k + '"' + (own ? '' : ' disabled style="opacity:.4"') + ' class="' + (a.on === k && own ? 'on' : '') + '"><span style="font-size:20px">' + (own ? AURAS[k].icon : '🔒') + '</span><span>' + h(L(AURAS[k].de, AURAS[k].en)) + '</span></button>'; }
     hh += '</div>'; ct.innerHTML = hh;
     for (const bt of ct.querySelectorAll('[data-au]')) bt.onclick = () => { if (bt.disabled) return; a.on = bt.dataset.au; if (SH()) SH().save(); ct.dataset.sig = ''; sbxAdd(sb); if (box && box.classList.contains('on')) render(); };
   }
@@ -31092,6 +31073,7 @@ body.inmenu #advisl{bottom:30px}
     if (bc.contains('intro') || bc.contains('cining') || bc.contains('sann-open')) return;
     if (document.getElementById('upd') || document.getElementById('rlwr') || (document.getElementById('updov') || {}).className === 'on') return;   // nach Update-Fenster und Wrapped
     if (document.querySelector('#acc-b.on,#acc.on,.rl-login.on')) return;
+    const gate = document.getElementById('acct'); if (gate && gate.style.display !== 'none') return;          // erst anmelden oder als Gast
     byeShow();
   }
   setInterval(byeCheck, 700);
@@ -31100,7 +31082,7 @@ body.inmenu #advisl{bottom:30px}
   /* ---------- Schnittstelle ---------- */
   window.RLAdvent = {
     open, close, today, claimableDays, sync, DAYS, AURAS,
-    merge(c) { if (!c) return; const a = A(); for (const k in (c.d || {})) if (!a.d[k]) a.d[k] = c.d[k]; for (const k in (c.au || {})) a.au[k] = 1; if (a.on == null && c.on) a.on = c.on; if (c.bye) a.bye = 1; if (c.shopbye) a.shopbye = 1; if (c.boost && c.boost.left > 0 && (!a.boost || c.boost.left > a.boost.left)) a.boost = c.boost; ensureBtn(); },
+    merge(c) { if (!c) return; const a = A(); for (const k in (c.d || {})) if (!a.d[k]) a.d[k] = c.d[k]; for (const k in (c.au || {})) a.au[k] = 1; if (a.on == null && c.on) a.on = c.on; if (c.bye) a.bye = 1; if (c.gone) a.gone = Object.assign({}, a.gone, c.gone); if (c.boost && c.boost.left > 0 && (!a.boost || c.boost.left > a.boost.left)) a.boost = c.boost; ensureBtn(); },
     setNow(ms) { TM.fake = ms || 0; render(); ensureBtn(); },
     reset() { const a = A(); a.d = {}; a.au = {}; delete a.on; delete a.boost; render(); ensureBtn(); },
     _t: TM
@@ -33171,7 +33153,7 @@ const RLWrapped = (function () {
   setInterval(() => {
     try {
       ensureBtn(); const inf = info(); if (!inf.live || seen(inf.y) || ov) return;
-      if (inMenu() && !autoDone && !document.getElementById('xbye') && !document.getElementById('xshop') && G() && G().dummy) { autoDone = true; setTimeout(() => { if (document.getElementById('xbye') || document.getElementById('xshop')) { autoDone = false; return; } if (!ov && !seen(inf.y)) open(); }, 1400); }
+      if (inMenu() && !autoDone && !document.getElementById('xbye') && G() && G().dummy) { autoDone = true; setTimeout(() => { if (document.getElementById('xbye')) { autoDone = false; return; } if (!ov && !seen(inf.y)) open(); }, 1400); }
       else if (!inMenu() && !bannered && !autoDone) { bannered = true; banner(); }
     } catch (e) { }
   }, 2000);
