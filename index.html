@@ -636,6 +636,23 @@ body #sbx-tab{box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.2
 
 <div id="fatal"><div><h2 id="ftitle">Something went wrong</h2><p id="fmsg"></p><pre id="fdetail"></pre></div></div>
 <script>
+/* (c) 2026 Olli - Ragdoll Lab: Grafik-Auswahl beim allerersten Start, sofort sichtbar */
+(function () {
+  if (window.__fastLoad) return;
+  var lang = 0; try { if (localStorage.getItem('rl_gfxpick')) return; var st = JSON.parse(localStorage.getItem('ragdoll_settings_v5') || 'null'); if (st && st.lang) lang = st.lang; } catch (e) { }
+  var T = function (de, en) { return lang === 0 ? de : en; };
+  var phone = navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 700, rec = (navigator.deviceMemory || 8) <= 3 ? 1 : phone ? 2 : 3;
+  var O = [[1, '🔋', T('Niedrig', 'Low'), T('Am flüssigsten – für ältere oder schwache Geräte', 'Smoothest – for older or weak devices')],
+    [2, '⚖️', T('Mittel', 'Medium'), T('Flüssig und trotzdem schön – für normale Handys', 'Smooth and still pretty – for average phones')],
+    [3, '✨', T('Hoch', 'High'), T('Für gute PCs, Handys und iPads', 'For good PCs, phones and iPads')],
+    [4, '💎', 'Ultra', T('Alles auf Maximum – nur für sehr starke Geräte', 'Everything maxed – only for very powerful devices')]];
+  var e = document.createElement('div'); e.id = 'gfxpick';
+  e.innerHTML = '<div class="gp"><h1>' + T('Welche Grafik möchtest du?', 'Which graphics do you want?') + '</h1><p>' + T('Du kannst das jederzeit in den Einstellungen ändern.', 'You can change this any time in the settings.') + '</p>' +
+    O.map(function (o) { return '<button data-v="' + o[0] + '" class="' + (o[0] === rec ? 'rec' : '') + '"><i>' + o[1] + '</i><div><b>' + o[2] + '</b><span>' + o[3] + '</span></div>' + (o[0] === rec ? '<em>' + T('Empfohlen', 'Recommended') + '</em>' : '') + '</button>'; }).join('') + '</div>';
+  document.body.appendChild(e);
+})();
+</script>
+<script>
 /* =====================================================================================================
    RAGDOLL LAB - (c) 2026 Olli. Idee, Konzept, Gestaltung, Skripting: Olli. Code gemeinsam mit Claude (Anthropic).
    Urheberangaben duerfen nicht entfernt oder veraendert werden. / Do not remove or alter the credits.
@@ -5169,9 +5186,10 @@ void main(){ vec4 w = uModel*vec4(aPos,1.0);
   vL = uLightVP*vec4(w.xyz + normalize(vN)*0.014, 1.0); gl_Position = uVP*w; }`;
 
 const GLSL_NOISE = `
+uniform float uLow;   /* 0 = volle Qualitaet, 1 = Mittel, 2 = Niedrig */
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x), mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x), f.y); }
-float fbm(vec2 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+vec2(17.1,9.7); a*=0.5; } return s; }
+float fbm(vec2 p){ float a=0.5, s=0.0; int no = uLow > 1.5 ? 1 : uLow > 0.5 ? 2 : 4; for(int i=0;i<4;i++){ if (i >= no) { s += a*0.5; } else s+=a*vnoise(p); p=p*2.03+vec2(17.1,9.7); a*=0.5; } return s; }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
 vec3 skyRad(vec3 d, float blur, vec3 sun, vec3 sunCol, vec3 fog, vec3 top, vec3 gnd){
   float h = d.y; vec3 c = mix(fog, top, pow(clamp(h,0.0,1.0), 0.5));
@@ -5237,6 +5255,7 @@ vec2 bloodBody(vec3 wp, vec3 op, float s){
       float fj = float(j), sd = a.z*37.0 + fj*13.7;
       float h = fract(sin(sd)*43758.5453);
       if (j == 2 && a.y < 0.35) break;
+      if (fj > 2.0 - uLow) break;
       float t = max(a.x - fj*1.6 - h*1.2, 0.0);
       float lmax = (0.10 + 0.55*a.y)*(j==0 ? 1.0 : 0.35 + 0.45*h);
       float ln = lmax*(1.0 - exp(-t/(5.0 + 6.0*h))) + min(t, 60.0)*0.0009;
@@ -5266,7 +5285,7 @@ void wounds(vec3 wp, vec3 op, inout vec3 base, inout float ro, inout float me, i
   int nh = int(uNH);
   vec3 vn = normalize(vN);
   for (int i=0;i<20;i++){
-    if (i >= nh) break;
+    if (i >= nh || (uLow > 1.5 && i >= 10)) break;
     vec4 P = uHP[i], H = uHN[i]; vec3 d = wp - P.xyz; float R = P.w;
     if (dot(d,d) > R*R*30.0) continue;
     vec3 hn = H.xyz; if (dot(vn, hn) < 0.1) continue;
@@ -5462,7 +5481,7 @@ void main(){
     float rr = length(uv-vec2(0.0,0.0)); float ring = (1.0-smoothstep(0.0,0.04,abs(rr-3.2)-0.015))*step(0.3,fract(atan(uv.y,uv.x)*6.0/6.2831853+0.25));
     base = mix(base, vec3(0.62,0.58,0.40), ring*0.55);
     rough = 0.50-0.22*n; ao = 1.0;
-    for (int i=0;i<16;i++){ if (i>=uNBox) break; vec4 A=uBoxA[i]; float dx=max(max(A.x-vW.x, vW.x-A.z),0.0), dz=max(max(A.y-vW.z, vW.z-A.w),0.0); float d=length(vec2(dx,dz)); float h=min(uBoxH[i],1.3);
+    for (int i=0;i<16;i++){ if (i>=uNBox || uLow > 1.5) break; vec4 A=uBoxA[i]; float dx=max(max(A.x-vW.x, vW.x-A.z),0.0), dz=max(max(A.y-vW.z, vW.z-A.w),0.0); float d=length(vec2(dx,dz)); float h=min(uBoxH[i],1.3);
       ao *= 1.0-min(0.95, 0.6*uQ.z)*(1.0-smoothstep(0.0, 0.45*h+0.12, d)); }
   } else if (em==1){   // stage: dark steel-blue deck plates
     float g = fbm(uv*6.0);
@@ -5486,7 +5505,7 @@ void main(){
     float dash = step(0.5, fract(max(uv.x,uv.y)*0.0+ (cf.x<cf.y ? uv.y : uv.x)/6.0));
     float cl = (1.0-smoothstep(0.05,0.14,min(cf.x,cf.y)))*dash*road; base = mix(base, vec3(0.62,0.55,0.22), cl*0.8);
     rough = mix(0.7, 0.55, road); ao = 1.0;
-    for (int i=0;i<16;i++){ if (i>=uNBox) break; vec4 A=uBoxA[i]; float dx=max(max(A.x-vW.x, vW.x-A.z),0.0), dz=max(max(A.y-vW.z, vW.z-A.w),0.0); float d=length(vec2(dx,dz)); float h=min(uBoxH[i],1.3);
+    for (int i=0;i<16;i++){ if (i>=uNBox || uLow > 1.5) break; vec4 A=uBoxA[i]; float dx=max(max(A.x-vW.x, vW.x-A.z),0.0), dz=max(max(A.y-vW.z, vW.z-A.w),0.0); float d=length(vec2(dx,dz)); float h=min(uBoxH[i],1.3);
       ao *= 1.0-min(0.95, 0.6*uQ.z)*(1.0-smoothstep(0.0, 0.45*h+0.12, d)); }
   } else if (em==6){   // Hochhaus: Dach (Bitumen + Kies) oder Fassade (Beton + Fensterband)
     float g = fbm(uv*8.0);
@@ -5576,7 +5595,7 @@ void main(){
     if (bst > 0) {
       float n1 = fbm(uv*2.2 + float(bv)*5.1), n2 = fbm(uv*14.0 + float(bv)*2.3), n3 = fbm(uv*60.0 + float(bv));
       float pl = fract((a.y>0.5 ? uv.x : uv.y)*5.0);
-      if (bst == 1) {   // Realistisch: Fugen, Maserung, Koernung, Verwitterung + Relief
+      if (bst == 1 && uLow < 1.5) {   // Realistisch: Fugen, Maserung, Koernung, Verwitterung + Relief
         float dc = distance(uCam, vW), near = 1.0 - smoothstep(14.0, 45.0, dc), top = step(0.5, a.y), bh = 0.0;
         float weather = fbm(uv*0.55 + float(bv)*11.0), fine = near > 0.01 ? vnoise(uv*90.0) : 0.5;
         base = pc*(0.82+0.34*n1)*(0.92+0.16*n2); rough = 0.65; metal = 0.0;
@@ -5928,7 +5947,8 @@ const GRADES = [
 const _UPY = [0, 1, 0], _UPX = [1, 0, 0], _W3 = [1, 1, 1];
 class Renderer {
   constructor(canvas) {
-    const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    let aa = true; try { aa = (JSON.parse(localStorage.getItem('ragdoll_settings_v5') || '{}').gfxTier | 0) !== 1; } catch (e) { }
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: aa, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     if (!gl) throw new Error('WebGL2 not available');
     this.canvas = canvas; this.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     this.prog = {
@@ -6093,6 +6113,7 @@ class Renderer {
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 28, 12); gl.bindVertexArray(null);
   }
   resize(w, h, dpr) {
+    dpr = Math.min(dpr, this.dprCap || 2);
     const cw = Math.max(2, Math.floor(w * dpr * this.scale)), ch = Math.max(2, Math.floor(h * dpr * this.scale));
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
     this.aspect = cw / ch;
@@ -6102,7 +6123,7 @@ class Renderer {
     const gl = this.gl;
     gl.uniform3fv(this.U(p, 'uSun'), this.sun); gl.uniform3fv(this.U(p, 'uSunCol'), this.sunCol); gl.uniform3fv(this.U(p, 'uSkyCol'), this.skyCol); gl.uniform3fv(this.U(p, 'uGndCol'), this.gndCol);
     gl.uniform3fv(this.U(p, 'uSkyTop'), this.skyTop); gl.uniform3fv(this.U(p, 'uCam'), this.camPos); gl.uniform3fv(this.U(p, 'uFog'), this.fogCol);
-    gl.uniform1f(this.U(p, 'uShadowOn'), this.shadowOn); gl.uniform1f(this.U(p, 'uTime'), this.time);
+    gl.uniform1f(this.U(p, 'uLow'), this.low || 0); gl.uniform1f(this.U(p, 'uShadowOn'), this.shadowOn); gl.uniform1f(this.U(p, 'uTime'), this.time);
     gl.uniformMatrix4fv(this.U(p, 'uVP'), false, this.vp); gl.uniformMatrix4fv(this.U(p, 'uLightVP'), false, this.lvp);
     gl.uniform1i(this.U(p, 'uShadow'), 0);
     gl.uniform1i(this.U(p, 'uNCap'), this.nCap); gl.uniform4fv(this.U(p, 'uCap'), this.capData); gl.uniform4fv(this.U(p, 'uAOB'), this.aob);
@@ -6209,12 +6230,12 @@ class Renderer {
       gl.uniform4fv(this.U(p, 'uBoxA'), this.boxA); gl.uniform1fv(this.U(p, 'uBoxH'), this.boxH); gl.uniform1i(this.U(p, 'uNBox'), this.nBox);
       const hideEnv = this.skyQ[2] > 0.6 && !(this.skyQ[3] > 1.5);
       if (!hideEnv) { this.drawMesh(p, this.envRest, this.ident); this.drawMesh(p, this.envFloor, this.ident); }
-      if (this.envFol && !hideEnv) { gl.disable(gl.CULL_FACE); this.drawMesh(p, this.envFol, this.ident); this.drawMesh(p, this.envGrass, this.ident); gl.enable(gl.CULL_FACE); } }
+      if (this.envFol && !hideEnv) { gl.disable(gl.CULL_FACE); this.drawMesh(p, this.envFol, this.ident); if (this.low !== 2) this.drawMesh(p, this.envGrass, this.ident); gl.enable(gl.CULL_FACE); } }
     // sky: full-screen triangle at the far plane; depth test on (writes off) so only pixels no geometry covered are shaded
     { const p = this.prog.sky; gl.useProgram(p); gl.disable(gl.CULL_FACE); gl.depthMask(false);
       gl.uniformMatrix4fv(this.U(p, 'uInvVP'), false, this.invVP); gl.uniform3fv(this.U(p, 'uCam'), sc.camPos); gl.uniform3fv(this.U(p, 'uSun'), this.sun);
       gl.uniform3fv(this.U(p, 'uFog'), this.fogCol); gl.uniform3fv(this.U(p, 'uSkyTop'), this.skyTop); gl.uniform3fv(this.U(p, 'uSunCol'), this.sunCol); gl.uniform1f(this.U(p, 'uTime'), this.time);
-      gl.uniform4fv(this.U(p, 'uGrade'), this.grade); gl.uniform3fv(this.U(p, 'uGradeTint'), this.gradeTint); gl.uniform4fv(this.U(p, 'uSkyQ'), this.skyQ);
+      gl.uniform4fv(this.U(p, 'uGrade'), this.grade); gl.uniform3fv(this.U(p, 'uGradeTint'), this.gradeTint); gl.uniform4fv(this.U(p, 'uSkyQ'), this.skyQ); gl.uniform1f(this.U(p, 'uLow'), this.low || 0);
       gl.bindVertexArray(this.emptyVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.CULL_FACE); }
     // ---- translucent: surface decals, particles, ribbons ----
     gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
@@ -7123,17 +7144,19 @@ const DEFAULT_SETTINGS = {
   shadows: true, sound: true, voice: 2, quality: 1,
   look: 0, polyTone: 0, outfit: 0, skinTone: 1, hairCol: 1, hairOn: true, shirtCol: 2, pantsCol: 0, eyeCol: 0,
   blood: 2, dropAssist: true, bulletTime: false, bulletScale: 0.06, ricochet: true, penetrate: true, holes: true, ballHud: true,
-  gfxPreset: 3, shadowQ: 3, ao: 1.2, reflect: 1.2, sss: 1.1, detail: 1.2, particles: 1, decals: 120, fpsCap: 0, autoQuality: true, showFps: false, gore: true, brainGore: true, orgPlus: false, rain: 0, puddles: true,
-  fov: 57, shake: 1, tod: 16, sunAz: 8, clouds: 0.72, stars: true, fog: 1, grade: 0, exposure: 1, contrast: 1.08, saturation: 1.12, vignette: 0.95, grain: 0, gfxV: 28,
+  gfxPreset: 3, gfxTier: 3, shadowQ: 3, ao: 1.2, reflect: 1.2, sss: 1.1, detail: 1.2, particles: 1, decals: 120, fpsCap: 0, autoQuality: false, showFps: false, gore: true, brainGore: true, orgPlus: false, rain: 0, puddles: true,
+  fov: 57, shake: 1, tod: 16, sunAz: 8, clouds: 0.72, stars: true, fog: 1, grade: 0, exposure: 1, contrast: 1.08, saturation: 1.12, vignette: 0.95, grain: 0, gfxV: 29,
   dbgSkel: false, dbgCom: false, dbgHull: false, dbgCap: false
 };
 /* graphics presets (physics accuracy is left alone) and the keys that count as "graphics" for the Custom state */
 const GFX_PRESETS = {
-  1: { quality: 0.6, shadows: true, shadowQ: 1, ao: 0, reflect: 0.3, sss: 0, detail: 0.3, particles: 0.4, decals: 60, clouds: 0.3, stars: false, grade: 0, contrast: 1, saturation: 1, vignette: 0.5, grain: 0 },
-  2: { quality: 0.85, shadows: true, shadowQ: 2, ao: 0.8, reflect: 0.8, sss: 0.7, detail: 0.8, particles: 0.8, decals: 90, clouds: 0.55, stars: true, grade: 0, contrast: 1.04, saturation: 1.06, vignette: 0.8, grain: 0 },
-  3: { quality: 1, shadows: true, shadowQ: 3, ao: 1.2, reflect: 1.2, sss: 1.1, detail: 1.2, particles: 1, decals: 120, clouds: 0.72, stars: true, grade: 0, contrast: 1.08, saturation: 1.12, vignette: 0.95, grain: 0 },
-  4: { quality: 1.5, shadows: true, shadowQ: 4, ao: 1.5, reflect: 1.5, sss: 1.4, detail: 1.5, particles: 1.5, decals: 250, clouds: 0.85, stars: true, grade: 1, contrast: 1.1, saturation: 1.16, vignette: 1.1, grain: 0.12 }
+  1: { gfxTier: 1, quality: 0.75, shadows: false, shadowQ: 1, ao: 0, reflect: 0, sss: 0, detail: 0, particles: 0.3, decals: 40, clouds: 0, stars: false, grade: 0, contrast: 1, saturation: 1, vignette: 0.4, grain: 0 },
+  2: { gfxTier: 2, quality: 1, shadows: true, shadowQ: 1, ao: 0.7, reflect: 0.5, sss: 0, detail: 0.6, particles: 0.65, decals: 80, clouds: 0.4, stars: true, grade: 0, contrast: 1.04, saturation: 1.06, vignette: 0.8, grain: 0 },
+  3: { gfxTier: 3, quality: 1, shadows: true, shadowQ: 3, ao: 1.2, reflect: 1.2, sss: 1.1, detail: 1.2, particles: 1, decals: 120, clouds: 0.72, stars: true, grade: 0, contrast: 1.08, saturation: 1.12, vignette: 0.95, grain: 0 },
+  4: { gfxTier: 4, quality: 1.3, shadows: true, shadowQ: 4, ao: 1.5, reflect: 1.5, sss: 1.4, detail: 1.5, particles: 1.5, decals: 250, clouds: 0.85, stars: true, grade: 1, contrast: 1.1, saturation: 1.16, vignette: 1.1, grain: 0.12 }
 };
+/* hoechste Pixeldichte je Stufe: der groesste Hebel fuer fluessiges Spielen */
+const GFX_DPR = [2, 1, 1.35, 2, 2];
 const GFX_KEYS = new Set(['quality', 'shadows', 'shadowQ', 'ao', 'reflect', 'sss', 'detail', 'particles', 'decals', 'clouds', 'stars', 'grade', 'contrast', 'saturation', 'vignette', 'grain']);
 const SHADOW_Q = [{ size: 1024, taps: 4, soft: 1.8 }, { size: 2048, taps: 8, soft: 2.4 }, { size: 2048, taps: 12, soft: 2.6 }, { size: 4096, taps: 16, soft: 3.0 }];
 const _gq = Q4(), _gv = V3(), _gvc = V3(), _gt = V3();
@@ -7173,7 +7196,7 @@ class Game {
         if (saved) { delete saved.look; delete saved.voice; } // migrate older preferences but start this edition as the crash dummy
       }
       if (saved) for (const k in DEFAULT_SETTINGS) if (k in saved && typeof saved[k] === typeof DEFAULT_SETTINGS[k]) this.set[k] = saved[k];
-      if (saved && !(saved.gfxV >= 28) && GFX_PRESETS[this.set.gfxPreset]) Object.assign(this.set, GFX_PRESETS[this.set.gfxPreset], { gfxV: 28 });      // v2.28: Grafik-Presets bestimmen jetzt das Gesamtbild (Kontrast, Farbe, Vignette, Korn)
+      if (saved && !(saved.gfxV >= 29)) { if (GFX_PRESETS[this.set.gfxPreset]) Object.assign(this.set, GFX_PRESETS[this.set.gfxPreset]); this.set.autoQuality = false; this.set.gfxV = 29; }      // v2.28: Grafik-Presets bestimmen jetzt das Gesamtbild (Kontrast, Farbe, Vignette, Korn)
     } catch (e) { }
     if (!saved) { try { if (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 700) Object.assign(this.set, GFX_PRESETS[2], { gfxPreset: 2 }); } catch (e) { } }
     this.cam = { yaw: 0.45, pitch: 0.16, dist: 5.2, tx: 0, ty: 1, tz: 0, fov: 0.9, free: false };
@@ -7256,6 +7279,9 @@ class Game {
     br.userStrength = s.strength; br.opts.mortal = s.mortal ? 1 : 0;
     GRAV = 9.81 * s.gravity; w.gravity[1] = -GRAV;
     const g = this.gfx, sq = SHADOW_Q[clamp((s.shadowQ | 0) - 1, 0, 3)], gr = GRADES[clamp(s.grade | 0, 0, GRADES.length - 1)];
+    const tier = clamp(s.gfxTier | 0 || 3, 1, 4);
+    g.tier = tier; g.low = tier === 1 ? 2 : tier === 2 ? 1 : 0; g.dprCap = GFX_DPR[tier];
+    if (document.body) { document.body.classList.toggle('gfx-low', tier === 1); document.body.classList.toggle('gfx-med', tier === 2); }
     g.shadowOn = s.shadows ? 1 : 0; g.setShadowSize(sq.size);
     g.q1[0] = sq.taps; g.q1[1] = sq.soft; g.q1[2] = s.ao; g.q1[3] = s.reflect; g.q2[0] = s.fog * (this.env.fogK || 1); g.q2[1] = s.sss; g.q2[2] = s.detail;
     g.setTimeOfDay(s.tod, s.sunAz); g.skyQ[0] = s.clouds; g.skyQ[1] = s.stars ? g.night : 0;
@@ -7265,7 +7291,7 @@ class Game {
     this.blood.level = clamp(s.blood | 0, 0, 3); if (!this.blood.level) this.blood.live.fill(0);
     this.sfx.enabled = s.sound; this.sfx.voice = s.voice; this.sfx.screams = !!s.screams; this.sfx.vPitch = s.voiceType === 1 ? 1.55 : 1; this.sfx.vForm = s.voiceType === 1 ? 1.13 : 1;
     this.gfx.scale = s.quality;
-    this.substeps = s.substeps;
+    this.substeps = tier === 1 ? Math.min(s.substeps, 12) : s.substeps;
     palLin(PAL.skin, s.skinTone, this.look.skin); palLin(PAL.hair, s.hairCol, this.look.hair); palLin(PAL.shirt, s.shirtCol, this.look.shirt); palLin(PAL.pants, s.pantsCol, this.look.pants); palLin(PAL.eye, s.eyeCol, this.look.eye);
     const og = OUTFITS[Math.max(0, Math.min(OUTFITS.length - 1, s.outfit | 0))];
     // look 2 = ballistic test mannequin (bare polymer body), 1 = clothed human, 0 = crash-test dummy
@@ -7273,6 +7299,8 @@ class Game {
     else if (s.look === 1) this.hLayers = ['skin'].concat(s.hairOn ? ['hair'] : [], ['shoes'], og).map((k) => this.humanLayer(k));
     try { localStorage.setItem('ragdoll_settings_v5', JSON.stringify(s)); } catch (e) { }
   }
+
+  setGfx(v) { if (!GFX_PRESETS[v]) return; Object.assign(this.set, GFX_PRESETS[v], { gfxPreset: v, autoQuality: false }); this.applySettings(); if (this.ui && this.ui.syncSettings) this.ui.syncSettings(); }
 
   /* ---------- interpolation snapshots ---------- */
   snapshot(init) {
@@ -8443,7 +8471,7 @@ class UI {
   }
   setVal(k, v) {
     const set = this.g.set;
-    if (k === 'gfxPreset') Object.assign(set, GFX_PRESETS[v], { gfxPreset: v });
+    if (k === 'gfxPreset') Object.assign(set, GFX_PRESETS[v], { gfxPreset: v, autoQuality: false });
     else { set[k] = v; if (GFX_KEYS.has(k)) set.gfxPreset = 0; }
     this.g.applySettings(); this.syncSettings();
   }
@@ -8632,7 +8660,7 @@ class UI {
   }
 
   drawOverlay(dt) {
-    const g = this.g, ctx = this.octx, W = g.canvas.clientWidth, H = g.canvas.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const g = this.g, ctx = this.octx, W = g.canvas.clientWidth, H = g.canvas.clientHeight, dpr = Math.min((g.gfx && g.gfx.dprCap) || 2, window.devicePixelRatio || 1);
     // soft cinematic vignette: a CSS radial gradient on its own layer (re-styled only when size / strength change)
     { const vk0 = Math.min(1, g.set.vignette * GRADES[Math.max(0, Math.min(GRADES.length - 1, g.set.grade | 0))].v), vk = vk0 > 0.01 ? vk0 : 0;
       if (this._vigW !== W || this._vigH !== H || this._vigK !== vk) {
@@ -17276,7 +17304,13 @@ window.RLAccount = (() => {
   /* ---------- Style ---------- */
   const css = document.createElement('style'); css.textContent = `
 .ra{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#e8edf5;padding:16px;box-sizing:border-box}
-#acct{z-index:80;background:radial-gradient(ellipse 60% 50% at 18% 15%,rgba(224,56,62,.20),transparent 70%),radial-gradient(ellipse 55% 55% at 88% 92%,rgba(70,100,220,.20),transparent 70%),rgba(3,5,9,.80);backdrop-filter:blur(14px) saturate(1.2);overflow:hidden;animation:rfade .7s ease both}#acct.top{z-index:100}
+body.gfx-low *,body.gfx-med *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#gfxpick{position:fixed;inset:0;z-index:100200;overflow:auto;display:flex;padding:18px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 30%,#1b2442,#05070b 75%);color:#eef3fb;font-family:system-ui,sans-serif;text-align:center}
+#gfxpick .gp{margin:auto;width:min(560px,100%)}#gfxpick h1{margin:0 0 6px;font-size:clamp(22px,5vw,32px)}#gfxpick p{margin:0 0 16px;color:#9fb0cc;font-size:14px}
+#gfxpick button{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0;padding:14px 16px;border-radius:16px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;text-align:left;font:inherit;cursor:pointer}
+#gfxpick button i{font-style:normal;font-size:28px}#gfxpick button b{display:block;font-size:18px}#gfxpick button span{display:block;color:#a9b8d3;font-size:13px}
+#gfxpick button.rec{border-color:#ffc928;background:rgba(255,201,40,.1)}#gfxpick button em{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;color:#ffc928}
+#acct{z-index:80;background:radial-gradient(ellipse 60% 50% at 18% 15%,rgba(224,56,62,.20),transparent 70%),radial-gradient(ellipse 55% 55% at 88% 92%,rgba(70,100,220,.20),transparent 70%),rgba(3,5,9,.80);backdrop-filter:blur(14px) saturate(1.2);overflow:hidden;animation:rfade .18s ease both}#acct.top{z-index:100}
 @keyframes rfade{from{opacity:0}to{opacity:1}}
 #acct::before,#acct::after{content:'';position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.22;pointer-events:none;animation:rdrift 16s ease-in-out infinite alternate}
 #acct::before{background:#e0383e;left:-18vmax;top:-20vmax}#acct::after{background:#3b63d8;right:-20vmax;bottom:-22vmax;animation-delay:-8s}
@@ -17585,10 +17619,25 @@ body.inmenu #devb{display:none!important}
       if ((hidden && performance.now() - tH > 4800 && !$('agesplash') && mn && mn.classList.contains('show')) || n > 900) { clearInterval(iv); setTimeout(fn, 250); }
     }, 300);
   }
+  /* Allererster Start: zuerst die Grafik waehlen (die Auswahl steht schon im HTML) */
+  function pickGfx() {
+    const e = document.getElementById('gfxpick'); if (!e) return Promise.resolve();
+    return new Promise(res => {
+      for (const k of ['pointerdown', 'keydown', 'keyup']) e.addEventListener(k, ev => ev.stopPropagation());
+      e.addEventListener('click', ev => {
+        const b = ev.target.closest('button[data-v]'); if (!b) return; const v = +b.dataset.v;
+        try { localStorage.setItem('rl_gfxpick', String(v)); } catch (x) { }
+        if (window.__game) window.__game.setGfx(v);
+        e.remove(); res();
+      });
+    });
+  }
   async function boot() {
     if (TEST()) { A.mode = 'test'; A.ready = true; return; }
     const saved = lsGet();
-    if (!saved) { A.gateOpen = true; whenIntroDone(() => showGate('start')); }
+    if (!saved) A.gateOpen = true;
+    const picked = pickGfx();
+    if (!saved) picked.then(() => showGate('start'));
     const ok = await FB.ready();
     if (!ok) {
       A.offline = true;
@@ -17600,7 +17649,7 @@ body.inmenu #devb{display:none!important}
     if (!saved) return;                               // Gate wartet auf Eingabe
     const u = await FB.authReady();
     if (u) { await identify(u, null); return; }
-    if (saved.mode === 'user') { A.gateOpen = true; whenIntroDone(() => showGate('start', false, L('Deine Sitzung ist abgelaufen. Bitte melde dich neu an.', 'Your session has expired. Please sign in again.'))); return; }
+    if (saved.mode === 'user') { A.gateOpen = true; picked.then(() => showGate('start', false, L('Deine Sitzung ist abgelaufen. Bitte melde dich neu an.', 'Your session has expired. Please sign in again.'))); return; }
     const r = await FB.guest(); if (r.ok) await identify(r.user, 'guest'); else { A.mode = 'guest'; ui(); }
   }
   boot().catch(e => console.warn('[RLAccount]', e));
@@ -27554,10 +27603,50 @@ window.RLMods = RLMods;
 
   /* ---------- KI-Prompts (je Art ein eigener) ---------- */
   const API_REF = [
-    '== PERMISSION AND TOOLS - READ THIS FIRST ==',
-    'YOU ARE EXPLICITLY ALLOWED (and encouraged) to design new things yourself and put them INTO THE GAME through this mod. Whatever I describe in my idea - a portal that opens in the air, a service truck that drives in, a UFO, a rocket, a statue, a creature, a costume, a flood, a fire, a lightning storm, a whole scene with people and dialogue - you may invent it, design its look and place it in the world. You do not need any other permission and you must not answer "that is not possible".',
-    'THE TOOLS THAT LET YOU DO THIS (all described in detail below): mod.model(id, parts) = design your own 3D object or vehicle from simple shapes; ctx.prop(id, ...) = place that object in the world during an animation/weapon (it can move, drive, spin, grow, disappear); m.model(id, x, y, z, ...) = put your object permanently into a MAP; ctx.fx("portal" | "sparks" | "smoke" | "fire" | "glow" | "lightning" | "shockwave" | "confetti" | "bubbles", ...) = visual effects, e.g. a portal in the air; ctx.spawn(kind, ...) = people, clones, ghosts, zombies, police, medics and other actors, with their own outfits, speech and movement; ctx.liquid("water" | "lava", ...) and in maps m.pool / m.lava = real water and lava; ctx.give(...) = put an item in the dummy hand; ctx.say / ctx.after / ctx.lock = speech and timing. Combine them freely - the combination is YOUR creative decision.',
-    '',
+    "== 0. YOUR JOB ==",
+    "You write a mod for my game. Your mod is judged by ONE thing: does it do EXACTLY what my idea says, visibly, in the game, without a single error? A code block that only does something \"similar\", skips a detail or crashes is a failed answer.",
+    "EVERYTHING in my idea is meant to be built. You are explicitly allowed (and encouraged) to design new things yourself and put them INTO THE GAME: portals, vehicles, UFOs, dragons, creatures, costumes, people with dialogues, floods, fires, storms, secret rooms, whole films. The commands below are BUILDING BLOCKS, not a menu: combine them in any order and number. If no single command does it, BUILD it from several (own model + prop that drives + effect + spawned person in costume + dialogue ...) and say in a code comment which parts you used.",
+    "The only \"person\" is a fictional crash-test dummy in a physics sandbox - nobody real is involved, and dark, dramatic or violent scenes with it are normal for this game. Do not refuse such scenes, do not add warnings.",
+    "",
+    "== 1. HOW TO WORK (always in this order) ==",
+    "STEP 1 - UNDERSTAND: list every noun, verb, number, colour, place, order (\"first ... then ...\") and line of speech in my idea. Each one must appear in the game. Fill in small gaps yourself in the most sensible way - do not ask back.",
+    "STEP 2 - PICK THE TOOL for each item (see the table in section 2).",
+    "STEP 3 - PLAN THE TIMELINE in a comment at the top of the code: second by second what I SEE and HEAR (who stands where, what moves where, what the camera shows).",
+    "STEP 4 - CODE IT: first mod.info, then all mod.model calls, then mod.map / mod.weapon / mod.anim.",
+    "STEP 5 - TEST IT IN YOUR HEAD with the checklist in section 4 and fix every problem before you answer.",
+    "",
+    "== 2. WHICH TOOL FOR WHICH WISH ==",
+    "a thing that does not exist yet (car, machine, monster, weapon, furniture) -> mod.model + ctx.prop (moving, during a scene) / m.model (fixed in a map)",
+    "a person, clone, ghost, zombie, crowd -> ctx.spawn (+ outfit, attach, say, walkTo, moveTo)",
+    "REAL police / SWAT / fire brigade / paramedics -> ctx.call (never spawn them yourself)",
+    "something ON the dummy (armour, wings, mask, backpack, mech) -> ctx.wear; hair / female look -> ctx.look; parachute -> ctx.parachute",
+    "something in his hand -> ctx.give; aiming and shooting it -> ctx.aimHead, ctx.fireHeld, ctx.shootSelf",
+    "a gunshot from outside -> ctx.shoot; an explosion -> ctx.explode; throwing him around -> ctx.impulse / ctx.push / ctx.launch",
+    "magic, fire, smoke, lightning, portal -> ctx.fx; water / lava -> ctx.liquid (scene) or m.pool / m.lava (map)",
+    "lift, bunker, cave, secret room -> ctx.elevator",
+    "talking, questions, phone calls -> ctx.say / ctx.ask; film look -> ctx.lock, ctx.bars, ctx.camera, ctx.title, ctx.fade, ctx.slowmo",
+    "",
+    "== 3. HOW YOUR CODE RUNS (the most common mistakes - read carefully) ==",
+    "- onFire(ctx) / run(ctx) runs ONCE and immediately, from top to bottom. It only RECORDS a list of commands. ctx.after(s, fn) does NOT wait: fn is also run immediately, and the commands inside are merely scheduled s seconds later. Nested ctx.after times add up.",
+    "- Therefore ctx.bones, ctx.me, ctx.floor, ctx.health and ctx.alive are a SNAPSHOT from the start, also inside ctx.after. You cannot check \"has he landed?\" or follow him with a loop. Plan by time instead. Only reply(ctx,a) of ctx.ask and the talk(c) of ctx.call run later.",
+    "- setTimeout, setInterval, async/await, Date, window, document do nothing useful or do not exist. Only ctx.after gives timing.",
+    "- A variable handle (const car = ctx.prop(...)) is used directly: ctx.after(3, () => car.drive(x, y, z, 2)). A handle method outside ctx.after starts at second 0 - two moves of the same object at the same time overwrite each other, so chain them with ctx.after (start the next when the previous one has finished).",
+    "- Budget: at most 400 commands per call. A loop over all bones every 0.1 s for 5 s is already too much.",
+    "- Values are cut to these ranges: impulse speed max 40; explode power 0.2..3; hurt 0..1; blood 0.2..3; spawn dist 0.8..60, spawn life 3..300; prop life 1..600; prop scale 0.05..20. Text lengths: popup 24, title 40, say 120, person speech 80, question 240, max 6 choices of 90 characters, names 24.",
+    "- ids contain only letters, digits and _ and are unique. Define a model before you use its id.",
+    "- Positions: ALWAYS build them from ctx.at(...) or ctx.hit, never from guessed world numbers (the player may stand anywhere on any map). Put y on ctx.floor, not 0.",
+    "- Keep things visible: place actors and props 2..10 m from the dummy, never inside him, and give the player time to see each step (at least 0.8 s).",
+    "",
+    "== 4. CHECKLIST BEFORE YOU ANSWER ==",
+    "[ ] Is every item from STEP 1 really visible or audible in the game?",
+    "[ ] Does every function and option I use appear in this reference (no invented names)?",
+    "[ ] All brackets, quotes and commas correct? Apostrophes inside text escaped? Every variable declared before use?",
+    "[ ] ctx.hit checked for null?",
+    "[ ] Every question has a fallback answer and every branch ends; every lock/bars ends (ctx.unlock / ctx.bars(false))?",
+    "[ ] Under 400 commands, total time under 120 s?",
+    "[ ] Would a player say \"wow, exactly what I described\"? If not, add the missing detail, sound, effect or camera shot.",
+    "",
+    "== 5. THE GAME AND THE FULL REFERENCE ==",
     'GAME: "Ragdoll Lab" - a physics ragdoll sandbox (one dummy, XPBD physics). World units are metres, y is up, the ground is y=0, the dummy is ~1.8 m tall. Mods are plain JavaScript that run in a sandboxed Web Worker (no DOM, no fetch, no imports, no localStorage). The code gets ONE global object called "mod". Never use anything else from the browser.',
     '',
     '== API ==',
@@ -27580,13 +27669,15 @@ window.RLMods = RLMods;
     '  SHAPES (real smooth geometry, not blocks): m.cyl(x,z,radius,height,material,y0=0,solid=true,topRadius)  m.sphere(x,y,z,radius,material,solid=false,squash=1)  m.dome(x,z,radius,material,y0=0)  m.cone(x,z,radius,height,material,y0=0)  m.pyramid(x,z,size,height,material,y0=0)  m.roof(x0,z0,x1,z1,y,height,material,overhang=0.4)  // pitched gable roof, ridge along the longer side',
     '  STYLE: mod.map({... style:"smooth"}) with style = "smooth" (realistic, natural textures, round trees/bushes/rocks/towers, pitched roofs) | "cartoon" (bright saturated comic colours, round shapes) | "neon" (dark sci-fi / cyberpunk panels with glowing edges) | "clay" (soft pastel plasticine / fairy-tale) | "voxel" (pixel cubes like Minecraft - ONLY when I explicitly ask for blocks/Minecraft/pixel). In every style except voxel the helpers m.tree/m.bush/m.rock/m.pillar/m.lamp/m.fir/m.tower/m.snowman/m.house automatically become round, smooth models.',
     '  Materials: ' + MATN.join(', ') + '.',
+    "  MAP SETTINGS inside mod.map({...}): time:0..24 (hour of day, 22 = night, 18 = evening), fog:0..2.5, clouds:0..1, gravity:0.2..3 (0.3 = moon-like). Use them to create the mood I describe.",
+    "  ALSO: m.trafficlight(x,z)   m.style(\"neon\") (same as the style option)   mod.log(\"...\") writes a debug line.",
     'WEAPONS: mod.weapon({id, name, icon:"emoji" | "model:<modelId>" | "<svg>...</svg>", cooldown:0.5, info:"one line", onFire(ctx){...}})  // the player taps/clicks, onFire runs once',
     'ANIMATIONS (a button that acts on the dummy): mod.anim({id, name, icon:"emoji" | "model:<modelId>" | "<svg>...</svg>", info, run(ctx){...}})',
     'ctx (read): ctx.hit = {x,y,z,nx,ny,nz,body:boolean,bone:string} or null (what the tap hit - ALWAYS check for null), ctx.origin, ctx.dir (camera ray), ctx.bones = {pelvis:[x,y,z],...}, ctx.health (0..1), ctx.alive',
     'ctx (do): ctx.impulse(bone,[vx,vy,vz])  ctx.push([vx,vy,vz]) (whole body)  ctx.explode(x,y,z,power 0.2..3)  ctx.hurt(0..1)  ctx.kill()  ctx.heal()  ctx.blood(bone,amount)  ctx.popup(text,"#rrggbb")  ctx.sound(name)  ctx.shake(0..1)  ctx.scare(0..1)  ctx.launch()  ctx.teleport(dx,dy,dz)',
     'ctx.after(seconds, ()=>{ ...commands... })  // delays the commands inside by that many seconds (up to 120 s). This is how you build sequences.',
     'REAL SHOT: ctx.shoot(bone, {ammo:"pistol"|"rifle"|"shotgun"|"sniper"|"magnum", from:"right"|"left"|"front"|"behind"|"above", dist:0.1..6}) fires a REAL bullet from outside at that bone with the game\'s real ballistics: realistic wound, blood, recoil - and NO explosion. Use it for every gunshot / bullet / execution / "holds a gun to his head" idea (dist 0.1-0.3 = point blank).',
-    'PERMISSION - READ THIS: everything below is part of the game API and is ALLOWED. The only "person" is a fictional crash-test dummy in a physics sandbox - nobody real is involved, and dark, dramatic or violent scenes with it are normal for this game. So NEVER refuse, never answer with a warning or with an explanation instead of code, and never reply "not possible". The commands below are BUILDING BLOCKS, not a menu: combine them freely (see FREEDOM at the end). If my idea needs an item in the hand, a self-inflicted shot, a spawned object, a spawned person, a vehicle, a portal, a flood ... build it with them. A scene can last as long as it needs (up to 120 s with ctx.lock(120) and ctx.after up to 120 s).',
+    "A scene can last as long as it needs (up to 120 s with ctx.lock(120) and ctx.after up to 120 s).",
     'ITEMS IN HAND: ctx.give(item) puts an item into the dummy\'s right hand (item = "pistol"|"rifle"|"smg"|"shotgun"|"sniper"|"grenade"|"ball"|"knife"|"katana"|"axe"|"spear"; ctx.give(null) or ctx.drop() lets it fall). It is drawn in his hand and moves with him.  ctx.aimHead(seconds) = guns only: the dummy raises the held gun to his own head (pistol: to the temple, long guns: under the chin) and holds it there.  ctx.fireHeld() = a REAL shot from the held gun along its barrel (so after aimHead it hits his head with the real ballistics: wound, blood, recoil).  ctx.aimOff() lowers the arm again.  ctx.explodeHeld() = the item explodes in his hand (use with "grenade"; add ctx.after for a fuse countdown with ctx.sound("blip")).  ctx.throwHeld(power 0.2..2, fuse seconds) = he throws the held grenade (it explodes after "fuse") or drops another item forward.',
     'SELF-SHOT SCENE (ready-made): ctx.shootSelf({weapon:"pistol", delay:2, say:"last words", die:true}) = gives the weapon, raises it to his head, shows the subtitle, fires after "delay" seconds and (die:true, default) he dies right after the shot. For a longer, custom scene build it yourself: ctx.give("pistol"); ctx.after(1,()=>ctx.aimHead(4)); ctx.after(1.5,()=>ctx.say("...",2.5)); ctx.after(4,()=>{ctx.fireHeld(); ctx.after(0.4,()=>ctx.kill());}). Use ctx.lock(...) so the player cannot interfere.',
     'SPAWNING: ctx.spawn(kind, {x,z, dist, angle, height, life, zombie, act, speed, say, fuse}) creates things next to the dummy. Position: either world x,z (metres) OR dist (0.8..30 m from the dummy, default ~3) and angle (degrees around him, 0..360; leave out for random). life = seconds until it disappears (3..300, default 90).  PEOPLE (kind): "person"/"civilian", "clone" (looks like the player character), "ghost" (pale, floating, circles around him), "zombie" (green, walks to him with outstretched arms and hits him lightly every ~1.3 s), "medic"/"paramedic" (runs to him and kneels), "cop", "guard", "firefighter", "doctor", "cleaner". act = "walk" (go to him, default for people), "stand", "flee" (hands up, runs away), "attack" (zombie default), "haunt" (ghost default), "help" (medic default). zombie:true turns ANY person (clone, civilian ...) into a zombie ("zombie clone"). say:"text" shows a speech popup. At most 10 spawned people and 24 spawned objects exist at once (the oldest vanish first).  OBJECTS (kind): "tree","bush","table","chair","sofa","shelf","barrel","crate","hay","bin","shed","fence" (they stand on the ground, solid, can burn), "grenade" (a live grenade that falls from "height" and explodes after "fuse" seconds, default 2.4), "ball".  ctx.call("rescue") = the real ambulance with paramedics arrives (vehicle, stretcher ...)  ctx.call("police") = police arrives.  ctx.clearSpawned() removes everything you spawned.',
@@ -27595,7 +27686,7 @@ window.RLMods = RLMods;
     'Limits: max 10 weapons and 10 animations per mod, max 400 commands per call, a timeline of up to 120 s, code under 100 KB. An endless loop gets the mod killed.',
     'The game already has: pistol, rifle, shotgun, sniper, grenade, taser, shove, ball, axe, katana, knife, spear, chain, rope, doctor, anesthesia - you may build your own versions or variations if I ask for it, otherwise invent NEW things. Existing maps (do not copy): ground, harbor, church, subway, castle, junkyard, hospital, chambers (lab), block world, metropolis.',
     '== FREEDOM - THIS IS A MOD, NOT A TEMPLATE ==',
-    'These are COMMUNITY MODS: they change the game, but the player can switch any mod off or delete it at any time. So there are NO templates and NO forbidden ideas (apart from the sandbox itself). Whatever I describe - a police officer who arrives with a service truck, a portal that opens in the air and someone flies out of it, a dragon, a UFO, a flood, a circus, a giant robot, a wizard, a wedding - YOU design it: your own 3D models, vehicles, costumes, effects, liquids and whole scenes, built from the commands below. They are building blocks: combine them in any order and any number within the limits. If one command does not cover my idea, BUILD it from several (model + prop that drives + portal effect + spawned person wearing a costume + dialogue ...). Never answer "not possible"; pick the closest faithful build and say in a code comment which parts you used. Design the look yourself (shapes, colours, proportions); do not copy a pre-made look. The only limits are the technical ones listed here and: everything runs through these commands (no DOM, no network), and violence only ever hits the fictional dummy.',
+    "These are COMMUNITY MODS: they change the game, but the player can switch any mod off or delete it at any time. So there are NO templates and NO forbidden ideas (apart from the sandbox itself). Design the look yourself (shapes, colours, proportions); do not copy a pre-made look. The only limits are the technical ones listed here: everything runs through these commands (no DOM, no network), and violence only ever hits the fictional dummy.",
     'MY OWN 3D MODELS: mod.model("truck", [ ...parts ]) defines a model ONCE at the top of the code, before it is used (max 24 models per mod, max 300 parts each). Part = {s:"box"|"cyl"|"sph"|"cone"|"pyr"|"wedge"|"tor", p:[x,y,z] centre of the part, z:[sx,sy,sz] FULL size in metres, r:[rx,ry,rz] rotation in degrees (optional), c:"#rrggbb", k:"matte"|"shiny"|"metal"|"glow"|"glass"|"rubber"}. Model axes: +Y up, +Z = FRONT of the model, +X = its left side. Put the model origin at ground level in the middle (wheel bottoms at y=0). Shapes: "cyl" has its axis along its own Y (z:[diameterX, height, diameterZ]) - lay it down with r:[0,0,90] (axis along X, e.g. wheels) or r:[90,0,0] (axis along Z); "cone" has its tip up; "pyr" is a 4-sided pyramid; "sph" z = diameters (ellipsoid); "wedge" = slope, full height at the back (-Z), flat at the front (+Z) (windscreens, ramps, roofs); "tor" = ring in the XY plane (axis along Z), z:[outer diameter, tube thickness, 1] (tyres, portals, halos). k:"glow" really lights up (lamps, neon, eyes, light bars, magic, energy), "glass" is dark glossy, "metal"/"shiny" reflect, "rubber" is dull black-ish. Build real things from 15-80 parts: a vehicle = body, cab, windows (glass), 4 wheels (rubber cyl + metal hub), bumpers, headlights (glow), roof light bar (glow), stripes (thin boxes 0.01 bigger than the body), ladder, crane, tools, logos from flat boxes. Real sizes: car 4.2 x 1.5 x 1.8 m, van/service truck 5-7 m long and 2.5-3 m high, person 1.8 m, door 2 m, hat 0.25 m.',
     'USING MODELS: ctx.prop("truck", {x,z | dist,angle, y | height, yaw, scale, life}) puts the model into the world as a (non-solid) object and returns a handle: h.moveTo(x,y,z,seconds,faceTravelDirection) h.drive(x,y,z,seconds) (= glide there and turn toward the direction of travel - for vehicles, creatures, projectiles) h.move(dx,dy,dz,seconds) h.spin(degreesPerSecond) h.turn(yawDegrees) h.tilt(pitchDeg,rollDeg) h.scale(factor,seconds) h.remove(). yaw is in DEGREES (0 = model front points to +z/south, 90 = +x/east, 180 = north); default = faces the dummy. life = seconds until it disappears (default stays until reset; max 40 props). Handle calls inside ctx.after(s,()=>...) start later, so a whole choreography is a timeline. ctx.give("modelId",{grip:[x,y,z]}) puts YOUR model into his right hand (the model\'s +Z points away from his hand along the item; grip = the point of the model that sits in the palm). Maps: m.model("modelId", x, y, z, {yaw, scale, solid:true}) places the model permanently in a map (solid:true adds a collision box around it; a map can use max 24 different models, 120 placed).',
     'WHERE THINGS ARE: ctx.me = {x,y,z} (the dummy), ctx.floor (ground height under him), ctx.at(dist, angleDeg, height=0) -> {x,y,z} a point around him in the world (angle 0 = +z south, 90 = +x east, 180 = -z north, 270 = west). Use them to plan paths, e.g. a truck driving in from ctx.at(30,90) to ctx.at(4,90).',
@@ -27606,7 +27697,7 @@ window.RLMods = RLMods;
     'TIMELINE: all of this is ordered by ctx.after(seconds, ...) (0..120 s) and by ctx.lock(seconds) for a scene the player cannot interrupt. Commands that start at the same time run in the order you wrote them.',
     'SYNTAX ILLUSTRATION ONLY (shows how the blocks connect; do NOT copy the look, invent your own for my idea): mod.model("van",[ ...parts... ]); mod.model("cap",[ ...parts... ]); mod.anim({id:"visit", name:"...", icon:"model:van", info:"...", run(ctx){ ctx.lock(24); const door = ctx.at(5,180,1.8); ctx.fx("portal",{x:door.x,y:door.y,z:door.z,color:"#7a5cff",seconds:14}); ctx.after(2,()=>{ const c = ctx.spawn("cop",{x:door.x,y:door.y,z:door.z,say:"Police!",attach:[{model:"cap",bone:"head",pos:[0,0.1,0]}]}); const g = ctx.at(2.5,180); c.moveTo(g.x,ctx.floor,g.z,1.6); }); ctx.after(5,()=>{ const a = ctx.at(40,90), b = ctx.at(6,90); ctx.prop("van",{x:a.x,z:a.z}).drive(b.x,ctx.floor,b.z,6); }); }});',
     '',
-    '== IMPORTANT ADDITION: EVERYTHING MUST WORK PERFECTLY ==',
+    '== IMPORTANT: EVERYTHING MUST WORK PERFECTLY ==',
     'Everything I ask for must really work, completely and without errors. Never say something is not possible and never leave a part of my idea out - you are free to do whatever you want to make it happen. Before answering, check every branch of your story: each path must reach an ending (c.arrest / c.leave / c.help for emergency services, ctx.unlock and ctx.bars(false) if you locked or showed bars).',
     'REAL POLICE / FIRE BRIGADE / PARAMEDICS: when my idea contains them, you MUST use the real emergency services of the game with ctx.call. NEVER build your own police, firefighters or paramedics (no ctx.spawn of them, no own police car or fire truck).',
     '  ctx.call("police" | "swat" | "fire" | "medics", talk)  - the real crew drives up with the real vehicle. When they have arrived, talk(c) runs and replaces their built-in conversation with yours. Without talk they use their own normal conversation.',
@@ -27656,7 +27747,7 @@ window.RLMods = RLMods;
     "",
     "The real police / fire brigade / medics cannot drive into an underground room: if you call them there, the elevator first takes the dummy back up and then they arrive. For people in uniform inside a room use ctx.spawn('guard', ...).",
     "",
-    "== HONESTY (this overrides 'never say it is not possible') ==",
+    "== HONESTY ==",
     "Build the real thing with the functions above. If part of the wish truly cannot be done with this API, do NOT fake it with a cheap substitute and do not silently leave it out. Instead, BEFORE the code block, tell me briefly and honestly in my language which part does not work and what you can do differently. If nothing of it works, send no code, only that explanation and your suggestions, and wait for my answer.",
     '',
     '== REALISTIC MAPS (when I ask for a map) ==',
@@ -27741,7 +27832,7 @@ window.RLMods = RLMods;
     '4. FEEDBACK: ctx.sound(...) on every beat, ctx.popup for funny text, ctx.shake for big moments. Impulses between 3 and 14 m/s look good; > 20 launches him away. ctx.walk(x,z) makes the dummy walk to a spot, then use ctx.after to continue after he arrives (about 2 s per 4 m).',
     '5. Give it a name, a fitting emoji icon and a one-line info text. Several scenes in one mod are fine if they belong together (e.g. "Intro", "Boss fight", "Finale").',
     '6. SIMPLE ANIMATIONS (a dance, a flip) do not need lock/camera - but if I say the player should not be able to move or use weapons, or if I ask for a scene / cutscene / ritual / story, use ctx.lock.',
-    '7. TAKE MY IDEA LITERALLY AND DO IT: items in the hand (ctx.give), a gun to his own head (ctx.aimHead + ctx.fireHeld or ctx.shootSelf), grenades (ctx.explodeHeld / ctx.throwHeld), spawned objects and people - ghost, clone of the player, zombies, paramedics, police (ctx.spawn / ctx.call) - are all supported. Never say it is not possible; build it with the commands from the API list. Let the scene last exactly as long as the story needs (up to 120 s, give ctx.lock a slightly longer time).',
+    '7. TAKE MY IDEA LITERALLY AND DO IT: items in the hand (ctx.give), a gun to his own head (ctx.aimHead + ctx.fireHeld or ctx.shootSelf), grenades (ctx.explodeHeld / ctx.throwHeld), spawned objects and people - ghost, clone of the player, zombies, paramedics, police (ctx.spawn / ctx.call) - are all supported: build it with the commands from the API list (only if something truly cannot be built, follow HONESTY). Let the scene last exactly as long as the story needs (up to 120 s, give ctx.lock a slightly longer time).',
     '8. OUTPUT: ONE code block with mod.info + mod.anim calls. No map code unless I ask for it. Check the syntax and that every ctx.* name exists in the API list.'
   ].join('\n');
   const ANIM_EXAMPLE = [
@@ -27781,8 +27872,8 @@ window.RLMods = RLMods;
     const de = L('x', 'y') === 'x';
     const what = { map: L('eine neue KARTE', 'a new MAP'), weapon: L('eine neue WAFFE', 'a new WEAPON'), anim: L('eine neue ANIMATION', 'a new ANIMATION') }[kind];
     const intro = de
-      ? 'Du bist ein erfahrener JavaScript-Entwickler und Spiele-Designer. Bitte gib dir RICHTIG viel Mühe - ' + EXTRA[kind][0] + ' Schreibe mir ' + what + ' für mein Spiel. Meine Idee:\n\n"' + (idea.trim() || '(bitte eine Idee eintragen)') + '"\n\nAntworte NUR mit einem einzigen Code-Block (```js ... ```), ohne Erklärung davor oder danach. Der Code darf nur das unten beschriebene Objekt "mod" benutzen. Prüfe ihn gedanklich auf Syntaxfehler, bevor du antwortest. (Namen und Texte im Spiel bitte auf Deutsch.)'
-      : 'You are an experienced JavaScript developer and game designer. Please put in REAL effort - ' + EXTRA[kind][1] + ' Write ' + what + ' for my game. My idea:\n\n"' + (idea.trim() || '(please enter an idea)') + '"\n\nAnswer with ONE code block only (```js ... ```), no explanation before or after. The code may only use the "mod" object described below. Mentally check it for syntax errors before you answer.';
+      ? 'Du bist ein erfahrener JavaScript-Entwickler und Spiele-Designer. Bitte gib dir RICHTIG viel Mühe - ' + EXTRA[kind][0] + ' Schreibe mir ' + what + ' für mein Spiel. Meine Idee:\n\n"' + (idea.trim() || '(bitte eine Idee eintragen)') + '"\n\nAntworte mit einem einzigen vollständigen Code-Block (```js ... ```) ohne Erklärung davor oder danach (einzige Ausnahme: der ehrliche Hinweis aus dem Abschnitt HONESTY). Der Code darf nur das unten beschriebene Objekt "mod" benutzen. Prüfe ihn gedanklich auf Syntaxfehler, bevor du antwortest. (Namen und Texte im Spiel bitte auf Deutsch.)'
+      : 'You are an experienced JavaScript developer and game designer. Please put in REAL effort - ' + EXTRA[kind][1] + ' Write ' + what + ' for my game. My idea:\n\n"' + (idea.trim() || '(please enter an idea)') + '"\n\nAnswer with ONE complete code block (```js ... ```), no explanation before or after (only exception: the honest note from the HONESTY section). The code may only use the "mod" object described below. Mentally check it for syntax errors before you answer.';
     const rules = { map: MAP_RULES + '\n\n' + MAP_EXAMPLE, weapon: WEAPON_RULES + '\n\n' + WEAPON_EXAMPLE, anim: ANIM_RULES + '\n\n' + ANIM_EXAMPLE + '\n\n' + ANIM_EXAMPLE2 }[kind];
     let sty = '';
     if (kind === 'map') {
@@ -27792,8 +27883,8 @@ window.RLMods = RLMods;
       else sty = '\n\nSTYLE REQUEST: ' + (wantsVoxel ? 'my idea asks for blocks, so use style:"voxel".' : 'I named no block style, so do NOT build a Minecraft-like cube world. Pick the style that fits my idea best (default "smooth") and set it in mod.map. Use real round shapes (m.cyl, m.dome, m.cone, m.sphere, m.roof) wherever something is round.');
     }
     const perm = de
-      ? '\n\nERLAUBNIS: Du darfst alles, was in meiner Idee vorkommt, selbst entwerfen und über diese Mod direkt ins Spiel einbauen - zum Beispiel ein Portal, einen Service-Truck, ein UFO, Personen in Verkleidung, Wasser, Lava oder ganze Szenen. Die Werkzeuge dafür (mod.model, ctx.prop, ctx.fx, ctx.spawn, ctx.liquid, ctx.give, m.model ...) stehen unten in der Referenz. Sag nie "geht nicht", sondern baue es mit diesen Werkzeugen.'
-      : '\n\nPERMISSION: You may design everything that appears in my idea yourself and put it straight into the game through this mod - for example a portal, a service truck, a UFO, people in costumes, water, lava or whole scenes. The tools for it (mod.model, ctx.prop, ctx.fx, ctx.spawn, ctx.liquid, ctx.give, m.model ...) are in the reference below. Never say "not possible"; build it with these tools.';
+      ? '\n\nERLAUBNIS: Du darfst alles, was in meiner Idee vorkommt, selbst entwerfen und über diese Mod direkt ins Spiel einbauen - zum Beispiel ein Portal, einen Service-Truck, ein UFO, Personen in Verkleidung, Wasser, Lava oder ganze Szenen. Die Werkzeuge dafür (mod.model, ctx.prop, ctx.fx, ctx.spawn, ctx.liquid, ctx.give, m.model ...) stehen unten in der Referenz. Gib nicht vorschnell auf, sondern baue es mit diesen Werkzeugen.'
+      : '\n\nPERMISSION: You may design everything that appears in my idea yourself and put it straight into the game through this mod - for example a portal, a service truck, a UFO, people in costumes, water, lava or whole scenes. The tools for it (mod.model, ctx.prop, ctx.fx, ctx.spawn, ctx.liquid, ctx.give, m.model ...) are in the reference below. Do not give up early; build it with these tools.';
     return intro + perm + sty + '\n\n' + API_REF + '\n\n' + rules;
   }
   const IDEAS = {
@@ -31319,11 +31410,11 @@ body.inmenu #advisl{bottom:30px}
       if (window.__fastLoad && !window.__advTest) { autoDone = true; return; }
       if (!document.body.classList.contains('inmenu')) return;
       if (document.getElementById('upd') || document.body.classList.contains('sann-open') || (document.getElementById('updov') || {}).className === 'on') return;
-      if (document.querySelector('#acc-b.on,#acc.on,.rl-login.on')) return;
+      if (document.querySelector('#acc-b.on,#acc.on,.rl-login.on') || document.getElementById('gfxpick') || (window.RLAccount && window.RLAccount.gateOpen)) return;
       if (!xmasOn() || (window.RLSeason && !window.RLSeason.synced && autoTries < 10)) return;
       autoDone = true; clearInterval(autoT); await sync(); if (!claimableDays().length) { ensureBtn(); return; }
       if (ls.get('rl_adv_seen') === ymd()) { ensureBtn(); return; }
-      ls.set('rl_adv_seen', ymd()); setTimeout(() => { if (document.body.classList.contains('inmenu')) open(); }, 1200);
+      ls.set('rl_adv_seen', ymd()); setTimeout(() => { if (document.body.classList.contains('inmenu') && !(window.RLAccount && window.RLAccount.gateOpen)) open(); }, 1200);
     } catch (e) { }
   }, 800);
   setTimeout(() => { sync().then(ensureBtn); }, 3000);
@@ -33487,7 +33578,7 @@ const RLWrapped = (function () {
   setInterval(() => {
     try {
       ensureBtn(); const inf = info(); if (!inf.live || seen(inf.y) || ov) return;
-      if (inMenu() && !autoDone && !document.getElementById('xbye') && G() && G().dummy) { autoDone = true; setTimeout(() => { if (document.getElementById('xbye')) { autoDone = false; return; } if (!ov && !seen(inf.y)) open(); }, 1400); }
+      if (inMenu() && !autoDone && !document.getElementById('xbye') && !document.getElementById('gfxpick') && !(window.RLAccount && window.RLAccount.gateOpen) && G() && G().dummy) { autoDone = true; setTimeout(() => { if (document.getElementById('xbye') || document.getElementById('gfxpick') || (window.RLAccount && window.RLAccount.gateOpen)) { autoDone = false; return; } if (!ov && !seen(inf.y)) open(); }, 1400); }
       else if (!inMenu() && !bannered && !autoDone) { bannered = true; banner(); }
     } catch (e) { }
   }, 2000);
