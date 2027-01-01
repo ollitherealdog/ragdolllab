@@ -5291,6 +5291,46 @@ void wounds(vec3 wp, vec3 op, inout vec3 base, inout float ro, inout float me, i
     vec4 P = uHP[i], H = uHN[i]; vec3 d = wp - P.xyz; float R = P.w;
     if (dot(d,d) > R*R*30.0) continue;
     vec3 hn = H.xyz; if (dot(vn, hn) < 0.1) continue;
+    if (H.w > 1.5) {    /* Sturzwunden: Schuerfwunde, Bluterguss, Platzwunde */
+      vec3 tf = d - hn*dot(d, hn);
+      if (abs(dot(d, hn)) > R*2.2) continue;
+      vec3 f1 = normalize(cross(hn, abs(hn.y) < 0.9 ? vec3(0.0,1.0,0.0) : vec3(1.0,0.0,0.0))), f2 = cross(hn, f1);
+      float sd = fract(R*913.7), an = sd*6.2831853, ca = cos(an), sa = sin(an);
+      vec2 q0 = vec2(dot(tf,f1), dot(tf,f2)), q = vec2(ca*q0.x - sa*q0.y, sa*q0.x + ca*q0.y);
+      float m1 = vnoise(op.xy*95.0 + op.z*71.0), m2 = vnoise(op.zy*260.0 + op.x*190.0), m3 = vnoise(op.xz*640.0 + op.y*410.0);
+      if (H.w < 2.5) {
+        float e = length(vec2(q.x/(R*1.35), q.y/(R*0.8))) + (m1 - 0.5)*1.0 + (m2 - 0.5)*0.35;
+        float area = 1.0 - smoothstep(0.72, 1.05, e);
+        if (area <= 0.0) continue;
+        float st = smoothstep(0.42, 0.72, vnoise(vec2(q.x*55.0 + sd*20.0, q.y*430.0))), raw = area*max(st, smoothstep(0.62, 0.8, m2));
+        base = mix(base, base*vec3(0.78,0.5,0.47) + vec3(0.03,0.0,0.0), area*0.75);
+        base = mix(base, mix(vec3(0.43,0.11,0.08), vec3(0.15,0.004,0.006), smoothstep(0.3,0.75,m1))*(0.75+0.5*m3), raw*0.95);
+        base = mix(base, vec3(0.06,0.0,0.001), area*step(0.74, m3)*0.9);
+        ro = mix(ro, 0.18 + 0.3*m3, raw); me *= 1.0 - raw;
+        N = normalize(N + (vec3(m2, m3, m1) - 0.5)*raw*0.9);
+      } else if (H.w < 3.5) {
+        float e = length(vec2(q.x/(R*1.15), q.y/(R*0.9))) + (m1 - 0.5)*0.9;
+        float area = 1.0 - smoothstep(0.3, 1.15, e);
+        vec3 bc = mix(vec3(0.12,0.03,0.13), vec3(0.24,0.04,0.07), smoothstep(0.35,0.7,m1));
+        base = mix(base, base*vec3(0.85,0.82,0.45), (1.0 - smoothstep(0.75, 1.35, e))*smoothstep(0.65, 1.0, e)*0.55);
+        base = mix(base, bc, area*(0.55 + 0.35*m2));
+      } else {
+        float t = q.x/(R*1.15), w = R*0.24*max(1.0 - t*t, 0.0);
+        float y = q.y + (vnoise(vec2(q.x*110.0 + sd*9.0, sd*31.0)) - 0.5)*R*0.42 + (m3 - 0.5)*R*0.08;
+        float around = 1.0 - smoothstep(0.5, 1.6, length(vec2(q.x/(R*1.2), q.y/(R*0.6))) + (m1 - 0.5)*0.8);
+        base = mix(base, base*vec3(0.7,0.4,0.44), around*0.8);
+        if (abs(t) < 1.0) {
+          float u = abs(y)/max(w, 1e-5);
+          float lip = 1.0 - smoothstep(1.2, 1.9, u + (m2 - 0.5)*0.9), cut = 1.0 - smoothstep(0.85, 1.05, u);
+          base = mix(base, mix(vec3(0.44,0.07,0.06), vec3(0.22,0.01,0.01), m2), lip*0.95);
+          vec3 in1 = mix(vec3(0.015,0.0,0.0), vec3(0.2,0.006,0.008), smoothstep(0.25,0.95,u));
+          in1 = mix(in1, vec3(0.55,0.34,0.12), step(0.66, m3)*smoothstep(0.55,0.8,u));
+          base = mix(base, in1, cut); ro = mix(ro, 0.09, max(cut, lip*0.6)); me *= 1.0 - lip;
+          N = normalize(N + normalize(f1*sa + f2*ca + vec3(1e-4))*sign(y)*(lip*0.5 - cut*1.1)*step(0.001, w));
+        }
+      }
+      continue;
+    }
     vec3 tv = d - hn*dot(d, hn);
     vec3 b1 = normalize(cross(hn, abs(hn.y) < 0.9 ? vec3(0.0,1.0,0.0) : vec3(1.0,0.0,0.0))), b2 = cross(hn, b1);
     float l = length(tv), r = l/R, ang = atan(dot(tv,b2), dot(tv,b1));
@@ -6670,7 +6710,7 @@ class FX {
     if (!body) return;
     const R = body.R, l = body.w2l(V3(), p), nl = [R[0] * n[0] + R[1] * n[1] + R[2] * n[2], R[3] * n[0] + R[4] * n[1] + R[5] * n[2], R[6] * n[0] + R[7] * n[1] + R[8] * n[2]];
     const H = this.holes || (this.holes = []);
-    for (let i = 0; i < H.length; i++) { const h = H[i]; if (h.body === body && Math.hypot(h.l[0] - l[0], h.l[1] - l[1], h.l[2] - l[2]) < 0.014) { h.r = Math.min(0.055, Math.max(h.r, r) * 1.08); h.exit = h.exit || !!exit; return; } }
+    for (let i = 0; i < H.length; i++) { const h = H[i]; if (!h.t && h.body === body && Math.hypot(h.l[0] - l[0], h.l[1] - l[1], h.l[2] - l[2]) < 0.014) { h.r = Math.min(0.055, Math.max(h.r, r) * 1.08); h.exit = h.exit || !!exit; return; } }
     H.push({ body, l, n: nl, r, exit: !!exit }); if (H.length > 40) H.shift();
   }
   /* newest 20 wounds in world space for the shaders */
@@ -6680,7 +6720,7 @@ class FX {
     for (let i = H.length - 1; i >= 0 && k < 20; i--) {
       const h = H[i], b = h.body, q = b.rq || b.q, p = b.rp || b.p;
       qrot(v, q, h.l); hp[k * 4] = p[0] + v[0]; hp[k * 4 + 1] = p[1] + v[1]; hp[k * 4 + 2] = p[2] + v[2]; hp[k * 4 + 3] = h.r;
-      qrot(v, q, h.n); hn[k * 4] = v[0]; hn[k * 4 + 1] = v[1]; hn[k * 4 + 2] = v[2]; hn[k * 4 + 3] = h.exit ? 1 : 0; k++;
+      qrot(v, q, h.n); hn[k * 4] = v[0]; hn[k * 4 + 1] = v[1]; hn[k * 4 + 2] = v[2]; hn[k * 4 + 3] = h.t || (h.exit ? 1 : 0); k++;
     }
     P.nH = k;
   }
@@ -8137,7 +8177,7 @@ Object.assign(Game.prototype, {
       const dv = Math.min(22, 17 * f * sc);
       b.v[0] += dx / l * dv; b.v[1] += dy / l * dv; b.v[2] += dz / l * dv;
       b.w[0] += (Math.random() - 0.5) * dv * 0.6; b.w[1] += (Math.random() - 0.5) * dv * 0.6; b.w[2] += (Math.random() - 0.5) * dv * 0.6;
-      if (b.tag && b.tag.dummy) { b.flash = 1; if (f > bestF) { bestF = f; best = b; } if (f > 0.35 && Math.random() < f) this.markFracture(b.name, 0.5 + 0.5 * f); }
+      if (b.tag && b.tag.dummy) { b.flash = 1; if (f > bestF) { bestF = f; best = b; } if (f > 0.35 && Math.random() < f) this.markFracture(b.name, 0.5 + 0.5 * f); if (f > 0.5 && Math.random() < (f - 0.45) * 0.8) this.tearLimb(b.name); }
     }
     if (best) {
       const dmg = 0.55 * bestF; if (!this.set.mortal) this.brain.health = Math.max(this.brain.health, dmg + 0.06);
@@ -22635,7 +22675,7 @@ const APP_LOG = [
   ] },
   { v: '2.32', date: '2026-12-20', title: ['Ragdoll Lab Wrapped – dein Jahresrückblick', 'Ragdoll Lab Wrapped - your year in review'], items: [
     ['Neu: „Wrapped“ wie bei Spotify – Spielzeit, Lieblingsuhrzeit, Lieblingswaffen, Inventar, Lieblings-Animation, Gefängnis, Mods und Gewalt-Einschätzung, Schritt für Schritt mit „Weiter“ und vielen Animationen', 'New: "Wrapped" like Spotify - playtime, favourite time of day, favourite weapons, inventory, favourite animation, prison, mods and a violence rating, step by step with "Next" and lots of animations'],
-    ['Kommt automatisch im Dezember (Live-Datum, vom 1. bis 31.12.). Sonst gibt es eine Vorschau über den Menü-Knopf. Jedes Jahr hat ein anderes Design', 'Arrives automatically in December (live date, Dec 1 to Dec 31). Otherwise there is a preview via the menu button. Every year has a different design'],
+    ['Kommt automatisch im Dezember (Live-Datum, vom 1. bis 31.12.). Außerhalb des Dezembers ist es nicht sichtbar. Jedes Jahr hat ein anderes Design', 'Arrives automatically in December (live date, Dec 1 to Dec 31). Otherwise there is a preview via the menu button. Every year has a different design'],
     ['Am Ende ein Bild zum Speichern und Teilen. Gezählt wird lokal auf deinem Gerät, es wird nichts hochgeladen', 'In the end an image to save and share. Counting happens locally on your device, nothing is uploaded']
   ] },
   { v: '2.31', date: '2026-12-20', title: ['Rückflug vom Mond, Anwälte, Anzeige', 'Return from the Moon, lawyers, charge notice'], items: [
@@ -29742,7 +29782,7 @@ Object.assign(DE, { 'CUT': 'DURCHGESCHNITTEN', 'TORN OFF': 'ABGERISSEN', 'SHOT O
   Game.prototype.severJoint = function (j) {
     const was = j.enabled, out = sjh.apply(this, arguments);
     try {
-      if (was && this.set.look !== undefined && this.goreOk(false) && Math.random() < (HANGP[j.name] != null ? HANGP[j.name] : 0.45)) {
+      if (false) {
         const F = this.flesh || (this.flesh = []), A = j.A, B = j.B, wa = A.l2w(V3(), V3(j.aA[0], j.aA[1], j.aA[2])), wb = B.l2w(V3(), V3(j.aB[0], j.aB[1], j.aB[2])), len = 0.1 + Math.random() * 0.14 + (HANGP[j.name] != null ? 0.05 : 0);
         F.push({ j, A, B, aA: [j.aA[0], j.aA[1], j.aA[2]], aB: [j.aB[0], j.aB[1], j.aB[2]], len, sl: len / (HNN - 1), nodes: mk([wa[0], wa[1], wa[2]], [wb[0], wb[1], wb[2]], HNN), age: 0, bl: 0.2 });
         while (F.length > 12) F.shift();
@@ -33257,7 +33297,7 @@ window.SPD = SPD;
    wrapped.js (v2.34) - "Ragdoll Lab Wrapped": Jahresrueckblick wie bei Spotify.
    - Zaehlt lokal mit (Spielzeit, Uhrzeit, Waffen, Aktionen, Gefaengnis, Mods, Gewalt). Nichts wird hochgeladen.
    - Live-Datum: nutzt die Serverzeit des Adventskalenders (RLAdvent.sync). Vom 1. bis 31.12. ist der Rueckblick "live" und
-     oeffnet sich einmal automatisch im Menue; sonst gibt es eine Vorschau ueber den Menue-Knopf.
+     oeffnet sich einmal automatisch im Menue. In allen anderen Monaten gibt es weder Knopf noch Vorschau.
    - Jedes Jahr ein anderes Design (Farben + Hintergrundeffekt), Schritt fuer Schritt mit "Weiter".
    - Am Ende ein Bild (1080x1920) zum Speichern und Teilen.
    =================================================================== */
@@ -33274,7 +33314,7 @@ const RLWrapped = (function () {
   const now = () => { const t = window.RLAdvent && RLAdvent._t; if (t && t.fake) return t.fake; return Date.now() + (t && t.off || 0); };
   const info = () => {
     const d = new Date(now()), m = d.getMonth() + 1, day = d.getDate(), y = d.getFullYear();
-    if (m === 12) return { y, live: true };                          // 1.-31. Dezember
+    if (m === 12) return { y, live: true, final: day === 31 };        // ab 1. Dezember, am 31. das Endergebnis
     return { y, live: false };
   };
 
@@ -33490,7 +33530,7 @@ const RLWrapped = (function () {
   function slides(S, th, y) {
     const hh = Math.floor(S.min / 60), mm = Math.floor(S.min % 60), S1 = [];
     const empty = S.D.ms < 60000;
-    S1.push({ v: 'zm', h: A('', '<div class="tape">RAGDOLL LAB</div>', 0) + A('', '<div class="big">' + y + '</div>', .15) + A('', '<div class="mid">' + h(L('Dein Wrapped', 'Your Wrapped')) + '</div>', .5) + A('sm', h(L('Design dieses Jahres: ', 'This year\'s design: ') + th.n + (S.D.first ? ' · ' + L('dabei seit ', 'here since ') + new Date(S.D.first).toLocaleDateString(LANG === 0 ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long' }) : '')), .9) + A('sm', h(L('Drücke „Weiter“ – es lohnt sich.', 'Press “Next” – it is worth it.')), 1.3) + A('fn inf', h(L('ℹ️ Gut zu wissen: Dieses Jahr wird noch bis zum 31. Dezember ' + y + ' weitergemessen – als Ausnahme, weil das Wrapped erst spät kam. Nächstes Jahr ist das anders: Ab dem 1. Januar ' + (y + 1) + ' wird deine Spielzeit gemessen, alle deine Mods werden bis zum Ende des Jahres gezählt, genauso die Animationen, die du übers Jahr startest – und am Ende gibt es die Fun Facts dazu.', 'ℹ️ Good to know: this year measuring continues until December 31, ' + y + ' – as an exception, because Wrapped came late. Next year it is different: from January 1, ' + (y + 1) + ' your playtime is measured, all your mods are counted until the end of the year, and so are the animations you start during the year – and at the end you get the fun facts.')), 1.5) + A('fn', h(L('Hinweis: Das Wrapped kam erst spät – davor wurde nichts gemessen. Spielzeit, K.o.s, Besitz und Mods kommen aus deinem Konto. Gefängnis, Krankenhaus, Uhrzeiten und Schüsse zählen erst seit diesem Update. Deshalb können manche Daten ungenau sein. Nächstes Jahr wird es genauer!', 'Note: Wrapped arrived late – nothing was measured before. Playtime, KOs, items and mods come from your account. Prison, hospital, times of day and shots are only counted since this update, so some data may be inexact. Next year it will be more accurate!')), 1.7) });
+    S1.push({ v: 'zm', h: A('', '<div class="tape">RAGDOLL LAB</div>', 0) + A('', '<div class="big">' + y + '</div>', .15) + A('', '<div class="mid">' + h(L('Dein Wrapped', 'Your Wrapped')) + '</div>', .5) + A('sm', h(L('Design dieses Jahres: ', 'This year\'s design: ') + th.n + (S.D.first ? ' · ' + L('dabei seit ', 'here since ') + new Date(S.D.first).toLocaleDateString(LANG === 0 ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long' }) : '')), .9) + A('sm', h(L('Drücke „Weiter“ – es lohnt sich.', 'Press “Next” – it is worth it.')), 1.3) + A('fn inf', h(info().final ? L('🏁 Das ist dein vollständiges Ergebnis für ' + y + ' – vom 1. Januar bis zum 31. Dezember. Das war dein Spielerlebnis!', '🏁 This is your complete result for ' + y + ' – from January 1 to December 31. That was your year of playing!') : L('ℹ️ Das ist dein Stand seit dem 1. Januar ' + y + '. Es wird noch bis zum 31. Dezember weitergemessen – am 31. bekommst du dein vollständiges Ergebnis.', 'ℹ️ This is where you stand since January 1, ' + y + '. Measuring continues until December 31 – on the 31st you get your complete result.')), 1.5) + A('fn', h(L('Hinweis: Das Wrapped kam erst spät – davor wurde nichts gemessen. Spielzeit, K.o.s, Besitz und Mods kommen aus deinem Konto. Gefängnis, Krankenhaus, Uhrzeiten und Schüsse zählen erst seit diesem Update. Deshalb können manche Daten ungenau sein. Nächstes Jahr wird es genauer!', 'Note: Wrapped arrived late – nothing was measured before. Playtime, KOs, items and mods come from your account. Prison, hospital, times of day and shots are only counted since this update, so some data may be inexact. Next year it will be more accurate!')), 1.7) });
     S1.push({ v: 'up', h: A('k', h(L('Deine Spielzeit', 'Your playtime')), 0) + A('em', '⏱️', .1) + A('big', hh > 0 ? N(hh) + '<small style="font-size:.35em"> h </small>' + N(mm) + '<small style="font-size:.35em"> min</small>' : N(mm) + '<small style="font-size:.35em"> min</small>', .3)
       + A('sm', h(S.days > 0 ? L('an ' + S.days + ' verschiedenen Tagen', 'on ' + S.days + ' different days') : L('Das Jahr ist noch jung – auf geht\'s!', 'The year is still young – let\'s go!')), .9)
       + A('sm', h(Math.round(S.min / 110) >= 1 ? L('Das reicht für ' + Math.round(S.min / 110) + ' Spielfilme am Stück.', 'That is enough for ' + Math.round(S.min / 110) + ' feature films in a row.') : L('Etwa ' + Math.max(1, Math.round(S.min / 15)) + ' Kaffeepausen lang.', 'About ' + Math.max(1, Math.round(S.min / 15)) + ' coffee breaks.')), 1.2)
@@ -33555,10 +33595,11 @@ const RLWrapped = (function () {
     ov.querySelector('.top').innerHTML = SL.map((x, i) => '<i class="' + (i < n ? 'on' : i === n ? 'cur' : '') + '"></i>').join('');
     const nx = ov.querySelector('.nx'); nx.textContent = s.fin ? L('Fertig', 'Done') : L('Weiter ›', 'Next ›');
     try { const g = G(); if (g && g.sfx && g.sfx.play) g.sfx.play(n ? 'tick' : 'ding', { vol: 0.25 }); } catch (e) { }
-    if (s.fin) { ls.set('rl_wrap_seen_' + YR, '1'); ensureBtn(); cardCv = drawCard(YR); const im = ov.querySelector('#wrimg'); if (im) im.src = cardCv.toDataURL('image/png'); for (const b of st.querySelectorAll('[data-a]')) b.onclick = (e) => { e.stopPropagation(); const a = b.dataset.a; if (a === 'save') download(); else if (a === 'share') share(); else if (a === 'again') go(0); }; }
+    if (s.fin) { ls.set(seenKey(YR), '1'); ensureBtn(); cardCv = drawCard(YR); const im = ov.querySelector('#wrimg'); if (im) im.src = cardCv.toDataURL('image/png'); for (const b of st.querySelectorAll('[data-a]')) b.onclick = (e) => { e.stopPropagation(); const a = b.dataset.a; if (a === 'save') download(); else if (a === 'share') share(); else if (a === 'again') go(0); }; }
   }
   function open(y0) {
-    css(); close(); const inf = info(), y = y0 || inf.y; YR = y; const th = themeOf(y); ST = stats(y); SL = slides(ST, th, y); idx = 0; cardCv = null;
+    const inf = info(); if (!inf.live) return;        // nur im Dezember, keine Vorschau
+    css(); close(); const y = y0 || inf.y; YR = y; const th = themeOf(y); ST = stats(y); SL = slides(ST, th, y); idx = 0; cardCv = null;
     ov = document.createElement('div'); ov.id = 'rlwr'; ov.style.cssText = '--b0:' + th.bg[0] + ';--b1:' + th.bg[1] + ';--b2:' + th.bg[2] + ';--ac:' + th.ac + ';--ac2:' + th.ac2;
     ov.innerHTML = '<canvas class="fx"></canvas><div class="top"></div>' + (inf.live ? '' : '<div class="tag">' + h(L('VORSCHAU', 'PREVIEW')) + '</div>') + '<button class="x" aria-label="close">✕</button><div class="st"></div><div class="bk"></div><div class="fw"></div><button class="nx"></button>';
     document.body.appendChild(ov); stopFx = mkFx(ov.querySelector('canvas'), th);
@@ -33569,9 +33610,11 @@ const RLWrapped = (function () {
   }
 
   /* ---------- Menue-Knopf und automatisches Oeffnen zum Jahresende ---------- */
-  const seen = (y) => ls.get('rl_wrap_seen_' + y) === '1';
+  const seenKey = (y) => 'rl_wrap_seen_' + y + (info().final ? '_f' : '');
+  const seen = (y) => ls.get(seenKey(y)) === '1';
   function ensureBtn() {
     const row = document.querySelector('#menu .mbtns'); if (!row) return; const inf = info(); let b = document.getElementById('wrbtn');
+    if (!inf.live) { if (b) b.remove(); const bn = document.getElementById('wrbn'); if (bn) bn.remove(); return; }
     if (b && b.parentNode !== row) { b.remove(); b = null; }
     if (!b) { b = document.createElement('button'); b.id = 'wrbtn'; b.onclick = () => open(); const ref = document.getElementById('advbtn') || document.getElementById('m-shop') || row.lastChild; ref ? ref.after(b) : row.appendChild(b); }
     const nw = inf.live && !seen(inf.y); b.className = nw ? 'new' : ''; const lbl = 'Wrapped ' + inf.y + (inf.live ? '' : ' (' + L('Vorschau', 'preview') + ')'); if (b.dataset.l !== lbl) { b.dataset.l = lbl; b.innerHTML = '<i>🎁</i><span>' + h(lbl) + '</span>'; }
@@ -34983,7 +35026,137 @@ if (typeof Sfx !== 'undefined') {
   };
 })();
 
-/* ---- airpanic.js: in der Luft strampelt er hektisch und schreit ---- */
+/* ---- falls.js: Sturzwunden, sichtbare Knochenbrueche, Gliedmassen reissen bei sehr harten Stuerzen / Explosionen ab ---- */
+// (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
+'use strict';
+(function () {
+  const G = Game.prototype;
+  const LIMB = /^(uarm|farm|hand|thigh|shank|foot)[LR]$/;
+  /* auf der OP-Liege und direkt nach dem Zuruecksetzen passiert nichts */
+  G.safeTime = function () { return !!(this.surg && this.surg.on) || !!this._chair || this.menuOn || this.thumbMode || this.simTime - (this._safeT || 0) < 1.0 && this.simTime >= (this._safeT || 0); };
+  const ss = G.surgStart; G.surgStart = function () { this._safeT = this.simTime; const r = ss.apply(this, arguments); this._safeT = this.simTime; return r; };
+  G.dropFallWounds = function () { const H = this.fx && this.fx.holes; if (H && this.fallW) for (const w of this.fallW) { const i = H.indexOf(w.h); if (i >= 0) H.splice(i, 1); } this.fallW = null; };
+  const rs = G.reset; G.reset = function () { const r = rs.apply(this, arguments); this._safeT = this.simTime; this.dropFallWounds(); return r; };
+  if (G.healDummy) { const hd = G.healDummy; G.healDummy = function () { this.dropFallWounds(); const r = hd.apply(this, arguments); this._safeT = this.simTime; return r; }; }
+
+  /* ---- Abreissen ---- */
+  G.tearLimb = function (name) {
+    if (!LIMB.test(name) || !this.goreOk(false) || this.safeTime()) return false;
+    const d = this.dummy, j = d.jlist.find(q => q.B === d.b[name]); if (!j || !j.enabled) return false;
+    if (this.realTime - (this._tearT || -9) < 0.25 && (this._tearN || 0) >= 2) return false;
+    this._tearN = this.realTime - (this._tearT || -9) < 0.25 ? (this._tearN || 0) + 1 : 1; this._tearT = this.realTime;
+    const P = V3(); d.jointPos(j, P); const br = this.brain, alive = br.alive;
+    this.severJoint(j); this.updateComps();
+    this.popup(T('TORN OFF'), [P[0], P[1] + 0.35, P[2]], '#ff4a4a', 1.8); this.sfx.play('crunch', { vol: 1, pitch: 0.75 }); this.fx.addShake(0.35);
+    if (alive) { this.sfx.play('scream', { vol: 1, dur: 1.8 }); if (!this.set.mortal) br.health = Math.max(br.health, 0.6); this.sliceFinish([j], br); }
+    return true;
+  };
+  const pick = () => ['farm', 'shank', 'hand', 'uarm', 'foot', 'thigh'][(Math.random() * 6) | 0] + (Math.random() < 0.5 ? 'L' : 'R');
+  const ni = G.noteImpact;
+  G.noteImpact = function (b, speed) {
+    if (this.safeTime()) return;
+    const r = ni.apply(this, arguments);
+    try {
+      if (this.set.fallDamage && b && b.tag && b.tag.dummy) {
+        const k = Math.min(1.5, this.set.fallScale || 1), v = speed * (0.75 + 0.25 * k);
+        if (v > 7) this.fallWound(b, v);
+        if (v > 14.5 && this.realTime - (this._tearTry || -9) > 1.5) {      // nur ein Wurf je Sturz
+          this._tearTry = this.realTime;
+          if (Math.random() < Math.min(0.7, 0.1 + (v - 14.5) / 20)) {
+            this.tearLimb(LIMB.test(b.name) && Math.random() < 0.4 ? b.name : pick());
+            if (v > 24 && Math.random() < 0.4) this.tearLimb(pick());
+          }
+        }
+      }
+    } catch (e) { console.error(e); }
+    return r;
+  };
+
+  /* ---- Bruch: das Glied steht falsch ab und haengt schlaff ---- */
+  const BEND = { uarm: ['elbow', 0.15, 1.15], farm: ['wrist', -0.5, 1.1], hand: ['wrist', 1.1, 0.6], thigh: ['knee', 0.2, 0.95], shank: ['knee', -0.35, 0.85], foot: ['ankle', 0.3, 0.9] };
+  const mf = G.markFracture;
+  G.markFracture = function (name, sev) {
+    if (this.safeTime()) return;
+    const was = this.fract && this.fract[name], r = mf.apply(this, arguments);
+    try {
+      const m = /^(uarm|farm|hand|thigh|shank|foot)([LR])$/.exec(name);
+      if (m && !was && this.fract[name]) {
+        const f = this.fract[name], B = BEND[m[1]], sg = m[2] === 'L' ? 1 : -1, br = this.brain;
+        const jn = B[0] + m[2], j = this.dummy.j[jn];
+        if (j && j.enabled) {
+          if (!j._lim) j._lim = [j.sxmin, j.sxmax, j.szmin, j.szmax];
+          j.sxmin = Math.min(j.sxmin, -1.2); j.sxmax = Math.max(j.sxmax, 0.75); j.szmin = Math.min(j.szmin, -1.25); j.szmax = Math.max(j.szmax, 1.25);
+          (br.broken || (br.broken = {}))[jn] = [B[1], sg * B[2] * (Math.random() < 0.5 ? 1 : -1)];
+        }
+        if (this.goreOk(false) && Object.values(this.fract).filter(q => q.open).length < 2 && Math.random() < (f.sev > 0.9 ? 0.35 : 0.08)) {
+          f.open = { a: Math.random() * 6.283 }; const b = this.dummy.b[name];
+          if (b && this.blood) { const w = this.blood.wound(b, V3(b.p[0], b.p[1], b.p[2]), V3(0, 1, 0), 0.16, false); if (w) w.rate *= 1.3; }
+        }
+      }
+    } catch (e) { console.error(e); }
+    return r;
+  };
+  /* Bruch verheilt / neue Puppe: Gelenke wieder normal */
+  function unbreak(g) {
+    const br = g.brain; if (!br || !br.broken) return;
+    for (const jn in br.broken) {
+      const m = /^(\w+?)([LR])$/.exec(jn), child = { elbow: ['uarm'], wrist: ['farm', 'hand'], knee: ['thigh', 'shank'], ankle: ['foot'] }[m[1]];
+      if (g.fract && child.some(c => g.fract[c + m[2]])) continue;
+      const j = g.dummy.j[jn]; if (j && j._lim) { [j.sxmin, j.sxmax, j.szmin, j.szmax] = j._lim; j._lim = null; } delete br.broken[jn];
+    }
+  }
+  const react = Brain.prototype.react;
+  Brain.prototype.react = function (dt) {
+    react.call(this, dt);
+    const L = this.broken; if (!L) return; const tq = Q4();
+    for (const jn in L) { qfromFAT(tq, L[jn][0], L[jn][1], 0); this.jset(jn, tq, 0.4, 0.9, 0.7, 10); }
+  };
+  const up = G.update;
+  G.update = function (dt) { try { unbreak(this); } catch (e) { } return up.apply(this, arguments); };
+
+  /* ---- Sturzwunden: Schuerfwunde, Bluterguss, Platzwunde - liegen auf der Haut / Kleidung ---- */
+  function splinter() {
+    const mb = new MB(), bone = NC(0.86, 0.8, 0.64, 0.3), marrow = NC(0.45, 0.05, 0.05, 0.25), meat = NC(0.3, 0.012, 0.02, 0.15), fat = NC(0.75, 0.52, 0.26, 0.3);
+    anTube(mb, [[0, -0.012, 0], [0.001, 0.012, 0], [0.004, 0.028, 0.001], [0.008, 0.044, 0.001]], [0.0095, 0.0085, 0.0055, 0.0006], bone, 7);
+    anTube(mb, [[-0.004, 0, 0.003], [-0.008, 0.018, 0.004], [-0.009, 0.031, 0.004]], [0.005, 0.003, 0.0005], bone, 5);
+    anBlob(mb, [0.001, 0.019, 0.007], [0.003, 0.009, 0.002], marrow, 7, 5);
+    for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; anBlob(mb, [Math.cos(a) * 0.013, 0.001 + (i % 3) * 0.0015, Math.sin(a) * 0.013], [0.0065, 0.004, 0.0065], i % 4 === 3 ? fat : meat, 7, 5); }
+    return mb.finish();
+  }
+  G.fallWound = function (b, v) {
+    if (!this.goreOk(false) || this.set.look === 0 || !this.surfAt) return;
+    const L = this.fallW || (this.fallW = []);
+    if (this.realTime - (b._fwT || -9) < 0.35) return; b._fwT = this.realTime;
+    /* Kontaktpunkt: Seite des Koerperteils, die zum Boden zeigt */
+    const inv = qrot(V3(), qconj(Q4(), b.q), V3((Math.random() - 0.5) * 1.2, -1, (Math.random() - 0.5) * 1.2)), c = b.caps[(Math.random() * b.caps.length) | 0], t = Math.random();
+    const lp = [0, 1, 2].map(i => c.a[i] + (c.b[i] - c.a[i]) * t + inv[i] * 0.2), sf = this.surfAt(b, lp); if (!sf) return;
+    for (const w of L) if (w.b === b && Math.hypot(w.p[0] - sf.p[0], w.p[1] - sf.p[1], w.p[2] - sf.p[2]) < 0.05) return;
+    const skin = /^(head|neck|hand|farm)/.test(b.name);
+    const kind = v > 11 && Math.random() < 0.55 ? 'gash' : (skin && Math.random() < 0.4) ? 'bruise' : 'graze';
+    const r = 0.03 + Math.min(0.022, (v - 7) * 0.0022), H = this.fx.holes || (this.fx.holes = []);
+    const h = { body: b, l: [sf.p[0], sf.p[1], sf.p[2]], n: [sf.n[0], sf.n[1], sf.n[2]], r: r * (kind === 'bruise' ? 1.15 : 1), t: kind === 'graze' ? 2 : kind === 'bruise' ? 3 : 4 };
+    L.push({ b, p: sf.p, h }); H.push(h); while (L.length > 14) { const o = L.shift(), i = H.indexOf(o.h); if (i >= 0) H.splice(i, 1); } while (H.length > 40) H.shift();
+    if (kind !== 'bruise' && this.blood) { const P = b.l2w(V3(), V3(sf.p[0], sf.p[1], sf.p[2])), nw = qrot(V3(), b.q, V3(sf.n[0], sf.n[1], sf.n[2])); const w = this.blood.wound(b, P, nw, kind === 'gash' ? 0.12 : 0.035, false); if (w && kind === 'graze') w.rate *= 0.35; }
+  };
+  const gd = G.goreDraw;
+  G.goreDraw = function (bd) {
+    gd.apply(this, arguments);
+    if (this.set.blood === 0 || this.set.look === 0 || this.thumbMode || this.menuOn || this.hideDummy) return;
+    const M = this._fwM || (this._fwM = {}), F = this.fract;
+    const put = (b, lp, ln, off) => {
+      const p = b.l2w(V3(), V3(lp[0], lp[1], lp[2])), n = qrot(V3(), b.q, V3(ln[0], ln[1], ln[2]));
+      return { p: [p[0] + n[0] * off, p[1] + n[1] * off, p[2] + n[2] * off], n };
+    };
+    if (F) for (const name in F) {
+      const f = F[name]; if (!f.open) continue; const b = this.dummy.b[name]; if (!b) continue;
+      if (!f.open.p) { const c = b.caps[0], a = f.open.a, sf = this.surfAt(b, [(c.a[0] + c.b[0]) / 2 + Math.cos(a) * 0.2, (c.a[1] + c.b[1]) / 2, (c.a[2] + c.b[2]) / 2 + Math.sin(a) * 0.2]); if (!sf) continue; f.open.p = sf.p; f.open.n = sf.n; }
+      const o = put(b, f.open.p, f.open.n, 0.012), q = Q4(), m = M4.id(); gAlignY(q, o.n[0], o.n[1], o.n[2]); M4.trs(m, o.p, q, 1, 1, 1);
+      bd.push({ mesh: M.bone || (M.bone = this.gfx.upload(splinter())), model: m, tint: [1, 1, 1] });
+    }
+  };
+})();
+
+/* ---- airpanic.js: in der Luft rudert, strampelt und schreit er - und faengt sich kurz vor dem Aufprall ab ---- */
 // (c) 2026 Olli - Ragdoll Lab. Idee: Olli, Code gemeinsam mit Claude (Anthropic). Credits nicht entfernen.
 (function () {
   const B = Brain.prototype, react = B.react;
@@ -34992,22 +35165,40 @@ if (typeof Sfx !== 'undefined') {
     let touch = false;
     for (const k in this.b) { const q = this.b[k]; if (q.groundContacts > 0 || q.supportContacts > 0) { touch = true; break; } }
     this.freeAir = touch ? 0 : (this.freeAir || 0) + dt;
-    if (!this.alive || this.asleep || this.state === 'hang' || this.state === 'getup' || this.health < 0.06 || this.freeAir < 0.28 || this.onTable) { if (touch) this.panicCry = 0; return; }
-    const t = this.t, tq = Q4(), a = clamp((this.freeAir - 0.28) * 5, 0, 1) * clamp(this.health * 2.5, 0.35, 1);
-    const J = (name, x, y, z, k) => { qfromFAT(tq, x, y, z); this.jset(name, tq, k * a, 0.35, 1, 9); };
+    if (!this.alive || this.asleep || this.state === 'hang' || this.state === 'getup' || this.health < 0.06 || this.freeAir < 0.22 || this.onTable) { if (touch) { this.panicCry = 0; this.airPh = 0; } return; }
+    const t = this.t, tq = Q4(), vy = this.vel[1], h = this.com[1] - this.floorY;
+    const ttc = vy < -1.5 ? Math.max(0, h - 0.55) / -vy : 9;                    // Zeit bis zum Aufprall
+    const brace = clamp((0.5 - ttc) / 0.25, 0, 1);
+    const a = clamp((this.freeAir - 0.22) * 4, 0, 1) * clamp(this.health * 2.5, 0.35, 1);
+    const fear = clamp(0.7 + Math.hypot(this.vel[0], vy, this.vel[2]) * 0.04, 0.7, 1.25);
+    const n = (f, o) => noise1(t * f + o);
+    this.airPh = (this.airPh || 0) + dt * (10.5 + 3.5 * n(1.3, 2)) * fear;      // unregelmaessiger Rhythmus
+    const ph = this.airPh;
+    const J = (name, x, y, z, k, w) => { if (this.broken && this.broken[name]) return; qfromFAT(tq, x, y, z); this.jset(name, tq, k * a * (w === undefined ? 1 : w), 0.45, 1, 9); };
+    const startle = clamp(1 - (this.freeAir - 0.22) / 0.3, 0, 1);
     for (const s of ['L', 'R']) {
-      const sg = s === 'L' ? 1 : -1, p = t * 14 + (sg > 0 ? 0 : 2.6), j = noise1(t * 3.1 + sg * 7);
-      J('shoulder' + s, 0.5 + 1.5 * Math.sin(p) + 0.5 * j, sg * (1.0 + 0.7 * Math.cos(p * 0.83)), 0.4 * Math.sin(p * 1.3), 0.9);
-      J('elbow' + s, 0.95 + 0.85 * Math.sin(p * 1.37 + 1), 0, 0, 0.6);
-      J('hip' + s, -0.55 + 1.05 * Math.sin(p * 0.86 + 1.3) + 0.25 * j, sg * (0.18 + 0.15 * Math.sin(p * 0.5)), 0, 0.95);
-      J('knee' + s, 1.05 + 0.95 * Math.sin(p * 0.86 + 2.7), 0, 0, 0.75);
+      const sg = s === 'L' ? 1 : -1, p = ph + (sg > 0 ? 0 : 2.3) + 0.9 * n(2.1, sg * 4);
+      /* Arme: grosse Kreise, um das Gleichgewicht zu finden; beim ersten Schreck hochgerissen */
+      const fx = -0.9 + 1.25 * Math.sin(p) + 0.35 * n(3.3, sg * 7), ab = 1.15 + 0.65 * Math.cos(p) + 0.25 * n(2.7, sg);
+      J('shoulder' + s, fx * (1 - startle) - 1.7 * startle, sg * (ab * (1 - startle) + 1.4 * startle), sg * 0.35 * Math.sin(p + 1), 0.85, 1 - 0.75 * brace);
+      J('elbow' + s, -0.75 - 0.55 * Math.sin(p + 1.4) - 0.2 * n(4, sg * 2), 0, 0, 0.6, 1 - 0.75 * brace);
+      J('wrist' + s, 0.4 * n(6, sg * 9), 0, 0, 0.4, 1 - brace);
+      /* Beine: treten abwechselnd ins Leere; kurz vor dem Boden angezogen */
+      const q = ph * 0.72 + (sg > 0 ? 0 : Math.PI) + 0.5 * n(1.7, sg * 11), hip = -0.5 + 0.75 * Math.sin(q) + 0.2 * n(2.5, sg * 3), knee = 0.9 + 0.75 * Math.sin(q - 1.5);
+      J('hip' + s, hip * (1 - brace) - 0.65 * brace, sg * (0.16 + 0.12 * n(1.9, sg * 5)), 0, 0.9);
+      J('knee' + s, knee * (1 - brace) + 0.95 * brace, 0, 0, 0.75);
+      J('ankle' + s, 0.3 * Math.sin(q + 1) - 0.2 * brace, 0, 0, 0.4);
     }
-    const w = Math.sin(t * 7.3), v = Math.sin(t * 5.1 + 1);
-    J('lumbar', 0.25 * v, 0.25 * w, 0.15 * w, 0.5); J('thoracic', 0.2 * v, 0.3 * w, 0.15 * v, 0.5);
-    J('neck', -0.25 + 0.2 * v, 0.35 * w, 0.2 * v, 0.6); J('head', -0.2, 0.3 * w, 0.15 * v, 0.5);
+    const w = n(2.4, 1), v = n(1.8, 5), down = vy < -1 ? 1 : 0;
+    J('lumbar', 0.18 * v + 0.3 * brace, 0.3 * w, 0.18 * n(2, 9), 0.5);
+    J('thoracic', 0.15 * v + 0.2 * brace, 0.35 * w, 0.15 * v, 0.5);
+    J('neck', down * 0.3 - 0.15 * (1 - down) + 0.15 * v + 0.2 * brace, 0.45 * n(2.2, 13), 0.2 * v, 0.6);     // sucht den Boden
+    J('head', down * 0.25 + 0.1 * v, 0.4 * n(1.6, 17), 0.12 * w, 0.5);
     this.panicCry = (this.panicCry || 0) - dt;
-    if (this.panicCry <= 0) { this.panicCry = 1.2 + Math.random() * 0.7; this.events.push({ type: 'airscream' }); }
+    if (this.panicCry <= 0 && ttc > 0.15) { this.panicCry = 1.15 + Math.random() * 0.75; this.events.push({ type: 'airscream' }); }
   };
+})();
+(function () {
   const up = Game.prototype.update;
   Game.prototype.update = function (dt) { if (this.brain) this.brain.onTable = !!(this.surg && this.surg.on) || !!this._chair; return up.apply(this, arguments); };
   const pe = Game.prototype.processEvents;
